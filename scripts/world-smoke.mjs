@@ -56,6 +56,22 @@ const d = window.document;
 (async () => {
   await sleep(50);
   const W = window.__WORLD__;
+  // seed intro cutscenes as seen (they are tested explicitly below), so crawls aren't blocked
+  W.save.seenIntro = {};
+  for (let g2 = 0; g2 <= 6; g2++) for (const z of W.ZONES) W.save.seenIntro['g' + g2 + ':' + z.key] = 1;
+  {
+    // INTRO CUTSCENE: first visit shows a skippable cutscene; skipping builds the zone
+    W.save.grade = 2;
+    delete W.save.seenIntro['g2:orchard'];
+    W.enterZone('orchard'); await sleep(100);
+    const sg = d.getElementById('scene-game');
+    if (!/C\u2019EST PARTI|PARTI|LET/.test(sg.textContent)) errs.push('intro: cutscene missing on first visit');
+    const skipBtn = [...sg.querySelectorAll('g.grab')].find(g2 => /PARTI|LET/.test(g2.textContent));
+    if (!skipBtn) errs.push('intro: skip button missing');
+    else { skipBtn.dispatchEvent(new window.Event('pointerdown')); await sleep(120); if (!sg.querySelector('.act-menu') && !sg.querySelector('svg')) errs.push('intro: zone did not build after skip'); }
+    if (/PARTI ! \u25B6/.test(sg.textContent) && !sg.querySelector('.act-menu')) errs.push('intro: cutscene did not clear');
+    W.showMap(); await sleep(40);
+  }
   if (!W) { console.log('FATAL: world did not boot'); errs.forEach(e => console.log(' ✗ ' + e)); process.exit(1); }
   if (!d.querySelector('#scene-map svg')) errs.push('MAP: no svg built');
   {
@@ -138,7 +154,7 @@ const d = window.document;
   }
   console.log('MISSION VARIETY (zone:distinct across MAT/CE1/CM2):', diffReport.join(' '));
   // every activity door opens and builds a stage (pre-master everything so all chapters are unlocked for the crawl)
-  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot', 'mathlab'];
+  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot', 'mathlab', 'river', 'seek', 'create', 'academy'];
   for (const g of [0, 6]) { W.save.grade = g; for (const z of W.ZONES) for (const a of W.Mastery.zoneActs(z.key)) W.Mastery.mark(z.key, a.id); }
   for (const zk of MENUZ) {
     for (const g of [0, 6]) {
@@ -159,7 +175,7 @@ const d = window.document;
   // EXAM simulation: 10 questions, varied answers, results sheet with score
   for (const g of [1, 6]) {
     W.save.grade = g;
-    W.enterZone('academy'); await sleep(150);
+    W.enterZone('academy', 'revision'); await sleep(150);
     try {
       W.Academy._exam();
       await sleep(150);

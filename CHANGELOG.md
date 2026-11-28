@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.37.0 — 2026-11-28 (A→Z completion — every remaining blueprint feature)
+- **🐝 Concours d'épellation (Spelling Bee Show)** — red-curtain stage, cheering audience, spotlight: the word is INVISIBLE — hear it, then tap its letters in order; applause and confetti on success. (words island, SIL+)
+- **🎶 Les mots qui riment (Rhyme Time)** — connect the 3 word pairs that end with the same sound; green singing lines on match; FR (CHAPEAU/BATEAU…) + EN (CAT/HAT…). (river island)
+- **🧠 Mémoire vs Robot (Memory Match vs AI)** — flip-card memory against Memo the robot, whose memory strength scales over 5 tiers; a pair earns another turn; beat him to win. (seek island)
+- **✚ Mots croisés junior (Crossword)** — two crossing picture-clue words, glowing active cell, letter bank, tap pictures to hear the words. (puzzle island, CP+)
+- **🤖 Duel engine generalized** — one adaptive-robot engine now powers Maths Duel + NEW **Duel d'orthographe** (pick the correct spelling vs Scribo; real misspelling generator) + NEW **Quiz Battle** (all-subject race vs Quizzo on the academy island). Each has its own 5-tier ladder.
+- **⚙️ Code avec Momo (block coding)** — tap blocks (AVANCE, SAUTE, 🔁×2, SI-POISSON at CM) to build a program, press RUN and Momo really executes it across the path: catch the star, jump the rock; levels scale with class. (creation island, SIL+)
+- **🎬 Mon dessin animé (Cartoon Studio)** — pick a hero (monkey/lion/robot/bird), YOUR two colours from the palette, a scene (savanna/beach/space) and an action (walk/jump/dance/wave) — PLAY the animated film with music notes, SAVE it (kept in a 10-film reel); 3 films complete the chapter.
+- **🌋 Volcan du labo (experiment arc)** — predict → try → explain: add 1-5 spoons of baking soda, PREDICT the eruption size, pour the vinegar — more powder, bigger eruption (input changes result), spoken why + "try at home with a parent" tip. (splash island)
+- **🎞 Island intro cutscenes** — first visit per class opens a short skippable animated cutscene: drifting clouds, the island emblem, Léo, the island's 🎯 mission spoken aloud, big "C'EST PARTI !" button (auto-continues in 9s).
+- Smoke suite: intro cutscene test (appears, skips, zone builds), crawler extended to river/seek/create/academy doors, exam flow through the new revision chapter. All 3 configs (landscape, 412×915, 390×844) ALL CLEAR across 22 islands.
+
 ## v1.36.0 — 2026-11-28 (Correction release — one product, per-class worlds, Nateiva Market)
 - **One product at the front door**: the root URL now routes straight into NATEIVA WORLD (play.html). The legacy arcade home (old banner "L'île aux 8 aventures", v1.32.1, fake pronunciation studio) is retired from the entry path — one game, one version number everywhere.
 - **🏪 NEW ISLAND — Marché Nateiva** (Monopoly-style, CP+): a 16-square African market board — roll the dice, move Léo, answer curriculum questions to BUY stalls (🥭🧵🐟🌶️🚌📚🏦🏥), collect rent from the robot trader, Chance cards are learning challenges (+30¢). Win by 5 stalls, bankrupting the robot, or being richest after 3 laps. Robot trader has 5 tiers that rise only on crushing wins; losing offers a kind rematch, never punishment.

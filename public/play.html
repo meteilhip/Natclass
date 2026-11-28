@@ -619,7 +619,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.37.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1199,7 +1199,8 @@ const ZONE_MENUS = {
   ].filter(Boolean),
   splash: d => [
     { id: 'observe', fr: 'Observe et réponds', en: 'Watch and answer', ic: '👁' },
-    d >= 2 && { id: 'hypo', fr: 'Mode scientifique', en: 'Scientist mode', ic: '🧪' }
+    d >= 2 && { id: 'hypo', fr: 'Mode scientifique', en: 'Scientist mode', ic: '🧪' },
+    { id: 'volcan', fr: 'Volcan du labo', en: 'Lab volcano', ic: '\uD83C\uDF0B' }
   ].filter(Boolean),
   garden: d => [
     { id: 'grow', fr: 'Fais pousser', en: 'Grow it', ic: '🌱' },
@@ -1217,7 +1218,9 @@ const ZONE_MENUS = {
   words: d => [
     { id: 'first', fr: d <= 1 ? 'Première lettre' : 'Lettre éclair', en: d <= 1 ? 'First letter' : 'Lightning letter', ic: 'A' },
     d >= 1 && { id: 'spell', fr: d <= 3 ? 'Épelle le mot' : 'Mots pièges', en: d <= 3 ? 'Spell the word' : 'Tricky words', ic: 'ABC' },
-    { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' }
+    d >= 1 && { id: 'bee', fr: 'Concours d\u2019épellation', en: 'Spelling Bee show', ic: '\uD83D\uDC1D' },
+    { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' },
+    d >= 2 && { id: 'duel', fr: 'Duel d\u2019orthographe', en: 'Spelling duel', ic: '\uD83E\uDD16' }
   ].filter(Boolean),
   builder: () => [
     { id: 's1', fr: 'La maison', en: 'The house', ic: '🏠' },
@@ -1234,6 +1237,23 @@ const ZONE_MENUS = {
     acts.push({ id: 'lire', fr: 'Lis avec Coco', en: 'Read with Coco', ic: '\uD83D\uDCD6' });
     return acts;
   },
+  river: d => [
+    { id: 'syllabes', fr: 'Pierres à syllabes', en: 'Syllable stones', ic: '\uD83E\uDEA8' },
+    { id: 'rhyme', fr: 'Les mots qui riment', en: 'Rhyme time', ic: '\uD83C\uDFB6' }
+  ],
+  seek: d => [
+    { id: 'cherche', fr: 'Cherche et trouve', en: 'Seek and find', ic: '\uD83D\uDD0E' },
+    { id: 'memory', fr: 'Mémoire vs Robot', en: 'Memory vs Robot', ic: '\uD83E\uDDE0' }
+  ],
+  create: d => [
+    { id: 'libre', fr: 'Peinture libre', en: 'Free painting', ic: '\uD83C\uDFA8' },
+    d >= 1 && { id: 'code', fr: 'Code avec Momo', en: 'Code with Momo', ic: '\u2699\uFE0F' },
+    { id: 'cartoon', fr: 'Mon dessin animé', en: 'My own cartoon', ic: '\uD83C\uDFAC' }
+  ].filter(Boolean),
+  academy: d => [
+    { id: 'revision', fr: 'Académie & Examens', en: 'Academy & Exams', ic: '\uD83C\uDF93' },
+    { id: 'battle', fr: 'Quiz Battle vs Robot', en: 'Quiz Battle vs Robot', ic: '\uD83E\uDD16' }
+  ],
   mathlab: d => [
     { id: 'lessons', fr: 'Leçons animées', en: 'Animated lessons', ic: '\uD83C\uDFAC' },
     { id: 'duel', fr: 'Duel de Maths vs Robot', en: 'Math Duel vs Robot', ic: '\uD83E\uDD16' }
@@ -1249,7 +1269,8 @@ const ZONE_MENUS = {
   ],
   puzzle: d => [
     { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
-    d >= 1 && { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' }
+    d >= 1 && { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
+    d >= 2 && { id: 'cross', fr: 'Mots croisés junior', en: 'Crossword junior', ic: '\u271A' }
   ].filter(Boolean)
 };
 function showActMenu(host, z, acts) {
@@ -1382,6 +1403,40 @@ function buildGrandDefi(host, z) {
   say('Grand Défi ! Montre tout ce que tu as appris dans ' + z.fr + '. Cinq questions... bonne chance, champion !', 'Grand Challenge! Show everything you learned in ' + z.en + '. Five questions... good luck, champion!');
   ask();
 }
+/* ---- ISLAND INTRO: a short skippable cartoon cutscene, first visit per class (REA: PBS Kids character-led intros) ---- */
+function showIslandIntro(host, z, done) {
+  const W2 = innerWidth >= innerHeight ? 1500 : 850, H2 = innerWidth >= innerHeight ? 850 : 1500;
+  const svg = S('svg', { class: 'stage', viewBox: `0 0 ${W2} ${H2}`, preserveAspectRatio: 'xMidYMid slice' }, host);
+  gradDefs(svg);
+  S('rect', { width: W2, height: H2, fill: skyFill() }, svg);
+  for (let i = 0; i < 4; i++) {
+    const c = S('g', { transform: `translate(${(i + 0.5) * W2 / 4},${90 + (i % 2) * 70})` }, svg);
+    [[0, 0, 44], [-38, 10, 30], [38, 10, 30]].forEach(([x, y, r]) => S('circle', { cx: x, cy: y, r, fill: 'rgba(255,255,255,0.9)' }, c));
+    try { c.animate([{ transform: `translate(${(i + 0.5) * W2 / 4}px,${90 + (i % 2) * 70}px)` }, { transform: `translate(${(i + 0.5) * W2 / 4 + 60}px,${90 + (i % 2) * 70}px)` }, { transform: `translate(${(i + 0.5) * W2 / 4}px,${90 + (i % 2) * 70}px)` }], { duration: 7000, iterations: Infinity }); } catch (e) {}
+  }
+  S('rect', { y: H2 * 0.62, width: W2, height: H2, fill: 'url(#gGrass)' }, svg);
+  const ring = S('g', { transform: `translate(${W2 / 2},${H2 * 0.4})` }, svg);
+  S('circle', { r: 130, fill: z.color, opacity: 0.25 }, ring);
+  S('circle', { r: 100, fill: '#fff', stroke: z.color, 'stroke-width': 8 }, ring);
+  const icg = S('g', { transform: 'scale(3.2)' }, ring);
+  if (ZONE_ICONS[z.key]) ZONE_ICONS[z.key](icg);
+  fxBob(ring, 14, 2200);
+  const leo = drawLeo(svg, W2 / 2 - 230, H2 * 0.62, 1.3);
+  fxSquish(leo);
+  const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2;
+  S('text', { x: W2 / 2, y: H2 * 0.62 + 90, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 10, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, svg);
+  S('text', { x: W2 / 2, y: H2 * 0.62 + 150, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 8, 'paint-order': 'stroke', 'font-family': 'inherit', text: '\uD83C\uDFAF ' + (z.lv ? T(z.lv[band][0], z.lv[band][1]) : '') }, svg);
+  let doneOnce = false;
+  const go = () => { if (doneOnce) return; doneOnce = true; clearTimeout(tt); host.innerHTML = ''; done(); };
+  const skip = S('g', { transform: `translate(${W2 / 2},${H2 * 0.62 + 240})`, class: 'grab' }, svg);
+  S('rect', { x: -170, y: -42, width: 340, height: 84, rx: 42, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, skip);
+  S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('C\u2019EST PARTI ! \u25B6', 'LET\u2019S GO! \u25B6') }, skip);
+  mlPulse(skip, 6);
+  skip.addEventListener('pointerdown', () => { sfx.boing(); go(); });
+  const tt = setTimeout(() => { if (activeZone === z.key) go(); }, 9000);
+  say('Bienvenue sur ' + z.fr + ' ! Ta mission dans cette île : ' + (z.lv ? z.lv[band][0] : 'apprendre en jouant') + ' ! Léo t\u2019accompagne. En route !',
+    'Welcome to ' + z.en + '! Your mission on this island: ' + (z.lv ? z.lv[band][1] : 'learn by playing') + '! Léo is with you. Let\u2019s go!');
+}
 function enterZone(key, act) {
   activeZone = key;
   $('grade-dock').style.display = 'none';
@@ -1389,6 +1444,22 @@ function enterZone(key, act) {
   $('scene-map').classList.remove('on');
   $('scene-game').classList.add('on');
   Rounds.start(key, 5);
+  const z = ZONES.find(zz => zz.key === key);
+  const introK = 'g' + save.grade + ':' + key;
+  save.seenIntro = save.seenIntro || {};
+  if (!act && !save.seenIntro[introK]) {
+    save.seenIntro[introK] = 1; persist();
+    $('rotate-hint').classList.remove('on');
+    const chip0 = $('mission-subject');
+    chip0.textContent = T(z.subject.fr, z.subject.en) + ' \u00B7 ' + (GRADES[save.grade] ? GRADES[save.grade].code : '');
+    chip0.style.background = z.subject.color;
+    showIslandIntro(host, z, () => enterZone2(key, act));
+    return;
+  }
+  enterZone2(key, act);
+}
+function enterZone2(key, act) {
+  const host = $('scene-game'); host.innerHTML = '';
   const z = ZONES.find(zz => zz.key === key);
   const chip = $('mission-subject');
   chip.textContent = T(z.subject.fr, z.subject.en) + ' \u00B7 ' + (GRADES[save.grade] ? GRADES[save.grade].code : '');
@@ -1740,6 +1811,7 @@ ZONE_BUILDERS.orchard = function (host) {
 ZONE_BUILDERS.river = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'rhyme') { buildRhyme(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: 'url(#gNight)' }, svg);
   S('circle', { cx: PT(1310, 700), cy: PT(130, 200), r: 56, fill: '#FFF3B0', opacity: 0.95 }, svg);
   S('circle', { cx: PT(1288, 678), cy: PT(118, 188), r: 50, fill: '#30346B' }, svg);
@@ -1995,6 +2067,7 @@ ZONE_BUILDERS.paint = function (host) {
 ZONE_BUILDERS.splash = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'volcan') { buildVolcano(host, ST); return; }
   const d = D();
   S('rect', { width: SW, height: PT(460, 640), fill: skyFill() }, svg);
   drawSun(svg, PT(150, 140), PT(110, 330), 0.85);
@@ -2701,6 +2774,7 @@ ZONE_BUILDERS.builder = function (host) {
 ZONE_BUILDERS.seek = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'memory') { buildMemoryMatch(host, ST); return; }
   S('rect', { width: SW, height: PT(420, 460), fill: skyFill() }, svg);
   S('rect', { y: PT(400, 440), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
   drawSun(svg, 130, 100, 0.8);
@@ -2783,6 +2857,358 @@ ZONE_BUILDERS.seek = function (host) {
 };
 
 /* ================= Z11 — FABRIQUE DE MOTS (word building) ================= */
+/* ---- SPELLING BEE SHOW: hear it, spell it — stage, audience, applause (REA: classic spelling bee) ---- */
+function buildSpellingBee(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: 'url(#gNight)' }, svg);
+  S('rect', { y: PT(540, 940), width: SW, height: SH, fill: '#5A3A22' }, svg);
+  S('path', { d: `M 0 0 L ${SW} 0 L ${SW} ${PT(170, 230)} Q ${SW / 2} ${PT(300, 390)} 0 ${PT(170, 230)} Z`, fill: '#B3202A' }, svg);
+  S('path', { d: `M 0 0 L ${SW} 0 L ${SW} ${PT(140, 195)} Q ${SW / 2} ${PT(255, 330)} 0 ${PT(140, 195)} Z`, fill: '#E5252A' }, svg);
+  for (let i = 0; i < PT(14, 9); i++) { const a = S('circle', { cx: (i + 0.5) * (SW / PT(14, 9)), cy: SH - rnd(26, 60), r: rnd(10, 15), fill: ['#FFD9A0', '#C58F5A', '#8A5A33'][i % 3] }, svg); try { a.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: rnd(900, 1500), iterations: Infinity }); } catch (e) {} }
+  const spot = S('ellipse', { cx: PT(750, 425), cy: PT(560, 960), rx: PT(260, 230), ry: 40, fill: 'rgba(255,243,176,0.5)' }, svg);
+  drawCoco ? null : null;
+  const BANK_FR_E = ['CHAT', 'LUNE', 'VÉLO', 'PAPA', 'ROI'];
+  const BANK_FR_H = ['BANANE', 'MAISON', 'CADEAU', 'JARDIN', 'CHAPEAU', 'ÉCOLE', 'MARCHÉ', 'FENÊTRE'];
+  const BANK_EN_E = ['CAT', 'SUN', 'DOG', 'BED', 'HAT'];
+  const BANK_EN_H = ['HOUSE', 'SCHOOL', 'YELLOW', 'GARDEN', 'MARKET', 'WATER'];
+  const slotsG = S('g', {}, svg), bankG = S('g', {}, svg);
+  let word = '', idxW = 0, fails = 0, roundLive = false;
+  function speakW() { say('Épelle le mot : ' + word + ' ... ' + word, 'Spell the word: ' + word + ' ... ' + word, 0.66, isEN() ? 'en-US' : 'fr-FR'); }
+  function nextRound() {
+    slotsG.innerHTML = ''; bankG.innerHTML = '';
+    idxW = 0; fails = 0;
+    const useEN = isEN();
+    const bank = d <= 2 ? (useEN ? BANK_EN_E : BANK_FR_E) : (useEN ? BANK_EN_H : BANK_FR_H);
+    word = pickFresh('bee_' + (useEN ? 'en' : 'fr') + (d <= 2 ? 'e' : 'h'), bank, x => x);
+    const n = word.length;
+    const TW = Math.min(PT(90, 86), PT(1100, 760) / n - 8);
+    const x0 = PT(750, 425) - ((n - 1) / 2) * (TW + 8);
+    for (let i = 0; i < n; i++) {
+      const g = S('g', { transform: `translate(${x0 + i * (TW + 8)},${PT(400, 620)})` }, slotsG);
+      S('rect', { x: -TW / 2, y: -TW * 0.62, width: TW, height: TW * 1.24, rx: 14, fill: 'rgba(255,255,255,0.18)', stroke: '#FFD23F', 'stroke-width': 4 }, g);
+      S('text', { y: TW * 0.22, 'text-anchor': 'middle', 'font-size': TW * 0.72, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', class: 'bee-slot', text: '' }, g);
+    }
+    const letters = shuffle(word.split('').concat(Array.from({ length: 3 }, () => 'BCDFGLMNPRST'[ri(0, 11)])));
+    const BW = Math.min(PT(96, 92), PT(1200, 800) / letters.length - 6);
+    const bx0 = PT(750, 425) - ((letters.length - 1) / 2) * (BW + 6);
+    letters.forEach((ch, i) => {
+      const g = S('g', { transform: `translate(${bx0 + i * (BW + 6)},${PT(600, 1000)})`, class: 'grab' }, bankG);
+      const bg = S('rect', { x: -BW / 2 + 3, y: -BW * 0.58, width: BW - 6, height: BW * 1.16, rx: 14, fill: '#FFF8E1', stroke: '#C77B2E', 'stroke-width': 4 }, g);
+      S('text', { y: BW * 0.2, 'text-anchor': 'middle', 'font-size': BW * 0.62, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: ch }, g);
+      fxPop(g);
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive) return;
+        sfx.tap();
+        if (ch === word[idxW]) {
+          slotsG.querySelectorAll('.bee-slot')[idxW].textContent = ch;
+          say(ch, ch, 0.9);
+          bg.setAttribute('fill', '#D3F9D8'); setTimeout(() => bg.setAttribute('fill', '#FFF8E1'), 500);
+          idxW++;
+          if (idxW >= word.length) {
+            roundLive = false;
+            confetti(26); sfx.fanfare();
+            say(word + ' ! É-P-A-T-A-N-T ! Le public applaudit !', word + '! A-M-A-Z-I-N-G! The audience cheers!');
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 2100);
+          }
+        } else {
+          fxWobble(g); sfx.bad();
+          if (++fails === 2) { Rounds.miss(); speakW(); }
+        }
+      });
+    });
+    mission('CONCOURS D’ÉPELLATION ! Écoute le mot (pas de triche, il est invisible !) et touche ses lettres DANS L’ORDRE.', 'SPELLING BEE! Listen to the word (no peeking, it is invisible!) and tap its letters IN ORDER.', ZONE_ICONS.words);
+    roundLive = true;
+    setTimeout(speakW, 900);
+  }
+  const rp = S('g', { transform: PT('translate(1340,420)', 'translate(740,620)'), class: 'grab' }, svg);
+  S('circle', { r: PT(46, 50), fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 5 }, rp);
+  S('path', { d: 'M -12 -16 L -12 16 L 16 0 Z', fill: '#7A4E00' }, rp);
+  rp.addEventListener('pointerdown', () => { sfx.tap(); speakW(); });
+  nextRound();
+}
+/* ---- RHYME TIME: connect the words that sing together ---- */
+function buildRhyme(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  const R_FR = [['CHAPEAU', 'BATEAU'], ['SOURIS', 'TAPIS'], ['MAISON', 'CHANSON'], ['FLEUR', 'CŒUR'], ['LAPIN', 'SAPIN'], ['MOUTON', 'BALLON'], ['GÂTEAU', 'CADEAU'], ['LUNE', 'DUNE']];
+  const R_EN = [['CAT', 'HAT'], ['DOG', 'FROG'], ['SUN', 'FUN'], ['STAR', 'CAR'], ['BEE', 'TREE'], ['GOAT', 'BOAT'], ['KING', 'RING'], ['MOON', 'SPOON']];
+  const lineG = S('g', {}, svg), cardG = S('g', {}, svg);
+  let sel = null, foundN = 0, roundLive = false;
+  function nextRound() {
+    lineG.innerHTML = ''; cardG.innerHTML = '';
+    sel = null; foundN = 0;
+    const bank = isEN() ? R_EN : R_FR;
+    const pairs = shuffle(bank.slice()).slice(0, 3);
+    const left = pairs.map((p2, i) => ({ w: p2[0], pair: i })), right = shuffle(pairs.map((p2, i) => ({ w: p2[1], pair: i })));
+    const mk = (item, side, i) => {
+      const x = side === 0 ? PT(400, 210) : PT(1100, 640), y = PT(260 + i * 180, 460 + i * 260);
+      const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardG);
+      const bg = S('rect', { x: PT(-170, -150), y: -48, width: PT(340, 300), height: 96, rx: 24, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 5 }, g);
+      S('text', { y: 12, 'text-anchor': 'middle', 'font-size': Math.min(40, PT(300, 260) / (item.w.length * 0.6)), 'font-weight': 800, fill: '#4A3AA8', 'font-family': 'inherit', text: item.w }, g);
+      fxPop(g);
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive || g.dataset.done) return;
+        sfx.tap();
+        say(item.w, item.w, 0.8);
+        if (side === 0) { if (sel) sel.bg.setAttribute('stroke', '#9B5DE5'); sel = { item, bg, x, y }; bg.setAttribute('stroke', '#FFD23F'); bg.setAttribute('stroke-width', 8); return; }
+        if (!sel) { say('Touche d’abord un mot à gauche !', 'Tap a word on the left first!'); return; }
+        if (sel.item.pair === item.pair) {
+          g.dataset.done = 1;
+          S('path', { d: `M ${sel.x + PT(170, 150)} ${sel.y} Q ${PT(750, 425)} ${(sel.y + y) / 2 - 40} ${x - PT(170, 150)} ${y}`, stroke: '#57CC57', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, lineG);
+          bg.setAttribute('fill', '#D3F9D8'); sel.bg.setAttribute('fill', '#D3F9D8'); sel.bg.setAttribute('stroke', '#2E9E5B');
+          sfx.good(); confetti(10);
+          say(sel.item.w + ' ... ' + item.w + ' ! Ça rime, ça chante !', sel.item.w + ' ... ' + item.w + '! They rhyme, they sing!');
+          sel = null;
+          if (++foundN >= 3) {
+            roundLive = false;
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1500);
+          }
+        } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Écoute la FIN des mots : ' + sel.item.w + '... Ça finit comment ?', 'Listen to the END of the words: ' + sel.item.w + '... how does it end?', 0.8); }
+      });
+    };
+    left.forEach((it, i) => mk(it, 0, i));
+    right.forEach((it, i) => mk(it, 1, i));
+    mission('RIMES EN MUSIQUE : touche un mot à gauche, puis le mot de droite qui FINIT par le même son !', 'RHYME TIME: tap a word on the left, then the right-hand word that ENDS with the same sound!', ZONE_ICONS.river);
+    roundLive = true;
+    say('Les mots qui riment finissent par le même son ! Trouve les trois paires !', 'Rhyming words end with the same sound! Find the three pairs!');
+  }
+  nextRound();
+}
+/* ---- MEMORY MATCH vs ROBOT: flip cards, beat the robot's memory ---- */
+function buildMemoryMatch(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  const tier = Math.max(1, Math.min(5, save.memTier || 1));
+  const REMEMBER = [0.25, 0.4, 0.55, 0.7, 0.85][tier - 1];
+  const PICKS = ['lion', 'fish', 'banana', 'sun2', 'flower2', 'boat2', 'car', 'star2'];
+  const kinds = shuffle(PICKS.slice()).slice(0, 6);
+  const deck = shuffle(kinds.concat(kinds).map((k, i) => ({ k, id: i })));
+  const COLS = PT(4, 3), CW = PT(190, 230), CH = PT(220, 260);
+  const x0 = PT(750, 425) - ((COLS - 1) / 2) * (CW + 14), y0 = PT(300, 560) - ((deck.length / COLS - 1) / 2) * (CH + 14);
+  let open = [], lockB = false, myPairs = 0, botPairs = 0, seen = {}, turn = 0;
+  const hud = S('text', { x: PT(750, 425), y: PT(80, 160), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
+  function hudUpd(msg) { hud.textContent = '🦁 ' + myPairs + '  —  🤖 Memo-' + tier + ' : ' + botPairs + (msg ? '  · ' + msg : ''); }
+  const cards = deck.map((c, i) => {
+    const x = x0 + (i % COLS) * (CW + 14), y = y0 + Math.floor(i / COLS) * (CH + 14);
+    const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, svg);
+    const back = S('rect', { x: -CW / 2, y: -CH / 2, width: CW, height: CH, rx: 20, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 5 }, g);
+    S('text', { y: 14, 'text-anchor': 'middle', 'font-size': 44, fill: '#fff', 'font-family': 'inherit', class: 'mm-q', text: '?' }, g);
+    const face = S('g', { style: 'display:none' }, g);
+    S('rect', { x: -CW / 2, y: -CH / 2, width: CW, height: CH, rx: 20, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 5 }, face);
+    const art = S('g', { transform: `scale(${PT(1.1, 1.3)})` }, face);
+    if (PICT[c.k]) PICT[c.k](art);
+    const card = { ...c, i, g, back, face, done: false, up: false };
+    g.addEventListener('pointerdown', () => { if (turn === 0 && !lockB && !card.done && !card.up && open.length < 2) flip(card, true); });
+    return card;
+  });
+  function show(card, up) { card.up = up; card.face.style.display = up ? '' : 'none'; card.back.style.display = up ? 'none' : ''; card.g.querySelector('.mm-q').style.display = up ? 'none' : ''; if (up) fxPop(card.g); }
+  function flip(card, byChild) {
+    sfx.tap(); show(card, true);
+    seen[card.i] = card.k;
+    open.push(card);
+    if (open.length === 2) {
+      lockB = true;
+      const [a, b] = open;
+      setTimeout(() => {
+        if (activeZone !== 'seek') return;
+        if (a.k === b.k) {
+          a.done = b.done = true;
+          a.g.style.opacity = b.g.style.opacity = 0.55;
+          if (byChild) { myPairs++; Rounds.gem(); confetti(12); sfx.good(); say('Une paire ! Rejoue !', 'A pair! Go again!'); }
+          else { botPairs++; say('Le robot a trouvé une paire !', 'The robot found a pair!'); }
+          open = []; lockB = false;
+          hudUpd();
+          if (cards.every(c => c.done)) return endGame();
+          if (!byChild) setTimeout(robotTurn, 1200); // robot plays again
+        } else {
+          show(a, false); show(b, false);
+          open = []; lockB = false;
+          if (byChild) { turn = 1; hudUpd(T('au robot...', 'robot’s turn...')); setTimeout(robotTurn, 1100); }
+          else { turn = 0; hudUpd(T('à toi !', 'your turn!')); }
+        }
+      }, 950);
+    }
+  }
+  function robotTurn() {
+    if (activeZone !== 'seek' || cards.every(c => c.done)) return;
+    const avail = cards.filter(c => !c.done && !c.up);
+    let a = null, b = null;
+    const known = {};
+    avail.forEach(c => { if (seen[c.i] && Math.random() < REMEMBER) (known[c.k] = known[c.k] || []).push(c); });
+    const pairKind = Object.keys(known).find(k => known[k].length >= 2);
+    if (pairKind) { [a, b] = known[pairKind]; }
+    else { a = avail[ri(0, avail.length - 1)]; const rest = avail.filter(c => c !== a); b = rest[ri(0, rest.length - 1)]; }
+    flip(a, false); setTimeout(() => flip(b, false), 700);
+  }
+  function endGame() {
+    const won = myPairs > botPairs;
+    if (won) {
+      if (botPairs <= 1 && tier < 5) { save.memTier = tier + 1; persist(); }
+      confetti(40); sfx.fanfare();
+      say('Tu as battu la mémoire du robot, ' + myPairs + ' paires à ' + botPairs + ' !', 'You beat the robot’s memory, ' + myPairs + ' pairs to ' + botPairs + '!');
+      for (let k2 = 0; k2 < 8 && !Rounds.gem(); k2++) { }
+      setTimeout(zoneComplete, 1200);
+    } else {
+      say('Le robot gagne ' + botPairs + ' à ' + myPairs + '... Revanche ? Tu connais ses cartes maintenant !', 'The robot wins ' + botPairs + ' to ' + myPairs + '... Rematch? You know the cards now!');
+      setTimeout(() => enterZone('seek', 'memory'), 2600);
+    }
+  }
+  hudUpd(T('à toi !', 'your turn!'));
+  mission('MÉMOIRE vs ROBOT : retourne 2 cartes. Une paire = tu rejoues ! Bats Memo-' + tier + ' !', 'MEMORY vs ROBOT: flip 2 cards. A pair = play again! Beat Memo-' + tier + '!', ZONE_ICONS.seek);
+  say('Jeu de mémoire contre le robot ! Retourne deux cartes pareilles pour gagner la paire. À toi !', 'Memory game against the robot! Flip two matching cards to win the pair. Your turn!');
+}
+/* ---- CROSSWORD JUNIOR: two crossing picture words ---- */
+function buildCrossword(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  // [wordAcross, idxA, wordDown, idxD, pictA, pictD]
+  const X_FR = [['CHAT', 2, 'BANANE', 1, 'cat', 'banana'], ['LION', 1, 'AVION', 2, 'lion', 'plane'], ['BATEAU', 1, 'CHAT', 2, 'boat2', 'cat'], ['CAMION', 1, 'BANANE', 1, 'car', 'banana'], ['FLEUR', 2, 'SOLEIL', 3, 'flower2', 'sun2']];
+  const X_EN = [['CAT', 1, 'CAR', 1, 'cat', 'car'], ['SUN', 1, 'BUS', 1, 'sun2', 'bus'], ['BOAT', 2, 'CAT', 1, 'boat2', 'cat']];
+  let roundLive = false;
+  function nextRound() {
+    [...svg.querySelectorAll('.xw')].forEach(n => n.remove());
+    const G = S('g', { class: 'xw' }, svg);
+    const L = pickFresh('cross_' + (isEN() ? 'en' : 'fr'), isEN() ? X_EN : X_FR, x => x[0] + x[2]);
+    const [wa, ia, wd, idd, pa, pd2] = L;
+    const CSZ = Math.min(PT(88, 92), PT(900, 700) / Math.max(wa.length, wd.length));
+    const cx = PT(750, 425), cy = PT(360, 620);
+    const ax0 = cx - ia * CSZ, ay = cy;      // across row
+    const dx = cx, dy0 = cy - idd * CSZ;     // down column
+    const cells = [];
+    function addCell(x, y, ch, wi, ci) {
+      let cell = cells.find(c => Math.abs(c.x - x) < 2 && Math.abs(c.y - y) < 2);
+      if (cell) { cell.words.push([wi, ci]); return cell; }
+      const g = S('g', { transform: `translate(${x},${y})` }, G);
+      const bg = S('rect', { x: -CSZ / 2 + 2, y: -CSZ / 2 + 2, width: CSZ - 4, height: CSZ - 4, rx: 10, fill: '#fff', stroke: '#C77B2E', 'stroke-width': 3.5 }, g);
+      const tx = S('text', { y: CSZ * 0.18, 'text-anchor': 'middle', 'font-size': CSZ * 0.56, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, g);
+      cell = { x, y, ch, bg, tx, filled: false, words: [[wi, ci]] };
+      cells.push(cell);
+      return cell;
+    }
+    for (let i = 0; i < wa.length; i++) addCell(ax0 + i * CSZ, ay, wa[i], 0, i);
+    for (let i = 0; i < wd.length; i++) addCell(dx, dy0 + i * CSZ, wd[i], 1, i);
+    // picture clues
+    [[pa, ax0 - CSZ * 0.9, ay, wa], [pd2, dx, dy0 - CSZ * 0.95, wd]].forEach(([pk, px2, py2, w2]) => {
+      const g = S('g', { transform: `translate(${px2},${py2}) scale(${PT(0.55, 0.6)})`, class: 'grab' }, G);
+      S('circle', { r: 62, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 6 }, g);
+      const a2 = S('g', {}, g); if (PICT[pk]) PICT[pk](a2);
+      g.addEventListener('pointerdown', () => { sfx.tap(); say(w2, w2, 0.76); });
+    });
+    // letter bank
+    const uniq = [...new Set((wa + wd).split(''))];
+    const letters = shuffle(uniq.concat(['B', 'R'].filter(c => !uniq.includes(c))));
+    const BW = Math.min(PT(92, 88), PT(1200, 800) / letters.length - 6);
+    const bx0 = PT(750, 425) - ((letters.length - 1) / 2) * (BW + 6);
+    let seq = [];
+    for (let i = 0; i < wa.length; i++) seq.push(cells.find(c => c.words.some(w3 => w3[0] === 0 && w3[1] === i)));
+    for (let i = 0; i < wd.length; i++) { const c = cells.find(c2 => c2.words.some(w3 => w3[0] === 1 && w3[1] === i)); if (!seq.includes(c) || !c.filled) seq.push(c); }
+    seq = seq.filter((c, i) => seq.indexOf(c) === i);
+    let cur = 0;
+    function highlight() { cells.forEach(c => c.bg.setAttribute('stroke', '#C77B2E')); while (cur < seq.length && seq[cur].filled) cur++; if (cur < seq.length) { seq[cur].bg.setAttribute('stroke', '#FFD23F'); seq[cur].bg.setAttribute('stroke-width', 6); mlPulse(seq[cur].bg, 2); } }
+    letters.forEach((ch, i) => {
+      const g = S('g', { transform: `translate(${bx0 + i * (BW + 6)},${PT(640, 1060)})`, class: 'grab' }, G);
+      S('rect', { x: -BW / 2 + 3, y: -BW * 0.56, width: BW - 6, height: BW * 1.12, rx: 12, fill: '#EFEAFF', stroke: '#9B5DE5', 'stroke-width': 4 }, g);
+      S('text', { y: BW * 0.2, 'text-anchor': 'middle', 'font-size': BW * 0.6, 'font-weight': 800, fill: '#4A3AA8', 'font-family': 'inherit', text: ch }, g);
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive || cur >= seq.length) return;
+        sfx.tap();
+        const cell = seq[cur];
+        if (ch === cell.ch) {
+          cell.filled = true; cell.tx.textContent = ch; cell.bg.setAttribute('fill', '#D3F9D8');
+          say(ch, ch, 0.95);
+          highlight();
+          if (seq.every(c => c.filled)) {
+            roundLive = false;
+            confetti(22); sfx.fanfare();
+            say('Mots croisés réussis : ' + wa + ' et ' + wd + ' !', 'Crossword solved: ' + wa + ' and ' + wd + '!');
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1800);
+          }
+        } else { Rounds.miss(); fxWobble(g); sfx.bad(); say('Cherche la lettre qui brille dans la grille !', 'Look for the glowing square in the grid!'); }
+      });
+    });
+    highlight();
+    mission('MOTS CROISÉS : regarde les 2 images-indices, puis remplis la case qui brille, lettre par lettre !', 'CROSSWORD: look at the 2 picture clues, then fill the glowing square, letter by letter!', ZONE_ICONS.puzzle);
+    roundLive = true;
+    say('Mots croisés junior ! Touche chaque image pour entendre son mot, puis écris-les lettre par lettre.', 'Crossword junior! Tap each picture to hear its word, then write them letter by letter.');
+  }
+  nextRound();
+}
+/* ---- LAB VOLCANO: predict → try → see → explain (changing the input changes the eruption) ---- */
+function buildVolcano(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(600, 1100), width: SW, height: SH, fill: '#C9A06B' }, svg);
+  const vx = PT(750, 425), vy = PT(520, 900);
+  S('path', { d: `M ${vx - 190} ${vy} L ${vx - 52} ${vy - 250} L ${vx + 52} ${vy - 250} L ${vx + 190} ${vy} Z`, fill: '#8A5A33', stroke: '#5A3A22', 'stroke-width': 6 }, svg);
+  S('ellipse', { cx: vx, cy: vy - 250, rx: 52, ry: 14, fill: '#5A3A22' }, svg);
+  const lavaG = S('g', {}, svg);
+  let spoons = 0, predicted = null, roundLive = false, target = 1;
+  const spoonLbl = S('text', { x: vx, y: vy + PT(70, 90), 'text-anchor': 'middle', 'font-size': PT(30, 34), 'font-weight': 800, fill: '#5A3A22', 'font-family': 'inherit', text: '' }, svg);
+  function lblUpd() { spoonLbl.textContent = T('Bicarbonate : ', 'Baking soda: ') + '🥄'.repeat(Math.max(0, spoons)) + (spoons === 0 ? '0' : ''); }
+  // soda jar + vinegar jug
+  const jar = S('g', { transform: `translate(${PT(320, 140)},${PT(520, 950)})`, class: 'grab' }, svg);
+  S('rect', { x: -52, y: -62, width: 104, height: 118, rx: 16, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 5 }, jar);
+  S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 40, 'font-family': 'inherit', text: '🥄' }, jar);
+  S('text', { y: 44, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#5A3A22', 'font-family': 'inherit', text: T('+1 cuillère', '+1 spoon') }, jar);
+  const jug = S('g', { transform: `translate(${PT(1180, 710)},${PT(520, 950)})`, class: 'grab' }, svg);
+  S('path', { d: 'M -40 -70 L 40 -70 L 52 56 L -52 56 Z', fill: '#E7F5FF', stroke: '#74C0FC', 'stroke-width': 5 }, jug);
+  S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 38, 'font-family': 'inherit', text: '🫗' }, jug);
+  S('text', { y: 42, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('VINAIGRE !', 'VINEGAR!') }, jug);
+  function predictPanel(cb) {
+    const ov = H('div', {}, host);
+    ov.style.cssText = 'position:absolute;inset:0;background:rgba(43,45,66,0.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:12px;';
+    const p = H('div', { class: 'qz-panel' }, ov);
+    p.style.maxWidth = 'min(520px,94vw)';
+    H('div', { class: 'qz-q', text: T('PRÉDIS d’abord : avec ' + spoons + ' cuillère(s), l’éruption sera... ?', 'PREDICT first: with ' + spoons + ' spoon(s), the eruption will be... ?') }, p);
+    const row = H('div', { class: 'qz-btnrow' }, p);
+    [[T('petite 💧', 'small 💧'), 1], [T('moyenne 🌋', 'medium 🌋'), 2], [T('GÉANTE 🌟', 'GIANT 🌟'), 3]].forEach(([lbl, v]) => {
+      const b = H('button', { class: 'qz-next on', text: lbl }, row);
+      b.addEventListener('click', () => { sfx.tap(); predicted = v; ov.remove(); cb(); });
+    });
+    say('Avant de verser : prédis ! Petite, moyenne, ou géante ?', 'Before you pour: predict! Small, medium, or giant?');
+  }
+  function erupt() {
+    const size = spoons <= 1 ? 1 : spoons <= 3 ? 2 : 3;
+    const hgt = [180, 320, 520][size - 1], nblob = [8, 16, 30][size - 1];
+    for (let i = 0; i < nblob; i++) {
+      const b = S('circle', { cx: vx + rnd(-40, 40), cy: vy - 250, r: rnd(10, 24), fill: i % 3 ? '#FF4D57' : '#FF9F1C' }, lavaG);
+      try {
+        b.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translate(${rnd(-90, 90)}px,${-hgt * rnd(0.6, 1)}px)`, opacity: 1, offset: 0.45 }, { transform: `translate(${rnd(-140, 140)}px,${rnd(40, 160)}px)`, opacity: 0 }], { duration: rnd(1200, 2000), easing: 'cubic-bezier(0.2,0.8,0.4,1)' });
+        setTimeout(() => b.remove(), 2100);
+      } catch (e) { b.remove(); }
+    }
+    S('path', { d: `M ${vx - 30} ${vy - 248} Q ${vx - 70} ${vy - 120} ${vx - 110} ${vy} L ${vx + 90} ${vy} Q ${vx + 50} ${vy - 130} ${vx + 26} ${vy - 248} Z`, fill: 'rgba(255,77,87,0.8)', class: 'lavaflow' }, lavaG);
+    setTimeout(() => { [...lavaG.querySelectorAll('.lavaflow')].forEach(n => n.remove()); }, 2300);
+    sfx.fanfare(); confetti(size * 10);
+    const okPred = predicted === size;
+    const sizeName = [['petite', 'small'], ['moyenne', 'medium'], ['GÉANTE', 'GIANT']][size - 1];
+    say((okPred ? 'Bonne prédiction, scientifique ! ' : 'Surprise ! ') + 'Éruption ' + sizeName[0] + ' ! Le bicarbonate et le vinaigre fabriquent un gaz, et PFFFF, plus de poudre égale plus de gaz, donc plus grosse éruption !',
+      (okPred ? 'Great prediction, scientist! ' : 'Surprise! ') + sizeName[1] + ' eruption! Baking soda and vinegar make a gas, and PFFFF, more powder means more gas, so a bigger eruption!', 0.88);
+    if (!okPred) Rounds.miss();
+    setTimeout(() => {
+      if (Rounds.gem()) { say('Astuce à la maison : essaie-le dans l’évier avec un parent, une cuillère à la fois !', 'Home tip: try it in the sink with a parent, one spoon at a time!'); setTimeout(zoneComplete, 2200); }
+      else nextRound();
+    }, 2600);
+  }
+  function nextRound() {
+    spoons = 0; predicted = null; lblUpd();
+    target = ri(1, Math.min(3, 1 + Math.floor(d / 2) + 1));
+    roundLive = true;
+    mission('VOLCAN DU LABO : ajoute des cuillères de bicarbonate (1 à 5), PRÉDIS la taille de l’éruption, puis verse le vinaigre !', 'LAB VOLCANO: add spoons of baking soda (1 to 5), PREDICT the eruption size, then pour the vinegar!', ZONE_ICONS.splash);
+  }
+  jar.addEventListener('pointerdown', () => { if (!roundLive || spoons >= 5) return; sfx.tap(); spoons++; lblUpd(); fxPop(jar); });
+  jug.addEventListener('pointerdown', () => {
+    if (!roundLive) return;
+    if (spoons === 0) { say('Ajoute d’abord du bicarbonate avec la cuillère !', 'Add some baking soda with the spoon first!'); fxWobble(jug); return; }
+    roundLive = false;
+    predictPanel(() => setTimeout(erupt, 500));
+  });
+  nextRound();
+  say('Bienvenue au labo ! Mets du bicarbonate dans le volcan, prédis, puis verse le vinaigre. Change la dose : l’éruption change !', 'Welcome to the lab! Put baking soda in the volcano, predict, then pour the vinegar. Change the amount: the eruption changes!');
+  handHint(svg, PT(320, 140), PT(520, 950));
+}
 /* ---- WORD SEARCH SAFARI: find hidden words in the letter grid (REA: classic word search, safari-themed) ---- */
 function buildWordSearch(host, ST) {
   const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
@@ -2874,9 +3300,11 @@ function buildWordSearch(host, ST) {
   handHint(svg, PT(400, 140), PT(260, 480));
 }
 ZONE_BUILDERS.words = function (host) {
+  if (ZoneAct.cur === 'duel') { buildDuel(host, { zone: 'words', tierKey: 'spellTier', robot: 'Scribo', bg: 'linear-gradient(160deg,#1C7ED6 0%,#4CC9F0 100%)', title: ['DUEL D\u2019ORTHOGRAPHE', 'SPELLING DUEL'], nextQ: () => spellQ() }); return; }
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'search') { buildWordSearch(host, ST); return; }
+  if (ZoneAct.cur === 'bee') { buildSpellingBee(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: '#E9F5FB' }, svg);
   for (let i = 0; i < 10; i++) S('circle', { cx: rnd(40, SW - 40), cy: rnd(40, SH - 40), r: rnd(14, 36), fill: ['#D2EDF8', '#C4E8F5', '#DEF2FA'][i % 3] }, svg);
   const picG = S('g', { transform: PT('translate(260,430)', 'translate(425,480)') }, svg);
@@ -3014,7 +3442,235 @@ ZONE_BUILDERS.words = function (host) {
 };
 
 /* ================= Z12 — ATELIER MAGIQUE (free creation) ================= */
+/* ---- CODE AVEC MOMO: block coding — build a program, RUN it, Momo really moves (REA: ScratchJr / Lightbot) ---- */
+function buildCodeMomo(host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(430, 700), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
+  const NC = 7, CW2 = Math.min(PT(170, 108), PT(1300, 800) / NC);
+  const px0 = PT(750, 425) - ((NC - 1) / 2) * CW2, py = PT(360, 560);
+  const cellG = S('g', {}, svg);
+  const momoG = S('g', {}, svg);
+  const mA = S('g', { transform: `scale(${PT(0.62, 0.5)})` }, momoG);
+  if (PICT.monkey) PICT.monkey(mA); else drawLeo(mA, 0, 0, 0.6);
+  const progG = S('g', {}, svg);
+  const BLOCKS = [
+    { id: 'walk', ic: '👣', fr: 'AVANCE', en: 'WALK' },
+    { id: 'jump', ic: '🦘', fr: 'SAUTE', en: 'JUMP' }
+  ];
+  if (d >= 2) BLOCKS.push({ id: 'rep', ic: '🔁', fr: '×2', en: '×2' });
+  if (d >= 4) BLOCKS.push({ id: 'iff', ic: '❓🐟', fr: 'SI POISSON', en: 'IF FISH' });
+  let prog = [], layout = null, running = false, fails = 0;
+  function cellX(i) { return px0 + i * CW2; }
+  function momoAt(i, jump) {
+    momoG.setAttribute('transform', `translate(${cellX(i)},${py - PT(60, 44) - (jump ? 70 : 0)})`);
+  }
+  function drawBoard() {
+    cellG.innerHTML = '';
+    for (let i = 0; i < NC; i++) {
+      S('rect', { x: cellX(i) - CW2 / 2 + 3, y: py - 20, width: CW2 - 6, height: 40, rx: 10, fill: i % 2 ? '#FFE9A8' : '#FFF3C9', stroke: '#C77B2E', 'stroke-width': 3 }, cellG);
+      const t2 = layout.star === i ? '⭐' : layout.rock === i ? '🪨' : layout.fish === i ? '🐟' : '';
+      if (t2) { const e2 = S('text', { x: cellX(i), y: py - 34, 'text-anchor': 'middle', 'font-family': 'inherit', text: t2 }, cellG); e2.style.fontSize = CW2 * 0.5 + 'px'; }
+    }
+    momoAt(0);
+  }
+  function drawProg() {
+    progG.innerHTML = '';
+    const sy = PT(560, 880);
+    S('text', { x: PT(140, 50), y: sy - 56, 'font-size': PT(26, 26), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T('TON PROGRAMME :', 'YOUR PROGRAM:') }, progG);
+    prog.forEach((b, i) => {
+      const g = S('g', { transform: `translate(${PT(180, 70) + i * PT(110, 96)},${sy})`, class: 'grab' }, progG);
+      S('rect', { x: -48, y: -34, width: 96, height: 68, rx: 14, fill: '#EFEAFF', stroke: '#9B5DE5', 'stroke-width': 4 }, g);
+      const e2 = S('text', { y: 12, 'text-anchor': 'middle', 'font-family': 'inherit', text: b.ic }, g); e2.style.fontSize = '30px';
+      g.addEventListener('pointerdown', () => { if (running) return; sfx.tap(); prog.splice(i, 1); drawProg(); });
+    });
+    if (!prog.length) S('text', { x: PT(180, 70), y: sy + 8, 'font-size': PT(24, 24), fill: '#8A93AD', 'font-weight': 700, 'font-family': 'inherit', text: T('(vide — touche les blocs !)', '(empty — tap the blocks!)') }, progG);
+  }
+  // block palette
+  BLOCKS.forEach((b, i) => {
+    const g = S('g', { transform: PT(`translate(${330 + i * 240},${700})`, `translate(${120 + i * 210},${1060})`), class: 'grab' }, svg);
+    S('rect', { x: PT(-105, -95), y: -44, width: PT(210, 190), height: 88, rx: 18, fill: '#fff', stroke: '#2EC4B6', 'stroke-width': 5 }, g);
+    const e2 = S('text', { x: PT(-62, -56), y: 12, 'text-anchor': 'middle', 'font-family': 'inherit', text: b.ic }, g); e2.style.fontSize = '30px';
+    S('text', { x: PT(22, 20), y: 10, 'text-anchor': 'middle', 'font-size': PT(26, 23), 'font-weight': 800, fill: '#0B7285', 'font-family': 'inherit', text: T(b.fr, b.en) }, g);
+    fxPop(g);
+    g.addEventListener('pointerdown', () => { if (running || prog.length >= 6) return; sfx.boing(); prog.push(b); drawProg(); });
+  });
+  // run + clear
+  const runB = S('g', { transform: PT('translate(1300,560)', 'translate(680,880)'), class: 'grab', id: 'code-run' }, svg);
+  S('circle', { r: PT(58, 54), fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, runB);
+  S('path', { d: 'M -14 -20 L -14 20 L 22 0 Z', fill: '#fff' }, runB);
+  S('text', { y: PT(92, 86), 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: 'RUN ▶' }, runB);
+  const clrB = S('g', { transform: PT('translate(1300,420)', 'translate(680,760)'), class: 'grab' }, svg);
+  S('circle', { r: PT(40, 38), fill: '#FF6B6B', stroke: '#fff', 'stroke-width': 5 }, clrB);
+  S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 28, fill: '#fff', 'font-family': 'inherit', text: '🗑' }, clrB);
+  clrB.addEventListener('pointerdown', () => { if (running) return; sfx.tap(); prog = []; drawProg(); });
+  function expand() {
+    const out = [];
+    for (let i = 0; i < prog.length; i++) {
+      if (prog[i].id === 'rep') { if (prog[i + 1]) { out.push(prog[i + 1], prog[i + 1]); i++; } }
+      else out.push(prog[i]);
+    }
+    return out;
+  }
+  runB.addEventListener('pointerdown', () => {
+    if (running || !prog.length) { if (!prog.length) say('Ajoute des blocs à ton programme d’abord !', 'Add blocks to your program first!'); return; }
+    running = true;
+    let pos = 0, dead = false;
+    const steps = expand();
+    say('Trois... deux... un... exécution !', 'Three... two... one... run!');
+    const doStep = k => {
+      if (activeZone !== 'create') return;
+      if (k >= steps.length || dead) {
+        running = false;
+        if (!dead && pos === layout.star) {
+          confetti(26); sfx.fanfare();
+          say('PROGRAMME RÉUSSI ! Momo a attrapé l’étoile ! Tu es un vrai codeur !', 'PROGRAM COMPLETE! Momo caught the star! You are a real coder!');
+          setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1800);
+        } else if (!dead) {
+          fails++; if (fails === 2) { Rounds.miss(); fails = 0; }
+          sfx.bad();
+          say(pos < layout.star ? 'Momo s’arrête avant l’étoile... ajoute des pas !' : 'Momo a dépassé l’étoile ! Enlève un bloc.', pos < layout.star ? 'Momo stops before the star... add more steps!' : 'Momo went past the star! Remove a block.');
+          momoAt(0);
+        }
+        return;
+      }
+      const b = steps[k];
+      if (b.id === 'walk') pos += 1;
+      else if (b.id === 'jump') pos += 2;
+      else if (b.id === 'iff') pos += (layout.fish === pos + 1) ? 2 : 1;
+      pos = Math.min(pos, NC - 1);
+      momoAt(pos, b.id !== 'walk');
+      sfx.tap();
+      setTimeout(() => { if (activeZone !== 'create') return; momoAt(pos); }, 260);
+      if (pos === layout.rock) {
+        dead = true;
+        fxWobble(momoG); sfx.bad();
+        fails++; if (fails === 2) { Rounds.miss(); fails = 0; }
+        say('Ouille, le rocher ! Utilise SAUTE pour passer par-dessus !', 'Ouch, the rock! Use JUMP to get over it!');
+        setTimeout(() => { if (activeZone === 'create') { momoAt(0); running = false; } }, 1200);
+        return;
+      }
+      setTimeout(() => doStep(k + 1), 480);
+    };
+    setTimeout(() => doStep(0), 900);
+  });
+  function nextRound() {
+    prog = [];
+    const star = ri(3, Math.min(6, 3 + d));
+    let rock = -1, fish = -1;
+    if (d >= 2 && star >= 4) rock = ri(2, star - 2);
+    if (d >= 4 && Math.random() < 0.6) { fish = rock > 0 ? -1 : ri(2, star - 2); }
+    layout = { star, rock, fish };
+    drawBoard(); drawProg();
+    mission('CODE AVEC MOMO : construis un programme avec les blocs' + (rock >= 0 ? ' (saute le rocher !)' : '') + ', puis RUN : Momo doit attraper l’étoile !',
+      'CODE WITH MOMO: build a program with the blocks' + (rock >= 0 ? ' (jump the rock!)' : '') + ', then RUN: Momo must catch the star!', ZONE_ICONS.create);
+  }
+  nextRound();
+  say('Bienvenue au coin codage ! Touche les blocs pour écrire ton programme, puis appuie sur RUN et regarde Momo obéir !', 'Welcome to the coding corner! Tap blocks to write your program, then press RUN and watch Momo obey!');
+}
+/* ---- MON DESSIN ANIMÉ: design a character with YOUR colours, animate it, play and save it ---- */
+function buildCartoonStudio(host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  Rounds.start('create', 3);
+  const cfg = { ch: 0, c1: '#FF4D57', c2: '#4CC9F0', bg: 0, act: 0, pick: 0 };
+  const BGS = [['savane', g => { S('rect', { width: SW, height: SH, fill: '#FFE9A8' }, g); S('circle', { cx: SW - 120, cy: 90, r: 48, fill: '#FF9F1C' }, g); S('path', { d: `M 0 ${PT(300, 360)} L ${SW} ${PT(300, 360)} L ${SW} ${PT(420, 500)} L 0 ${PT(420, 500)} Z`, fill: '#E8C979' }, g); }],
+    ['plage', g => { S('rect', { width: SW, height: SH, fill: '#C8F0FF' }, g); S('rect', { y: PT(280, 340), width: SW, height: 120, fill: '#4CC9F0' }, g); S('rect', { y: PT(380, 450), width: SW, height: 80, fill: '#F5E6C8' }, g); }],
+    ['espace', g => { S('rect', { width: SW, height: SH, fill: '#1B1F4B' }, g); for (let i = 0; i < 24; i++) S('circle', { cx: rnd(10, SW - 10), cy: rnd(10, PT(400, 480)), r: rnd(1.5, 3), fill: '#fff' }, g); S('circle', { cx: 110, cy: 90, r: 34, fill: '#FFF3B0' }, g); }]];
+  const ACTS = [['marche', 'walks'], ['saute', 'jumps'], ['danse', 'dances'], ['salue', 'waves']];
+  const CHARS = ['🐵 Singe/Monkey', '🦁 Lion', '🤖 Robot', '🐦 Oiseau/Bird'];
+  const PAL = ['#FF4D57', '#FF9F1C', '#FFD23F', '#57CC57', '#4CC9F0', '#9B5DE5'];
+  function drawChar(g, ch, c1, c2) {
+    if (ch === 2) { // robot
+      S('rect', { x: -26, y: -18, width: 52, height: 46, rx: 10, fill: c1, stroke: '#2B2D42', 'stroke-width': 3 }, g);
+      S('rect', { x: -20, y: -52, width: 40, height: 32, rx: 8, fill: c2, stroke: '#2B2D42', 'stroke-width': 3 }, g);
+      [[-9, -38], [9, -38]].forEach(([x, y]) => S('circle', { cx: x, cy: y, r: 4.5, fill: '#fff' }, g));
+      S('rect', { x: -8, y: -30, width: 16, height: 3.6, rx: 2, fill: '#fff' }, g);
+      [[-26, 36], [10, 36]].forEach(([x]) => S('rect', { x, y: 28, width: 16, height: 14, rx: 5, fill: c2 }, g));
+    } else {
+      const skin = ch === 0 ? '#A9744F' : ch === 1 ? '#F3C26B' : c2;
+      S('ellipse', { cx: 0, cy: 10, rx: 26, ry: 30, fill: c1, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 3 }, g);
+      S('circle', { cy: -34, r: 22, fill: skin, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 3 }, g);
+      if (ch === 0) [[-18, -48], [18, -48]].forEach(([x, y]) => S('circle', { cx: x, cy: y, r: 8, fill: skin }, g));
+      if (ch === 1) for (let a = 0; a < 360; a += 45) S('circle', { cx: Math.cos(a * Math.PI / 180) * 24, cy: -34 + Math.sin(a * Math.PI / 180) * 24, r: 5, fill: '#D99543' }, g);
+      if (ch === 3) S('path', { d: 'M -4 -30 L -18 -24 L -4 -22 Z', fill: '#FF9F1C' }, g);
+      [[-8, -38], [8, -38]].forEach(([x, y]) => { S('circle', { cx: x, cy: y, r: 5, fill: '#fff' }, g); S('circle', { cx: x, cy: y + 1, r: 2.2, fill: '#2B2D42' }, g); });
+      S('path', { d: 'M -6 -26 Q 0 -21 6 -26', stroke: '#2B2D42', 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, g);
+      S('path', { d: 'M -14 40 L -14 28 M 14 40 L 14 28', stroke: skin, 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+      S('path', { class: 'arm', d: 'M -24 2 L -36 14 M 24 2 L 36 14', stroke: skin, 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+    }
+  }
+  // preview stage
+  const stage = S('g', {}, svg);
+  const bgG = S('g', {}, stage);
+  const heroG = S('g', {}, stage);
+  function paint() {
+    bgG.innerHTML = ''; BGS[cfg.bg][1](bgG);
+    heroG.innerHTML = '';
+    const hg = S('g', { transform: `translate(${PT(300, 130)},${PT(330, 400)}) scale(${PT(1.25, 1.15)})` }, heroG);
+    drawChar(hg, cfg.ch, cfg.c1, cfg.c2);
+    heroG._hg = hg;
+  }
+  // control panel (HTML for crisp phone layout)
+  const panel = H('div', {}, host);
+  panel.style.cssText = 'position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,0.96);border-top:4px solid #FF6FB5;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;z-index:30;max-height:46%;overflow:auto;';
+  function rowOf(title) { const r = H('div', {}, panel); r.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;'; const t2 = H('span', { text: title }, r); t2.style.cssText = 'font-weight:800;font-size:0.85rem;color:#C2255C;min-width:86px;'; return r; }
+  const rc = rowOf(T('Héros :', 'Hero:'));
+  CHARS.forEach((c, i) => { const b = H('button', { class: 'sage-chip', text: c.split(' ')[0] }, rc); b.addEventListener('click', () => { sfx.tap(); cfg.ch = i; paint(); say('Ton héros : ' + c, 'Your hero: ' + c); }); });
+  const rp = rowOf(T('Couleurs :', 'Colours:'));
+  const pickLbl = H('span', { text: T('(1 = corps)', '(1 = body)') }, rp);
+  pickLbl.style.cssText = 'font-size:0.78rem;font-weight:700;color:#8A93AD;';
+  PAL.forEach(c => {
+    const b = H('button', {}, rp);
+    b.style.cssText = 'width:44px;height:44px;min-height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #C9D3EE;background:' + c + ';cursor:pointer;';
+    b.addEventListener('click', () => { sfx.tap(); if (cfg.pick === 0) { cfg.c1 = c; cfg.pick = 1; pickLbl.textContent = T('(2 = tête/habits)', '(2 = head/clothes)'); } else { cfg.c2 = c; cfg.pick = 0; pickLbl.textContent = T('(1 = corps)', '(1 = body)'); } paint(); });
+  });
+  const rb = rowOf(T('Décor :', 'Scene:'));
+  ['🌾', '🏖', '🌌'].forEach((e2, i) => { const b = H('button', { class: 'sage-chip', text: e2 }, rb); b.addEventListener('click', () => { sfx.tap(); cfg.bg = i; paint(); }); });
+  const ra = rowOf(T('Action :', 'Action:'));
+  ['🚶', '🦘', '💃', '👋'].forEach((e2, i) => { const b = H('button', { class: 'sage-chip', text: e2 + ' ' + T(ACTS[i][0], ACTS[i][1]) }, ra); b.addEventListener('click', () => { sfx.tap(); cfg.act = i; say(T(ACTS[i][0], ACTS[i][1]), null); }); });
+  const rr = rowOf('');
+  const playB = H('button', { class: 'qz-next on', text: '▶ ' + T('JOUER MON DESSIN ANIMÉ', 'PLAY MY CARTOON') }, rr);
+  const saveB = H('button', { class: 'qz-next on', text: '💾 ' + T('GARDER', 'SAVE') }, rr);
+  saveB.style.background = 'linear-gradient(145deg,#06D6A0,#118AB2)';
+  let played = false;
+  playB.addEventListener('click', () => {
+    sfx.boing(); paint();
+    const hg = heroG._hg;
+    const x0 = PT(300, 130), x1 = PT(1200, 720), y = PT(330, 400);
+    const frames = cfg.act === 1
+      ? [{ transform: `translate(${x0}px,${y}px)` }, { transform: `translate(${(x0 + x1) / 2}px,${y - 150}px)` }, { transform: `translate(${x1}px,${y}px)` }]
+      : cfg.act === 2
+        ? [{ transform: `translate(${x0}px,${y}px) rotate(0deg)` }, { transform: `translate(${(x0 + x1) / 2}px,${y}px) rotate(14deg)` }, { transform: `translate(${(x0 + x1) / 2}px,${y - 60}px) rotate(-14deg)` }, { transform: `translate(${x1}px,${y}px) rotate(0deg)` }]
+        : [{ transform: `translate(${x0}px,${y}px)` }, { transform: `translate(${x1}px,${y}px)` }];
+    try { hg.animate(frames, { duration: 3800, easing: 'ease-in-out' }); } catch (e) {}
+    hg.setAttribute('transform', `translate(${x1},${y}) scale(${PT(1.25, 1.15)})`);
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (activeZone !== 'create') return; const n = S('text', { x: rnd(x0, x1), y: y - rnd(90, 160), 'font-size': 34, 'font-family': 'inherit', text: ['🎵', '🎶', '✨'][i % 3] }, stage); try { n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400 }); } catch (e) {} setTimeout(() => n.remove(), 1400); }, 400 + i * 550);
+    say('Action ! Ton héros ' + ACTS[cfg.act][0] + ' ! C’est TON dessin animé !', 'Action! Your hero ' + ACTS[cfg.act][1] + '! It’s YOUR cartoon!');
+    played = true;
+    setTimeout(() => { if (activeZone === 'create') paint(); }, 4300);
+  });
+  saveB.addEventListener('click', () => {
+    if (!played) { say('Appuie d’abord sur JOUER pour voir ton dessin animé !', 'Press PLAY first to watch your cartoon!'); return; }
+    save.cartoons = save.cartoons || [];
+    save.cartoons.push({ ...cfg, when: Date.now() });
+    if (save.cartoons.length > 10) save.cartoons.shift();
+    persist();
+    confetti(22); sfx.good();
+    played = false;
+    say('Dessin animé numéro ' + save.cartoons.length + ' gardé ! Montre-le à un parent ! Crée-en un autre, différent !', 'Cartoon number ' + save.cartoons.length + ' saved! Show a parent! Now make a different one!');
+    if (Rounds.gem()) setTimeout(zoneComplete, 1200);
+  });
+  paint();
+  mission('STUDIO DE DESSIN ANIMÉ : choisis ton héros, TES couleurs, le décor et l’action — puis JOUE ton film et GARDE-le ! (3 films = chapitre réussi)',
+    'CARTOON STUDIO: pick your hero, YOUR colours, the scene and the action — then PLAY your film and SAVE it! (3 films = chapter done)', ZONE_ICONS.create);
+  say('Bienvenue au studio ! Ici, c’est toi le réalisateur : choisis ton héros, tes couleurs, et fais ton propre dessin animé !', 'Welcome to the studio! You are the director: pick your hero, your colours, and make your very own cartoon!');
+}
 ZONE_BUILDERS.create = function (host) {
+  if (ZoneAct.cur === 'code') { buildCodeMomo(host); return; }
+  if (ZoneAct.cur === 'cartoon') { buildCartoonStudio(host); return; }
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   Rounds.start('create', 1);
@@ -3725,6 +4381,7 @@ ZONE_BUILDERS.market = function (host) {
 };
 
 ZONE_BUILDERS.academy = function (host) {
+  if (ZoneAct.cur === 'battle') { buildDuel(host, { zone: 'academy', tierKey: 'battleTier', robot: 'Quizzo', bg: 'linear-gradient(160deg,#2B2D42 0%,#5E60CE 100%)', title: ['QUIZ BATTLE', 'QUIZ BATTLE'], nextQ: topicNextQ(null) }); return; }
   const d = D();
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   const topics = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi);
@@ -4192,39 +4849,56 @@ const ML_LESSONS = [
     ];
   } }
 ];
-/* ---- MATHS DUEL: beat the friendly robot (REA: Prodigy battles / Duolingo leagues — adaptive 5-tier AI, never punishing) ---- */
-function buildMathsDuel(host) {
+/* ---- DUEL ENGINE: beat the friendly robot (REA: Prodigy battles — adaptive 5-tier AI, never punishing). One engine, three games. ---- */
+const SPELL_BANK_FR = ['BANANE', 'MAISON', 'SOLEIL', 'POISSON', 'CADEAU', 'CHAPEAU', 'ÉCOLE', 'TABLEAU', 'JARDIN', 'MARCHÉ', 'OISEAU', 'FENÊTRE'];
+const SPELL_BANK_EN = ['HOUSE', 'SCHOOL', 'YELLOW', 'MONKEY', 'FLOWER', 'WATER', 'MARKET', 'GARDEN', 'WINDOW', 'ORANGE'];
+function misspell(w) {
+  const a = w.split('');
+  const mode = ri(0, 2);
+  if (mode === 0 && w.length > 3) { const i = ri(1, a.length - 2); [a[i], a[i + 1]] = [a[i + 1], a[i]]; } // swap
+  else if (mode === 1) { const i = ri(1, a.length - 1); a.splice(i, 0, a[i]); } // double a letter
+  else { const V = 'AEIOU'; const i = a.findIndex((c, j) => j > 0 && V.includes(c)); if (i > 0) a[i] = V[(V.indexOf(a[i]) + 1 + ri(0, 3)) % 5]; else a.splice(ri(1, a.length - 1), 1); }
+  const out = a.join('');
+  return out === w ? w.slice(0, -1) : out;
+}
+function spellQ() {
+  const useEN = isEN();
+  const w = pickFresh('spellduel_' + (useEN ? 'en' : 'fr'), useEN ? SPELL_BANK_EN : SPELL_BANK_FR, x => x);
+  let m1 = misspell(w), m2 = misspell(w);
+  let guard = 0;
+  while ((m2 === m1 || m2 === w) && guard++ < 10) m2 = misspell(w);
+  const ch = shuffle([[w, w], [m1, m1], [m2, m2]]);
+  return { q: { qf: 'Quelle est la BONNE écriture ?', qe: 'Which spelling is CORRECT?', ch, ci: ch.findIndex(c => c[0] === w),
+    sf: ['Prononce le mot lentement, syllabe par syllabe : chaque son doit être écrit !'], se: ['Say the word slowly, syllable by syllable: every sound must be written!'] }, tid: 'spellduel', speak: [w, w] };
+}
+function buildDuel(host, cfg) {
   const d = D();
-  Rounds.start('mathlab', 5);
-  const tier = Math.max(1, Math.min(5, save.duelTier || 1));
+  Rounds.start(cfg.zone, 5);
+  const tier = Math.max(1, Math.min(5, save[cfg.tierKey] || 1));
   const THINK = [9500, 7600, 6000, 4600, 3400][tier - 1];
   const ACC = [0.5, 0.62, 0.74, 0.84, 0.92][tier - 1];
-  const pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && t.sub === 'm');
   const wrap = H('div', { class: 'quiz-wrap' }, host);
-  wrap.style.background = 'linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%)';
-  let my = 0, bot = 0, consecMiss = 0, robotTimer = null, usedT = {};
+  wrap.style.background = cfg.bg;
+  let my = 0, bot = 0, consecMiss = 0, robotTimer = null;
   function header(p) {
     const h2 = H('div', {}, p);
-    h2.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;';
-    const L2 = H('div', { text: '\uD83E\uDD81 ' + T('Toi', 'You') + ' ' + '\u2B50'.repeat(my) + '\u2606'.repeat(5 - my) }, h2);
-    const R2 = H('div', { text: '\uD83E\uDD16 ' + T('Robo-' + tier, 'Robo-' + tier) + ' ' + '\u2B50'.repeat(Math.min(5, bot)) + '\u2606'.repeat(Math.max(0, 5 - bot)) }, h2);
-    L2.style.cssText = R2.style.cssText = 'font-weight:800;font-size:1.02rem;color:#2B2D42;background:#fff;border-radius:999px;padding:6px 12px;border:3px solid #FFD23F;';
+    h2.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;';
+    const L2 = H('div', { text: '🦁 ' + T('Toi', 'You') + ' ' + '⭐'.repeat(my) + '☆'.repeat(5 - my) }, h2);
+    const R2 = H('div', { text: '🤖 ' + cfg.robot + '-' + tier + ' ' + '⭐'.repeat(Math.min(5, bot)) + '☆'.repeat(Math.max(0, 5 - bot)) }, h2);
+    L2.style.cssText = R2.style.cssText = 'font-weight:800;font-size:clamp(0.85rem,3.2vw,1.02rem);color:#2B2D42;background:#fff;border-radius:999px;padding:6px 12px;border:3px solid #FFD23F;';
     return h2;
   }
   function ask() {
     clearTimeout(robotTimer);
     wrap.innerHTML = '';
-    const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
-    const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
-    const t = cand[ri(0, cand.length - 1)];
-    usedT[t.id] = (usedT[t.id] || 0) + 1;
-    const q = freshQ(t.id, d, t.gen);
+    const got = cfg.nextQ(d);
+    const q = got.q;
     const p = H('div', { class: 'qz-panel' }, wrap);
     header(p);
-    H('div', { class: 'qz-prog', text: '\u2694\uFE0F ' + T('DUEL DE MATHS — réponds avant le robot !', 'MATH DUEL — answer before the robot!') }, p);
+    H('div', { class: 'qz-prog', text: '⚔️ ' + T(cfg.title[0], cfg.title[1]) + ' — ' + T('réponds avant le robot !', 'answer before the robot!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
-    // robot thinking bar
+    if (got.speak) say(T(q.qf, q.qe) + ' ... ' + got.speak[0], T(q.qf, q.qe) + ' ... ' + got.speak[1], 0.74);
     const barW = H('div', {}, p);
     barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
     const bar = H('div', {}, barW);
@@ -4235,7 +4909,7 @@ function buildMathsDuel(host) {
     let settled = false;
     const btns = [];
     function robotPlays() {
-      if (settled || activeZone !== 'mathlab') return;
+      if (settled || activeZone !== cfg.zone) return;
       settled = true;
       const correct = Math.random() < ACC;
       btns.forEach(x => x.disabled = true);
@@ -4243,7 +4917,7 @@ function buildMathsDuel(host) {
         bot++;
         btns[q.ci] && btns[q.ci].classList.add('good');
         sfx.tap();
-        say('Bip-boup ! J\u2019ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
+        say('Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
       } else {
         const wrong = (q.ci + 1) % q.ch.length;
         btns[wrong] && btns[wrong].classList.add('bad');
@@ -4254,6 +4928,7 @@ function buildMathsDuel(host) {
     robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
+      b.setAttribute('data-k', i === q.ci ? '1' : '0');
       btns.push(b);
       b.addEventListener('click', () => {
         if (settled) return; settled = true;
@@ -4262,7 +4937,7 @@ function buildMathsDuel(host) {
         const ok = i === q.ci;
         b.classList.add(ok ? 'good' : 'bad');
         btns[q.ci].classList.add('good');
-        statTopic(t.id, ok);
+        statTopic(got.tid, ok);
         if (ok) {
           my++; consecMiss = 0;
           confetti(16); sfx.good();
@@ -4279,9 +4954,9 @@ function buildMathsDuel(host) {
     if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
   }
   function roundEnd() {
-    if (activeZone !== 'mathlab') return;
+    if (activeZone !== cfg.zone) return;
     if (my >= 5) {
-      if (bot <= 1 && tier < 5) { save.duelTier = tier + 1; persist(); say('VICTOIRE ÉCRASANTE ! Le robot passe au niveau ' + (tier + 1) + ' pour ton prochain duel !', 'CRUSHING VICTORY! The robot levels up to ' + (tier + 1) + ' for your next duel!'); }
+      if (bot <= 1 && tier < 5) { save[cfg.tierKey] = tier + 1; persist(); say('VICTOIRE ÉCRASANTE ! Le robot passe au niveau ' + (tier + 1) + ' pour ton prochain duel !', 'CRUSHING VICTORY! The robot levels up to ' + (tier + 1) + ' for your next duel!'); }
       setTimeout(zoneComplete, 600);
       return;
     }
@@ -4291,9 +4966,24 @@ function buildMathsDuel(host) {
     }
     ask();
   }
-  mission('DUEL DE MATHS ! Réponds AVANT le robot Robo-' + tier + ' : le premier à 5 étoiles gagne !', 'MATH DUEL! Answer BEFORE robot Robo-' + tier + ': first to 5 stars wins!', ZONE_ICONS.mathlab);
-  say('Duel de maths contre Robo-' + tier + ' ! Réponds avant que sa barre descende à zéro. Premier à cinq étoiles ! C\u2019est parti !', 'Math duel against Robo-' + tier + '! Answer before his bar runs out. First to five stars! Go!');
+  mission(T(cfg.title[0], cfg.title[0]) + ' contre ' + cfg.robot + '-' + tier + ' : le premier à 5 étoiles gagne !', T(cfg.title[1], cfg.title[1]) + ' vs ' + cfg.robot + '-' + tier + ': first to 5 stars wins!', ZONE_ICONS[cfg.zone]);
+  say(cfg.title[0] + ' contre ' + cfg.robot + '-' + tier + ' ! Réponds avant que sa barre descende à zéro. Premier à cinq étoiles ! C’est parti !', cfg.title[1] + ' against ' + cfg.robot + '-' + tier + '! Answer before his bar runs out. First to five stars! Go!');
   ask();
+}
+function topicNextQ(subFilter) {
+  const usedT = {};
+  return d2 => {
+    let pool = QUIZ_TOPICS.filter(t => d2 >= t.lo && d2 <= t.hi && (!subFilter || t.sub === subFilter));
+    if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d2 >= t.lo && d2 <= t.hi);
+    const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
+    const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
+    const t = cand[ri(0, cand.length - 1)];
+    usedT[t.id] = (usedT[t.id] || 0) + 1;
+    return { q: freshQ(t.id, d2, t.gen), tid: t.id };
+  };
+}
+function buildMathsDuel(host) {
+  buildDuel(host, { zone: 'mathlab', tierKey: 'duelTier', robot: 'Robo', bg: 'linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%)', title: ['DUEL DE MATHS', 'MATH DUEL'], nextQ: topicNextQ('m') });
 }
 ZONE_BUILDERS.mathlab = function (host) {
   if (ZoneAct.cur === 'duel') { buildMathsDuel(host); return; }
@@ -5376,6 +6066,7 @@ ZONE_BUILDERS.pets = function (host) {
 ZONE_BUILDERS.puzzle = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'cross') { buildCrossword(host, ST); return; }
   const d = D();
   S('rect', { width: SW, height: SH, fill: '#E7F0FF' }, svg);
   for (let i = 0; i < 8; i++) S('circle', { cx: rnd(30, SW - 30), cy: rnd(30, SH - 30), r: rnd(16, 40), fill: ['#D8E6FF', '#CFE0FF', '#E2ECFF'][i % 3] }, svg);
