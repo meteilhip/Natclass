@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.34.0 — 2026-11-28 (Island Curriculum World — Phase 1-2 gap closure + first Phase-3 games)
+- **Learning objectives**: every island's chapter menu now states its goal in one sentence ("🎯 Objectif : à la fin de cette île, tu sauras « compter jusqu'à 10 » !") per class band — visible to child and parent.
+- **Island final test rules (70% law)**: the Grand Défi now requires 4/5 to win the crown. Failing is a learning moment: a "Presque !" screen lists exactly which topics were missed, offers "Rejouer un chapitre" (targeted retry) and "Réessayer" with FRESH questions (zero-repetition law).
+- **Weak-spot trainer**: the game records per-topic success everywhere (training, exams, Grand Défis). The Academy's new "💪 ENTRAÎNEMENT CIBLÉ" button serves the child's weakest topics first and names the top 3 to work on — the exact loop that makes kids exam-ready.
+- **Parent report card**: every exam trial ends with "📋 Rapport pour les parents" — score per subject (🔢📖🔬🌍), weakest subject and the precise topics to review.
+- **🏆 Class Champion**: scoring 7/10+ on Session 3 (Grand Examen Blanc) unlocks the next class on the map — a second path up besides crowning all 21 islands.
+- **NEW GAME — Safari des mots cachés** (Reading island): word-search grids with first-letter/last-letter tap selection, 5×5 horizontal-only at MAT up to 7×7 with diagonals at CM, themed FR/EN word banks, found words celebrated and spoken.
+- **NEW GAME — Duel de Maths vs Robot** (Math Lab): race a friendly robot with a visible thinking bar — 5 AI tiers that level up only after a crushing win; 2 misses in a row triggers a spoken hint AND slows the robot; the robot is encouraging, never mocking (REA: Prodigy battles / adaptive duels).
+- Smoke: crawler covers the 2 new chapters + mathlab doors; Grand Défi test plays to win; both orientations pass.
+
 ## v1.33.0 — 2026-11-27 (merge of the two development lines)
 - **Chapter Adventure engine**: every island is a story-ordered curriculum — numbered chapters (Chapitre 1 → 2 → 3), each locked 🔒 until the previous one is mastered, glowing "À toi !" tag on the current one, and "Chapitre suivant ➡" straight from the victory card.
 - **🏆 Grand Défi (final chapter)**: unlocks when all chapters are mastered — a boss-arena of 5 grade-tailored questions summing up the island's subject, with Léo, 🔥 streak counter and confetti; the island crown 👑 now requires it.

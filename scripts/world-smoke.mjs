@@ -108,7 +108,7 @@ const d = window.document;
   }
   console.log('MISSION VARIETY (zone:distinct across MAT/CE1/CM2):', diffReport.join(' '));
   // every activity door opens and builds a stage (pre-master everything so all chapters are unlocked for the crawl)
-  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot'];
+  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot', 'mathlab'];
   for (const g of [0, 6]) { W.save.grade = g; for (const z of W.ZONES) for (const a of W.Mastery.zoneActs(z.key)) W.Mastery.mark(z.key, a.id); }
   for (const zk of MENUZ) {
     for (const g of [0, 6]) {
@@ -195,7 +195,7 @@ const d = window.document;
     for (let k = 0; k < 5 && okGD; k++) {
       const ans = [...d.querySelectorAll('#scene-game .qz-a')];
       if (!ans.length) { errs.push('granddefi: no answers at Q' + (k + 1)); okGD = false; break; }
-      ans[k % ans.length].click(); await sleep(60);
+      (ans.find(b => b.getAttribute('data-k') === '1') || ans[0]).click(); await sleep(60);
       const nx = d.querySelector('#scene-game .qz-next.on');
       if (!nx) { errs.push('granddefi: next missing at Q' + (k + 1)); okGD = false; break; }
       nx.click(); await sleep(90);

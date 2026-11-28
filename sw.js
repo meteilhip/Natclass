@@ -2,9 +2,9 @@
 // v1.32.1 — NETWORK-FIRST for pages so every deploy reaches kids immediately;
 // cache-first only for immutable static assets (audio, images, fonts).
 <<<<<<< HEAD
-const CACHE_NAME = 'nateiva-school-game-v1-33-0';
+const CACHE_NAME = 'nateiva-school-game-v1-34-0';
 =======
-const CACHE_NAME = 'nateiva-school-game-v1-33-0';
+const CACHE_NAME = 'nateiva-school-game-v1-34-0';
 >>>>>>> origin/main
 const APP_ROOT = new URL('./', self.location.href).href;
 const PRECACHE_URLS = [

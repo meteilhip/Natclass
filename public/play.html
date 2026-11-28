@@ -617,7 +617,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -989,7 +989,7 @@ function buildTrailMap(host) {
   S('rect', { x: -195, y: -34, width: 390, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= ZONES.length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
   drawCrown(pg, -150, -2, 0.78);
   S('text', { x: 18, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + ZONES.length + ' ' + T('îles', 'islands') }, pg);
-  if (mc >= ZONES.length && save.grade < GRADES.length - 1) {
+  if ((mc >= ZONES.length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
     S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
@@ -1103,7 +1103,7 @@ function buildMap() {
   S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= ZONES.length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
   drawCrown(pgl, -72, 0, 0.5);
   S('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + ZONES.length }, pgl);
-  if (mcL >= ZONES.length && save.grade < GRADES.length - 1) {
+  if ((mcL >= ZONES.length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbl = S('g', { transform: `translate(0,${titleCy + 92})`, class: 'grab' }, svg);
     nbl.setAttribute('transform', `translate(${W / 2},${titleCy + 92})`);
     S('rect', { x: -210, y: -34, width: 420, height: 68, rx: 34, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 5 }, nbl);
@@ -1206,7 +1206,8 @@ const ZONE_MENUS = {
   },
   words: d => [
     { id: 'first', fr: d <= 1 ? 'Première lettre' : 'Lettre éclair', en: d <= 1 ? 'First letter' : 'Lightning letter', ic: 'A' },
-    d >= 1 && { id: 'spell', fr: d <= 3 ? 'Épelle le mot' : 'Mots pièges', en: d <= 3 ? 'Spell the word' : 'Tricky words', ic: 'ABC' }
+    d >= 1 && { id: 'spell', fr: d <= 3 ? 'Épelle le mot' : 'Mots pièges', en: d <= 3 ? 'Spell the word' : 'Tricky words', ic: 'ABC' },
+    { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' }
   ].filter(Boolean),
   builder: () => [
     { id: 's1', fr: 'La maison', en: 'The house', ic: '🏠' },
@@ -1223,6 +1224,10 @@ const ZONE_MENUS = {
     if (window.SpeechRecognition || window.webkitSpeechRecognition) acts.push({ id: 'repete', fr: 'Répète au micro', en: 'Repeat on the mic', ic: '\uD83C\uDFA4' });
     return acts;
   },
+  mathlab: d => [
+    { id: 'lessons', fr: 'Leçons animées', en: 'Animated lessons', ic: '\uD83C\uDFAC' },
+    { id: 'duel', fr: 'Duel de Maths vs Robot', en: 'Math Duel vs Robot', ic: '\uD83E\uDD16' }
+  ],
   music: d => [
     { id: 'xylo', fr: 'Xylophone libre', en: 'Free xylophone', ic: '🎵' },
     { id: 'melody', fr: d <= 2 ? 'Répète la mélodie' : 'Mélodies de maestro', en: d <= 2 ? 'Repeat the melody' : 'Maestro melodies', ic: '🎶' }
@@ -1253,6 +1258,8 @@ function showActMenu(host, z, acts) {
   };
   const nowChap = chapters.find(a => unlocked(a) && !Mastery.has(z.key, a.id));
   H('div', { class: 'act-sub', text: nd >= chapters.length ? '\uD83D\uDC51 ' + T('Aventure terminée ! Rejoue tes chapitres préférés !', 'Adventure complete! Replay your favorite chapters!') : T('Ton aventure : ' + nd + '/' + chapters.length + ' chapitres ⭐', 'Your adventure: ' + nd + '/' + chapters.length + ' chapters ⭐') }, wrap);
+  const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2;
+  if (z.lv) { const ob = H('div', { class: 'act-sub' }, wrap); ob.style.cssText = 'opacity:0.95;font-size:0.95rem;'; ob.textContent = '\uD83C\uDFAF ' + T('Objectif : à la fin de cette île, tu sauras \u00AB ' + z.lv[band][0] + ' \u00BB !', 'Goal: by the end of this island you will master \u201C' + z.lv[band][1] + '\u201D!'); }
   const grid = H('div', { class: 'act-grid' }, wrap);
   chapters.forEach((a, i) => {
     const isFinal = a.id === '_final';
@@ -1281,6 +1288,13 @@ function showActMenu(host, z, acts) {
     nowChap.id === '_final' ? 'All chapters done! Take the GRAND CHALLENGE to win your crown!' : 'Your adventure continues: Chapter ' + (chapters.indexOf(nowChap) + 1) + ' — ' + nowChap.en + '!', ZONE_ICONS[z.key]);
   else mission('Île maîtrisée ! Rejoue le chapitre que tu préfères !', 'Island mastered! Replay any chapter you like!', ZONE_ICONS[z.key]);
 }
+function statTopic(tid, ok) {
+  save.topicStats = save.topicStats || {};
+  const s2 = save.topicStats[tid] = save.topicStats[tid] || [0, 0];
+  if (ok) s2[0]++;
+  s2[1]++;
+  persist();
+}
 /* ---- GRAND DÉFI: the final chapter that sums up the island's curriculum (5 mixed questions, grade-tailored) ---- */
 function buildGrandDefi(host, z) {
   const d = D();
@@ -1289,7 +1303,7 @@ function buildGrandDefi(host, z) {
   if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi);
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   const QN = 5;
-  let qi = 0, streak = 0; const usedT = {};
+  let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], usedT = {};
   function ask() {
     wrap.innerHTML = '';
     const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
@@ -1315,6 +1329,7 @@ function buildGrandDefi(host, z) {
     const btns = [];
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
+      b.setAttribute('data-k', i === q.ci ? '1' : '0');
       btns.push(b);
       b.addEventListener('click', () => {
         if (answered) return; answered = true;
@@ -1322,18 +1337,37 @@ function buildGrandDefi(host, z) {
         const ok = i === q.ci;
         b.classList.add(ok ? 'good' : 'bad');
         btns[q.ci].classList.add('good');
+        statTopic(t.id, ok);
         if (ok) {
-          streak++;
+          streak++; gdScore++;
           Rounds.gem();
           if (streak >= 2) say(streak >= 4 ? 'Série de ' + streak + ' ! Tu es en FEU !' : 'Encore une bonne réponse ! Série de ' + streak + ' !', streak >= 4 ? 'Streak of ' + streak + '! You are on FIRE!' : 'Another one! Streak of ' + streak + '!');
-        } else { streak = 0; Rounds.miss(); sfx.bad(); say((isEN() ? q.se : q.sf)[0], null, 0.86); }
+        } else { streak = 0; gdMissed.push(t); Rounds.miss(); sfx.bad(); say((isEN() ? q.se : q.sf)[0], null, 0.86); }
         next.classList.add('on');
       });
     });
     if (d <= 2) say(q.qf, q.qe, 0.84);
-    next.addEventListener('click', () => { sfx.tap(); qi++; if (qi < QN) ask(); else zoneComplete(); });
+    next.addEventListener('click', () => { sfx.tap(); qi++; if (qi < QN) ask(); else (gdScore >= 4 ? zoneComplete() : gdFail()); });
   }
-  mission('Le GRAND DÉFI de ' + z.fr + ' : 5 questions qui mélangent tout ce que tu as appris ici !', 'The GRAND CHALLENGE of ' + z.en + ': 5 questions mixing everything you learned here!', ZONE_ICONS[z.key]);
+  function gdFail() {
+    // the prompt law: a fail is a learning moment — show the weak spots, send back to train, retry with FRESH questions
+    wrap.innerHTML = '';
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    H('div', { class: 'qz-title', text: '\uD83D\uDCAA ' + T('Presque ! ' + gdScore + ' / ' + QN, 'Almost! ' + gdScore + ' / ' + QN) }, p);
+    H('div', { class: 'qz-sub', text: T('Il faut 4 bonnes réponses sur 5 pour gagner la couronne. Ce n\u2019est pas grave : on s\u2019entraîne et on revient !', 'You need 4 out of 5 to win the crown. No problem: train a little and come back!') }, p);
+    if (gdMissed.length) {
+      const wk = H('div', { class: 'qz-cur' }, p);
+      wk.innerHTML = '<b>' + T('À revoir :', 'To review:') + '</b><br>' + [...new Set(gdMissed.map(t2 => T(t2.f, t2.e)))].map(x => '\uD83D\uDD0E ' + x).join('<br>');
+    }
+    const row = H('div', { class: 'qz-btnrow' }, p);
+    const tr2 = H('button', { class: 'qz-next on', text: '\uD83C\uDFCB\uFE0F ' + T('Rejouer un chapitre', 'Replay a chapter') }, row);
+    const rt = H('button', { class: 'qz-next on', text: '\uD83D\uDD01 ' + T('Réessayer (nouvelles questions)', 'Retry (new questions)') }, row);
+    tr2.style.background = 'linear-gradient(145deg,#06D6A0,#118AB2)';
+    tr2.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
+    rt.addEventListener('click', () => { sfx.boing(); enterZone(z.key, '_final'); });
+    say('Presque, champion ! ' + gdScore + ' sur ' + QN + '. Entraîne-toi encore un peu, puis reviens gagner ta couronne !', 'Almost, champion! ' + gdScore + ' out of ' + QN + '. Train a little more, then come back to win your crown!');
+  }
+  mission('Le GRAND DÉFI de ' + z.fr + ' : 5 questions qui mélangent tout ce que tu as appris ici ! Réussis-en 4 pour la couronne !', 'The GRAND CHALLENGE of ' + z.en + ': 5 questions mixing everything you learned here! Get 4 right for the crown!', ZONE_ICONS[z.key]);
   say('Grand Défi ! Montre tout ce que tu as appris dans ' + z.fr + '. Cinq questions... bonne chance, champion !', 'Grand Challenge! Show everything you learned in ' + z.en + '. Five questions... good luck, champion!');
   ask();
 }
@@ -2737,9 +2771,100 @@ ZONE_BUILDERS.seek = function (host) {
 };
 
 /* ================= Z11 — FABRIQUE DE MOTS (word building) ================= */
+/* ---- WORD SEARCH SAFARI: find hidden words in the letter grid (REA: classic word search, safari-themed) ---- */
+function buildWordSearch(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(560, 1150), width: SW, height: SH, fill: '#E8C979' }, svg);
+  S('circle', { cx: PT(1320, 740), cy: PT(120, 150), r: 60, fill: '#FFD23F', stroke: '#E8A800', 'stroke-width': 5 }, svg);
+  const BANK_FR = [['ROI', 'AMI', 'LUNE', 'CHAT', 'BLEU'], ['LION', 'PAIN', 'VELO', 'FLEUR', 'ECOLE', 'MANGUE'], ['TIGRE', 'BANANE', 'MARCHE', 'SOLEIL', 'RIVIERE', 'GIRAFE']];
+  const BANK_EN = [['CAT', 'SUN', 'DOG', 'BALL', 'FISH'], ['LION', 'TREE', 'BOOK', 'MANGO', 'RIVER'], ['MARKET', 'SCHOOL', 'MONKEY', 'YELLOW', 'GARDEN']];
+  const bandW = d <= 1 ? 0 : d <= 3 ? 1 : 2;
+  const N = d <= 1 ? 5 : d <= 3 ? 6 : 7;
+  const WORDS_N = d <= 1 ? 3 : d <= 3 ? 4 : 5;
+  const DIRS = d <= 1 ? [[1, 0]] : d <= 3 ? [[1, 0], [0, 1]] : [[1, 0], [0, 1], [1, 1]];
+  const LETTERS = 'AEIOULNRSTMBCDFGPV';
+  let grid, placed, found, cells, selA = null, chipEls;
+  const gridG = S('g', {}, svg);
+  const chipG = S('g', {}, svg);
+  function newGrid() {
+    gridG.innerHTML = ''; chipG.innerHTML = '';
+    selA = null; found = 0; placed = []; cells = [];
+    const bank = (isEN() ? BANK_EN : BANK_FR)[bandW].filter(w => w.length <= N);
+    const words = shuffle(bank.slice()).slice(0, WORDS_N);
+    grid = Array.from({ length: N }, () => Array(N).fill(''));
+    words.forEach(w => {
+      for (let tries = 0; tries < 200; tries++) {
+        const [dx, dy] = DIRS[ri(0, DIRS.length - 1)];
+        const x0 = ri(0, N - 1 - dx * (w.length - 1)), y0 = ri(0, N - 1 - dy * (w.length - 1));
+        let ok = true;
+        for (let k = 0; k < w.length; k++) { const c = grid[y0 + dy * k][x0 + dx * k]; if (c && c !== w[k]) { ok = false; break; } }
+        if (!ok) continue;
+        const pc = [];
+        for (let k = 0; k < w.length; k++) { grid[y0 + dy * k][x0 + dx * k] = w[k]; pc.push([x0 + dx * k, y0 + dy * k]); }
+        placed.push({ w, pc, done: false });
+        break;
+      }
+    });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!grid[y][x]) grid[y][x] = LETTERS[ri(0, LETTERS.length - 1)];
+    // layout
+    const CS = Math.min(PT(72, 104), PT(640, 740) / N);
+    const GX = PT(750, 425) - (N * CS) / 2, GY = PT(390, 760) - (N * CS) / 2;
+    S('rect', { x: GX - 18, y: GY - 18, width: N * CS + 36, height: N * CS + 36, rx: 26, fill: '#FFF8E1', stroke: '#C77B2E', 'stroke-width': 7 }, gridG);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const g = S('g', { transform: `translate(${GX + x * CS + CS / 2},${GY + y * CS + CS / 2})`, class: 'grab' }, gridG);
+      const bg = S('rect', { x: -CS / 2 + 3, y: -CS / 2 + 3, width: CS - 6, height: CS - 6, rx: 10, fill: '#fff', stroke: '#E0C9A0', 'stroke-width': 2.5 }, g);
+      S('text', { y: CS * 0.16, 'text-anchor': 'middle', 'font-size': CS * 0.5, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: grid[y][x] }, g);
+      cells.push({ x, y, g, bg });
+      g.addEventListener('pointerdown', () => tapCell(x, y, bg));
+    }
+    // word chips
+    placed.forEach((pw, i) => {
+      const cols = PT(3, 2);
+      const cx = PT(180 + (i % cols) * 230, 120 + (i % cols) * 220), cy = PT(640 + Math.floor(i / cols) * 70, 120 + Math.floor(i / cols) * 74);
+      const cg = S('g', { transform: `translate(${cx + PT(0, 90)},${cy})` }, chipG);
+      const wbg = S('rect', { x: -100, y: -26, width: 200, height: 52, rx: 26, fill: '#fff', stroke: '#C77B2E', 'stroke-width': 4 }, cg);
+      const wtx = S('text', { y: 9, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: pw.w }, cg);
+      pw.chip = { wbg, wtx };
+    });
+    mission('Safari des mots : ' + placed.length + ' mots se cachent dans la grille ! Touche la PREMIÈRE lettre, puis la DERNIÈRE.', 'Word Safari: ' + placed.length + ' words are hiding in the grid! Tap the FIRST letter, then the LAST.', ZONE_ICONS.words);
+    say('Safari des mots ! Trouve : ' + placed.map(p2 => p2.w).join(', ') + ' !', 'Word safari! Find: ' + placed.map(p2 => p2.w).join(', ') + '!', 0.86);
+  }
+  function cellAt(x, y) { return cells.find(c => c.x === x && c.y === y); }
+  function tapCell(x, y, bg) {
+    sfx.tap();
+    if (!selA) { selA = [x, y]; bg.setAttribute('fill', '#FFE9A8'); bg.setAttribute('stroke', '#FFD23F'); return; }
+    const [ax, ay] = selA; selA = null;
+    const dx = Math.sign(x - ax), dy = Math.sign(y - ay);
+    const len = Math.max(Math.abs(x - ax), Math.abs(y - ay)) + 1;
+    const straight = (ax === x || ay === y || Math.abs(x - ax) === Math.abs(y - ay));
+    const line = [];
+    if (straight) for (let k = 0; k < len; k++) line.push([ax + dx * k, ay + dy * k]);
+    const key2 = line.map(p2 => p2.join(',')).join('|'), rkey = line.slice().reverse().map(p2 => p2.join(',')).join('|');
+    const hit = placed.find(p2 => !p2.done && (p2.pc.map(q2 => q2.join(',')).join('|') === key2 || p2.pc.map(q2 => q2.join(',')).join('|') === rkey));
+    cells.forEach(c => { if (!placed.some(p2 => p2.done && p2.pc.some(q2 => q2[0] === c.x && q2[1] === c.y))) { c.bg.setAttribute('fill', '#fff'); c.bg.setAttribute('stroke', '#E0C9A0'); } });
+    if (hit) {
+      hit.done = true; found++;
+      hit.pc.forEach(([px, py]) => { const c = cellAt(px, py); c.bg.setAttribute('fill', '#D3F9D8'); c.bg.setAttribute('stroke', '#2E9E5B'); fxPop(c.g); });
+      hit.chip.wbg.setAttribute('fill', '#D3F9D8'); hit.chip.wtx.setAttribute('fill', '#2E9E5B');
+      sfx.good(); confetti(12);
+      say(hit.w + ' ! Trouvé !', hit.w + '! Found it!');
+      const doneGem = Rounds.gem();
+      if (doneGem) { setTimeout(zoneComplete, 900); return; }
+      if (found >= placed.length) setTimeout(newGrid, 1400);
+    } else {
+      Rounds.miss(); sfx.bad();
+      say('Pas là ! Touche la première lettre d’un mot, puis sa dernière lettre.', 'Not there! Tap a word’s first letter, then its last letter.');
+    }
+  }
+  newGrid();
+  handHint(svg, PT(400, 140), PT(260, 480));
+}
 ZONE_BUILDERS.words = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'search') { buildWordSearch(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: '#E9F5FB' }, svg);
   for (let i = 0; i < 10; i++) S('circle', { cx: rnd(40, SW - 40), cy: rnd(40, SH - 40), r: rnd(14, 36), fill: ['#D2EDF8', '#C4E8F5', '#DEF2FA'][i % 3] }, svg);
   const picG = S('g', { transform: PT('translate(260,430)', 'translate(425,480)') }, svg);
@@ -3381,6 +3506,22 @@ ZONE_BUILDERS.academy = function (host) {
         T('Tes essais : ', 'Your tries: ') + log0.slice(-6).map(s2 => s2 + '/10').join(' \u2192 ') + (log0.length >= 2 && log0[log0.length - 1] > log0[log0.length - 2] ? ' \uD83D\uDCC8' : '');
     } else if (best0 != null) H('div', { class: 'qz-sub', text: '\uD83C\uDFC6 ' + T('Meilleur score global ', 'Overall best score ') + gradeName + ' : ' + best0 + ' / 10' }, p);
     H('div', { class: 'qz-sub', text: T('\u2014 ENTRAÎNEMENT : prépare l\u2019examen sujet par sujet, avec les astuces \u2014', '\u2014 TRAINING: prep the exam topic by topic, with the tricks \u2014') }, p);
+    {
+      // weak-spot trainer: only serves the topics the child misses the most
+      const st2 = save.topicStats || {};
+      const weak = topics.filter(t => (st2[t.id] || [0, 0])[1] >= 2 && (st2[t.id][0] / st2[t.id][1]) < 0.75)
+        .sort((x, y) => (st2[x.id][0] / st2[x.id][1]) - (st2[y.id][0] / st2[y.id][1]));
+      const wr = H('div', { class: 'qz-btnrow', style: 'margin:4px 0 8px 0;' }, p);
+      const wb = H('button', { class: 'qz-next on', text: '\uD83D\uDCAA ' + T('ENTRAÎNEMENT CIBLÉ — tes points faibles', 'WEAK-SPOT TRAINER — your tricky topics') }, wr);
+      wb.style.background = 'linear-gradient(145deg,#06D6A0,#118AB2)';
+      wb.addEventListener('click', () => {
+        sfx.boing();
+        const t = weak.length ? weak[0] : topics[ri(0, topics.length - 1)];
+        say(weak.length ? 'On s\u2019entraîne sur ce qui est encore difficile : ' + t.f + ' !' : 'Petit entraînement surprise : ' + t.f + ' !', weak.length ? 'Let\u2019s train what is still tricky: ' + t.e + '!' : 'Surprise training: ' + t.e + '!');
+        playTopic(t);
+      });
+      if (weak.length) H('div', { class: 'qz-sub', style: 'font-size:0.85rem;', text: T('À travailler : ', 'To work on: ') + weak.slice(0, 3).map(t => T(t.f, t.e)).join(' · ') }, p);
+    }
     const inp = H('input', { class: 'qz-search', type: 'text', autocomplete: 'off', spellcheck: 'false' }, p);
     inp.placeholder = T('Recherche un sujet : fractions, conjugaison, capitales…', 'Search a topic: fractions, conjugation, capitals…');
     const chips = H('div', { class: 'qz-chips' }, p);
@@ -3432,6 +3573,7 @@ ZONE_BUILDERS.academy = function (host) {
           b.classList.add(ok ? 'good' : 'bad');
           btns[q.ci].classList.add('good');
           records.push({ q, pick: i, ok });
+          statTopic(t.id, ok);
           if (ok) { Rounds.gem(); say(['Bravo !', 'Exact !', 'Champion !'][ri(0, 2)], ['Great!', 'Correct!', 'Champion!'][ri(0, 2)]); }
           else { Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Pas grave ! Regarde l’astuce pas à pas !', 'No worries! Look at the step-by-step trick!'); }
           next.classList.add('on');
@@ -3511,7 +3653,8 @@ ZONE_BUILDERS.academy = function (host) {
           const ok = i === q.ci;
           b.classList.add(ok ? 'good' : 'bad');
           btns[q.ci].classList.add('good');
-          records.push({ q, pick: i, ok });
+          records.push({ q, pick: i, ok, sub: t.sub, topic: [t.f, t.e] });
+          statTopic(t.id, ok);
           if (ok) Rounds.gem(); else { Rounds.miss(); sfx.bad(); }
           next.classList.add('on');
         });
@@ -3556,6 +3699,27 @@ ZONE_BUILDERS.academy = function (host) {
           '<div>' + T('Ta réponse : ', 'Your answer: ') + '<b>' + yours + '</b>' + (r.ok ? '' : ' — ' + T('Bonne réponse : ', 'Correct answer: ') + '<b>' + good + '</b>') + '</div>' +
           '<details' + (r.ok ? '' : ' open') + '><summary>💡 ' + T('Astuce pas à pas', 'Step-by-step trick') + '</summary><ol>' + (isEN() ? r.q.se : r.q.sf).map(s3 => '<li>' + s3 + '</li>').join('') + '</ol></details>';
       });
+      // per-subject report card for the parent
+      {
+        const bySub = {};
+        records.forEach(r => { if (!r.sub) return; const o = bySub[r.sub] = bySub[r.sub] || [0, 0]; if (r.ok) o[0]++; o[1]++; });
+        const keys2 = Object.keys(bySub);
+        if (keys2.length) {
+          const rep = H('div', { class: 'qz-cur' }, p);
+          let worst = null;
+          keys2.forEach(k2 => { if (!worst || bySub[k2][0] / bySub[k2][1] < bySub[worst][0] / bySub[worst][1]) worst = k2; });
+          rep.innerHTML = '<b>\uD83D\uDCCB ' + T('Rapport pour les parents', 'Parent report') + '</b><br>' +
+            keys2.map(k2 => ({ m: '\uD83D\uDD22', l: '\uD83D\uDCD6', s: '\uD83D\uDD2C', g: '\uD83C\uDF0D' }[k2] || '\u2B50') + ' ' + T(SUBJ[k2].f, SUBJ[k2].e) + ' : ' + bySub[k2][0] + '/' + bySub[k2][1]).join('<br>') +
+            '<br>' + T('À revoir en priorité : ', 'Review first: ') + '<b>' + T(SUBJ[worst].f, SUBJ[worst].e) + '</b>' +
+            (records.filter(r => !r.ok && r.sub === worst).length ? ' (' + [...new Set(records.filter(r => !r.ok && r.sub === worst).map(r => T(r.topic[0], r.topic[1])))].slice(0, 2).join(', ') + ')' : '');
+        }
+      }
+      if (sessionNum === 3 && score >= 7 && save.grade < GRADES.length - 1) {
+        save.champ = save.champ || {}; save.champ[save.grade] = 1; persist();
+        const ch2 = H('div', { class: 'qz-diploma', style: 'margin:10px 0;padding:12px;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:16px;text-align:center;font-weight:800;' }, p);
+        ch2.innerHTML = '\uD83C\uDFC6 ' + T('CHAMPION DE CLASSE ' + gradeName + ' ! La classe suivante est débloquée sur la carte !', gradeName + ' CLASS CHAMPION! The next class is unlocked on the map!');
+        confetti(60);
+      }
       const row3 = H('div', { class: 'qz-btnrow' }, p);
       const again = H('button', { class: 'qz-next on', text: '🔁 ' + T('Repasser l’examen', 'Retake the exam') }, row3);
       const fin = H('button', { class: 'qz-next on', text: '🏁 ' + T('Terminer', 'Finish') }, row3);
@@ -3758,7 +3922,111 @@ const ML_LESSONS = [
     ];
   } }
 ];
+/* ---- MATHS DUEL: beat the friendly robot (REA: Prodigy battles / Duolingo leagues — adaptive 5-tier AI, never punishing) ---- */
+function buildMathsDuel(host) {
+  const d = D();
+  Rounds.start('mathlab', 5);
+  const tier = Math.max(1, Math.min(5, save.duelTier || 1));
+  const THINK = [9500, 7600, 6000, 4600, 3400][tier - 1];
+  const ACC = [0.5, 0.62, 0.74, 0.84, 0.92][tier - 1];
+  const pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && t.sub === 'm');
+  const wrap = H('div', { class: 'quiz-wrap' }, host);
+  wrap.style.background = 'linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%)';
+  let my = 0, bot = 0, consecMiss = 0, robotTimer = null, usedT = {};
+  function header(p) {
+    const h2 = H('div', {}, p);
+    h2.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;';
+    const L2 = H('div', { text: '\uD83E\uDD81 ' + T('Toi', 'You') + ' ' + '\u2B50'.repeat(my) + '\u2606'.repeat(5 - my) }, h2);
+    const R2 = H('div', { text: '\uD83E\uDD16 ' + T('Robo-' + tier, 'Robo-' + tier) + ' ' + '\u2B50'.repeat(Math.min(5, bot)) + '\u2606'.repeat(Math.max(0, 5 - bot)) }, h2);
+    L2.style.cssText = R2.style.cssText = 'font-weight:800;font-size:1.02rem;color:#2B2D42;background:#fff;border-radius:999px;padding:6px 12px;border:3px solid #FFD23F;';
+    return h2;
+  }
+  function ask() {
+    clearTimeout(robotTimer);
+    wrap.innerHTML = '';
+    const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
+    const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
+    const t = cand[ri(0, cand.length - 1)];
+    usedT[t.id] = (usedT[t.id] || 0) + 1;
+    const q = freshQ(t.id, d, t.gen);
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    header(p);
+    H('div', { class: 'qz-prog', text: '\u2694\uFE0F ' + T('DUEL DE MATHS — réponds avant le robot !', 'MATH DUEL — answer before the robot!') }, p);
+    H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
+    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    // robot thinking bar
+    const barW = H('div', {}, p);
+    barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
+    const bar = H('div', {}, barW);
+    const slow = consecMiss >= 2 ? 2600 : 0;
+    bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;transition:width ' + ((THINK + slow) / 1000) + 's linear;';
+    requestAnimationFrame(() => { bar.style.width = '0%'; });
+    const grid = H('div', { class: 'qz-answers' }, p);
+    let settled = false;
+    const btns = [];
+    function robotPlays() {
+      if (settled || activeZone !== 'mathlab') return;
+      settled = true;
+      const correct = Math.random() < ACC;
+      btns.forEach(x => x.disabled = true);
+      if (correct) {
+        bot++;
+        btns[q.ci] && btns[q.ci].classList.add('good');
+        sfx.tap();
+        say('Bip-boup ! J\u2019ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
+      } else {
+        const wrong = (q.ci + 1) % q.ch.length;
+        btns[wrong] && btns[wrong].classList.add('bad');
+        say('Bzzt... je me suis trompé ! Les robots aussi apprennent !', 'Bzzt... I got it wrong! Robots learn too!');
+      }
+      setTimeout(roundEnd, 2200);
+    }
+    robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
+    q.ch.forEach(([cf, ce], i) => {
+      const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
+      btns.push(b);
+      b.addEventListener('click', () => {
+        if (settled) return; settled = true;
+        clearTimeout(robotTimer);
+        btns.forEach(x => x.disabled = true);
+        const ok = i === q.ci;
+        b.classList.add(ok ? 'good' : 'bad');
+        btns[q.ci].classList.add('good');
+        statTopic(t.id, ok);
+        if (ok) {
+          my++; consecMiss = 0;
+          confetti(16); sfx.good();
+          Rounds.gem();
+          say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
+        } else {
+          bot++; consecMiss++;
+          Rounds.miss(); sfx.bad();
+          say('Le robot prend le point ! La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The robot takes the point! The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84);
+        }
+        setTimeout(roundEnd, 2200);
+      });
+    });
+    if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
+  }
+  function roundEnd() {
+    if (activeZone !== 'mathlab') return;
+    if (my >= 5) {
+      if (bot <= 1 && tier < 5) { save.duelTier = tier + 1; persist(); say('VICTOIRE ÉCRASANTE ! Le robot passe au niveau ' + (tier + 1) + ' pour ton prochain duel !', 'CRUSHING VICTORY! The robot levels up to ' + (tier + 1) + ' for your next duel!'); }
+      setTimeout(zoneComplete, 600);
+      return;
+    }
+    if (bot >= 5) {
+      bot = 3;
+      say('Le robot a gagné cette manche... mais il te laisse revenir ! Allez, tu peux le battre !', 'The robot won that round... but he lets you come back! You can beat him!');
+    }
+    ask();
+  }
+  mission('DUEL DE MATHS ! Réponds AVANT le robot Robo-' + tier + ' : le premier à 5 étoiles gagne !', 'MATH DUEL! Answer BEFORE robot Robo-' + tier + ': first to 5 stars wins!', ZONE_ICONS.mathlab);
+  say('Duel de maths contre Robo-' + tier + ' ! Réponds avant que sa barre descende à zéro. Premier à cinq étoiles ! C\u2019est parti !', 'Math duel against Robo-' + tier + '! Answer before his bar runs out. First to five stars! Go!');
+  ask();
+}
 ZONE_BUILDERS.mathlab = function (host) {
+  if (ZoneAct.cur === 'duel') { buildMathsDuel(host); return; }
   const d = D();
   Rounds.start('mathlab', 2);
   const wrap = H('div', { class: 'quiz-wrap' }, host);
