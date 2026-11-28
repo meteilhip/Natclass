@@ -133,7 +133,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 
 /* ---------- Academy quiz (searchable curriculum quizzes) ---------- */
 .quiz-wrap{ position:absolute; inset:0; overflow:auto; background:linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%); padding:150px 14px 24px; display:flex; flex-direction:column; align-items:center; gap:14px; }
-.qz-panel{ background:#fff; border:5px solid #FFD23F; border-radius:28px; width:min(880px,97%); padding:18px 22px; box-shadow:0 20px 50px rgba(0,0,0,0.3); }
+.qz-panel{ background:#fff; border:5px solid #FFD23F; border-radius:28px; width:min(880px,97%); max-width:97vw; padding:18px 22px; box-shadow:0 20px 50px rgba(0,0,0,0.3); box-sizing:border-box; }
+.qz-panel *{ overflow-wrap:break-word; }
 .qz-title{ font-size:1.5rem; font-weight:800; color:#2B2D42; text-align:center; }
 .qz-sub{ text-align:center; color:#8A93AD; font-weight:700; margin-top:4px; }
 .qz-cur{ background:#EDF2FB; border-radius:16px; padding:10px 14px; margin-top:12px; font-weight:700; color:#5C6784; font-size:0.95rem; line-height:1.45; }
@@ -147,7 +148,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .qz-q{ font-size:1.5rem; font-weight:800; color:#2B2D42; text-align:center; line-height:1.35; }
 .qz-dots{ font-size:1.9rem; text-align:center; letter-spacing:4px; margin-top:6px; }
 .qz-answers{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-top:16px; }
-.qz-a{ border:4px solid #C9D3EE; background:#FBFCFF; border-radius:20px; padding:16px 10px; font-family:inherit; font-size:1.3rem; font-weight:800; color:#2B2D42; cursor:pointer; transition:transform 0.15s, border-color 0.15s; }
+.qz-a{ border:4px solid #C9D3EE; background:#FBFCFF; border-radius:20px; padding:16px 10px; min-height:48px; font-family:inherit; font-size:clamp(0.95rem,3.4vw,1.3rem); font-weight:800; color:#2B2D42; cursor:pointer; transition:transform 0.15s, border-color 0.15s; overflow-wrap:break-word; }
 .qz-a:hover:not(:disabled){ border-color:#5E60CE; transform:scale(1.04); }
 .qz-a.good{ background:#57CC57; border-color:#2E9E5B; color:#fff; }
 .qz-a.bad{ background:#FF4D57; border-color:#C42631; color:#fff; }
@@ -188,7 +189,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   .quiz-wrap{ padding:112px 8px 16px; }
   .qz-panel{ padding:13px 12px; border-radius:20px; border-width:4px; }
   .qz-title{ font-size:1.18rem; } .qz-q{ font-size:1.12rem; }
-  .qz-a{ font-size:1.02rem; padding:12px 8px; border-radius:16px; border-width:3px; }
+  .qz-a{ font-size:clamp(0.9rem,3.6vw,1.02rem); padding:12px 8px; min-height:48px; border-radius:16px; border-width:3px; }
+  .qz-answers{ grid-template-columns:repeat(2,1fr); }
   .qz-answers{ grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:9px; }
   .qz-chip{ font-size:0.86rem; padding:8px 12px; }
   .qz-cur{ font-size:0.84rem; }
@@ -617,7 +619,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.36.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -725,14 +727,15 @@ const Rounds = {
   ramp(step = 1) { return Math.floor(this.idx * step / 2); } // 0,0,1,1,2 across the 5 exercises
 };
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
+function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0)); } // each class gets its own island set: MAT fewer & simpler, CE1+ the full world
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
   mark(zKey, actId) { save.acts = save.acts || {}; save.acts[this.key(zKey, actId)] = 1; persist(); },
   has(zKey, actId) { const a = save.acts || {}; return !!(a[this.key(zKey, actId)] || a[zKey + ':' + (actId || 'main')]); },
   zoneActs(zKey) { const m = ZONE_MENUS[zKey]; const acts = m ? m(D()) : null; if (!acts || !acts.length) return [{ id: 'main' }]; return acts.length > 1 ? acts.concat([{ id: '_final', fr: 'Grand Défi', en: 'Grand Challenge', ic: '\uD83C\uDFC6' }]) : acts; },
   zoneDone(zKey) { return this.zoneActs(zKey).every(a => this.has(zKey, a.id)); },
-  classCount() { return ZONES.filter(z => this.zoneDone(z.key)).length; },
-  classDone() { return this.classCount() >= ZONES.length; }
+  classCount() { return visibleZones().filter(z => this.zoneDone(z.key)).length; },
+  classDone() { return this.classCount() >= visibleZones().length; }
 };
 function zoneComplete() {
   const stars = Rounds.stars();
@@ -753,8 +756,8 @@ function zoneComplete() {
   let sub2 = document.getElementById('cheer-lesson');
   if (!sub2) { sub2 = document.createElement('div'); sub2.id = 'cheer-lesson'; sub2.style.cssText = 'margin-top:6px;font-weight:800;color:#2E9E5B;font-size:1.02rem;'; $('cheer-title').after(sub2); }
   if (zObj && zObj.lv) { const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2; sub2.textContent = '\u2705 ' + T('Leçon maîtrisée : ', 'Lesson mastered: ') + T(zObj.lv[band][0], zObj.lv[band][1]); } else sub2.textContent = '';
-  if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé les 21 îles ! Une surprise t\u2019attend sur la carte...', 'You mastered all 21 islands! A surprise awaits on the map...'); }
-  else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + ZONES.length + ')'; }
+  if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé toutes les îles de ta classe ! Une surprise t\u2019attend sur la carte...', 'You mastered every island of your class! A surprise awaits on the map...'); }
+  else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ')'; }
   const cs = $('cheer-stars'); cs.innerHTML = '';
   for (let i = 0; i < 3; i++) cs.appendChild(iconSvg(svg => drawStarIcon(svg, 1.9, i < stars ? '#FFD23F' : '#E3E6F0'), '0 0 46 46'));
   zoneComplete._next = null;
@@ -772,7 +775,7 @@ function zoneComplete() {
   $('cheer-card').classList.add('on');
   const lvTxt = zObj && zObj.lv ? T(zObj.lv[D() <= 1 ? 0 : D() <= 3 ? 1 : 2][0], zObj.lv[D() <= 1 ? 0 : D() <= 3 ? 1 : 2][1]) : '';
   if (classNow) say('INCROYABLE ! Tu as terminé toute la classe ' + GRADES[save.grade].code + ' ! Retourne sur la carte pour ta surprise !', 'INCREDIBLE! You finished the whole ' + GRADES[save.grade].code + ' class! Go back to the map for your surprise!');
-  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + ZONES.length + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + ZONES.length + '!');
+  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + visibleZones().length + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + visibleZones().length + '!');
   else say('Bravo ! Tu as gagné ' + stars + ' étoiles !' + (lvTxt ? ' Leçon maîtrisée : ' + lvTxt + ' !' : ''), 'Amazing! You earned ' + stars + ' stars!' + (lvTxt ? ' Lesson mastered: ' + lvTxt + '!' : ''));
 }
 $('cheer-btn').addEventListener('click', () => {
@@ -808,7 +811,7 @@ const ZONES = [
     lv: [['Xylophone libre', 'Free xylophone'], ['Mélodies de 3 notes', '3-note melodies'], ['Mélodies de 5 notes', '5-note melodies']],
     subject: { fr: 'MUSIQUE', en: 'MUSIC', color: '#E64980' },
     topics: ['musique', 'music', 'xylophone', 'piano', 'notes', 'mélodie', 'melody', 'chanson', 'song', 'rythme', 'rhythm', 'sons', 'jouer', 'play'] },
-  { key: 'chess', fr: 'Échecs Magiques', en: 'Magic Chess', color: '#8E44AD', mx: 1150, my: 295, px: 240, py: 405,
+  { key: 'chess', lo: 1, fr: 'Échecs Magiques', en: 'Magic Chess', color: '#8E44AD', mx: 1150, my: 295, px: 240, py: 405,
     lv: [['Pion et tour', 'Pawn and rook'], ['Fou et cavalier', 'Bishop and knight'], ['Dame et roi', 'Queen and king']],
     subject: { fr: 'STRATÉGIE', en: 'STRATEGY', color: '#8E44AD' },
     topics: ['échecs', 'echecs', 'chess', 'stratégie', 'strategy', 'pion', 'pawn', 'tour', 'rook', 'fou', 'bishop', 'cavalier', 'knight', 'dame', 'queen', 'roi', 'king', 'réfléchir', 'think', 'logique', 'logic'] },
@@ -832,7 +835,7 @@ const ZONES = [
     lv: [['Soigne et compte 1-3', 'Care and count 1-3'], ['Soigne et compte 2-5', 'Care and count 2-5'], ['Soins en série', 'Care missions']],
     subject: { fr: 'SOINS & CŒUR', en: 'CARE & HEART', color: '#F76707' },
     topics: ['animaux', 'animals', 'soigner', 'care', 'vétérinaire', 'vet', 'docteur', 'doctor', 'chiot', 'puppy', 'chaton', 'kitten', 'lapin', 'bunny', 'nourrir', 'feed', 'laver', 'wash', 'câlin', 'cuddle'] },
-  { key: 'theatre', fr: 'Théâtre Kalulu', en: 'Kalulu Theatre', color: '#F25CA2', mx: 550, my: 470, px: 240, py: 930,
+  { key: 'theatre', lo: 1, fr: 'Théâtre Kalulu', en: 'Kalulu Theatre', color: '#F25CA2', mx: 550, my: 470, px: 240, py: 930,
     lv: [['2 images', '2 pictures'], ['3 images', '3 pictures'], ['Histoires complètes', 'Full stories']],
     subject: { fr: 'COMPRÉHENSION', dens: '1', en: 'COMPREHENSION', color: '#F25CA2' },
     topics: ['compréhension', 'comprehension', 'histoires', 'stories', 'contes', 'tales', 'écouter', 'listening', 'trivia', 'questions', 'fables', 'lecture', 'reading'] },
@@ -844,7 +847,7 @@ const ZONES = [
     lv: [['Gros et faciles', 'Big and easy'], ['Plus petits', 'Smaller'], ['Pièges sosies', 'Look-alike traps']],
     subject: { fr: 'OBSERVATION', dens: '1', en: 'OBSERVATION', color: '#F3A712' },
     topics: ['observation', 'chercher', 'cherche', 'search', 'trouve', 'find', 'seek', 'caché', 'hidden', 'papillon', 'butterfly', 'attention', 'regarder', 'look'] },
-  { key: 'griot', fr: 'Baobab du Griot', en: "Griot's Baobab", color: '#A0522D', mx: 150, my: 645, px: 240, py: 1105,
+  { key: 'griot', lo: 2, fr: 'Baobab du Griot', en: "Griot's Baobab", color: '#A0522D', mx: 150, my: 645, px: 240, py: 1105,
     lv: [['Drapeau, montagne', 'Flag, mountain'], ['Pyramides, Mali', 'Pyramids, Mali'], ['Njoya, Mandela', 'Njoya, Mandela']],
     subject: { fr: 'HISTOIRE', en: 'HISTORY', color: '#A0522D' },
     topics: ['histoire', 'history', 'afrique', 'africa', 'cameroun', 'cameroon', 'griot', 'rois', 'kings', 'reine', 'empire', 'mali', 'égypte', 'egypt', 'pyramides', 'pyramids', 'mandela', 'njoya', 'indépendance', 'independence', 'drapeau', 'flag'] },
@@ -856,7 +859,7 @@ const ZONES = [
     lv: [['3 formes faciles', '3 easy shapes'], ['Puzzles 3 pièces', '3-piece jigsaws'], ['Puzzles 4 pièces', '4-piece jigsaws']],
     subject: { fr: 'PUZZLE & LOGIQUE', en: 'PUZZLE & LOGIC', color: '#3B5BDB' },
     topics: ['puzzle', 'puzzles', 'formes', 'shapes', 'logique', 'logic', 'encastrement', 'jigsaw', 'pièces', 'pieces', 'assembler', 'match', 'réfléchir'] },
-  { key: 'create', fr: 'Atelier Magique', en: 'Magic Workshop', color: '#FF6FB5', mx: 750, my: 645, px: 610, py: 1280,
+  { key: 'create', lo: 1, fr: 'Atelier Magique', en: 'Magic Workshop', color: '#FF6FB5', mx: 750, my: 645, px: 610, py: 1280,
     lv: [['Crée et compte', 'Create and count'], ['Crée et raconte', 'Create and tell'], ['Crée et raconte', 'Create and tell']],
     subject: { fr: 'CRÉATION', dens: '1', en: 'CREATION', color: '#FF6FB5' },
     topics: ['création', 'creation', 'créer', 'create', 'art', 'dessin', 'drawing', 'imagination', 'atelier', 'studio', 'tableau', 'picture', 'inventer', 'invent', 'libre', 'free'] },
@@ -864,10 +867,14 @@ const ZONES = [
     lv: [['4 images par thème', '4 pictures per theme'], ['FR + EN mélangés', 'FR + EN mixed'], ['Quiz en anglais', 'Quiz in English']],
     subject: { fr: 'THÉMATIQUES', en: 'THEMES', color: '#D6336C' },
     topics: ['thème', 'thèmes', 'theme', 'themes', 'imagier', 'vocabulaire', 'vocabulary', 'animaux', 'animals', 'fruits', 'couleurs', 'colors', 'corps', 'body', 'météo', 'weather', 'transports', 'transport', 'famille', 'family', 'école', 'school', 'apprendre', 'learn'] },
-  { key: 'mathlab', fr: 'Labo des Maths', en: 'Math Lab', color: '#F77F00', mx: 1150, my: 645, px: 610, py: 1455,
+  { key: 'mathlab', lo: 2, fr: 'Labo des Maths', en: 'Math Lab', color: '#F77F00', mx: 1150, my: 645, px: 610, py: 1455,
     lv: [['Compter en images', 'Counting in pictures'], ['Dizaine amie, tableaux', 'Make-ten, arrays'], ['Fractions, %, racines', 'Fractions, %, roots']],
     subject: { fr: 'MATHS • LEÇONS', en: 'MATH LESSONS', color: '#F77F00' },
     topics: ['leçon', 'leçons', 'lesson', 'lessons', 'maths', 'math', 'comprendre', 'understand', 'méthode', 'method', 'démonstration', 'demo', 'visuel', 'visual', 'addition', 'soustraction', 'multiplication', 'division', 'fractions', 'racine', 'square root', 'pourcentage', 'balance', 'dizaine', 'ten'] },
+  { key: 'market', lo: 1, fr: 'Marché Nateiva', en: 'Nateiva Market', color: '#FF9F1C', mx: 450, my: 780, px: 610, py: 1455,
+    lv: [['Achète avec tes pièces !', 'Buy with your coins!'], ['Gagne des étals au marché', 'Win market stalls'], ['Stratégie, loyers et calculs', 'Strategy, rents and sums']],
+    subject: { fr: 'MATHS & MARCHÉ', en: 'MATH & MARKET', color: '#FF9F1C' },
+    topics: ['marché', 'market', 'monnaie', 'money', 'pièces', 'coins', 'argent', 'acheter', 'buy', 'monopoly', 'jeu de plateau', 'board game', 'fcfa'] },
   { key: 'academy', fr: 'Académie des Champions', en: 'Champions Academy', color: '#5E60CE', mx: 1350, my: 645, px: 240, py: 1455,
     lv: [['Quiz images', 'Picture quiz'], ['Quiz de classe', 'Class quiz'], ['Astuce pas à pas', 'Step-by-step']],
     subject: { fr: 'QUIZ & ASTUCES', dens: '1', en: 'QUIZ & TRICKS', color: '#5E60CE' },
@@ -935,6 +942,7 @@ const ZONE_ICONS = {
   music: g => { [['#FF4D57', -15], ['#FF9F1C', -5], ['#FFD23F', 5], ['#57CC57', 15]].forEach(([c, x], i) => S('rect', { x: x - 4, y: -16 + i * 2, width: 8, height: 32 - i * 4, rx: 4, fill: c, stroke: '#2B2D42', 'stroke-width': 1.6 }, g)); S('circle', { cx: -22, cy: -14, r: 4, fill: '#2B2D42' }, g); S('path', { d: 'M -18 -14 L -18 -30 L -6 -33 L -6 -17', stroke: '#2B2D42', 'stroke-width': 3, fill: 'none' }, g); S('circle', { cx: -10, cy: -17, r: 4, fill: '#2B2D42' }, g); },
   pets: g => { S('circle', { cy: -2, r: 15, fill: '#C68B59' }, g); [[-12, -14], [12, -14]].forEach(([x, y]) => S('ellipse', { cx: x, cy: y, rx: 6, ry: 9, fill: '#8A5A33', transform: `rotate(${x < 0 ? -25 : 25} ${x} ${y})` }, g)); [[-5, -4], [5, -4]].forEach(([x, y]) => S('circle', { cx: x, cy: y, r: 2, fill: '#2B2D42' }, g)); S('circle', { cy: 2, r: 2.4, fill: '#2B2D42' }, g); S('path', { d: 'M 6 16 C 2 11 6 6 11 9 C 16 6 20 11 16 16 Q 11 19 6 16 Z', fill: '#FF4D57' }, g); },
   puzzle: g => { S('path', { d: 'M -18 -18 L 0 -18 Q -4 -26 2 -28 Q 8 -26 4 -18 L 18 -18 L 18 -2 Q 26 -6 28 0 Q 26 6 18 2 L 18 18 L -18 18 Z', fill: '#3B5BDB', stroke: '#2B3A8C', 'stroke-width': 2.5 }, g); S('circle', { cx: -6, cy: 0, r: 3, fill: '#fff', opacity: 0.8 }, g); },
+  market: g => { S('rect', { x: -16, y: -2, width: 32, height: 16, rx: 3, fill: '#F5E6C8', stroke: '#C77B2E', 'stroke-width': 2 }, g); S('path', { d: 'M -20 -2 L -14 -14 L 14 -14 L 20 -2 Z', fill: '#FF4D57' }, g); [-13, -3, 7].forEach(x => S('rect', { x, y: -13, width: 5, height: 10, fill: '#fff', opacity: 0.85 }, g)); S('circle', { cx: -6, cy: 6, r: 4, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 1.5 }, g); S('circle', { cx: 5, cy: 6, r: 4, fill: '#57CC57', stroke: '#2E9E5B', 'stroke-width': 1.5 }, g); },
   academy: g => { S('path', { d: 'M -20 -6 L 0 -16 L 20 -6 L 0 4 Z', fill: '#2B2D42' }, g); S('path', { d: 'M -11 -2 L -11 8 Q 0 15 11 8 L 11 -2', fill: '#5E60CE', stroke: '#2B2D42', 'stroke-width': 1.5 }, g); S('path', { d: 'M 14 -8 L 14 6', stroke: '#FFD23F', 'stroke-width': 2.4 }, g); S('circle', { cx: 14, cy: 9, r: 4, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 1.5 }, g); },
   create: g => { S('path', { d: 'M -2 16 Q -18 16 -16 0 Q -15 -14 0 -16 Q 16 -17 16 -4 Q 16 4 8 4 Q 0 4 2 10 Q 3 16 -2 16 Z', fill: '#fff', stroke: '#FF6FB5', 'stroke-width': 2.5 }, g); [['#FF4D57', -8, -7], ['#4CC9F0', 1, -10], ['#FFD23F', 9, -3], ['#57CC57', -9, 3]].forEach(([c, x, y]) => S('circle', { cx: x, cy: y, r: 3.2, fill: c }, g)); }
 };
@@ -959,7 +967,8 @@ function nextClass() {
 function buildTrailMap(host) {
   host.classList.add('scroll');
   const W = 850, rowH = 408, topPad = 640;
-  const TH = topPad + (ZONES.length - 1) * rowH + 430;
+  const VZ = visibleZones();
+  const TH = topPad + (VZ.length - 1) * rowH + 430;
   const svg = S('svg', { class: 'stage trail', viewBox: `0 0 ${W} ${TH}` }, host);
   gradDefs(svg);
   S('rect', { width: W, height: TH, fill: 'url(#gSky)' }, svg);
@@ -986,10 +995,10 @@ function buildTrailMap(host) {
   // class mastery progress pill
   const mc = Mastery.classCount();
   const pg = S('g', { transform: `translate(${W / 2},446)` }, svg);
-  S('rect', { x: -195, y: -34, width: 390, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= ZONES.length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
+  S('rect', { x: -195, y: -34, width: 390, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
   drawCrown(pg, -150, -2, 0.78);
-  S('text', { x: 18, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + ZONES.length + ' ' + T('îles', 'islands') }, pg);
-  if ((mc >= ZONES.length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
+  S('text', { x: 18, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('îles', 'islands') }, pg);
+  if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
     S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
@@ -1000,11 +1009,11 @@ function buildTrailMap(host) {
   // the winding golden path
   const XS = [238, 612];
   let pd = '';
-  ZONES.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + XS[i % 2] + ' ' + (topPad + i * rowH); });
+  VZ.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + XS[i % 2] + ' ' + (topPad + i * rowH); });
   S('path', { d: pd, fill: 'none', stroke: '#FFF4D6', 'stroke-width': 44, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.95 }, svg);
   S('path', { d: pd, fill: 'none', stroke: '#E8B567', 'stroke-width': 9, 'stroke-dasharray': '2 40', 'stroke-linecap': 'round' }, svg);
   // side décor: trees, flowers and friends
-  ZONES.forEach((z, i) => {
+  VZ.forEach((z, i) => {
     if (i % 3 === 1) {
       const x = XS[(i + 1) % 2], y = topPad + i * rowH - 30;
       const t = S('g', { transform: `translate(${x},${y})`, style: 'transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite;' }, svg);
@@ -1018,7 +1027,7 @@ function buildTrailMap(host) {
   const mk2 = drawMonkey(svg, XS[1], topPad + 7 * rowH - 170, 0.8); fxBob(mk2, 10, 2800);
   const fg2 = drawFrog(svg, XS[0], topPad + 2 * rowH - 165, 0.85); fxBob(fg2, 9, 2300);
   // BIG stations
-  ZONES.forEach((z, i) => {
+  VZ.forEach((z, i) => {
     const x = XS[i % 2], y = topPad + i * rowH;
     const st = S('g', { class: 'station', transform: `translate(${x},${y})` }, svg);
     const ring = S('g', { class: 'ring' }, st);
@@ -1088,7 +1097,8 @@ function buildMap() {
   });
   const ZX = z => landscape ? z.mx : z.px, ZY = z => landscape ? z.my : z.py;
   let pd = '';
-  ZONES.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + ZX(z) + ' ' + ZY(z); });
+  const VZl = visibleZones();
+  VZl.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + ZX(z) + ' ' + ZY(z); });
   S('path', { d: pd, fill: 'none', stroke: '#FFF4D6', 'stroke-width': 26, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.9 }, world);
   S('path', { d: pd, fill: 'none', stroke: '#E8B567', 'stroke-width': 6, 'stroke-dasharray': '2 26', 'stroke-linecap': 'round' }, world);
   // title banner — always fully visible, under the HUD
@@ -1100,10 +1110,10 @@ function buildMap() {
   S('text', { x: 0, y: 29, 'text-anchor': 'middle', 'font-size': landscape ? 17 : 15, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Touche une île d'aventure !", 'Tap an adventure spot!') }, tg);
   const mcL = Mastery.classCount();
   const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)` }, tg);
-  S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= ZONES.length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
+  S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
   drawCrown(pgl, -72, 0, 0.5);
-  S('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + ZONES.length }, pgl);
-  if ((mcL >= ZONES.length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
+  S('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length }, pgl);
+  if ((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbl = S('g', { transform: `translate(0,${titleCy + 92})`, class: 'grab' }, svg);
     nbl.setAttribute('transform', `translate(${W / 2},${titleCy + 92})`);
     S('rect', { x: -210, y: -34, width: 420, height: 68, rx: 34, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 5 }, nbl);
@@ -1112,7 +1122,7 @@ function buildMap() {
     nbl.addEventListener('click', () => { sfx.boing(); nextClass(); });
   }
   // stations with SUBJECT pills
-  ZONES.forEach(z => {
+  VZl.forEach(z => {
     const st = S('g', { class: 'station', transform: `translate(${ZX(z)},${ZY(z)})` }, world);
     const ring = S('g', { class: 'ring' }, st);
     S('circle', { cx: 0, cy: 6, r: 50, fill: 'rgba(0,0,0,0.14)' }, ring);
@@ -1133,7 +1143,7 @@ function buildMap() {
   fxBob(leoMapAvatar, 15, 2200);
   // fit the island + stations + labels into the band that is actually on screen
   let mnY = 1e9, mxY = -1e9, mnX = 1e9, mxX = -1e9;
-  ZONES.forEach(z => { const x = ZX(z), y = ZY(z); mnY = Math.min(mnY, y); mxY = Math.max(mxY, y); mnX = Math.min(mnX, x); mxX = Math.max(mxX, x); });
+  VZl.forEach(z => { const x = ZX(z), y = ZY(z); mnY = Math.min(mnY, y); mxY = Math.max(mxY, y); mnX = Math.min(mnX, x); mxX = Math.max(mxX, x); });
   const dTop = mnY - 160, dBot = mxY + 128, dL = mnX - 118, dR = mxX + 118;
   const aTop = titleCy + 56, aBot = dockSafe - 4, aL = cropX + 6, aR = W - cropX - 6;
   const fit = Math.min(1, (aBot - aTop) / (dBot - dTop), (aR - aL) / (dR - dL));
@@ -1218,10 +1228,10 @@ const ZONE_MENUS = {
   ],
   parrot: d => {
     const acts = [
-      { id: 'ecoute', fr: 'Oreille magique', en: 'Magic ear', ic: '\uD83D\uDC42' },
-      { id: 'lire', fr: 'Lis avec Coco', en: 'Read with Coco', ic: '\uD83D\uDCD6' }
+      { id: 'ecoute', fr: 'Oreille magique', en: 'Magic ear', ic: '\uD83D\uDC42' }
     ];
     if (window.SpeechRecognition || window.webkitSpeechRecognition) acts.push({ id: 'repete', fr: 'Répète au micro', en: 'Repeat on the mic', ic: '\uD83C\uDFA4' });
+    acts.push({ id: 'lire', fr: 'Lis avec Coco', en: 'Read with Coco', ic: '\uD83D\uDCD6' });
     return acts;
   },
   mathlab: d => [
@@ -1271,6 +1281,7 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
+    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; rl.textContent = T('5 questions · 4/5 pour la 👑 · rejouable', '5 questions · 4/5 for the 👑 · replayable'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
@@ -1562,6 +1573,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     }
     roundLive = true;
     clearInterval(spawnTimer);
+    for (let k2 = 0; k2 < 3; k2++) setTimeout(spawnBubble, 60 + k2 * 260); // instant action — no empty sea
     spawnTimer = setInterval(spawnBubble, Math.max(430, 900 - D() * 60 - Rounds.idx * 45));
     for (let i = 0; i < 4; i++) setTimeout(spawnBubble, i * 180);
   }
@@ -3464,6 +3476,254 @@ const QUIZ_TOPICS = [
 const Academy = { pending: null };
 
 /* ================= Z13 — ACADÉMIE DES CHAMPIONS (curriculum quiz + answer sheet) ================= */
+/* ================= Z22 — MARCHÉ NATEIVA (REA: Monopoly Junior — board, dice, stalls, rents, learning Chance cards) ================= */
+ZONE_BUILDERS.market = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(520, 1080), width: SW, height: SH, fill: '#E8C979' }, svg);
+  const tier = Math.max(1, Math.min(5, save.marketTier || 1));
+  const ACC = [0.5, 0.62, 0.72, 0.82, 0.9][tier - 1];
+  const STALLS = [['🥭', 'Mangues', 'Mangoes', 20], ['🧵', 'Tissus', 'Fabrics', 25], ['🐟', 'Poissons', 'Fish', 30], ['🌶️', 'Épices', 'Spices', 35], ['🚌', 'Taxi-brousse', 'Bush taxi', 40], ['📚', 'École', 'School', 45], ['🏦', 'Banque', 'Bank', 50], ['🏥', 'Hôpital', 'Hospital', 50]];
+  // 16-square loop: start, 8 stalls, 3 chance, fête, repos, cadeau, puits
+  const SQ = [
+    { t: 'start', ic: '🏁' }, { t: 'stall', s: 0 }, { t: 'chance', ic: '❓' }, { t: 'stall', s: 1 }, { t: 'stall', s: 2 },
+    { t: 'fete', ic: '🎉' }, { t: 'stall', s: 3 }, { t: 'chance', ic: '❓' },
+    { t: 'stall', s: 4 }, { t: 'cadeau', ic: '🎁' }, { t: 'stall', s: 5 }, { t: 'repos', ic: '😴' },
+    { t: 'stall', s: 6 }, { t: 'chance', ic: '❓' }, { t: 'stall', s: 7 }, { t: 'marche', ic: '🪘' }
+  ];
+  // board geometry: 5 top, 3 right, 5 bottom, 3 left
+  const BS = PT(560, 700), BX = PT(750, 425) - BS / 2, BY = PT(330, 620) - BS / 2, CS = BS / 5;
+  const POS = [];
+  for (let i = 0; i < 5; i++) POS.push([BX + i * CS + CS / 2, BY + CS / 2]);
+  for (let i = 1; i < 4; i++) POS.push([BX + 4 * CS + CS / 2, BY + i * CS + CS / 2]);
+  for (let i = 4; i >= 0; i--) POS.push([BX + i * CS + CS / 2, BY + 4 * CS + CS / 2]);
+  for (let i = 3; i >= 1; i--) POS.push([BX + CS / 2, BY + i * CS + CS / 2]);
+  S('rect', { x: BX - 16, y: BY - 16, width: BS + 32, height: BS + 32, rx: 28, fill: '#FFF8E1', stroke: '#C77B2E', 'stroke-width': 8 }, svg);
+  S('rect', { x: BX + CS * 1.1, y: BY + CS * 1.1, width: CS * 2.8, height: CS * 2.8, rx: 20, fill: '#FFE9A8', stroke: '#E8A800', 'stroke-width': 4 }, svg);
+  const midT = S('text', { x: BX + CS * 2.5, y: BY + CS * 2.3, 'text-anchor': 'middle', 'font-size': PT(30, 36), 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: '🏪' }, svg);
+  midT.style.fontSize = PT(56, 68) + 'px';
+  S('text', { x: BX + CS * 2.5, y: BY + CS * 2.95, 'text-anchor': 'middle', 'font-size': PT(24, 28), 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: T('MARCHÉ NATEIVA', 'NATEIVA MARKET') }, svg);
+  const ownDots = [];
+  SQ.forEach((sq, i) => {
+    const [x, y] = POS[i];
+    const g = S('g', { transform: `translate(${x},${y})` }, svg);
+    const col = sq.t === 'stall' ? '#fff' : sq.t === 'chance' ? '#C9B6F5' : sq.t === 'start' ? '#57CC57' : '#FFD9A0';
+    S('rect', { x: -CS / 2 + 4, y: -CS / 2 + 4, width: CS - 8, height: CS - 8, rx: 12, fill: col, stroke: '#C77B2E', 'stroke-width': 3.5 }, g);
+    const em = S('text', { y: sq.t === 'stall' ? -CS * 0.08 : CS * 0.12, 'text-anchor': 'middle', 'font-family': 'inherit', text: sq.t === 'stall' ? STALLS[sq.s][0] : sq.ic }, g);
+    em.style.fontSize = CS * 0.42 + 'px';
+    if (sq.t === 'stall') S('text', { y: CS * 0.34, 'text-anchor': 'middle', 'font-size': CS * 0.22, 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: STALLS[sq.s][3] + '¢' }, g);
+    ownDots[i] = S('circle', { cx: CS * 0.32, cy: -CS * 0.32, r: CS * 0.11, fill: 'none' }, g);
+  });
+  // tokens
+  const tok = [S('g', {}, svg), S('g', {}, svg)];
+  drawLeo(tok[0], 0, 0, PT(0.42, 0.5));
+  const rg = tok[1];
+  S('rect', { x: -16, y: -20, width: 32, height: 30, rx: 8, fill: '#9BB7D4', stroke: '#5E60CE', 'stroke-width': 3 }, rg);
+  [[-7, -8], [7, -8]].forEach(([x, y]) => S('circle', { cx: x, cy: y, r: 4, fill: '#2B2D42' }, rg));
+  S('rect', { x: -8, y: 2, width: 16, height: 4, rx: 2, fill: '#2B2D42' }, rg);
+  S('path', { d: 'M 0 -20 L 0 -28', stroke: '#5E60CE', 'stroke-width': 3 }, rg);
+  S('circle', { cx: 0, cy: -30, r: 4, fill: '#FF4D57' }, rg);
+  // HUD
+  const hud = S('g', { transform: PT('translate(750,70)', 'translate(425,135)') }, svg);
+  S('rect', { x: PT(-460, -400), y: -34, width: PT(920, 800), height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: '#C77B2E', 'stroke-width': 4 }, hud);
+  const hudL = S('text', { x: PT(-440, -380), y: 10, 'font-size': PT(28, 30), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, hud);
+  const hudR = S('text', { x: PT(440, 380), y: 10, 'text-anchor': 'end', 'font-size': PT(28, 30), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: '' }, hud);
+  // dice button
+  const diceG = S('g', { transform: PT('translate(1320,620)', 'translate(425,1310)'), class: 'grab', id: 'mk-dice' }, svg);
+  const diceR = S('rect', { x: -62, y: -62, width: 124, height: 124, rx: 26, fill: '#fff', stroke: '#E5252A', 'stroke-width': 7 }, diceG);
+  const diceT = S('text', { y: 16, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '🎲' }, diceG);
+  const diceLbl = S('text', { y: 96, 'text-anchor': 'middle', 'font-size': PT(26, 28), 'font-weight': 800, fill: '#E5252A', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('LANCE LE DÉ !', 'ROLL THE DICE!') }, diceG);
+  mlPulse(diceG, 4);
+  // state
+  let pos = [0, 0], coins = [60, 60], owner = Array(16).fill(-1), laps = [0, 0], turn = 0, busy = false, over = false;
+  function stallsOf(p) { return owner.filter(o => o === p).length; }
+  function hudUpd() {
+    hudL.textContent = '🦁 ' + coins[0] + '¢ · ' + stallsOf(0) + ' 🏪';
+    hudR.textContent = '🤖 ' + coins[1] + '¢ · ' + stallsOf(1) + ' 🏪';
+  }
+  function tokUpd(p, instant) {
+    const [x, y] = POS[pos[p]];
+    const off = p === 0 ? -CS * 0.16 : CS * 0.16;
+    tok[p].setAttribute('transform', `translate(${x + off},${y - CS * 0.1})`);
+    if (!instant) fxPop(tok[p]);
+  }
+  const DICE_F = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  function rollAnim(cb) {
+    let n = 0;
+    const iv = setInterval(() => {
+      diceT.textContent = DICE_F[ri(0, 5)];
+      if (++n >= 7) { clearInterval(iv); const v = ri(1, 6); diceT.textContent = DICE_F[v - 1]; cb(v); }
+    }, 110);
+  }
+  function move(p, steps, cb) {
+    let left = steps;
+    const step = () => {
+      if (activeZone !== 'market') return;
+      pos[p] = (pos[p] + 1) % 16;
+      if (pos[p] === 0) { coins[p] += 10; laps[p]++; hudUpd(); if (p === 0) say('Tour complet : plus dix pièces !', 'Full lap: plus ten coins!'); }
+      tokUpd(p);
+      sfx.tap();
+      if (--left > 0) setTimeout(step, 290);
+      else setTimeout(() => cb(), 420);
+    };
+    step();
+  }
+  // question modal (HTML overlay reusing exam styling)
+  function askQ(forChild, intro, cb) {
+    const pool = QUIZ_TOPICS.filter(t2 => d >= t2.lo && d <= t2.hi);
+    const t = pool[ri(0, pool.length - 1)];
+    const q = freshQ(t.id, d, t.gen);
+    const ov = H('div', {}, host);
+    ov.style.cssText = 'position:absolute;inset:0;background:rgba(43,45,66,0.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:12px;';
+    const p = H('div', { class: 'qz-panel' }, ov);
+    p.style.maxWidth = 'min(560px,94vw)';
+    H('div', { class: 'qz-prog', text: intro }, p);
+    H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
+    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    const grid = H('div', { class: 'qz-answers' }, p);
+    say(intro + ' ' + q.qf, intro + ' ' + q.qe, 0.86);
+    let done2 = false;
+    const btns = [];
+    q.ch.forEach(([cf, ce], i) => {
+      const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
+      b.setAttribute('data-k', i === q.ci ? '1' : '0');
+      btns.push(b);
+      b.addEventListener('click', () => {
+        if (done2) return; done2 = true;
+        const ok = i === q.ci;
+        btns.forEach(x => x.disabled = true);
+        b.classList.add(ok ? 'good' : 'bad');
+        btns[q.ci].classList.add('good');
+        statTopic(t.id, ok);
+        if (!ok) { Rounds.miss(); sfx.bad(); say('La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84); }
+        else sfx.good();
+        setTimeout(() => { ov.remove(); cb(ok); }, ok ? 900 : 2600);
+      });
+    });
+    return ov;
+  }
+  function choice(title, opts, cb) {
+    const ov = H('div', {}, host);
+    ov.style.cssText = 'position:absolute;inset:0;background:rgba(43,45,66,0.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:12px;';
+    const p = H('div', { class: 'qz-panel' }, ov);
+    p.style.maxWidth = 'min(480px,94vw)';
+    H('div', { class: 'qz-q', text: title }, p);
+    const row = H('div', { class: 'qz-btnrow' }, p);
+    opts.forEach(([lbl, val, color2]) => {
+      const b = H('button', { class: 'qz-next on', text: lbl }, row);
+      if (color2) b.style.background = color2;
+      b.addEventListener('click', () => { sfx.tap(); ov.remove(); cb(val); });
+    });
+  }
+  function endGame(childWon, why) {
+    over = true;
+    if (childWon) {
+      save.coins = (save.coins || 0) + 25;
+      if (stallsOf(1) <= 1 && tier < 5) { save.marketTier = tier + 1; say('Victoire totale ! Le marchand robot passe au niveau ' + (tier + 1) + ' !', 'Total victory! The robot trader levels up to ' + (tier + 1) + '!'); }
+      persist();
+      confetti(60); sfx.fanfare();
+      say('Tu as gagné le marché ! ' + why[0], 'You won the market! ' + why[1]);
+      for (let k2 = 0; k2 < 8 && !Rounds.gem(); k2++) { /* fill remaining gems so the chapter completes */ }
+      setTimeout(zoneComplete, 1200);
+    } else {
+      say('Le robot gagne cette partie... ' + why[0] + ' Rejoue : tu connais le marché maintenant !', 'The robot wins this one... ' + why[1] + ' Play again: now you know the market!');
+      choice('🤖 ' + T('Le robot a gagné ! Revanche ?', 'The robot won! Rematch?'), [[T('🔁 Revanche !', '🔁 Rematch!'), 1], [T("Retour à l'île", 'Back to the island'), 0]], v => { if (v) enterZone('market'); else showMap(); });
+    }
+  }
+  function checkEnd() {
+    if (over) return true;
+    if (stallsOf(0) >= 5) { endGame(true, ['Cinq étals à toi !', 'Five stalls are yours!']); return true; }
+    if (stallsOf(1) >= 5) { endGame(false, ['Il a cinq étals.', 'He owns five stalls.']); return true; }
+    if (coins[0] <= 0) { endGame(false, ['Plus de pièces.', 'Out of coins.']); return true; }
+    if (coins[1] <= 0) { endGame(true, ['Le robot n’a plus de pièces !', 'The robot is out of coins!']); return true; }
+    if (laps[0] >= 3 && laps[1] >= 3) {
+      const w0 = coins[0] + owner.reduce((a, o, i) => a + (o === 0 && SQ[i].t === 'stall' ? STALLS[SQ[i].s][3] : 0), 0);
+      const w1 = coins[1] + owner.reduce((a, o, i) => a + (o === 1 && SQ[i].t === 'stall' ? STALLS[SQ[i].s][3] : 0), 0);
+      endGame(w0 >= w1, ['Trois tours joués : tu es le plus riche (' + w0 + '¢ contre ' + w1 + '¢) !', 'Three laps played: you are the richest (' + w0 + '¢ vs ' + w1 + '¢)!']);
+      return true;
+    }
+    return false;
+  }
+  function resolve(p, cb) {
+    const i = pos[p], sq = SQ[i];
+    const fin = () => { hudUpd(); if (!checkEnd()) cb(); };
+    if (sq.t === 'stall') {
+      const [em, nf, ne, price] = STALLS[sq.s];
+      if (owner[i] === -1) {
+        if (p === 0) {
+          if (coins[0] < price) { say('L’étal ' + nf + ' coûte ' + price + ' pièces... économise encore !', 'The ' + ne + ' stall costs ' + price + ' coins... keep saving!'); fin(); return; }
+          askQ(true, T('Réponds pour pouvoir acheter ' + em + ' ' + nf + ' (' + price + '¢) !', 'Answer to buy ' + em + ' ' + ne + ' (' + price + '¢)!'), ok => {
+            if (!ok) { fin(); return; }
+            choice(em + ' ' + T(nf + ' — acheter pour ' + price + '¢ ?', ne + ' — buy for ' + price + '¢?'),
+              [[T('💰 ACHETER !', '💰 BUY!'), 1, 'linear-gradient(145deg,#06D6A0,#118AB2)'], [T('Passer', 'Pass'), 0]], v => {
+                if (v) {
+                  coins[0] -= price; owner[i] = 0;
+                  ownDots[i].setAttribute('fill', '#FFD23F'); ownDots[i].setAttribute('stroke', '#E58E09'); ownDots[i].setAttribute('stroke-width', 2);
+                  confetti(14); sfx.good(); Rounds.gem();
+                  say('L’étal ' + nf + ' est à toi !', 'The ' + ne + ' stall is yours!');
+                }
+                fin();
+              });
+          });
+        } else {
+          // robot: answers "its question" with tier accuracy, buys if it keeps a cushion
+          if (Math.random() < ACC && coins[1] >= price + 15) {
+            coins[1] -= price; owner[i] = 1;
+            ownDots[i].setAttribute('fill', '#5E60CE'); ownDots[i].setAttribute('stroke', '#2B2D42'); ownDots[i].setAttribute('stroke-width', 2);
+            say('Le robot achète ' + nf + ' !', 'The robot buys ' + ne + '!');
+          }
+          fin();
+        }
+      } else if (owner[i] !== p) {
+        const rent = Math.ceil(price / 2);
+        coins[p] -= rent; coins[1 - p] += rent;
+        say(p === 0 ? 'Étal du robot : tu paies ' + rent + ' pièces de loyer !' : 'Le robot passe à ton étal ' + nf + ' : il te paie ' + rent + ' pièces !',
+          p === 0 ? 'Robot’s stall: you pay ' + rent + ' coins rent!' : 'The robot lands on your ' + ne + ' stall: he pays you ' + rent + ' coins!');
+        if (p === 1) sfx.good();
+        fin();
+      } else { coins[p] += 5; if (p === 0) say('Ton étal travaille bien : plus cinq pièces !', 'Your stall is doing well: plus five coins!'); fin(); }
+    } else if (sq.t === 'chance') {
+      if (p === 0) askQ(true, T('❓ Carte Chance : réponds pour gagner 30 pièces !', '❓ Chance card: answer to win 30 coins!'), ok => {
+        coins[0] += ok ? 30 : 5;
+        if (ok) { confetti(14); Rounds.gem(); say('Plus trente pièces !', 'Plus thirty coins!'); } else say('Cinq pièces de consolation. Retiens l’astuce !', 'Five consolation coins. Remember the trick!');
+        fin();
+      });
+      else { const ok = Math.random() < ACC; coins[1] += ok ? 30 : 5; fin(); }
+    } else if (sq.t === 'fete') { coins[p] += 15; if (p === 0) say('Fête au village : plus quinze pièces !', 'Village party: plus fifteen coins!'); fin(); }
+    else if (sq.t === 'cadeau') { coins[p] += 10; if (p === 0) say('Un cadeau : plus dix pièces !', 'A gift: plus ten coins!'); fin(); }
+    else if (sq.t === 'marche') { coins[p] += 10; if (p === 0) say('Jour de tam-tam au marché : plus dix pièces !', 'Drum day at the market: plus ten coins!'); fin(); }
+    else fin();
+  }
+  function robotTurn() {
+    if (over || activeZone !== 'market') return;
+    diceLbl.textContent = T('Au robot...', 'Robot’s turn...');
+    setTimeout(() => {
+      if (over || activeZone !== 'market') return;
+      rollAnim(v => move(1, v, () => resolve(1, () => {
+        busy = false; turn = 0;
+        diceLbl.textContent = T('LANCE LE DÉ !', 'ROLL THE DICE!');
+        diceR.setAttribute('stroke', '#E5252A');
+        mlPulse(diceG, 3);
+      })));
+    }, 1300);
+  }
+  diceG.addEventListener('pointerdown', () => {
+    if (busy || over || turn !== 0) return;
+    busy = true; turn = 1;
+    diceR.setAttribute('stroke', '#C9D3EE');
+    sfx.boing();
+    rollAnim(v => move(0, v, () => resolve(0, () => { if (!over) robotTurn(); })));
+  });
+  tokUpd(0, true); tokUpd(1, true); hudUpd();
+  mission('MARCHÉ NATEIVA : lance le dé, réponds aux questions pour acheter des étals, et deviens le roi du marché ! 5 étals = victoire !',
+    'NATEIVA MARKET: roll the dice, answer questions to buy stalls, and become king of the market! 5 stalls = victory!', ZONE_ICONS.market);
+  say('Bienvenue au marché Nateiva ! Lance le dé. Pour acheter un étal, réponds à une question d’école. Attention au robot marchand, niveau ' + tier + ' !',
+    'Welcome to Nateiva Market! Roll the dice. To buy a stall, answer a school question. Watch out for the robot trader, level ' + tier + '!');
+  handHint(svg, PT(1320, 620), PT(425, 1310));
+};
+
 ZONE_BUILDERS.academy = function (host) {
   const d = D();
   const wrap = H('div', { class: 'quiz-wrap' }, host);
@@ -3560,8 +3820,12 @@ ZONE_BUILDERS.academy = function (host) {
       const row = H('div', { class: 'qz-btnrow' }, p);
       const hintBtn = H('button', { class: 'qz-hintbtn', text: '💡 ' + T('Voir l’astuce', 'Show the trick') }, row);
       const next = H('button', { class: 'qz-next', text: qi + 1 < QN ? T('Question suivante ➡', 'Next question ➡') : T('Voir ma fiche de réponses 📄', 'See my answer sheet 📄') }, row);
-      hintBtn.addEventListener('click', () => { steps.classList.toggle('on'); sfx.tap(); say((isEN() ? q.se : q.sf).join(' '), null, d <= 2 ? 0.8 : 0.92); });
       let answered = false;
+      hintBtn.style.opacity = '0.45';
+      hintBtn.addEventListener('click', () => {
+        if (!answered) { fxWobble(hintBtn); sfx.tap(); say('Essaie d\u2019abord de répondre ! L\u2019astuce arrive après ta réponse.', 'Try to answer first! The trick comes after your answer.'); return; }
+        steps.classList.toggle('on'); sfx.tap(); say((isEN() ? q.se : q.sf).join(' '), null, d <= 2 ? 0.8 : 0.92);
+      });
       const btns = [];
       q.ch.forEach(([cf, ce], i) => {
         const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
@@ -3574,6 +3838,7 @@ ZONE_BUILDERS.academy = function (host) {
           btns[q.ci].classList.add('good');
           records.push({ q, pick: i, ok });
           statTopic(t.id, ok);
+          hintBtn.style.opacity = '1';
           if (ok) { Rounds.gem(); say(['Bravo !', 'Exact !', 'Champion !'][ri(0, 2)], ['Great!', 'Correct!', 'Champion!'][ri(0, 2)]); }
           else { Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Pas grave ! Regarde l’astuce pas à pas !', 'No worries! Look at the step-by-step trick!'); }
           next.classList.add('on');
@@ -3653,7 +3918,7 @@ ZONE_BUILDERS.academy = function (host) {
           const ok = i === q.ci;
           b.classList.add(ok ? 'good' : 'bad');
           btns[q.ci].classList.add('good');
-          records.push({ q, pick: i, ok, sub: t.sub, topic: [t.f, t.e] });
+          records.push({ q, pick: i, ok, sub: t.sub, topic: [t.f, t.e], t });
           statTopic(t.id, ok);
           if (ok) Rounds.gem(); else { Rounds.miss(); sfx.bad(); }
           next.classList.add('on');
@@ -3698,6 +3963,11 @@ ZONE_BUILDERS.academy = function (host) {
         row2.innerHTML = '<div>' + (r.ok ? '✅' : '❌') + ' <b>Q' + (i2 + 1) + '.</b> ' + T(r.q.qf, r.q.qe) + '</div>' +
           '<div>' + T('Ta réponse : ', 'Your answer: ') + '<b>' + yours + '</b>' + (r.ok ? '' : ' — ' + T('Bonne réponse : ', 'Correct answer: ') + '<b>' + good + '</b>') + '</div>' +
           '<details' + (r.ok ? '' : ' open') + '><summary>💡 ' + T('Astuce pas à pas', 'Step-by-step trick') + '</summary><ol>' + (isEN() ? r.q.se : r.q.sf).map(s3 => '<li>' + s3 + '</li>').join('') + '</ol></details>';
+        if (!r.ok && r.t) {
+          const pb2 = H('button', { class: 'qz-chip', text: '\uD83C\uDFCB\uFE0F ' + T('M\u2019entraîner sur : ' + r.t.f, 'Practise: ' + r.t.e) }, row2);
+          pb2.style.cssText = 'margin-top:6px;';
+          pb2.addEventListener('click', () => { sfx.boing(); playTopic(r.t); });
+        }
       });
       // per-subject report card for the parent
       {
@@ -4419,6 +4689,32 @@ ZONE_BUILDERS.parrot = function (host) {
     setTimeout(() => { waveG.innerHTML = ''; }, 3000);
   }
   const cardLayer = S('g', {}, svg);
+  // animated mouth: shows HOW to place lips/teeth/tongue for the sound being taught
+  const mouthG = S('g', { transform: PT('translate(1300,235)', 'translate(700,360)') }, svg);
+  S('circle', { r: 64, fill: '#FFE3D0', stroke: '#E8A87C', 'stroke-width': 5 }, mouthG);
+  const lipsG = S('g', {}, mouthG);
+  const MOUTHS = {
+    closed: () => { S('path', { d: 'M -34 0 Q 0 6 34 0 Q 0 14 -34 0 Z', fill: '#E5556A', stroke: '#C42631', 'stroke-width': 3 }, lipsG); },
+    teeth: () => { S('path', { d: 'M -34 -6 Q 0 -14 34 -6 L 34 2 Q 0 -4 -34 2 Z', fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 2 }, lipsG); S('path', { d: 'M -34 2 Q 0 16 34 2 Q 0 26 -34 2 Z', fill: '#E5556A', stroke: '#C42631', 'stroke-width': 3 }, lipsG); },
+    round: () => { S('ellipse', { rx: 18, ry: 24, fill: '#7A2232', stroke: '#C42631', 'stroke-width': 4 }, lipsG); S('ellipse', { rx: 18, ry: 24, fill: 'none', stroke: '#E5556A', 'stroke-width': 7 }, lipsG); },
+    open: () => { S('ellipse', { rx: 32, ry: 26, fill: '#7A2232', stroke: '#E5556A', 'stroke-width': 7 }, lipsG); S('path', { d: 'M -20 14 Q 0 24 20 14 Q 0 32 -20 14 Z', fill: '#FF8FA3' }, lipsG); S('rect', { x: -22, y: -22, width: 44, height: 9, rx: 4, fill: '#fff' }, lipsG); },
+    tongue: () => { S('ellipse', { rx: 28, ry: 18, fill: '#7A2232', stroke: '#E5556A', 'stroke-width': 7 }, lipsG); S('ellipse', { cx: 0, cy: 4, rx: 16, ry: 10, fill: '#FF8FA3', stroke: '#E5556A', 'stroke-width': 2 }, lipsG); S('rect', { x: -20, y: -16, width: 40, height: 7, rx: 3, fill: '#fff' }, lipsG); }
+  };
+  function mouthShapeFor(w2) {
+    const c0 = (w2 || 'A')[0].toUpperCase();
+    if ('PBM'.includes(c0)) return 'closed';
+    if ('FV'.includes(c0)) return 'teeth';
+    if ('OU'.includes(c0)) return 'round';
+    if (c0 === 'T' && (w2 || '').toUpperCase().startsWith('TH')) return 'tongue';
+    return 'open';
+  }
+  function mouthShow(w2) {
+    lipsG.innerHTML = '';
+    (MOUTHS[mouthShapeFor(w2)] || MOUTHS.open)();
+    try { lipsG.animate([{ transform: 'scale(0.75)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 650, iterations: 2 }); } catch (e) {}
+    fxPop(mouthG);
+  }
+  MOUTHS.open();
   const VOW2 = 'AEIOUYÉÈÊÀÂÎÔÛŒ';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const norm = s2 => String(s2).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
@@ -4472,7 +4768,7 @@ ZONE_BUILDERS.parrot = function (host) {
       ['THREE', 'FREE', 'TH : mets la langue entre les dents !', 'TH: put your tongue between your teeth!']
     ];
     let target = null, pairLang = 'fr', tip = null, roundLive = false, replayT = null;
-    function speakTarget(rate) { speakWaves(); say(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); }
+    function speakTarget(rate) { speakWaves(); mouthShow(target); say(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); }
     function nextRound() {
       clearInterval(replayT);
       cardLayer.innerHTML = '';

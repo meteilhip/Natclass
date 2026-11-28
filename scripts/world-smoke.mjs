@@ -30,9 +30,10 @@ vc.on('jsdomError', e => { const m = String(e.detail?.stack || e.stack || e); if
 const dom = new JSDOM(html, { url: 'http://localhost:8081/play.html', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
 const { window } = dom;
 const PORTRAIT = !!process.env.PORTRAIT;
+const PW = process.env.PORTRAIT === '390' ? 390 : 412, PH = process.env.PORTRAIT === '390' ? 844 : 915;
 if (PORTRAIT) {
-  Object.defineProperty(window, 'innerWidth', { get: () => 412, configurable: true });
-  Object.defineProperty(window, 'innerHeight', { get: () => 915, configurable: true });
+  Object.defineProperty(window, 'innerWidth', { get: () => PW, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { get: () => PH, configurable: true });
 }
 // --- stubs for APIs jsdom lacks ---
 window.DOMMatrix = class { constructor() { this.e = 0; this.f = 0; } };
@@ -57,7 +58,18 @@ const d = window.document;
   const W = window.__WORLD__;
   if (!W) { console.log('FATAL: world did not boot'); errs.forEach(e => console.log(' ✗ ' + e)); process.exit(1); }
   if (!d.querySelector('#scene-map svg')) errs.push('MAP: no svg built');
-  if (d.querySelectorAll('#scene-map .station').length !== 21) errs.push('MAP: expected 21 stations, got ' + d.querySelectorAll('#scene-map .station').length);
+  {
+    // per-class island sets: station count must equal the class's visible zones, and MAT must see FEWER islands than CM2
+    const visCount = g2 => W.ZONES.filter(z => g2 >= (z.lo || 0)).length;
+    const gradeD = W.save.grade;
+    const got = d.querySelectorAll('#scene-map .station').length;
+    if (got !== visCount(gradeD)) errs.push('MAP: expected ' + visCount(gradeD) + ' stations at g' + gradeD + ', got ' + got);
+    if (!(visCount(0) < visCount(6))) errs.push('MAP: MAT does not get a smaller island set than CM2');
+    W.save.grade = 6; W.showMap(); await sleep(60);
+    const got6 = d.querySelectorAll('#scene-map .station').length;
+    if (got6 !== visCount(6)) errs.push('MAP: expected ' + visCount(6) + ' stations at g6, got ' + got6);
+    W.save.grade = gradeD; W.showMap(); await sleep(60);
+  }
   for (const grade of [0, 2, 6]) {
     W.save.grade = grade;
     for (const z of W.ZONES) {
@@ -223,6 +235,32 @@ const d = window.document;
     d.getElementById('cheer-card').classList.remove('on');
     W.save.acts = {}; W.showMap(); await sleep(30);
   }
+  // ---- NATEIVA MARKET: roll the dice, answer a stall question, buy it, coins update ----
+  {
+    W.save.grade = 2;
+    W.enterZone('market'); await sleep(140);
+    const dice = d.getElementById('mk-dice');
+    if (!dice) errs.push('market: dice button missing');
+    else {
+      let bought = false, coinsMoved = false;
+      for (let turn2 = 0; turn2 < 6 && !bought; turn2++) {
+        dice.dispatchEvent(new window.Event('pointerdown'));
+        await sleep(1200 + 6 * 300 + 700); // roll anim + max moves + resolve
+        const modal = [...d.querySelectorAll('#scene-game .qz-a')];
+        if (modal.length) {
+          (modal.find(b => b.getAttribute('data-k') === '1') || modal[0]).click();
+          await sleep(1100);
+          const buy = [...d.querySelectorAll('#scene-game .qz-next')].find(b => /ACHETER|BUY/.test(b.textContent));
+          if (buy) { buy.click(); bought = true; await sleep(300); }
+        }
+        await sleep(2300 + 1300 + 2200); // robot turn
+      }
+      const hud = d.querySelector('#scene-game svg') && d.querySelector('#scene-game svg').textContent;
+      if (hud && !/¢/.test(hud)) errs.push('market: coin HUD missing');
+      if (!bought) errs.push('market: could not buy a stall in 6 turns (modal/buy flow broken?)');
+    }
+    W.showMap(); await sleep(40);
+  }
   // ---- SAGE Q&A: every sample question + country lookups must answer ----
   {
     const QS = ['pourquoi il pleut', 'why does the sun shine', 'que mange le lion', 'comment poussent les plantes',
@@ -262,7 +300,7 @@ const d = window.document;
   }
   // theatre needs longer (timed narration) — let timers run briefly at g0
   W.save.grade = 0; W.enterZone('theatre'); await sleep(400);
-  console.log(errs.length ? `WORLD SMOKE${PORTRAIT ? ' [PORTRAIT 412x915]' : ''}: ${errs.length} issues` : 'WORLD SMOKE' + (PORTRAIT ? ' [PORTRAIT 412x915]' : ' [LANDSCAPE]') + ': ALL CLEAR ✅ (' + W.ZONES.length + ' zones × 3 grades)');
+  console.log(errs.length ? `WORLD SMOKE${PORTRAIT ? ` [PORTRAIT ${PW}x${PH}]` : ''}: ${errs.length} issues` : 'WORLD SMOKE' + (PORTRAIT ? ` [PORTRAIT ${PW}x${PH}]` : ' [LANDSCAPE]') + ': ALL CLEAR ✅ (' + W.ZONES.length + ' zones × 3 grades)');
   errs.forEach(e => console.log(' ✗ ' + e.slice(0, 220)));
   process.exit(errs.length ? 1 : 0);
 })();

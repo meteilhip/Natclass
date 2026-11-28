@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.36.0 — 2026-11-28 (Correction release — one product, per-class worlds, Nateiva Market)
+- **One product at the front door**: the root URL now routes straight into NATEIVA WORLD (play.html). The legacy arcade home (old banner "L'île aux 8 aventures", v1.32.1, fake pronunciation studio) is retired from the entry path — one game, one version number everywhere.
+- **🏪 NEW ISLAND — Marché Nateiva** (Monopoly-style, CP+): a 16-square African market board — roll the dice, move Léo, answer curriculum questions to BUY stalls (🥭🧵🐟🌶️🚌📚🏦🏥), collect rent from the robot trader, Chance cards are learning challenges (+30¢). Win by 5 stalls, bankrupting the robot, or being richest after 3 laps. Robot trader has 5 tiers that rise only on crushing wins; losing offers a kind rematch, never punishment.
+- **Per-class island sets**: MAT now sees a smaller, simpler world (chess, theatre, creation, market, griot and math-lab hidden until the right class); the full 22 islands open by CE1. Progress pills, crowns and class completion count only the class's own islands.
+- **Coco gets a mouth**: an animated SVG mouth (lips/teeth/tongue) shows HOW to make each sound — closed lips for P/B/M, teeth-on-lip for F/V, round for O/OU, tongue-out for TH — synced to every spoken target. Mic chapter moved to Chapter 2 so speaking is reachable early.
+- **Fair hints**: the "Voir l'astuce" button no longer reveals anything before the child answers — it coaches to try first, and unlocks after the attempt.
+- **Exam corrections become lessons**: every wrong answer on the fiche now carries a one-tap "🏋️ M'entraîner sur : [topic]" button straight into practice on that exact skill.
+- Bubbles spawn instantly (no empty sea), locked Grand Défi cards state their rules up front (5 questions · 4/5 · replayable), quiz buttons hardened for small phones (48px targets, clamp fonts, 2-column answers under 600px).
+- Smoke suite: third config at 390×844; full Market test (dice → question → BUY → coins update); per-class station-count assertions. All 3 configs ALL CLEAR across 22 islands.
+
 ## v1.35.0 — 2026-11-28 (CRITICAL update fix — kid-proof auto-updates)
 - **Fixed frozen updates**: sw.js had shipped with unresolved merge markers since the v1.33 merge, making it invalid JavaScript — phones could not install the new service worker and stayed on an old cached version. sw.js is now clean (network-first pages, skipWaiting + clients.claim, old caches purged on activate).
 - **Kid-proof auto-update**: the game now registers the worker with updateViaCache:'none' (sw.js is always refetched), re-checks for updates every hour AND every time the app returns to the foreground, and silently reloads ONCE when a new version takes control — never during a game round. Kids never need to clear anything.
