@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.35.0 — 2026-11-28 (CRITICAL update fix — kid-proof auto-updates)
+- **Fixed frozen updates**: sw.js had shipped with unresolved merge markers since the v1.33 merge, making it invalid JavaScript — phones could not install the new service worker and stayed on an old cached version. sw.js is now clean (network-first pages, skipWaiting + clients.claim, old caches purged on activate).
+- **Kid-proof auto-update**: the game now registers the worker with updateViaCache:'none' (sw.js is always refetched), re-checks for updates every hour AND every time the app returns to the foreground, and silently reloads ONCE when a new version takes control — never during a game round. Kids never need to clear anything.
+- Release guard in the smoke suite: unresolved merge markers in any shipped file, sw.js cache-name mismatches, and play.html/public version mismatches now FAIL the tests before a deploy can happen.
+
 ## v1.34.0 — 2026-11-28 (Island Curriculum World — Phase 1-2 gap closure + first Phase-3 games)
 - **Learning objectives**: every island's chapter menu now states its goal in one sentence ("🎯 Objectif : à la fin de cette île, tu sauras « compter jusqu'à 10 » !") per class band — visible to child and parent.
 - **Island final test rules (70% law)**: the Grand Défi now requires 4/5 to win the crown. Failing is a learning moment: a "Presque !" screen lists exactly which topics were missed, offers "Rejouer un chapitre" (targeted retry) and "Réessayer" with FRESH questions (zero-repetition law).

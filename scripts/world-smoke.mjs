@@ -7,6 +7,24 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'play.html'), 'utf8');
 const africaData = readFileSync(join(root, 'africa-data.js'), 'utf8');
 const errs = [];
+  // release guard: no unresolved merge markers may ever ship (a broken sw.js froze kids' phones on old versions once)
+  {
+    const fs2 = await import('node:fs');
+    for (const f of ['play.html', 'public/play.html', 'sw.js', 'public/sw.js', 'index.html', 'arcade.html']) {
+      try {
+        const txt = fs2.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+        if (/^(<<<<<<<|=======$|>>>>>>>)/m.test(txt)) errs.push('MERGE MARKERS left in ' + f);
+      } catch (e) {}
+    }
+    const sw1 = fs2.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+    const sw2 = fs2.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+    const v1 = (sw1.match(/CACHE_NAME = '([^']+)'/) || [])[1], v2 = (sw2.match(/CACHE_NAME = '([^']+)'/) || [])[1];
+    if (!v1 || v1 !== v2) errs.push('sw.js CACHE_NAME mismatch: ' + v1 + ' vs ' + v2);
+    const page = fs2.readFileSync(new URL('../play.html', import.meta.url), 'utf8');
+    const pub = fs2.readFileSync(new URL('../public/play.html', import.meta.url), 'utf8');
+    const a1 = (page.match(/APP_VERSION = '([^']+)'/) || [])[1], a2 = (pub.match(/APP_VERSION = '([^']+)'/) || [])[1];
+    if (!a1 || a1 !== a2) errs.push('APP_VERSION mismatch play.html vs public: ' + a1 + ' vs ' + a2);
+  }
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { const m = String(e.detail?.stack || e.stack || e); if (!/not implemented/i.test(m)) errs.push(m.split('\n').slice(0, 3).join(' | ')); });
 const dom = new JSDOM(html, { url: 'http://localhost:8081/play.html', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });

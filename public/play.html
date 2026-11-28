@@ -617,7 +617,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -5419,14 +5419,24 @@ $('ver-tag').addEventListener('click', async () => {
       localStorage.clear();
       sessionStorage.clear();
     } catch (e) {}
-    window.location.replace(window.location.pathname + '?v=1.32.1.' + Date.now());
+    window.location.replace(window.location.pathname + '?v=' + APP_VERSION + '.' + Date.now());
   }
 });
 if ('serviceWorker' in navigator) {
   try {
-    navigator.serviceWorker.register('sw.js').then(reg => {
+    // kid-proof auto-update: always refetch sw.js, re-check when the app comes back to the
+    // foreground, and silently reload ONCE when a new version takes control.
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
       reg.update();
+      setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded) return;
+      reloaded = true;
+      if (!activeZone) window.location.reload(); // never yank a kid out of a game mid-round
+    });
   } catch (e) {}
 }
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });

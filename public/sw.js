@@ -1,11 +1,7 @@
 // public/sw.js - Nateiva School Game Offline Service Worker
 // v1.32.1 — NETWORK-FIRST for pages so every deploy reaches kids immediately;
 // cache-first only for immutable static assets (audio, images, fonts).
-<<<<<<< HEAD
-const CACHE_NAME = 'nateiva-school-game-v1-34-0';
-=======
-const CACHE_NAME = 'nateiva-school-game-v1-34-0';
->>>>>>> origin/main
+const CACHE_NAME = 'nateiva-school-game-v1-35-0';
 const APP_ROOT = new URL('./', self.location.href).href;
 const PRECACHE_URLS = [
   APP_ROOT,
