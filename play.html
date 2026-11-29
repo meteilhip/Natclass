@@ -202,6 +202,17 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   .gpill{ min-width:44px; padding:5px 7px; font-size:0.68rem; }
   .gpill small{ font-size:0.5rem; }
   #mission-bar{ top:60px; padding:8px 10px; gap:8px; border-radius:20px; border-width:3px; }
+  /* small phones: the whole HUD row (6 buttons + lang pill + stars) must fit in 390px */
+  @media(max-width:480px){
+    .hbtn{ width:40px; height:40px; border-width:2px; }
+    .hbtn svg{ width:20px; height:20px; }
+    #hud{ padding:6px 6px; gap:5px; }
+    #btn-lang{ width:auto; min-width:58px; padding:0 8px; font-size:0.76rem; }
+    #btn-parent{ font-size:1rem; }
+    #star-pill{ padding:4px 9px; font-size:0.92rem; }
+    #star-pill svg{ width:17px; height:17px; }
+    #mission-bar{ top:56px; }
+  }
   #mission-icon{ width:34px; height:34px; }
   #mission-trick,#mission-speaker{ width:36px; height:36px; font-size:1.15rem; }
   #round-gems{ top:11px; gap:6px; } .gem{ width:17px; height:17px; }
@@ -676,14 +687,22 @@ function ntts(text, lang, rate) {
   try {
     if (NTTS.state === 'unknown') {
       NTTS.state = 'probing';
-      fetch('tts?text=ok&lang=fr-FR', { method: 'GET' }).then(r2 => {
-        NTTS.state = (r2.ok && /audio/.test(r2.headers.get('content-type') || '')) ? 'on' : 'off';
-      }).catch(() => { NTTS.state = 'off'; });
+      const cands = ['tts', 'https://vps-6964d2a4.vps.ovh.us/school-game/tts'];
+      const tryC = i => {
+        if (i >= cands.length) { NTTS.state = 'off'; return; }
+        let done = false;
+        const probe = new Audio(cands[i] + '?text=ok&lang=fr-FR');
+        probe.addEventListener('canplaythrough', () => { if (!done) { done = true; NTTS.state = 'on'; NTTS.base = cands[i]; } });
+        probe.addEventListener('error', () => { if (!done) { done = true; tryC(i + 1); } });
+        setTimeout(() => { if (!done) { done = true; tryC(i + 1); } }, 4000);
+        try { probe.load(); } catch (e) { if (!done) { done = true; tryC(i + 1); } }
+      };
+      tryC(0);
       return false;
     }
     if (NTTS.state !== 'on') return false;
     if (NTTS.audio) { try { NTTS.audio.pause(); } catch (e) {} }
-    const a = new Audio('tts?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rate || 1) + '&text=' + encodeURIComponent(text));
+    const a = new Audio((NTTS.base || 'tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(Math.max(0.55, (rate || 0.95) * 0.92)) + '&text=' + encodeURIComponent(text));
     NTTS.audio = a;
     a.onerror = () => { NTTS.state = 'off'; };
     a.play().catch(() => {});
@@ -708,7 +727,7 @@ function say(fr, en, rate, forceLang) {
       if (!ptxt) return;
       const u = new SpeechSynthesisUtterance(ptxt);
       u.lang = lang;
-      u.rate = rate || (D() <= 1 ? 0.82 : 0.95);
+      u.rate = Math.max(0.55, (rate || (D() <= 1 ? 0.78 : 0.88)) * 0.92); // global slow-down: kids need time
       u.pitch = 1.1;
       u.volume = 1;
       if (best) u.voice = best;
@@ -844,7 +863,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.45.0';
+const APP_VERSION = '1.46.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -6781,10 +6800,10 @@ ZONE_BUILDERS.parrot = function (host) {
   S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
   S('rect', { y: PT(620, 1180), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
   for (let i = 0; i < 7; i++) { const x = PT(i * 240, i * 140), fy = PT(640, 1200); S('path', { d: `M ${x} ${fy} Q ${x + 40} ${fy - 150} ${x + 110} ${fy - 60} Q ${x + 50} ${fy - 20} ${x} ${fy} Z`, fill: i % 2 ? '#3FA34D' : '#57CC57', opacity: 0.85 }, svg); }
-  const coco = drawCoco(svg, PT(750, 425), PT(250, 380), PT(1.1, 1.2));
+  const coco = drawCoco(svg, PT(200, 150), PT(250, 300), PT(1.0, 0.95));
   fxBob(coco, 10, 2400);
-  S('rect', { x: PT(600, 275), y: PT(365, 500), width: 300, height: 14, rx: 7, fill: 'url(#gWood)' }, svg);
-  const waveG = S('g', { transform: PT('translate(810,230)', 'translate(485,360)') }, svg);
+  S('rect', { x: PT(60, 30), y: PT(320, 410), width: 280, height: 14, rx: 7, fill: 'url(#gWood)' }, svg);
+  const waveG = S('g', { transform: PT('translate(320,210)', 'translate(290,260)') }, svg);
   function speakWaves() {
     waveG.innerHTML = '';
     for (let i = 0; i < 3; i++) {
@@ -6795,7 +6814,7 @@ ZONE_BUILDERS.parrot = function (host) {
   }
   const cardLayer = S('g', {}, svg);
   // animated mouth: shows HOW to place lips/teeth/tongue for the sound being taught
-  const mouthG = S('g', { transform: PT('translate(1300,235)', 'translate(700,360)') }, svg);
+  const mouthG = S('g', { transform: PT('translate(1300,235)', 'translate(640,300)') }, svg);
   S('circle', { r: 64, fill: '#FFE3D0', stroke: '#E8A87C', 'stroke-width': 5 }, mouthG);
   const lipsG = S('g', {}, mouthG);
   const MOUTHS = {
@@ -6993,7 +7012,7 @@ ZONE_BUILDERS.parrot = function (host) {
       const word = syls.join('');
       const lang2 = useEN ? 'en-US' : 'fr-FR';
       const n2 = syls.length;
-      picCard(PT(260, 425), PT(330, 430), WORD_PIC[word] || '\u2B50', PT(85, 88));
+      picCard(PT(260, 425), PT(500, 430), WORD_PIC[word] || '\u2B50', PT(85, 88));
       const TW = Math.min(PT(230, 210), PT(700, 640) / n2 - 14);
       const x0 = PT(750, 425) - ((n2 - 1) / 2) * (TW + 14);
       const TY = PT(620, 700);
@@ -7063,7 +7082,7 @@ ZONE_BUILDERS.parrot = function (host) {
       const useEN = isEN() || (d >= 3 && Math.random() < 0.5);
       word = pickFresh('repete_' + (useEN ? 'en' : 'fr'), useEN ? BANK_EN : BANK_FR, x => x);
       lang2 = useEN ? 'en-US' : 'fr-FR';
-      picCard(PT(330, 425), PT(400, 430), WORD_PIC[word] || '\u2B50', PT(95, 88));
+      picCard(PT(330, 425), PT(480, 430), WORD_PIC[word] || '\u2B50', PT(95, 88));
       const wg = S('g', { transform: PT('translate(820,400)', 'translate(425,650)') }, cardLayer);
       S('rect', { x: PT(-230, -290), y: -72, width: PT(460, 580), height: 144, rx: 30, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, wg);
       colorWord(wg, word, Math.min(PT(64, 74), PT(420, 540) / (word.length * 0.62)), 22);

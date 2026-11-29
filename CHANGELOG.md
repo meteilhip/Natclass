@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.46.0 — Phone overlap sweep, slower narration, neural-voice fallback (2026-11-28)
+
+### 📱 No more overlap on phones
+- Perroquet island restaged: Coco + his perch moved to the top-left corner (the word picture no longer sits on top of him), speech waves beside his beak, the mouth-shape coach fully inside the visible band (it was clipped at the right edge).
+- Top HUD: compact ≤480px tier (40px buttons, tighter gaps, slim FR·EN pill) so all 6 buttons + star counter fit a 390px phone without the last button being cut off.
+- Test suite now walks EVERY door of EVERY island at 3 grades and fails if any interactive control sits outside the 390px phone's visible band (slice-crop aware, accumulated transforms).
+
+### 🐢 Slower, clearer narration
+- Global slow-down: every spoken line (Web Speech and neural) now plays ~8% slower with lower defaults (0.78 for Maternelle/SIL, 0.88 above) — applies to all lessons, games, stories and exams.
+
+### 🗣 Native speakers
+- The game now probes two neural-voice sources: its own /tts, then the OVH neural endpoint — so the Vercel site also gets Azure fr-FR-Denise / en-US-Jenny the moment the OVH voice service is up. Until then it falls back to the phone's best native fr-FR/en-US voice.
+
 ## v1.45.0 — Pictures for pronunciation, reading & comprehension + phone overlap fixes (2026-11-28)
 
 ### 🖼 See what you say

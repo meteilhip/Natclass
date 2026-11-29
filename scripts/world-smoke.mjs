@@ -86,6 +86,29 @@ const d = window.document;
     if (got6 !== visCount(6)) errs.push('MAP: expected ' + visCount(6) + ' stations at g6, got ' + got6);
     W.save.grade = gradeD; W.showMap(); await sleep(60);
   }
+  // visible-band detector: interactive controls must sit inside the slice-cropped band
+  // (390px phone shows only x 78..772 of the 850-wide portrait stage)
+  function bandCheck(svg, tag) {
+    if (!PORTRAIT || !svg) return;
+    const accX = el => {
+      let x = 0, n2 = el;
+      while (n2 && n2 !== svg) {
+        const m3 = /translate\(\s*(-?[\d.]+)/.exec((n2.getAttribute && n2.getAttribute('transform')) || '');
+        if (m3) x += parseFloat(m3[1]);
+        n2 = n2.parentNode;
+      }
+      return x;
+    };
+    let bb = 0, bbEx = '';
+    svg.querySelectorAll('[class~="grab"]').forEach(el => {
+      const hasOwn = /translate/.test((el.getAttribute('transform') || ''));
+      const cxA = parseFloat(el.getAttribute('cx') || el.getAttribute('x') || '0') || 0;
+      if (!hasOwn && !cxA && el.tagName !== 'g') return;
+      const x = accX(el) + (hasOwn ? 0 : cxA);
+      if (x < 64 || x > 786) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
+    });
+    if (bb) errs.push(tag + ' [BAND]: ' + bb + ' interactive el outside phone band (' + bbEx + ')');
+  }
   for (const grade of [0, 2, 6]) {
     W.save.grade = grade;
     for (const z of W.ZONES) {
@@ -110,6 +133,7 @@ const d = window.document;
           });
         });
         if (bad) errs.push(z.key + '@g' + grade + (PORTRAIT ? ' [PORTRAIT]' : '') + ': ' + bad + ' off-canvas (' + badEx + ')');
+        bandCheck(svg, z.key + '@g' + grade);
       }
       const mt = d.getElementById('mission-text').textContent;
       if (z.key !== 'theatre' && !mt) errs.push(z.key + '@g' + grade + ': no mission set');
@@ -168,6 +192,7 @@ const d = window.document;
         ds2[di].click(); await sleep(110);
         const stg = d.querySelector('#scene-game svg') || d.querySelector('#scene-game .quiz-wrap');
         if (!stg) errs.push(zk + ' door' + di + '@g' + g + ': no stage after pick');
+        bandCheck(d.querySelector('#scene-game svg'), zk + ' door' + di + '@g' + g);
       }
       W.showMap(); await sleep(30);
     }
