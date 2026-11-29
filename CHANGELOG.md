@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.43.0 — 2026-11-28 (Three Grand Défis — a different final GAME per age band)
+- The island final is no longer one quiz format for everyone. Each band now plays a **different game, built for its age, from the top game style for that age**:
+  - **MAT/SIL — 🪙 Chasse au Trésor** (REA: Khan Academy Kids): ZERO reading — Léo speaks every challenge ("Touche le groupe de 3 billes !", "Touche le poisson ROUGE !", "Touche la lettre M !"), three giant tappable objects (marble groups, big numerals, letters, coloured fish — chosen by the island's subject), replay button, after two misses the right one glows; 5 stars open the animated treasure chest and the crown.
+  - **CP/CE1/CE2 — 🎈 Course aux Ballons** (REA: Blooket/Kahoot races): the question sits on a card while three answer balloons float up the sky — pop the right one before they escape (escaped balloons respawn, no punishment); balloons drift faster as the race goes on; 4/5 wins the crown; a fail offers REFAIRE LA COURSE or REVOIR LA LEÇON (naming the missed topic).
+  - **CM1/CM2 — 🤖 Combat du Boss** (REA: Prodigy battles): the boss robot has 5 ❤️ — every correct answer lands a HIT ("TOUCHÉ ! Le boss perd un cœur !") with a shake animation, wrong answers get blocked with a kind taunt and the trick; defeat him (4+ hits) for the crown.
+- All three draw from the SAME topic pool the island's chapters and Leçon du défi teach — different game bodies, one curriculum.
+- Suite asserts the band split (treasure at MAT, balloons at CE1, boss at CM2); all 3 configs pass.
+
 ## v1.42.0 — 2026-11-28 (Games RETIRE as kids grow — no more baby games at CM)
 - **Chapters and islands now have a MAXIMUM class, not just a minimum.** Toddler mechanics disappear for older kids:
   - L'ABC chantant, Première lettre, Formes magiques, Compter au verger → gone from CE1 upward

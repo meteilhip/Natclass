@@ -678,7 +678,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.42.0';
+const APP_VERSION = '1.43.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2046,11 +2046,210 @@ function buildIslandLesson(host, z) {
     'CHALLENGE LESSON: I SHOW you everything, slowly, with real objects — then you try with the trick. If it’s hard, we do it hands-on!', ZONE_ICONS[z.key]);
   demo();
 }
+/* ---- GRAND DÉFI — MAT/SIL: CHASSE AU TRÉSOR (REA: Khan Academy Kids) — 100% spoken, giant objects, zero reading ---- */
+function gdTreasure(host, z) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(560, 1050), width: SW, height: SH, fill: '#F5E6C8' }, svg);
+  const chest = S('g', { transform: PT('translate(1320,170)', 'translate(700,180)') }, svg);
+  S('rect', { x: -56, y: -20, width: 112, height: 62, rx: 12, fill: '#8A5A33', stroke: '#5A3A22', 'stroke-width': 5 }, chest);
+  S('path', { d: 'M -56 -20 Q 0 -66 56 -20 Z', fill: '#A9744F', stroke: '#5A3A22', 'stroke-width': 5, class: 'chest-lid' }, chest);
+  S('circle', { cy: 8, r: 9, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, chest);
+  const gemRow = S('g', { transform: PT('translate(1320,280)', 'translate(700,290)') }, svg);
+  const itemG = S('g', {}, svg);
+  const COLS2 = [['#FF4D57', 'ROUGE', 'RED'], ['#FFD23F', 'JAUNE', 'YELLOW'], ['#4CC9F0', 'BLEU', 'BLUE'], ['#57CC57', 'VERT', 'GREEN']];
+  const subKey = /MATH/.test(z.subject.fr) ? 'm' : /LECTURE|SONS|ANGLAIS|HISTOIRES|MOTS/.test(z.subject.fr) ? 'l' : 'o';
+  let qi = 0, helped = 0, roundLive = false, current = null;
+  function gemUpd() { gemRow.innerHTML = ''; for (let k = 0; k < 5; k++) { const s2 = S('g', { transform: `translate(${(k - 2) * 34},0)` }, gemRow); drawStarIcon(s2, 1.2, k < qi ? '#FFD23F' : '#E6E9F5'); } }
+  function makeChallenge() {
+    itemG.innerHTML = '';
+    roundLive = false;
+    helped = 0;
+    const type = subKey === 'm' ? (Math.random() < 0.5 ? 'count' : 'number') : subKey === 'l' ? 'letter' : (Math.random() < 0.5 ? 'color' : 'count');
+    const positions = [[PT(420, 200), PT(330, 560)], [PT(860, 630), PT(330, 560)], [PT(640, 420), PT(590, 920)]];
+    let sayFr = '', sayEn = '', items = [];
+    if (type === 'count') {
+      const n = ri(2, d <= 0 ? 4 : 6);
+      let o1 = n, o2 = n;
+      while (o1 === n) o1 = ri(1, 7);
+      while (o2 === n || o2 === o1) o2 = ri(1, 7);
+      items = shuffle([[n, 1], [o1, 0], [o2, 0]]).map(it => ({ ok: !!it[1], draw: g => { for (let k = 0; k < it[0]; k++) S('circle', { cx: (k % 3 - 1) * 44, cy: (Math.floor(k / 3) - 1) * 44 + 20, r: 18, fill: '#FF9F1C', stroke: '#C77B2E', 'stroke-width': 3 }, g); } }));
+      sayFr = 'Touche le groupe de ' + n + ' billes ! Compte avec ton doigt !'; sayEn = 'Tap the group of ' + n + ' marbles! Count with your finger!';
+    } else if (type === 'number') {
+      const n = ri(1, 9);
+      let o1 = n, o2 = n;
+      while (o1 === n) o1 = ri(1, 9);
+      while (o2 === n || o2 === o1) o2 = ri(1, 9);
+      items = shuffle([[n, 1], [o1, 0], [o2, 0]]).map(it => ({ ok: !!it[1], draw: g => S('text', { y: 30, 'text-anchor': 'middle', 'font-size': 96, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: it[0] }, g) }));
+      sayFr = 'Touche le nombre ' + n + ' !'; sayEn = 'Tap the number ' + n + '!';
+    } else if (type === 'letter') {
+      const AL = 'ABCDEFLMOST';
+      const L = AL[ri(0, AL.length - 1)];
+      let o1 = L, o2 = L;
+      while (o1 === L) o1 = AL[ri(0, AL.length - 1)];
+      while (o2 === L || o2 === o1) o2 = AL[ri(0, AL.length - 1)];
+      items = shuffle([[L, 1], [o1, 0], [o2, 0]]).map(it => ({ ok: !!it[1], draw: g => S('text', { y: 32, 'text-anchor': 'middle', 'font-size': 98, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: it[0] }, g) }));
+      sayFr = 'Touche la lettre ' + L + ' !'; sayEn = 'Tap the letter ' + L + '!';
+    } else {
+      const c = COLS2[ri(0, 3)];
+      const others = shuffle(COLS2.filter(x => x !== c)).slice(0, 2);
+      items = shuffle([[c, 1]].concat(others.map(o => [o, 0]))).map(it => ({ ok: !!it[1], draw: g => drawFish(g, 0, 10, 1.7, it[0][0]) }));
+      sayFr = 'Touche le poisson ' + c[1] + ' !'; sayEn = 'Tap the ' + c[2] + ' fish!';
+    }
+    current = { sayFr, sayEn };
+    const itemsEls = [];
+    items.forEach((it, i) => {
+      const [x, y] = positions[i];
+      const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, itemG);
+      const ring = S('circle', { r: PT(135, 150), fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 7 }, g);
+      it.draw(S('g', {}, g));
+      fxPop(g);
+      itemsEls.push({ g, ring, ok: it.ok });
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive) return;
+        sfx.tap();
+        if (it.ok) {
+          roundLive = false;
+          ring.setAttribute('stroke', '#57CC57'); ring.setAttribute('stroke-width', 12);
+          confetti(20); sfx.good(); Rounds.gem();
+          qi++; gemUpd();
+          say(['Bravo !', 'Super !', 'Champion !'][ri(0, 2)] + ' Étoile ' + qi + ' sur 5 !', ['Great!', 'Super!', 'Champion!'][ri(0, 2)] + ' Star ' + qi + ' of 5!');
+          if (qi >= 5) {
+            try { chest.querySelector('.chest-lid').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-40deg)' }], { duration: 700, fill: 'forwards' }); } catch (e) {}
+            confetti(50); sfx.fanfare();
+            say('LE TRÉSOR S’OUVRE ! Cinq étoiles, et la couronne de l’île est à toi ! Quel champion !', 'THE TREASURE OPENS! Five stars, and the island crown is yours! What a champion!');
+            setTimeout(zoneComplete, 2200);
+          } else setTimeout(makeChallenge, 1900);
+        } else {
+          helped++;
+          if (helped > 2) Rounds.miss();
+          fxWobble(g); sfx.bad();
+          say('Presque ! Écoute encore : ' + sayFr, 'Almost! Listen again: ' + sayEn, 0.66);
+          if (helped >= 2) { const okEl = itemsEls.find(e2 => e2.ok); if (okEl) mlPulse(okEl.ring, 3); }
+        }
+      });
+    });
+    gemUpd();
+    roundLive = true;
+    setTimeout(() => say(sayFr, sayEn, 0.68), 700);
+  }
+  const rp = S('g', { transform: PT('translate(180,170)', 'translate(150,180)'), class: 'grab' }, svg);
+  S('circle', { r: PT(46, 50), fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 5 }, rp);
+  S('path', { d: 'M -12 -16 L -12 16 L 16 0 Z', fill: '#7A4E00' }, rp);
+  rp.addEventListener('pointerdown', () => { sfx.tap(); if (current) say(current.sayFr, current.sayEn, 0.62); });
+  mission('CHASSE AU TRÉSOR : écoute Léo et touche la bonne chose ! 5 étoiles ouvrent le coffre !', 'TREASURE HUNT: listen to Léo and tap the right thing! 5 stars open the chest!', ZONE_ICONS[z.key]);
+  say('La grande chasse au trésor ! Écoute bien chaque demande, touche la bonne réponse, et gagne cinq étoiles pour ouvrir le coffre !', 'The great treasure hunt! Listen to each request, tap the right answer, and win five stars to open the chest!');
+  makeChallenge();
+}
+/* ---- GRAND DÉFI — CP/CE1/CE2: COURSE AUX BALLONS (REA: Blooket/Kahoot race) ---- */
+function gdRace(host, z, pool) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  for (let i = 0; i < 4; i++) { const c = S('g', { transform: `translate(${(i + 0.5) * SW / 4},${PT(80, 110) + (i % 2) * 55})`, opacity: 0.85 }, svg); [[0, 0, 38], [-32, 9, 25], [32, 9, 25]].forEach(([x, y, r2]) => S('circle', { cx: x, cy: y, r: r2, fill: '#fff' }, c)); }
+  const QN = 5;
+  let qi = 0, score = 0, missed = [], usedT = {}, balloons = [], live = false, qNow = null, tNow = null;
+  const qCard = S('g', { transform: PT('translate(750,120)', 'translate(425,190)') }, svg);
+  const scoreTxt = S('text', { x: PT(160, 120), y: PT(56, 66), 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
+  function scoreUpd() { scoreTxt.textContent = '⭐ ' + score + ' / ' + QN; }
+  function clearBalloons() { balloons.forEach(b => { try { b.g.remove(); } catch (e) {} }); balloons = []; }
+  function launch() {
+    clearBalloons();
+    const q = qNow;
+    const opts = shuffle(q.ch.map(([cf, ce], i) => ({ txt: T(cf, ce), ok: i === q.ci })));
+    opts.forEach((o, i) => {
+      const x = PT(360 + i * 390, 140 + i * 280), y0 = SH + PT(150, 170);
+      const g = S('g', { transform: `translate(${x},${y0})`, class: 'grab' }, svg);
+      const col = ['#FF4D57', '#FFD23F', '#4CC9F0'][i % 3];
+      S('path', { d: `M 0 ${PT(88, 98)} L -9 ${PT(124, 136)} L 9 ${PT(124, 136)} Z`, fill: col }, g);
+      S('ellipse', { rx: PT(86, 98), ry: PT(98, 112), fill: col, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 4 }, g);
+      S('ellipse', { cx: PT(-26, -30), cy: PT(-30, -34), rx: PT(20, 24), ry: PT(12, 14), fill: 'rgba(255,255,255,0.5)' }, g);
+      const ft = S('text', { y: 12, 'text-anchor': 'middle', 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: o.txt }, g);
+      ft.style.fontSize = Math.min(PT(42, 46), PT(150, 168) * 2 / Math.max(2, o.txt.length * 0.6)) + 'px';
+      g.setAttribute('data-k', o.ok ? '1' : '0');
+      const rise = PT(16000, 17000) - d * 1200 - qi * 700;
+      let anim = null;
+      try { anim = g.animate([{ transform: `translate(${x}px,${y0}px)` }, { transform: `translate(${x + rnd(-60, 60)}px,${-PT(230, 270)}px)` }], { duration: rise, easing: 'linear', fill: 'forwards' }); } catch (e) {}
+      const b = { g, anim };
+      balloons.push(b);
+      if (anim) anim.onfinish = () => {
+        try { g.remove(); } catch (e) {}
+        if (live && activeZone === z.key && balloons.includes(b) && balloons.every(x2 => !x2.g.isConnected)) {
+          say('Les ballons se sont envolés ! En voilà des nouveaux, même question !', 'The balloons flew away! New ones coming, same question!');
+          launch();
+        }
+      };
+      g.addEventListener('pointerdown', () => {
+        if (!live) return;
+        live = false;
+        balloons.forEach(x2 => { try { x2.anim && x2.anim.pause(); } catch (e) {} });
+        sfx.tap();
+        if (o.ok) {
+          score++; scoreUpd();
+          statTopic(tNow.id, true);
+          g.innerHTML = '';
+          for (let k = 0; k < 8; k++) S('circle', { cx: rnd(-40, 40), cy: rnd(-40, 40), r: rnd(4, 9), fill: col }, g);
+          setTimeout(() => { try { g.remove(); } catch (e) {} }, 500);
+          confetti(16); sfx.good(); Rounds.gem();
+          say(['POP ! Bonne réponse !', 'POP ! Exact !', 'POP ! Champion !'][ri(0, 2)], ['POP! Correct!', 'POP! Exact!', 'POP! Champion!'][ri(0, 2)]);
+        } else {
+          statTopic(tNow.id, false);
+          missed.push(tNow);
+          Rounds.miss(); sfx.bad(); fxWobble(g);
+          say('Pas ce ballon-là ! La bonne réponse était ' + qNow.ch[qNow.ci][0] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 'Not that balloon! The answer was ' + qNow.ch[qNow.ci][1] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 0.84);
+        }
+        qi++;
+        setTimeout(() => { if (activeZone !== z.key) return; if (qi < QN) ask(); else finish(); }, o.ok ? 1400 : 3200);
+      });
+    });
+  }
+  function ask() {
+    const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
+    const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
+    tNow = cand[ri(0, cand.length - 1)];
+    usedT[tNow.id] = (usedT[tNow.id] || 0) + 1;
+    qNow = freshQ(tNow.id, d, tNow.gen);
+    qCard.innerHTML = '';
+    S('rect', { x: PT(-430, -340), y: -54, width: PT(860, 680), height: 108, rx: 26, fill: 'rgba(255,255,255,0.96)', stroke: z.color, 'stroke-width': 6 }, qCard);
+    const qt = S('text', { y: 10, 'text-anchor': 'middle', 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(qNow.qf, qNow.qe) }, qCard);
+    qt.style.fontSize = Math.min(PT(34, 30), PT(820, 640) / Math.max(8, T(qNow.qf, qNow.qe).length * 0.58)) + 'px';
+    say(T(qNow.qf, qNow.qe), null, 0.84);
+    live = true;
+    launch();
+  }
+  function finish() {
+    clearBalloons();
+    if (score >= 4) { confetti(50); sfx.fanfare(); say('COURSE GAGNÉE, ' + score + ' sur 5 ! La couronne est à toi !', 'RACE WON, ' + score + ' out of 5! The crown is yours!'); setTimeout(zoneComplete, 1800); }
+    else {
+      say('Presque : ' + score + ' sur 5, il en faut 4 ! Revois la leçon' + (missed.length ? ' sur ' + missed[0].f : '') + ', puis reviens gagner la course !', 'Almost: ' + score + ' out of 5, you need 4! Review the lesson' + (missed.length ? ' on ' + missed[0].e : '') + ', then come back and win the race!', 0.84);
+      const rb = S('g', { transform: PT('translate(750,430)', 'translate(425,760)'), class: 'grab' }, svg);
+      S('rect', { x: -230, y: -46, width: 460, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, rb);
+      S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '🔁 ' + T('REFAIRE LA COURSE !', 'RACE AGAIN!') }, rb);
+      rb.addEventListener('pointerdown', () => { sfx.boing(); enterZone(z.key, '_final'); });
+      const lb = S('g', { transform: PT('translate(750,560)', 'translate(425,890)'), class: 'grab' }, svg);
+      S('rect', { x: -230, y: -40, width: 460, height: 80, rx: 40, fill: '#06D6A0', stroke: '#fff', 'stroke-width': 5 }, lb);
+      S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '🎓 ' + T('REVOIR LA LEÇON', 'REVIEW THE LESSON') }, lb);
+      lb.addEventListener('pointerdown', () => { sfx.boing(); enterZone(z.key, '_lesson'); });
+    }
+  }
+  scoreUpd();
+  mission('COURSE AUX BALLONS : lis la question et POP le ballon de la bonne réponse avant qu’il s’envole ! 4 sur 5 pour la couronne !',
+    'BALLOON RACE: read the question and POP the right-answer balloon before it flies away! 4 of 5 wins the crown!', ZONE_ICONS[z.key]);
+  say('La grande course aux ballons ! Les réponses montent dans le ciel : éclate le bon ballon avant qu’il disparaisse ! Quatre bonnes réponses pour la couronne !',
+    'The great balloon race! The answers float into the sky: pop the right balloon before it disappears! Four right answers win the crown!');
+  ask();
+}
 /* ---- GRAND DÉFI: the final chapter that sums up the island's curriculum (5 mixed questions, grade-tailored) ---- */
 function buildGrandDefi(host, z) {
   const d = D();
   let pool = zoneQuizPool(z, d); // the SAME pool the Leçon du défi just taught
   { const ready2 = pool.filter(t => !prereqGap(t.id)); if (ready2.length >= 2) pool = ready2; }
+  if (d <= 1) { gdTreasure(host, z); return; }   // MAT/SIL: spoken treasure hunt, zero reading
+  if (d <= 4) { gdRace(host, z, pool); return; } // CP-CE2: balloon race
+  // CM1/CM2 fall through: boss battle quiz below
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   const QN = 5;
   let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], usedT = {};
@@ -2067,8 +2266,11 @@ function buildGrandDefi(host, z) {
     hero.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4px;';
     const lsv = iconSvg(g2 => drawLeo(g2, 0, 8, 0.72), '-55 -55 110 110'); lsv.style.width = lsv.style.height = '64px';
     hero.appendChild(lsv);
-    const hs = H('div', { text: streak >= 2 ? '\uD83D\uDD25 ' + T('Série de ' + streak + ' !', 'Streak of ' + streak + '!') : '\uD83C\uDFC6 ' + T('GRAND DÉFI', 'GRAND CHALLENGE') }, hero);
+    const hs = H('div', { text: streak >= 2 ? '\uD83D\uDD25 ' + T('Série de ' + streak + ' !', 'Streak of ' + streak + '!') : '\u2694\uFE0F ' + T('COMBAT DU BOSS', 'BOSS BATTLE') }, hero);
     hs.style.cssText = 'font-weight:800;font-size:1.25rem;color:' + (streak >= 2 ? '#E5252A' : '#2B2D42') + ';';
+    const bossBox = H('div', {}, hero);
+    bossBox.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:1.4rem;';
+    bossBox.innerHTML = '\uD83E\uDD16 ' + '\u2764\uFE0F'.repeat(Math.max(0, QN - gdScore)) + '\uD83D\uDC94'.repeat(gdScore);
     H('div', { class: 'qz-prog', text: T(z.fr, z.en) + ' — ' + T('Manche ', 'Round ') + (qi + 1) + ' / ' + QN }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
@@ -2090,9 +2292,11 @@ function buildGrandDefi(host, z) {
         statTopic(t.id, ok);
         if (ok) {
           streak++; gdScore++;
+          bossBox.innerHTML = '\uD83E\uDD16 ' + '\u2764\uFE0F'.repeat(Math.max(0, QN - gdScore)) + '\uD83D\uDC94'.repeat(gdScore);
+          try { bossBox.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 }); } catch (e) {}
           Rounds.gem();
-          if (streak >= 2) say(streak >= 4 ? 'Série de ' + streak + ' ! Tu es en FEU !' : 'Encore une bonne réponse ! Série de ' + streak + ' !', streak >= 4 ? 'Streak of ' + streak + '! You are on FIRE!' : 'Another one! Streak of ' + streak + '!');
-        } else { streak = 0; gdMissed.push(t); Rounds.miss(); sfx.bad(); say((isEN() ? q.se : q.sf)[0], null, 0.86); }
+          say(streak >= 2 ? 'TOUCHÉ ! Série de ' + streak + ' ! Le boss recule !' : 'TOUCHÉ ! Le boss perd un cœur !', streak >= 2 ? 'HIT! Streak of ' + streak + '! The boss steps back!' : 'HIT! The boss loses a heart!');
+        } else { streak = 0; gdMissed.push(t); Rounds.miss(); sfx.bad(); say('Le boss a bloqué ton attaque ! Bip-boup ! ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The boss blocked your attack! Beep-boop! ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.86); }
         next.classList.add('on');
       });
     });

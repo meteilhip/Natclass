@@ -251,6 +251,17 @@ const d = window.document;
     d.getElementById('cheer-card').classList.remove('on');
     W.save.acts = {}; W.showMap(); await sleep(30);
   }
+  // ---- PER-BAND FINALS: MAT gets the spoken treasure hunt, CP-CE2 the balloon race, CM the boss (tested above)
+  {
+    for (const a of W.Mastery.zoneActs('orchard')) if (a.id !== '_final') { W.save.grade = 0; W.Mastery.mark('orchard', a.id); W.save.grade = 3; W.Mastery.mark('orchard', a.id); }
+    W.save.grade = 0; W.enterZone('orchard', '_final'); await sleep(160);
+    if (!d.querySelector('#scene-game .chest-lid')) errs.push('finals: MAT final is not the treasure hunt');
+    W.showMap(); await sleep(30);
+    W.save.grade = 3; W.enterZone('orchard', '_final'); await sleep(260);
+    if (![...d.querySelectorAll('#scene-game [data-k]')].length) errs.push('finals: CE1 final has no balloons');
+    W.showMap(); await sleep(30);
+    W.save.acts = {};
+  }
   // ---- NATEIVA MARKET: roll the dice, answer a stall question, buy it, coins update ----
   {
     W.save.grade = 2;
