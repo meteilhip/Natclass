@@ -279,6 +279,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
     <button class="hbtn" id="btn-home" title="Île / Island"></button>
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
+    <button class="hbtn sun" id="btn-music" title="Musique / Music"></button>
     <button class="hbtn search" id="btn-search" title="Chercher / Search"></button>
     <div id="star-pill"><span id="star-art"></span><span id="star-count">0</span></div>
   </div>
@@ -424,6 +425,56 @@ function tone(freq, dur = 0.12, type = 'sine', gain = 0.16, when = 0) {
   o.connect(g); g.connect(c.destination);
   o.start(c.currentTime + when); o.stop(c.currentTime + when + dur + 0.02);
 }
+/* ---- BGM: gentle looping video-game music, tempo & scale per age band, zero file weight ---- */
+const BGM = {
+  timer: null, step: 0, gain: null,
+  pattern() {
+    const d = D();
+    if (d <= 1) return { bpm: 76, wave: 'sine', vol: 0.028, mel: [262, 330, 392, 440, 392, 330, 294, 330], bass: [131, 0, 165, 0, 131, 0, 196, 0] };          // MAT/SIL: lullaby
+    if (d <= 3) return { bpm: 108, wave: 'triangle', vol: 0.03, mel: [392, 523, 494, 440, 392, 440, 494, 523, 587, 523, 494, 440], bass: [131, 0, 165, 0, 196, 0, 165, 0, 131, 0, 165, 0] }; // CP/CE1: bouncy
+    return { bpm: 124, wave: 'triangle', vol: 0.03, mel: [440, 523, 659, 880, 784, 659, 523, 587, 659, 523, 494, 440], bass: [110, 0, 131, 0, 165, 0, 131, 0, 110, 0, 165, 0] };             // CE2+: adventure
+  },
+  note(f, dur, wave, vol, when) {
+    const ctx = ac(); if (!ctx || !f) return;
+    try {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = wave; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + when);
+      g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + when + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + dur);
+      o.connect(g); g.connect(this.gain || ctx.destination);
+      o.start(ctx.currentTime + when); o.stop(ctx.currentTime + when + dur + 0.05);
+    } catch (e) {}
+  },
+  start() {
+    if (this.timer || save.music === false) return;
+    const ctx = ac(); if (!ctx) return;
+    try { if (!this.gain) { this.gain = ctx.createGain(); this.gain.gain.value = 1; this.gain.connect(ctx.destination); } } catch (e) { return; }
+    this._d = D();
+    const loop = () => {
+      if (save.music === false || !save.sound) return;
+      if (D() !== this._d) { this._d = D(); this.step = 0; } // new class, new theme
+      const p = this.pattern();
+      const beat = 60 / p.bpm;
+      this.note(p.mel[this.step % p.mel.length], beat * 0.9, p.wave, p.vol);
+      const b = p.bass[this.step % p.bass.length];
+      if (b) this.note(b, beat * 1.7, 'sine', p.vol * 0.8);
+      this.step++;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(loop, beat * 1000);
+    };
+    loop();
+  },
+  stop() { clearTimeout(this.timer); this.timer = null; },
+  duck(ms) { // narration first: dip the music while Léo speaks
+    const ctx = ac(); if (!ctx || !this.gain) return;
+    try {
+      this.gain.gain.cancelScheduledValues(ctx.currentTime);
+      this.gain.gain.setTargetAtTime(0.25, ctx.currentTime, 0.08);
+      this.gain.gain.setTargetAtTime(1, ctx.currentTime + Math.min(14, ms / 1000), 0.6);
+    } catch (e) {}
+  }
+};
 const sfx = {
   pop: () => { tone(620, 0.09, 'triangle', 0.22); tone(980, 0.07, 'sine', 0.14, 0.03); },
   splash: () => { tone(300, 0.2, 'sine', 0.18); tone(190, 0.26, 'sine', 0.12, 0.05); },
@@ -469,6 +520,7 @@ function bestVoice(lang2) {
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 let ttsUnlocked = false;
 function unlockTTS() {
+  try { BGM.start(); } catch (e) {}
   if (ttsUnlocked || !('speechSynthesis' in window)) return;
   ttsUnlocked = true;
   try { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 5; speechSynthesis.speak(u); } catch (e) {}
@@ -480,6 +532,7 @@ function say(fr, en, rate, forceLang) {
   clearTimeout(say._t);
   // Android Chrome swallows an utterance spoken right after cancel(): re-queue after a beat,
   // split long texts into sentences (long utterances get cut on mobile), pin lang + best voice.
+  BGM.duck(Math.min(16000, String(text).length * 70));
   say._t = setTimeout(() => {
     const lang = forceLang || (isEN() ? 'en-US' : 'fr-FR');
     const best = bestVoice(lang);
@@ -625,7 +678,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.38.0';
+const APP_VERSION = '1.39.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -733,12 +786,23 @@ const Rounds = {
   ramp(step = 1) { return Math.floor(this.idx * step / 2); } // 0,0,1,1,2 across the 5 exercises
 };
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
+// islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
+// of their OWN game — never a quiz about something the games did not teach.
+const GD_SKILL = { music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null }; // null = the island's last (hardest) chapter
 function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0)); } // each class gets its own island set: MAT fewer & simpler, CE1+ the full world
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
   mark(zKey, actId) { save.acts = save.acts || {}; save.acts[this.key(zKey, actId)] = 1; persist(); },
   has(zKey, actId) { const a = save.acts || {}; return !!(a[this.key(zKey, actId)] || a[zKey + ':' + (actId || 'main')]); },
-  zoneActs(zKey) { const m = ZONE_MENUS[zKey]; const acts = m ? m(D()) : null; if (!acts || !acts.length) return [{ id: 'main' }]; return acts.length > 1 ? acts.concat([{ id: '_lesson', fr: 'Leçon du défi', en: 'Challenge lesson', ic: '\uD83C\uDF93' }, { id: '_final', fr: 'Grand Défi', en: 'Grand Challenge', ic: '\uD83C\uDFC6' }]) : acts; },
+  zoneActs(zKey) {
+    const m = ZONE_MENUS[zKey]; const acts = m ? m(D()) : null;
+    if (!acts || !acts.length) return [{ id: 'main' }];
+    if (acts.length <= 1) return acts;
+    const tail = GD_SKILL.hasOwnProperty(zKey)
+      ? [{ id: '_final', fr: 'Grand Défi expert', en: 'Expert Grand Challenge', ic: '\uD83C\uDFC6' }] // skill island: the final IS the game, harder
+      : [{ id: '_lesson', fr: 'Leçon du défi', en: 'Challenge lesson', ic: '\uD83C\uDF93' }, { id: '_final', fr: 'Grand Défi', en: 'Grand Challenge', ic: '\uD83C\uDFC6' }];
+    return acts.concat(tail);
+  },
   zoneDone(zKey) { return this.zoneActs(zKey).every(a => this.has(zKey, a.id)); },
   classCount() { return visibleZones().filter(z => this.zoneDone(z.key)).length; },
   classDone() { return this.classCount() >= visibleZones().length; }
@@ -749,7 +813,8 @@ function zoneComplete() {
   save.stars[z] = Math.max(save.stars[z] || 0, stars);
   save.done[z] = (save.done[z] || 0) + 1;
   const wasZoneDone = Mastery.zoneDone(z);
-  Mastery.mark(z, ZoneAct.cur);
+  Mastery.mark(z, ZoneAct.gd ? '_final' : ZoneAct.cur);
+  ZoneAct.gd = false;
   const newCrown = !wasZoneDone && Mastery.zoneDone(z);
   const classNow = Mastery.classDone();
   persist();
@@ -1290,7 +1355,7 @@ function showActMenu(host, z, acts) {
   const nd = chapters.filter(a => Mastery.has(z.key, a.id)).length;
   const regular = chapters.filter(a => a.id !== '_final' && a.id !== '_lesson');
   const unlocked = a => {
-    if (a.id === '_final') return regular.every(r => Mastery.has(z.key, r.id)) && Mastery.has(z.key, '_lesson');
+    if (a.id === '_final') return regular.every(r => Mastery.has(z.key, r.id)) && (!chapters.some(c => c.id === '_lesson') || Mastery.has(z.key, '_lesson'));
     if (a.id === '_lesson') return regular.every(r => Mastery.has(z.key, r.id));
     const i = regular.indexOf(a);
     return i === 0 || Mastery.has(z.key, regular[i - 1].id);
@@ -1310,7 +1375,7 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
-    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; rl.textContent = T('5 questions · 4/5 pour la 👑 · rejouable', '5 questions · 4/5 for the 👑 · replayable'); }
+    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T('5 questions · 4/5 pour la 👑 · rejouable', '5 questions · 4/5 for the 👑 · replayable'); }
     if (a.id === '_lesson') { const rl2 = H('div', {}, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
@@ -1367,6 +1432,169 @@ function statTopic(tid, ok) {
   s2[1]++;
   persist();
 }
+/* ---- LESSON VIZ: each trick gets a CARTOON ANIMATED scene that builds the calculation one step at a time
+       (REA: ST Math visual-first — the picture moves, then the symbols follow) ---- */
+function lvSvg(parent) {
+  const sv = document.createElementNS(NS, 'svg');
+  sv.setAttribute('viewBox', '0 0 600 280');
+  sv.style.cssText = 'width:100%;max-height:36vh;background:linear-gradient(160deg,#E7F5FF,#FFF8E1);border:4px solid #FFD23F;border-radius:18px;margin:8px 0;';
+  parent.appendChild(sv);
+  return sv;
+}
+function lvDot(g, x, y, c, r2) { const e2 = S('circle', { cx: x, cy: y, r: r2 || 16, fill: c, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2.5 }, g); fxPop(e2.parentNode === g ? e2 : e2); return e2; }
+function lvTxt(g, x, y, txt, size, fill) { return S('text', { x, y, 'text-anchor': 'middle', 'font-size': size || 30, 'font-weight': 800, fill: fill || '#2B2D42', 'font-family': 'inherit', text: txt }, g); }
+function lessonViz(tid, q) {
+  const nums = (String(q.qf).match(/\d+/g) || []).map(Number);
+  const mk = (stages, draw) => ({ stages, draw });
+  const fruitC = ['#FF4D57', '#FFD23F', '#FF9F1C'];
+  switch (tid) {
+    case 'perimetre': {
+      const a = Math.min(nums[0] || 5, 9), b = Math.min(nums[1] || 3, 7);
+      return mk(4, (g, st) => {
+        const sc = Math.min(360 / a, 150 / b);
+        const W2 = a * sc, H2 = b * sc, x0 = 300 - W2 / 2, y0 = 135 - H2 / 2;
+        S('rect', { x: x0, y: y0, width: W2, height: H2, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 5, rx: 8 }, g);
+        lvTxt(g, 300, y0 - 14, a + ' m', 26, '#1C7ED6');
+        lvTxt(g, x0 - 30, 140, b + ' m', 26, '#E5252A');
+        if (st >= 1) { // walk the sides, one at a time
+          S('path', { d: `M ${x0} ${y0} L ${x0 + W2} ${y0}`, stroke: '#1C7ED6', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+          S('path', { d: `M ${x0 + W2} ${y0} L ${x0 + W2} ${y0 + H2}`, stroke: '#E5252A', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+          const walker = S('circle', { r: 11, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, g);
+          try { walker.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x0 + W2}px,${y0}px)` }, { transform: `translate(${x0 + W2}px,${y0 + H2}px)` }], { duration: 1800, iterations: st >= 2 ? 1 : 3 }); } catch (e) {}
+          walker.setAttribute('cx', x0 + W2); walker.setAttribute('cy', y0 + H2);
+          lvTxt(g, 300, 245, a + ' + ' + b + (st >= 2 ? ' + ' + a + ' + ' + b : ' + ...'), 30, '#5E60CE');
+        }
+        if (st >= 2) {
+          S('path', { d: `M ${x0 + W2} ${y0 + H2} L ${x0} ${y0 + H2}`, stroke: '#1C7ED6', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+          S('path', { d: `M ${x0} ${y0 + H2} L ${x0} ${y0}`, stroke: '#E5252A', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);
+        }
+        if (st >= 3) { const bd = S('g', {}, g); S('rect', { x: 380, y: 215, width: 190, height: 52, rx: 26, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, bd); lvTxt(bd, 475, 249, '= ' + (2 * (a + b)) + ' m', 30, '#7A4E00'); mlPulse(bd, 3); }
+      });
+    }
+    case 'aire': {
+      const a = Math.min(nums[0] || 4, 10), b = Math.min(nums[1] || 3, 6);
+      return mk(4, (g, st) => {
+        const cs = Math.min(380 / a, 170 / b), x0 = 300 - a * cs / 2, y0 = 125 - b * cs / 2;
+        const rows = st === 0 ? 0 : st === 1 ? 1 : st === 2 ? b : b;
+        for (let r2 = 0; r2 < b; r2++) for (let c2 = 0; c2 < a; c2++)
+          S('rect', { x: x0 + c2 * cs + 2, y: y0 + r2 * cs + 2, width: cs - 4, height: cs - 4, rx: 5, fill: r2 < rows ? '#A5D8FF' : '#fff', stroke: '#1C7ED6', 'stroke-width': 2 }, g);
+        lvTxt(g, 300, y0 - 12, a + ' colonnes', 22, '#1C7ED6');
+        lvTxt(g, x0 - 8, 130, b, 26, '#E5252A');
+        if (st >= 1) lvTxt(g, 300, 250, st >= 3 ? a + ' × ' + b + ' = ' + (a * b) : '1 rangée = ' + a, 30, '#5E60CE');
+        if (st >= 3) { const bd = S('circle', { cx: 520, cy: 240, r: 30, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 520, 250, a * b, 28, '#7A4E00'); mlPulse(bd, 3); }
+      });
+    }
+    case 'addition': {
+      const a = Math.min(nums[0] || 3, 9), b = Math.min(nums[1] || 2, 9);
+      return mk(4, (g, st) => {
+        for (let i = 0; i < a; i++) lvDot(g, 90 + (i % 5) * 42, 90 + Math.floor(i / 5) * 42, '#FF4D57');
+        lvTxt(g, 170, 200, String(a), 40, '#FF4D57');
+        if (st >= 1) { for (let i = 0; i < b; i++) lvDot(g, 400 + (i % 5) * 42, 90 + Math.floor(i / 5) * 42, '#FFD23F'); lvTxt(g, 300, 110, '+', 48, '#5E60CE'); lvTxt(g, 440, 200, String(b), 40, '#E58E09'); }
+        if (st >= 2) lvTxt(g, 300, 200, a + ' + ' + b + ' = ?', 34, '#5E60CE');
+        if (st >= 3) { const bd = S('g', {}, g); S('rect', { x: 210, y: 220, width: 180, height: 50, rx: 25, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, bd); lvTxt(bd, 300, 254, a + ' + ' + b + ' = ' + (a + b), 28, '#2E9E5B'); mlPulse(bd, 3); }
+      });
+    }
+    case 'soustraction': {
+      const a = Math.min(nums[0] || 7, 10), b = Math.min(nums[1] || 3, a);
+      return mk(4, (g, st) => {
+        for (let i = 0; i < a; i++) {
+          const gone = st >= 1 && i >= a - b;
+          const dot = lvDot(g, 110 + (i % 5) * 50, 90 + Math.floor(i / 5) * 50, gone ? '#C9D3EE' : '#FF9F1C');
+          if (gone) S('path', { d: `M ${110 + (i % 5) * 50 - 14} ${90 + Math.floor(i / 5) * 50 - 14} l 28 28 m 0 -28 l -28 28`, stroke: '#E5252A', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+        }
+        lvTxt(g, 440, 100, a + ' − ' + b, 38, '#5E60CE');
+        if (st >= 2) lvTxt(g, 440, 160, T('Il reste...', 'Left over...'), 24, '#8A93AD');
+        if (st >= 3) { const bd = S('circle', { cx: 440, cy: 215, r: 34, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, 440, 226, a - b, 32, '#2E9E5B'); mlPulse(bd, 3); }
+      });
+    }
+    case 'tables': {
+      const a = Math.min(nums[0] || 3, 6), b = Math.min(nums[1] || 4, 8);
+      return mk(4, (g, st) => {
+        const rows = st === 0 ? 1 : st === 1 ? Math.min(2, a) : a;
+        for (let r2 = 0; r2 < rows; r2++) for (let c2 = 0; c2 < b; c2++) lvDot(g, 150 + c2 * 44, 70 + r2 * 46, fruitC[r2 % 3], 15);
+        lvTxt(g, 470, 90, rows + ' × ' + b, 36, '#5E60CE');
+        if (st >= 1) lvTxt(g, 470, 140, '= ' + b + (rows >= 2 ? ' + ' + b : '') + (rows >= 3 ? ' + ...' : ''), 24, '#8A93AD');
+        if (st >= 3) { const bd = S('rect', { x: 400, y: 190, width: 150, height: 52, rx: 26, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 475, 225, a + '×' + b + ' = ' + (a * b), 26, '#7A4E00'); mlPulse(bd, 3); }
+      });
+    }
+    case 'division': {
+      const a = Math.min(nums[0] || 12, 20), b = Math.min(Math.max(nums[1] || 3, 2), 5);
+      return mk(4, (g, st) => {
+        const per = Math.floor(a / b);
+        const dealt = st === 0 ? 0 : st === 1 ? Math.min(b, a) : st === 2 ? a : a;
+        for (let k = 0; k < b; k++) { S('path', { d: `M ${100 + k * (420 / (b - 1 || 1))} 210 q -34 0 -30 -40 l 60 0 q 4 40 -30 40 Z`, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, g); }
+        for (let i = 0; i < a; i++) {
+          const inBasket = i < dealt;
+          const bk = i % b;
+          const x = inBasket ? 100 + bk * (420 / (b - 1 || 1)) + ((Math.floor(i / b) % 2) ? 10 : -10) : 80 + (i % 10) * 45;
+          const y = inBasket ? 178 - Math.floor(i / b) * 6 : 60 + Math.floor(i / 10) * 40;
+          lvDot(g, x, y, '#FFD23F', 12);
+        }
+        lvTxt(g, 300, 255, st >= 3 ? a + ' ÷ ' + b + ' = ' + per + T(' chacun !', ' each!') : a + T(' à partager entre ', ' to share among ') + b, 26, '#5E60CE');
+      });
+    }
+    case 'fractions': {
+      const a = Math.min(nums[0] || 3, nums[1] || 4), b = Math.max(nums[1] || 4, 2);
+      return mk(4, (g, st) => {
+        const cx = 210, cy = 135, R = 95;
+        S('circle', { cx, cy, r: R, fill: '#FFD9A0', stroke: '#E58E09', 'stroke-width': 5 }, g);
+        for (let i = 0; i < b; i++) {
+          const a0 = (i / b) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / b) * 2 * Math.PI - Math.PI / 2;
+          if (st >= 2 && i < a) S('path', { d: `M ${cx} ${cy} L ${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)} A ${R} ${R} 0 0 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)} Z`, fill: '#FF9F1C' }, g);
+          if (st >= 1) S('path', { d: `M ${cx} ${cy} L ${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)}`, stroke: '#8A5A33', 'stroke-width': 4 }, g);
+        }
+        lvTxt(g, 450, 100, st >= 1 ? b + T(' parts égales', ' equal parts') : T('1 orange entière', '1 whole orange'), 24, '#8A5A33');
+        if (st >= 2) { lvTxt(g, 450, 160, a + ' / ' + b, 46, '#E5252A'); lvTxt(g, 450, 205, a + T(' parts prises', ' parts taken'), 22, '#8A93AD'); }
+        if (st >= 3) mlPulse(g, 2);
+      });
+    }
+    case 'pourcentages': {
+      const p = Math.min(nums[0] || 50, 100), base = nums[1] || 100;
+      return mk(3, (g, st) => {
+        S('rect', { x: 80, y: 100, width: 440, height: 64, rx: 20, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 4 }, g);
+        if (st >= 1) { const w2 = 440 * p / 100; const f = S('rect', { x: 80, y: 100, width: w2, height: 64, rx: 20, fill: '#4CC9F0' }, g); try { f.animate([{ width: 0 }, { width: w2 + 'px' }], { duration: 1200 }); } catch (e) {} lvTxt(g, 300, 142, p + ' %', 32, '#1C7ED6'); }
+        if (st >= 2) lvTxt(g, 300, 230, p + '% ' + T('de', 'of') + ' ' + base + ' = ' + Math.round(base * p / 100), 32, '#5E60CE');
+      });
+    }
+    case 'germination': return mk(4, (g, st) => {
+      S('rect', { x: 0, y: 200, width: 600, height: 80, fill: '#8A5A33' }, g);
+      S('ellipse', { cx: 300, cy: 215, rx: 16, ry: 11, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, g);
+      if (st >= 1) S('path', { d: 'M 300 222 q -6 24 6 38 q 8 10 2 18', stroke: '#C58F5A', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g);
+      if (st >= 2) S('path', { d: 'M 300 210 q 2 -50 -4 -80', stroke: '#57CC57', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, g);
+      if (st >= 3) { [[-1, 0], [1, 1]].forEach(([s2, k]) => S('ellipse', { cx: 300 + s2 * 22, cy: 130 - k * 16, rx: 20, ry: 10, fill: '#57CC57', transform: `rotate(${s2 * 28} ${300 + s2 * 22} ${130 - k * 16})` }, g)); drawSun(g, 520, 60, 0.8); }
+      lvTxt(g, 140, 60, ['🌰 ' + T('la graine', 'the seed'), '🌰→ ' + T('la racine', 'the root'), '🌱 ' + T('la tige', 'the stem'), '☀️ ' + T('les feuilles !', 'the leaves!')][Math.min(st, 3)], 26, '#2E9E5B');
+    });
+    case 'flotte': return mk(3, (g, st) => {
+      S('rect', { x: 100, y: 120, width: 400, height: 130, rx: 16, fill: 'rgba(76,201,240,0.5)', stroke: '#1C7ED6', 'stroke-width': 4 }, g);
+      const bob = S('g', {}, g);
+      S('circle', { cx: 220, cy: st >= 1 ? 135 : 80, r: 24, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, bob);
+      lvTxt(g, 220, st >= 1 ? 100 : 48, T('bois : flotte !', 'wood: floats!'), 20, '#8A5A33');
+      if (st >= 2) { S('circle', { cx: 400, cy: 235, r: 20, fill: '#9BB7D4', stroke: '#5E60CE', 'stroke-width': 3 }, g); lvTxt(g, 400, 200, T('métal : coule !', 'metal: sinks!'), 20, '#5E60CE'); }
+      try { bob.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 1600, iterations: 4 }); } catch (e) {}
+    });
+    case 'matiere': return mk(3, (g, st) => {
+      const items = [['🧊', T('solide', 'solid'), '#A5D8FF'], ['💧', T('liquide', 'liquid'), '#4CC9F0'], ['☁️', T('gaz', 'gas'), '#C9D3EE']];
+      items.slice(0, st + 1).forEach(([e2, n2, c2], i) => {
+        S('circle', { cx: 140 + i * 160, cy: 120, r: 54, fill: '#fff', stroke: c2, 'stroke-width': 6 }, g);
+        const t2 = lvTxt(g, 140 + i * 160, 138, e2, 48); lvTxt(g, 140 + i * 160, 210, n2, 24, '#1C7ED6');
+        if (i > 0) lvTxt(g, 60 + i * 160, 125, '🔥→', 28);
+      });
+    });
+    case 'solaire': return mk(3, (g, st) => {
+      drawSun(g, 300, 135, 1.2);
+      [[70, '#9BB7D4', T('Mercure', 'Mercury')], [110, '#FF9F1C', T('Vénus', 'Venus')], [150, '#4CC9F0', T('Terre', 'Earth')]].slice(0, st + 1).forEach(([R, c2, n2], i) => {
+        S('circle', { cx: 300, cy: 135, r: R, fill: 'none', stroke: '#C9D3EE', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, g);
+        const pl = S('circle', { cx: 300 + R, cy: 135, r: 10 + i * 2, fill: c2 }, g);
+        lvTxt(g, 300 + R, 110, n2, 17, '#5E60CE');
+        try { pl.animate([{ transform: 'rotate(0deg)', transformOrigin: '300px 135px' }, { transform: 'rotate(360deg)', transformOrigin: '300px 135px' }], { duration: 6000 + i * 3000, iterations: Infinity }); } catch (e) {}
+      });
+    });
+    default: return mk(3, (g, st) => {
+      if (q.dots) { const parts = [...String(q.dots)].filter(ch => ch.trim()); parts.slice(0, Math.ceil(parts.length * (st + 1) / 3)).forEach((ch, i) => { const t2 = S('text', { x: 70 + (i % 10) * 50, y: 100 + Math.floor(i / 10) * 60, 'font-size': 38, 'font-family': 'inherit', text: ch }, g); }); lvTxt(g, 300, 240, T('Compte avec moi !', 'Count with me!'), 26, '#5E60CE'); }
+      else { const e2 = lvTxt(g, 300, 150, st >= 2 ? '💡' : '🤔', 90); mlPulse(e2, 2); lvTxt(g, 300, 240, st >= 2 ? T('Suis l’astuce, étape par étape !', 'Follow the trick, step by step!') : T('Écoute bien...', 'Listen closely...'), 24, '#5E60CE'); }
+    });
+  }
+}
 /* ---- LEÇON DU DÉFI: slow animated worked example of each trick, then guided practice —
        the bridge between the island's games and its Grand Défi (REA: Khan Academy worked examples) ---- */
 function buildIslandLesson(host, z) {
@@ -1385,7 +1613,11 @@ function buildIslandLesson(host, z) {
     const p = H('div', { class: 'qz-panel' }, wrap);
     H('div', { class: 'qz-prog', text: '🎓 ' + T('LEÇON ' + (ti + 1) + '/3 — ' + t.f + ' : REGARDE la démonstration', 'LESSON ' + (ti + 1) + '/3 — ' + t.e + ': WATCH the demo') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    const viz = lessonViz(t.id, q);
+    const vsv = lvSvg(p);
+    const vg = S('g', {}, vsv);
+    function vizDraw(stage) { vg.innerHTML = ''; try { viz.draw(vg, Math.min(stage, viz.stages - 1)); } catch (e) {} }
+    vizDraw(0);
     const grid = H('div', { class: 'qz-answers' }, p);
     const btns = q.ch.map(([cf, ce]) => { const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid); b.disabled = true; return b; });
     const steps = H('div', { class: 'qz-steps on' }, p);
@@ -1401,10 +1633,12 @@ function buildIslandLesson(host, z) {
         li.style.cssText = 'background:#FFF8E1;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:700;';
         fxPop && li.animate && li.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 400 });
         say(sList[si], sList[si], 0.72);
+        vizDraw(Math.round((si + 1) / sList.length * (viz.stages - 1))); // the cartoon advances WITH the explanation
         si++;
         const wait = Math.max(2200, sList[si - 1].length * 65);
         setTimeout(reveal, wait);
       } else {
+        vizDraw(viz.stages - 1);
         btns[q.ci].classList.add('good');
         btns[q.ci].style.boxShadow = '0 0 0 5px rgba(255,210,63,0.7)';
         say('Donc la réponse est : ' + q.ch[q.ci][0] + ' ! Tu as vu l’astuce ? À toi d’essayer maintenant !', 'So the answer is: ' + q.ch[q.ci][1] + '! Did you see the trick? Your turn now!', 0.82);
@@ -1610,7 +1844,16 @@ function enterZone2(key, act) {
   }
   ZoneAct.cur = act || null;
   fab.classList.toggle('on', !!(menu && menu.length > 1));
-  if (act === '_final') buildGrandDefi(host, z);
+  ZoneAct.gd = false;
+  if (act === '_final' && GD_SKILL.hasOwnProperty(key)) {
+    const skill = GD_SKILL[key] || (menu && menu[menu.length - 1].id);
+    ZoneAct.cur = skill;
+    ZoneAct.gd = true; // completion crowns the island's _final, not the chapter
+    ZONE_BUILDERS[key](host);
+    Rounds.idx = Math.max(0, Rounds.total - 3); // boss mode: 3 exercises at maximum ramp
+    say('GRAND DÉFI EXPERT ! Ton jeu, en version la plus difficile. Montre ta maîtrise et gagne la couronne !', 'EXPERT GRAND CHALLENGE! Your game, hardest version. Show your mastery and win the crown!');
+  }
+  else if (act === '_final') buildGrandDefi(host, z);
   else if (act === '_lesson') buildIslandLesson(host, z);
   else ZONE_BUILDERS[key](host);
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
@@ -6584,7 +6827,15 @@ $('search-input').addEventListener('input', ev => renderSearch(ev.target.value))
 
 $('btn-home').addEventListener('click', () => { sfx.tap(); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
-$('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; sfx.tap(); });
+$('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
+$('btn-music').textContent = '🎵';
+$('btn-music').style.opacity = save.music === false ? 0.45 : 1;
+$('btn-music').addEventListener('click', () => {
+  save.music = save.music === false ? true : false;
+  $('btn-music').style.opacity = save.music === false ? 0.45 : 1;
+  if (save.music === false) BGM.stop(); else BGM.start();
+  sfx.tap(); persist();
+});
 let firstTapDone = false;
 document.addEventListener('pointerdown', () => {
   const c = ac(); if (c && c.state === 'suspended') c.resume();
