@@ -119,6 +119,23 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .sage-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 2px; }
 .sage-chip{ font-family:inherit; font-weight:800; font-size:0.95rem; color:#4A3AA8; background:#EFEAFF; border:3px solid #C9B6F5; border-radius:999px; padding:8px 14px; cursor:pointer; }
 .sage-chip:active{ transform:scale(0.94); }
+#pp-overlay{ position:fixed; inset:0; background:rgba(27,31,75,0.72); z-index:120; display:none; align-items:flex-start; justify-content:center; overflow:auto; padding:14px; }
+#pp-overlay.on{ display:flex; }
+.pp-panel{ background:#fff; border-radius:24px; border:5px solid #5E60CE; width:min(640px,96vw); padding:16px; margin:auto; box-sizing:border-box; }
+.pp-panel h2{ margin:4px 0 10px; color:#2B2D42; font-size:1.25rem; }
+.pp-panel h3{ margin:14px 0 6px; color:#5E60CE; font-size:1rem; }
+.pp-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.pp-stat{ background:#EDF2FB; border-radius:14px; padding:8px 12px; font-weight:800; color:#2B2D42; font-size:0.9rem; }
+.pp-bars{ display:flex; gap:5px; align-items:flex-end; height:64px; margin:6px 0; }
+.pp-bars > div{ flex:1; background:linear-gradient(180deg,#4CC9F0,#1C7ED6); border-radius:6px 6px 0 0; position:relative; min-height:3px; }
+.pp-bars span{ position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:0.6rem; font-weight:700; color:#5C6784; }
+.pp-weak{ background:#FFF3F0; border:2px solid #FFC9C0; border-radius:14px; padding:9px 12px; margin:6px 0; font-size:0.9rem; color:#2B2D42; }
+.pp-panel select, .pp-panel input{ font-family:inherit; font-weight:800; font-size:0.95rem; padding:8px 10px; border-radius:12px; border:3px solid #C9D3EE; min-height:44px; }
+.pp-day{ min-width:44px; min-height:44px; border-radius:12px; border:3px solid #C9D3EE; background:#fff; font-weight:800; font-family:inherit; cursor:pointer; }
+.pp-day.on{ background:#5E60CE; color:#fff; border-color:#4A3AA8; }
+.pp-close{ font-family:inherit; font-weight:800; min-height:48px; padding:10px 20px; border-radius:999px; border:none; background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-size:1rem; cursor:pointer; margin-top:12px; }
+#tg-overlay{ position:fixed; inset:0; background:linear-gradient(170deg,#1B1F4B,#30346B); z-index:119; display:none; align-items:center; justify-content:center; text-align:center; color:#fff; padding:20px; }
+#tg-overlay.on{ display:flex; }
 .sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; }
 .sage-card .sage-a{ flex:1; min-width:0; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.35; }
 .sage-card button{ font-family:inherit; font-weight:800; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); border:3px solid #fff; border-radius:999px; padding:10px 14px; cursor:pointer; box-shadow:0 6px 14px rgba(229,37,42,0.35); }
@@ -181,7 +198,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #star-pill{ padding:5px 12px; font-size:1.05rem; }
   #star-pill svg{ width:21px; height:21px; }
   .gpill{ min-width:46px; padding:5px 8px; font-size:0.72rem; }
-  #grade-dock{ bottom:8px; gap:5px; padding:6px 8px; }
+  #grade-dock{ bottom:6px; gap:4px; padding:5px 6px; max-width:98vw; flex-wrap:wrap; justify-content:center; border-radius:20px; row-gap:4px; }
+  .gpill{ min-width:44px; padding:5px 7px; font-size:0.68rem; }
+  .gpill small{ font-size:0.5rem; }
   #mission-bar{ top:60px; padding:8px 10px; gap:8px; border-radius:20px; border-width:3px; }
   #mission-icon{ width:34px; height:34px; }
   #mission-trick,#mission-speaker{ width:36px; height:36px; font-size:1.15rem; }
@@ -212,7 +231,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* rotate hint for big playground zones on portrait phones */
 #rotate-hint{ position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:45; background:rgba(43,45,66,0.9); color:#fff; font-weight:800; padding:10px 20px; border-radius:999px; font-size:0.92rem; display:none; align-items:center; gap:8px; box-shadow:var(--shadow); pointer-events:none; white-space:nowrap; }
 #rotate-hint.on{ display:flex; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-#ver-tag{ position:absolute; right:9px; bottom:4px; z-index:41; font-size:0.68rem; font-weight:800; color:#1E1B4B; background:rgba(255,255,255,0.88); padding:3px 9px; border-radius:12px; border:1.5px solid rgba(0,0,0,0.15); box-shadow:0 2px 6px rgba(0,0,0,0.12); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+#ver-tag{ position:absolute; right:6px; bottom:3px; z-index:41; font-size:0.52rem; font-weight:700; color:#5C6784; background:rgba(255,255,255,0.6); padding:1px 6px; border-radius:9px; border:1px solid rgba(0,0,0,0.1); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; opacity:0.8; }
 #ver-tag:hover{ background:#FFF; border-color:#E5252A; color:#E5252A; }
 /* ---------- Math Lab lesson player ---------- */
 .ml-stage{ width:100%; border:4px solid #FFD23F; border-radius:20px; background:linear-gradient(180deg,#FFFFFF,#F2F7FF); margin-top:12px; display:block; }
@@ -242,6 +261,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-card{ background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:16px 10px 14px; text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.18s cubic-bezier(0.34,1.56,0.64,1); position:relative; font-family:inherit; }
 .act-card:active{ transform:scale(0.94); }
 .act-card:hover{ transform:scale(1.05); }
+.act-name{ font-size:clamp(0.78rem,2.9vw,1rem); overflow-wrap:break-word; line-height:1.15; }
 @keyframes popIn{ 0%{ transform:scale(0.3) rotate(-6deg); opacity:0; } 70%{ transform:scale(1.08) rotate(2deg); } 100%{ transform:scale(1) rotate(0); opacity:1; } }
 .act-card{ animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) backwards; }
 .act-card:nth-child(1){ animation-delay:0.05s; } .act-card:nth-child(2){ animation-delay:0.14s; } .act-card:nth-child(3){ animation-delay:0.23s; } .act-card:nth-child(4){ animation-delay:0.32s; } .act-card:nth-child(5){ animation-delay:0.41s; } .act-card:nth-child(6){ animation-delay:0.5s; } .act-card:nth-child(7){ animation-delay:0.59s; }
@@ -255,7 +275,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .sage-chip{ animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards; }
 .sage-chip:nth-child(2){ animation-delay:0.06s; } .sage-chip:nth-child(3){ animation-delay:0.12s; } .sage-chip:nth-child(4){ animation-delay:0.18s; } .sage-chip:nth-child(5){ animation-delay:0.24s; } .sage-chip:nth-child(6){ animation-delay:0.3s; } .sage-chip:nth-child(7){ animation-delay:0.36s; } .sage-chip:nth-child(8){ animation-delay:0.42s; } .sage-chip:nth-child(9){ animation-delay:0.48s; }
 @media (prefers-reduced-motion: reduce){ .act-card,.qz-panel,.qz-a,.sage-card,.sage-chip{ animation:none; } }
-.act-card.locked{ filter:grayscale(0.9); opacity:0.55; cursor:not-allowed; }
+.act-card.locked{ background:rgba(43,45,66,0.55); opacity:0.9; cursor:not-allowed; }
+.act-card.locked .act-name, .act-card.locked .act-chap{ color:#fff; opacity:0.95; }
+.act-card.locked .act-ic{ filter:grayscale(0.85); opacity:0.7; }
 .act-card.now{ border-color:#FFD23F; box-shadow:0 0 0 5px rgba(255,210,63,0.55), 0 12px 30px rgba(0,0,0,0.25); animation:appleFloat 2.6s ease-in-out infinite; }
 .act-chap{ position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:#2B2D42; color:#FFD23F; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #FFD23F; white-space:nowrap; }
 .act-lock{ position:absolute; top:8px; right:10px; font-size:1.3rem; }
@@ -280,6 +302,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
     <button class="hbtn sun" id="btn-music" title="Musique / Music"></button>
+    <button class="hbtn sun" id="btn-parent" title="Espace Parents / Parent Space">🔒</button>
     <button class="hbtn search" id="btn-search" title="Chercher / Search"></button>
     <div id="star-pill"><span id="star-art"></span><span id="star-count">0</span></div>
   </div>
@@ -525,6 +548,147 @@ function unlockTTS() {
   ttsUnlocked = true;
   try { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 5; speechSynthesis.speak(u); } catch (e) {}
 }
+/* ---- ESPACE PARENTS: play-time tracking, learning report, difficulties, and screen-time limits ---- */
+const Parent = {
+  todayKey() { const d2 = new Date(); return d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0'); },
+  minutesToday() { return ((save.playLog || {})[this.todayKey()] || 0); },
+  minutesWeek() {
+    const log2 = save.playLog || {}; let s2 = 0;
+    for (let k = 0; k < 7; k++) { const d2 = new Date(Date.now() - k * 86400000); const key2 = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0'); s2 += log2[key2] || 0; }
+    return s2;
+  },
+  tick() {
+    if (document.hidden) return;
+    save.playLog = save.playLog || {};
+    save.playLog[this.todayKey()] = (save.playLog[this.todayKey()] || 0) + 1;
+    const keys2 = Object.keys(save.playLog).sort();
+    while (keys2.length > 40) delete save.playLog[keys2.shift()];
+    persist();
+    const a = this.allowed();
+    if (!a.ok) this.timeUp(a.why);
+  },
+  allowed() {
+    const L = save.pLimits || {};
+    const bonus = ((save.pBonus || {})[this.todayKey()] || 0);
+    const now = new Date();
+    if (L.days && L.days.length && !L.days.includes(now.getDay())) return { ok: false, why: T('Pas de jeu aujourd’hui — c’est la règle de la famille !', 'No play today — family rule!') };
+    if (L.from != null && L.to != null && L.from !== L.to) {
+      const h = now.getHours();
+      const inWin = L.from < L.to ? (h >= L.from && h < L.to) : (h >= L.from || h < L.to);
+      if (!inWin) return { ok: false, why: T('Ce n’est pas encore l’heure de jouer ! (autorisé : ' + L.from + 'h à ' + L.to + 'h)', 'Not play time yet! (allowed: ' + L.from + 'h to ' + L.to + 'h)') };
+    }
+    if (L.daily && this.minutesToday() >= L.daily + bonus) return { ok: false, why: T('Le temps de jeu d’aujourd’hui est terminé !', 'Today’s play time is over!') };
+    if (L.weekly && this.minutesWeek() >= L.weekly) return { ok: false, why: T('Le temps de jeu de la semaine est terminé !', 'This week’s play time is over!') };
+    return { ok: true };
+  },
+  timeUp(why) {
+    const ov = $('tg-overlay');
+    if (ov.classList.contains('on')) return;
+    ov.classList.add('on');
+    BGM.stop();
+    try { speechSynthesis.cancel(); } catch (e) {}
+    ov.innerHTML = '<div><div style="font-size:4.5rem">🦁💤</div><h2 style="margin:8px 0">' + T('Léo va dormir !', 'Léo is off to sleep!') + '</h2>' +
+      '<p style="font-weight:700;max-width:420px;margin:8px auto">' + why + ' ' + T('Repose tes yeux, joue dehors, et reviens bientôt !', 'Rest your eyes, play outside, and come back soon!') + '</p>' +
+      '<button class="pp-close" id="tg-parent">🔒 ' + T('Je suis un parent', 'I am a parent') + '</button></div>';
+    $('tg-parent').addEventListener('click', () => Parent.gate(() => {
+      const ch = confirm(T('Donner 15 minutes bonus pour aujourd’hui ? (Annuler = ouvrir les réglages)', 'Give a 15-minute bonus for today? (Cancel = open settings)'));
+      ov.classList.remove('on');
+      if (ch) { save.pBonus = save.pBonus || {}; save.pBonus[Parent.todayKey()] = (save.pBonus[Parent.todayKey()] || 0) + 15; persist(); BGM.start(); }
+      else Parent.panel();
+    }));
+    say('C’est l’heure de se reposer ! Reviens bientôt, champion !', 'Time to rest! Come back soon, champion!');
+  },
+  gate(cb) {
+    const a = ri(12, 29), b = ri(13, 29);
+    const ans = prompt(T('ESPACE PARENTS — Pour vérifier que tu es un adulte : combien font ' + a + ' + ' + b + ' ?', 'PARENT SPACE — Adult check: what is ' + a + ' + ' + b + '?'));
+    if (ans != null && parseInt(ans, 10) === a + b) cb();
+    else if (ans != null) say('Ce code est pour les parents !', 'That code is for parents!');
+  },
+  homeTip(t) {
+    const tips = {
+      m: ['Comptez ou calculez avec de vrais objets 5 minutes : cailloux, bouchons, fruits au marché.', 'Count or calculate with real objects for 5 minutes: pebbles, bottle caps, market fruit.'],
+      l: ['Lisez une page ensemble le soir : l’enfant lit, vous suivez du doigt, syllabe par syllabe.', 'Read one page together at night: the child reads, you follow with a finger, syllable by syllable.'],
+      s: ['Faites une mini-expérience du quotidien : qu’est-ce qui flotte dans la bassine ? Prédire, essayer, expliquer.', 'Do a tiny everyday experiment: what floats in the basin? Predict, try, explain.'],
+      g: ['Regardez une carte d’Afrique 5 minutes : montrez un pays, l’enfant dit sa capitale (et inversement).', 'Look at an Africa map for 5 minutes: point at a country, the child names its capital (and the reverse).']
+    };
+    return T(...(tips[t.sub] || tips.m));
+  },
+  panel() {
+    const ov = $('pp-overlay');
+    ov.classList.add('on');
+    const L = save.pLimits || {};
+    const stats2 = save.topicStats || {};
+    const weak = QUIZ_TOPICS.filter(t => (stats2[t.id] || [0, 0])[1] >= 3 && stats2[t.id][0] / stats2[t.id][1] < 0.7)
+      .sort((x, y) => (stats2[x.id][0] / stats2[x.id][1]) - (stats2[y.id][0] / stats2[y.id][1])).slice(0, 3);
+    const crowns = Mastery.classCount(), tot = visibleZones().length;
+    const log2 = save.playLog || {};
+    let bars = '', maxM = 1;
+    const days7 = [];
+    for (let k = 6; k >= 0; k--) { const d2 = new Date(Date.now() - k * 86400000); const key2 = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0'); days7.push([['D', 'L', 'M', 'M', 'J', 'V', 'S'][d2.getDay()], log2[key2] || 0]); maxM = Math.max(maxM, log2[key2] || 0); }
+    bars = days7.map(([n2, m2]) => '<div style="height:' + Math.max(4, Math.round(m2 / maxM * 60)) + 'px"><span>' + n2 + '</span></div>').join('');
+    const exLog = ((save.examLog || {})[save.grade] || []);
+    const DAYN = [[1, 'L'], [2, 'M'], [3, 'M'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']];
+    ov.innerHTML = '<div class="pp-panel">' +
+      '<h2>👨‍👩‍👧 ' + T('Espace Parents', 'Parent Space') + '</h2>' +
+      '<h3>⏱ ' + T('Temps de jeu', 'Play time') + '</h3>' +
+      '<div class="pp-row"><div class="pp-stat">' + T('Aujourd’hui : ', 'Today: ') + this.minutesToday() + ' min</div><div class="pp-stat">' + T('7 derniers jours : ', 'Last 7 days: ') + this.minutesWeek() + ' min</div></div>' +
+      '<div class="pp-bars">' + bars + '</div><div style="height:16px"></div>' +
+      '<h3>🎓 ' + T('Ce que votre enfant a appris', 'What your child learned') + '</h3>' +
+      '<div class="pp-row">' +
+      '<div class="pp-stat">👑 ' + crowns + '/' + tot + ' ' + T('îles maîtrisées', 'islands mastered') + ' (' + (GRADES[save.grade] ? GRADES[save.grade].code : '') + ')</div>' +
+      '<div class="pp-stat">📝 ' + T('Examens : ', 'Exams: ') + (exLog.length ? exLog.slice(-5).join('/10 → ') + '/10' : T('pas encore passés', 'not taken yet')) + '</div>' +
+      '<div class="pp-stat">🛂 ' + Object.keys(save.passport || {}).length + '/49 ' + T('pays', 'countries') + '</div>' +
+      '<div class="pp-stat">🎬 ' + ((save.cartoons || []).length) + ' ' + T('dessins animés créés', 'cartoons made') + '</div></div>' +
+      '<h3>💪 ' + T('Où votre enfant a des difficultés', 'Where your child struggles') + '</h3>' +
+      (weak.length ? weak.map(t => '<div class="pp-weak"><b>' + T(t.f, t.e) + '</b> — ' + Math.round(stats2[t.id][0] / stats2[t.id][1] * 100) + '% ' + T('de réussite', 'success') + '.<br>🏠 ' + T('À la maison (5 min) : ', 'At home (5 min): ') + this.homeTip(t) + '</div>').join('') : '<div class="pp-stat">' + T('Rien à signaler pour l’instant — le jeu surveille et adaptera.', 'Nothing to report yet — the game watches and adapts.') + '</div>') +
+      '<h3>⏳ ' + T('Limites de temps d’écran', 'Screen-time limits') + '</h3>' +
+      '<div class="pp-row">' + T('Par jour :', 'Per day:') + ' <select id="pp-daily"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + [20, 30, 45, 60, 90].map(v => '<option value="' + v + '"' + (L.daily === v ? ' selected' : '') + '>' + v + ' min</option>').join('') + '</select>' +
+      ' ' + T('Par semaine :', 'Per week:') + ' <select id="pp-weekly"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + [120, 240, 420, 600].map(v => '<option value="' + v + '"' + (L.weekly === v ? ' selected' : '') + '>' + (v / 60) + ' h</option>').join('') + '</select></div>' +
+      '<div class="pp-row" style="margin-top:8px">' + T('Heures autorisées :', 'Allowed hours:') + ' <select id="pp-from">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + (L.from === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> → <select id="pp-to">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + ((L.to == null ? 0 : L.to) === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> <small style="font-weight:700;color:#5C6784">' + T('(même heure = pas de restriction)', '(same hour = no restriction)') + '</small></div>' +
+      '<div class="pp-row" style="margin-top:8px">' + T('Jours autorisés :', 'Allowed days:') + ' ' + DAYN.map(([v, n2]) => '<button class="pp-day' + ((L.days || [0, 1, 2, 3, 4, 5, 6]).includes(v) ? ' on' : '') + '" data-d="' + v + '">' + n2 + '</button>').join('') + '</div>' +
+      '<div class="pp-row"><button class="pp-close" id="pp-save">💾 ' + T('Enregistrer', 'Save') + '</button><button class="pp-close" id="pp-exit" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button></div>' +
+      '</div>';
+    ov.querySelectorAll('.pp-day').forEach(b => b.addEventListener('click', () => b.classList.toggle('on')));
+    $('pp-save').addEventListener('click', () => {
+      const days = [...ov.querySelectorAll('.pp-day.on')].map(b => parseInt(b.dataset.d, 10));
+      save.pLimits = {
+        daily: parseInt($('pp-daily').value, 10) || 0,
+        weekly: parseInt($('pp-weekly').value, 10) || 0,
+        from: parseInt($('pp-from').value, 10),
+        to: parseInt($('pp-to').value, 10),
+        days: days.length === 7 ? [] : days
+      };
+      persist();
+      ov.classList.remove('on');
+      const a = this.allowed();
+      if (!a.ok) this.timeUp(a.why);
+    });
+    $('pp-exit').addEventListener('click', () => ov.classList.remove('on'));
+  }
+};
+setInterval(() => { try { Parent.tick(); } catch (e) {} }, 60000);
+/* Azure neural voices (fr-FR-DeniseNeural / en-US-JennyNeural) via the app's own /tts endpoint when
+   it exists (OVH route, localhost:8081); Web Speech best-native voice is the fallback (Vercel). */
+const NTTS = { state: 'unknown', audio: null };
+function ntts(text, lang, rate) {
+  if (NTTS.state === 'off') return false;
+  try {
+    if (NTTS.state === 'unknown') {
+      NTTS.state = 'probing';
+      fetch('tts?text=ok&lang=fr-FR', { method: 'GET' }).then(r2 => {
+        NTTS.state = (r2.ok && /audio/.test(r2.headers.get('content-type') || '')) ? 'on' : 'off';
+      }).catch(() => { NTTS.state = 'off'; });
+      return false;
+    }
+    if (NTTS.state !== 'on') return false;
+    if (NTTS.audio) { try { NTTS.audio.pause(); } catch (e) {} }
+    const a = new Audio('tts?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rate || 1) + '&text=' + encodeURIComponent(text));
+    NTTS.audio = a;
+    a.onerror = () => { NTTS.state = 'off'; };
+    a.play().catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
 function say(fr, en, rate, forceLang) {
   if (!save.sound || !('speechSynthesis' in window)) return;
   const text = T(fr, en == null ? fr : en);
@@ -535,6 +699,7 @@ function say(fr, en, rate, forceLang) {
   BGM.duck(Math.min(16000, String(text).length * 70));
   say._t = setTimeout(() => {
     const lang = forceLang || (isEN() ? 'en-US' : 'fr-FR');
+    if (ntts(text, lang, rate)) return; // native neural voice served by the app itself
     const best = bestVoice(lang);
     const parts = String(text).match(/[^.!?]+[.!?]*/g) || [text];
     parts.forEach(ptxt => {
@@ -678,7 +843,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.43.0';
+const APP_VERSION = '1.44.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1896,20 +2061,35 @@ function buildIslandLesson(host, z) {
       go.addEventListener('click', () => { sfx.boing(); tryIt(t, 1); });
     }
     {
-      // acted-out scenes, SAME logic for every topic: one slow narrated action per scene
-      let i = 0;
-      const step = () => {
+      // acted-out scenes: auto-advances, but a visible CONTINUER control and step dots mean it NEVER looks stuck
+      let i = 0, stepTimer = null;
+      const nav = H('div', {}, p);
+      nav.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;';
+      const dots = H('div', {}, nav);
+      dots.style.cssText = 'display:flex;gap:6px;';
+      const cont = H('button', { class: 'qz-next on', text: T('Continuer \u25B6', 'Continue \u25B6') }, nav);
+      cont.style.cssText += ';min-height:48px;';
+      const dotEls = script.map((x2, k) => { const d2 = H('span', {}, dots); d2.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#C9D3EE;display:inline-block;'; return d2; });
+      const show = k => {
         if (activeZone !== z.key) return;
+        clearTimeout(stepTimer);
+        i = k;
         const a = script[i];
+        dotEls.forEach((d2, j) => d2.style.background = j < i ? '#57CC57' : j === i ? '#FFD23F' : '#C9D3EE');
         vg.innerHTML = '';
         try { a.draw(vg); } catch (e) {}
         say(a.fr, a.en, 0.6);
         const dur = Math.max(4000, T(a.fr, a.en).length * 95);
-        i++;
-        if (i < script.length) setTimeout(step, dur);
-        else setTimeout(() => { if (activeZone === z.key) finishDemo(T(script[script.length - 1].fr, script[script.length - 1].en).replace('\u2728 ', '')); }, dur * 0.7);
+        stepTimer = setTimeout(() => next(), dur);
       };
-      step();
+      const next = () => {
+        if (activeZone !== z.key) return;
+        if (i + 1 < script.length) show(i + 1);
+        else { clearTimeout(stepTimer); nav.remove(); finishDemo(T(script[script.length - 1].fr, script[script.length - 1].en).replace('\u2728 ', '')); }
+      };
+      cont.addEventListener('click', () => { sfx.tap(); next(); });
+      vsv.addEventListener('pointerdown', () => { const a = script[i]; say(a.fr, a.en, 0.6); }); // tap the scene = hear it again
+      show(0);
     }
   }
   function remedial(t, failedQ, after) {
@@ -2475,7 +2655,11 @@ ZONE_BUILDERS.bubbles = function (host) {
   function spawnBubble() {
     if (!roundLive || activeZone !== 'bubbles') return;
     const val = missMode ? (Math.random() < 0.45 ? missAns : Math.max(1, missAns + [-3, -2, -1, 1, 2, 3][ri(0, 5)])) : sumMode ? ri(1, Math.max(3, Math.floor(target * 0.7))) : 1;
-    const x = PT(rnd(330, 1400), rnd(140, 710)), r = PT(sumMode || missMode ? 62 : rnd(52, 72), sumMode || missMode ? 80 : rnd(72, 94));
+    const r = PT(sumMode || missMode ? 62 : rnd(52, 72), sumMode || missMode ? 80 : rnd(72, 94));
+    // spawn fully inside the play band, away from living bubbles (no overlap, no hidden numbers)
+    let x = 0, tries3 = 0;
+    do { x = PT(rnd(330, 1400), rnd(60, 790)); tries3++; } while (tries3 < 8 && alive.some(o2 => !o2.popped && Math.abs(o2.x - x) < r * 1.9));
+    x = Math.max(r + 8, Math.min((sumMode || missMode ? SW : SW) - r - 8, x));
     const g = S('g', { transform: `translate(${x},${SH + 60 + r})`, class: 'grab' }, layer);
     S('circle', { r: r, fill: 'url(#gBubble)', stroke: 'rgba(190,235,255,0.9)', 'stroke-width': 3 }, g);
     S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
@@ -2536,7 +2720,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     } else if (sumMode) {
       sum += ob.val;
       if (sum === target) { finishRound(); }
-      else if (sum > target) { sfx.bad(); Rounds.miss(); say('Oh ! Trop ! On recommence.', 'Oops! Too much! Try again.'); sum = 0; bigNum.textContent = target; }
+      else if (sum > target) { sum -= ob.val; sfx.bad(); say('Trop grand ! ' + ob.val + ' ne rentre pas : il te faut encore ' + (target - sum) + ' !', 'Too big! ' + ob.val + ' does not fit: you still need ' + (target - sum) + '!', 0.86); }
       else { bigNum.textContent = (target - sum); say(String(target - sum), String(target - sum)); }
     } else {
       const okKind = ob.kind === wantKind;
@@ -5361,7 +5545,7 @@ ZONE_BUILDERS.market = function (host) {
     { t: 'stall', s: 6 }, { t: 'chance', ic: '❓' }, { t: 'stall', s: 7 }, { t: 'marche', ic: '🪘' }
   ];
   // board geometry: 5 top, 3 right, 5 bottom, 3 left
-  const BS = PT(560, 700), BX = PT(750, 425) - BS / 2, BY = PT(330, 620) - BS / 2, CS = BS / 5;
+  const BS = PT(540, 700), BX = PT(750, 425) - BS / 2, BY = PT(410, 620) - BS / 2, CS = BS / 5;
   const POS = [];
   for (let i = 0; i < 5; i++) POS.push([BX + i * CS + CS / 2, BY + CS / 2]);
   for (let i = 1; i < 4; i++) POS.push([BX + 4 * CS + CS / 2, BY + i * CS + CS / 2]);
@@ -5633,6 +5817,7 @@ ZONE_BUILDERS.academy = function (host) {
       hist.innerHTML = '<b>' + T('Ton niveau en ' + gradeName + ' : ', 'Your level in ' + gradeName + ': ') + lvl + '</b> — ' + T('meilleur score global ', 'overall best score ') + best0 + '/10<br>' +
         T('Tes essais : ', 'Your tries: ') + log0.slice(-6).map(s2 => s2 + '/10').join(' \u2192 ') + (log0.length >= 2 && log0[log0.length - 1] > log0[log0.length - 2] ? ' \uD83D\uDCC8' : '');
     } else if (best0 != null) H('div', { class: 'qz-sub', text: '\uD83C\uDFC6 ' + T('Meilleur score global ', 'Overall best score ') + gradeName + ' : ' + best0 + ' / 10' }, p);
+    H('div', { class: 'qz-cur', text: '\uD83C\uDFAF ' + T('Pour réussir un examen : 8 bonnes réponses sur 10. Raté ? Tu le repasses avec de NOUVELLES questions !', 'To pass an exam: 8 right answers out of 10. Failed? Retake it with NEW questions!') }, p);
     H('div', { class: 'qz-sub', text: T('\u2014 ENTRAÎNEMENT : prépare l\u2019examen sujet par sujet, avec les astuces \u2014', '\u2014 TRAINING: prep the exam topic by topic, with the tricks \u2014') }, p);
     {
       // weak-spot trainer: only serves the topics the child misses the most
@@ -5677,11 +5862,12 @@ ZONE_BUILDERS.academy = function (host) {
     const gap = prereqGap(t.id);
     if (gap && gap.id !== t.id) say('Conseil de champion : avant ' + t.f + ', la fondation c\u2019est ' + gap.f + ' ! Si c\u2019est difficile, entraîne-toi d\u2019abord là-bas. Je te montre quand même, tout doucement.', 'Champion tip: before ' + t.e + ', the foundation is ' + gap.e + '! If it feels hard, train there first. I\u2019ll still show you, nice and slow.', 0.78);
     else say(T(t.f, t.e) + ' ! ' + T('Cinq questions, à toi de jouer !', 'Five questions, your turn!'));
+    let dEff = d, winRun = 0, lossRun = 0; // ADAPTIVE: the game follows the child
     function ask() {
       wrap.innerHTML = '';
-      const q = freshQ(t.id, d, t.gen);
+      const q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen);
       const p = H('div', { class: 'qz-panel' }, wrap);
-      H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + ' — ' + T(t.f, t.e) }, p);
+      H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + ' — ' + T(t.f, t.e) + (dEff > d ? ' \uD83D\uDD25' : dEff < d ? ' \uD83C\uDF31' : '') }, p);
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
       if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
       const grid = H('div', { class: 'qz-answers' }, p);
@@ -5709,8 +5895,16 @@ ZONE_BUILDERS.academy = function (host) {
           records.push({ q, pick: i, ok });
           statTopic(t.id, ok);
           hintBtn.style.opacity = '1';
-          if (ok) { Rounds.gem(); say(['Bravo !', 'Exact !', 'Champion !'][ri(0, 2)], ['Great!', 'Correct!', 'Champion!'][ri(0, 2)]); }
-          else { Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Pas grave ! Regarde l’astuce pas à pas !', 'No worries! Look at the step-by-step trick!'); }
+          if (ok) {
+            winRun++; lossRun = 0;
+            if (winRun >= 3 && dEff < 6) { dEff++; winRun = 0; say('Trois de suite ! Je monte la difficulté, champion !', 'Three in a row! Raising the difficulty, champion!'); }
+            Rounds.gem(); say(['Bravo !', 'Exact !', 'Champion !'][ri(0, 2)], ['Great!', 'Correct!', 'Champion!'][ri(0, 2)]);
+          }
+          else {
+            lossRun++; winRun = 0;
+            if (lossRun >= 2 && dEff > 0) { dEff--; lossRun = 0; }
+            Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Pas grave ! Regarde l’astuce pas à pas !', 'No worries! Look at the step-by-step trick!');
+          }
           next.classList.add('on');
         });
       });
@@ -5815,6 +6009,7 @@ ZONE_BUILDERS.academy = function (host) {
       const mention = score >= 9 ? ['🏆 EXCELLENT !', '🏆 EXCELLENT!'] : score >= 7 ? ['🌟 TRÈS BIEN !', '🌟 VERY GOOD!'] : score >= 5 ? ['👍 BIEN — continue !', '👍 GOOD — keep going!'] : ['💪 Entraîne-toi et reviens !', '💪 Practise and come back!'];
       H('div', { class: 'qz-title', text: '📝 ' + T('Résultats — ', 'Results — ') + sessTitle + ' (' + gradeName + ')' }, p);
       H('div', { class: 'qz-score', text: T('Essai n°' + log2.length + ' : ', 'Try #' + log2.length + ': ') + score + ' / 10 — ' + T(mention[0], mention[1]) + (isRecord && score > 0 ? ' \uD83C\uDD95 ' + T('RECORD !', 'RECORD!') : '') }, p);
+      H('div', { class: 'qz-sub', text: score >= 8 ? '\u2705 ' + T('Réussi ! (il fallait 8/10)', 'Passed! (8/10 needed)') : '\uD83C\uDFAF ' + T('Pour réussir : 8/10. Repasse-le avec de nouvelles questions quand tu veux !', 'To pass: 8/10. Retake with new questions any time!') }, p);
       if (log2.length >= 2) {
         const tr = H('div', { class: 'qz-sub' }, p);
         const up = score > log2[log2.length - 2];
@@ -6088,7 +6283,7 @@ function buildDuel(host, cfg) {
   const d = D();
   Rounds.start(cfg.zone, 5);
   const tier = Math.max(1, Math.min(5, save[cfg.tierKey] || 1));
-  const THINK = [9500, 7600, 6000, 4600, 3400][tier - 1];
+  const THINK = [19000, 17000, 15000, 13000, 11000][tier - 1]; // real time to READ before the robot answers
   const ACC = [0.5, 0.62, 0.74, 0.84, 0.92][tier - 1];
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   wrap.style.background = cfg.bg;
@@ -6107,7 +6302,7 @@ function buildDuel(host, cfg) {
     const got = cfg.nextQ(d);
     const q = got.q;
     const p = H('div', { class: 'qz-panel' }, wrap);
-    header(p);
+    const hdr = header(p);
     H('div', { class: 'qz-prog', text: '⚔️ ' + T(cfg.title[0], cfg.title[1]) + ' — ' + T('réponds avant le robot !', 'answer before the robot!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
@@ -6153,6 +6348,7 @@ function buildDuel(host, cfg) {
         statTopic(got.tid, ok);
         if (ok) {
           my++; consecMiss = 0;
+          try { hdr.replaceWith(header(p)); } catch (e) {} // stars update INSTANTLY
           confetti(16); sfx.good();
           Rounds.gem();
           say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
@@ -6635,11 +6831,13 @@ ZONE_BUILDERS.parrot = function (host) {
     rp.addEventListener('pointerdown', () => { sfx.tap(); speakWaves(); cb(); });
     return rp;
   }
-  function startRec(lang2, onResult) {
+  function startRec(lang2, onResult, onStart) {
     let rec;
     try { rec = new SR(); } catch (e) { onResult(null, 'init'); return null; }
     rec.lang = lang2; rec.interimResults = false; rec.maxAlternatives = 5;
     try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (NTTS.audio) NTTS.audio.pause(); } catch (e) {}
+    rec.onstart = () => { onStart && onStart(); };
     let got = false;
     rec.onresult = ev2 => { got = true; const alts = []; try { [...ev2.results[0]].forEach(a => alts.push(a.transcript)); } catch (e) {} onResult(alts, null); };
     rec.onerror = e2 => { onResult(null, (e2 && e2.error) || 'error'); };
@@ -6737,19 +6935,19 @@ ZONE_BUILDERS.parrot = function (host) {
         ev3.stopPropagation();
         if (busyMic) return;
         busyMic = true;
-        ring.setAttribute('fill', '#E5252A');
-        lbl.textContent = T('🔴 PARLE maintenant !', '🔴 SPEAK now!');
-        mlPulse(ring, 6); sfx.tap();
+        lbl.textContent = T('Connexion du micro...', 'Connecting the mic...');
+        sfx.tap();
         startRec(lang2 === 'en' ? 'en-US' : 'fr-FR', (alts, err) => {
           busyMic = false;
-          if (err === 'not-allowed' || err === 'service-not-allowed') { say('Autorise le micro dans ton navigateur, puis réessaie !', 'Allow the microphone in your browser, then try again!'); setTimeout(proceed, 2200); return; }
+          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim() + ' »', 'We heard: \u201C' + alts[0].trim() + '\u201D');
+          if (err === 'not-allowed' || err === 'service-not-allowed') { lbl.textContent = T('Micro bloqué — autorise-le dans le navigateur', 'Mic blocked — allow it in the browser'); say('Autorise le micro dans ton navigateur, puis réessaie !', 'Allow the microphone in your browser, then try again!'); setTimeout(proceed, 2200); return; }
           if (alts && matches(alts, targetWord)) { confetti(28); sfx.fanfare(); say('PARFAIT ! Ta prononciation est excellente !', 'PERFECT! Your pronunciation is excellent!'); setTimeout(proceed, 2000); return; }
           tries2++;
           if (tries2 >= 3 || !mg.isConnected) { say('Bien essayé ! On continue !', 'Nice try! Keep going!'); setTimeout(proceed, 1400); return; }
           ring.setAttribute('fill', '#FF6FB5');
           lbl.textContent = T('Encore ! Touche et répète : ' + targetWord, 'Again! Tap and repeat: ' + targetWord);
           say(err === 'no-speech-end' || err === 'no-speech' ? 'Je ne t’ai pas entendu... parle fort, tout près du téléphone !' : 'J’ai entendu autre chose... réessaie : ' + targetWord, 'Speak up, close to the phone, and try again: ' + targetWord, 0.72, lang2 === 'en' ? 'en-US' : 'fr-FR');
-        });
+        }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
       const cb2 = S('g', { transform: PT('translate(930,760)', 'translate(560,1380)'), class: 'grab' }, cardLayer);
       S('circle', { r: PT(48, 58), fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, cb2);
@@ -6856,13 +7054,13 @@ ZONE_BUILDERS.parrot = function (host) {
       mg.addEventListener('pointerdown', () => {
         if (busyMic) return;
         busyMic = true;
-        ring.setAttribute('fill', '#E5252A');
-        lbl.textContent = T('🔴 PARLE maintenant !', '🔴 SPEAK now!');
-        mlPulse(ring, 6); sfx.tap();
+        lbl.textContent = T('Connexion du micro...', 'Connecting the mic...');
+        sfx.tap();
         startRec(lang2, (alts, err) => {
           busyMic = false;
           ring.setAttribute('fill', '#FF6FB5');
-          if (err === 'not-allowed' || err === 'service-not-allowed') { say('Autorise le micro dans ton navigateur pour jouer !', 'Allow the microphone in your browser to play!'); return; }
+          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim() + ' »', 'We heard: \u201C' + alts[0].trim() + '\u201D');
+          if (err === 'not-allowed' || err === 'service-not-allowed') { lbl.textContent = T('Micro bloqué — autorise-le dans le navigateur', 'Mic blocked — allow it in the browser'); say('Autorise le micro dans ton navigateur pour jouer !', 'Allow the microphone in your browser to play!'); return; }
           if (alts && matches(alts, word)) {
             sfx.fanfare(); confetti(26); fxSquish(coco);
             say('PARFAIT ! ' + word + ' ! Quelle belle voix !', 'PERFECT! ' + word + '! What a lovely voice!');
@@ -6877,7 +7075,7 @@ ZONE_BUILDERS.parrot = function (host) {
             lbl.textContent = T('Encore ! Dis : ' + word, 'Again! Say: ' + word);
             say('Écoute bien : ' + word + '... à toi !', 'Listen: ' + word + '... your turn!', 0.66, lang2);
           }
-        });
+        }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
       replayBtn(PT(1050, 400), PT(680, 560), () => say(word, word, 0.62, lang2));
       mission('Coco t’écoute ! Regarde le mot, touche le micro, et dis-le bien fort !', 'Coco is listening! Look at the word, tap the mic, and say it loud!', ZONE_ICONS.parrot);
@@ -7593,6 +7791,9 @@ $('search-input').addEventListener('input', ev => renderSearch(ev.target.value))
 $('btn-home').addEventListener('click', () => { sfx.tap(); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
+document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
+$('btn-parent').addEventListener('click', () => Parent.gate(() => Parent.panel()));
+setTimeout(() => { try { const a0 = Parent.allowed(); if (!a0.ok) Parent.timeUp(a0.why); } catch (e) {} }, 2500);
 $('btn-music').textContent = '🎵';
 $('btn-music').style.opacity = save.music === false ? 0.45 : 1;
 $('btn-music').addEventListener('click', () => {
@@ -7652,7 +7853,7 @@ if ('serviceWorker' in navigator) {
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs };
+window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent };
 })();
 </script>
 </body>

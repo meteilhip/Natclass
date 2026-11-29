@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.44.0 — Correction Prompt 2 + Espace Parents (2026-11-28)
+
+### 👨‍👩‍👧 Espace Parents (NEW)
+- 🔒 Parent button in the HUD, behind an adults-only math gate (typed 2-digit addition).
+- ⏱ **Play time tracking**: minutes today, last 7 days bar chart, weekly total (60s visible-tab ticker, `save.playLog`).
+- 🎓 **Learning report**: islands mastered / crowns for the current class, exam score trajectory, passport countries, cartoons created.
+- 💪 **Difficulties report**: top-3 weakest topics (≥3 attempts, <70% success) in plain words, each with a 5-minute at-home activity tip.
+- ⏳ **Screen-time limits**: per-day minutes (20–90), per-week hours, allowed hour window (from→to), allowed days of the week.
+- 😴 Friendly "Léo is off to sleep" full-screen lock when time is up — with a parent-gated +15 min bonus or settings shortcut. Checked every minute, at startup, and after saving limits.
+
+### 🎙 Mic + voice (Correction Prompt 2)
+- Live listening indicator: ring turns red + "🔴 J'ÉCOUTE — parle !" the moment the mic actually starts.
+- Transcript display: « On a entendu : … » shows what was recognized, every time.
+- NTTS: neural `/tts` endpoint auto-detected (OVH); Azure Denise/Jenny used when present, Web Speech fallback otherwise.
+
+### 📚 Lessons & exams
+- Lesson player: step dots (done/current/next), big "Continuer ▶" button, tap scene to replay narration — a lesson can never look stuck.
+- Pass marks stated everywhere: exam hub and results both show "Pour réussir : 8/10".
+
+### 🎮 Gameplay & UI
+- Lagune: bubbles no longer overlap or spawn off-screen; overshooting the target is a gentle correction, not a fail.
+- Duels: thinking time now 19s→11s by tier; star header refreshes instantly on a win.
+- Market: board lowered clear of the HUD in landscape.
+- Adaptive difficulty: 3 wins in a row bumps difficulty (🔥), 2 losses eases it (🌱) — spoken encouragement included.
+- Version tag smaller; all 7 class pills visible on small phones (wrapping dock); locked chapter cards readable (solid dark + white text); chapter names never clip at 390px.
+
 ## v1.43.0 — 2026-11-28 (Three Grand Défis — a different final GAME per age band)
 - The island final is no longer one quiz format for everyone. Each band now plays a **different game, built for its age, from the top game style for that age**:
   - **MAT/SIL — 🪙 Chasse au Trésor** (REA: Khan Academy Kids): ZERO reading — Léo speaks every challenge ("Touche le groupe de 3 billes !", "Touche le poisson ROUGE !", "Touche la lettre M !"), three giant tappable objects (marble groups, big numerals, letters, coloured fish — chosen by the island's subject), replay button, after two misses the right one glows; 5 stars open the animated treasure chest and the crown.

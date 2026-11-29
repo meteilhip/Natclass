@@ -300,6 +300,21 @@ const d = window.document;
     if (W.prereqGap('division')) errs.push('prereq: division should be ready once tables practised');
     W.save.topicStats = {};
   }
+  // ---- PARENT SPACE: time limits logic ----
+  {
+    const P = W.Parent;
+    W.save.pLimits = {}; W.save.playLog = {}; W.save.pBonus = {};
+    if (!P.allowed().ok) errs.push('parent: no limits should mean allowed');
+    W.save.playLog[P.todayKey()] = 31;
+    W.save.pLimits = { daily: 30 };
+    if (P.allowed().ok) errs.push('parent: daily limit exceeded should block');
+    W.save.pBonus[P.todayKey()] = 15;
+    if (!P.allowed().ok) errs.push('parent: bonus minutes should unblock');
+    W.save.pLimits = { days: [(new Date().getDay() + 1) % 7] };
+    if (P.allowed().ok) errs.push('parent: disallowed day should block');
+    W.save.pLimits = {}; W.save.playLog = {}; W.save.pBonus = {};
+    try { P.panel(); if (!d.getElementById('pp-overlay').classList.contains('on')) errs.push('parent: panel did not open'); d.getElementById('pp-exit').click(); } catch (e) { errs.push('parent: panel CRASH ' + e.message); }
+  }
   // ---- SAGE Q&A: every sample question + country lookups must answer ----
   {
     const QS = ['pourquoi il pleut', 'why does the sun shine', 'que mange le lion', 'comment poussent les plantes',
