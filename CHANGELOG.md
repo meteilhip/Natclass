@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.42.0 — 2026-11-28 (Games RETIRE as kids grow — no more baby games at CM)
+- **Chapters and islands now have a MAXIMUM class, not just a minimum.** Toddler mechanics disappear for older kids:
+  - L'ABC chantant, Première lettre, Formes magiques, Compter au verger → gone from CE1 upward
+  - Fish/colour catching at the lagoon → retires after CE1
+  - Clinique Câlins (pet washing) → whole island retires after CE2
+  - Gloup switches from CV-sound fusion (MAT-CP) to word fusion at CE1+
+- **NEW CM game — Plongée du nombre mystère** (lagoon, CM1/CM2; REA: DragonBox Algebra's find-the-hidden-value): the board shows "12 + ? = 20" or "6 × ? = 42" and the sea fills with number bubbles — pop ONLY the ones carrying the mystery number; wrong pops teach by substitution ("12 + 5 = 17, ça ne marche pas !"). Early algebra thinking, arcade body.
+- So each class band now plays genuinely different games on the same world: MAT catches fish, CP hunts colours, CE1 does giant sums, CM dives for unknowns — and the chapter menus, missions, lessons and finals follow.
+- Test suites updated for retirement gating (station counts per class, 12-turn market tolerance). All 3 configs pass.
+
 ## v1.41.0 — 2026-11-28 (Plain words, prerequisites, and a top-game feature pack)
 - **"EN MOTS SIMPLES" opening scene in every lesson**: before anything else, the concept in a child's words with the formula on a golden card — "1/3 de 20, en mots TOUT SIMPLES, c'est : 20 divisé par 3 !" (same for ÷ = partager, × = paquets de, périmètre = tout le tour, aire = carrés dedans, syllabe = 1 coup de voix…). Narration slowed again (rate 0.60, longer pauses between scenes).
 - **PREREQUISITE LAW**: a skill is never asked before its foundations are practised. Chain: compter → addition → soustraction/tables → division → fractions → pourcentages/décimaux (+ grammar/syllable chains). The Leçon detects an unpractised foundation from the child's own stats, announces "Avant la division, on pose les FONDATIONS : les tables !", teaches the foundation first and orders topics easy→hard. Duels and Grand Défis prefer ready topics; Academy training names the missing foundation.

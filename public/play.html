@@ -678,7 +678,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.42.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -789,7 +789,7 @@ const Rounds = {
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
 const GD_SKILL = { music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null }; // null = the island's last (hardest) chapter
-function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0)); } // each class gets its own island set: MAT fewer & simpler, CE1+ the full world
+function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
   mark(zKey, actId) { save.acts = save.acts || {}; save.acts[this.key(zKey, actId)] = 1; persist(); },
@@ -902,7 +902,7 @@ const ZONES = [
     lv: [['10 grands pays', '10 big countries'], ['Formes + régions', 'Shapes + regions'], ['Capitales expertes', 'Expert capitals']],
     subject: { fr: 'GÉOGRAPHIE', dens: '1', en: 'GEOGRAPHY', color: '#E5252A' },
     topics: ['géographie', 'geography', 'pays', 'countries', 'afrique', 'africa', 'capitales', 'capitals', 'drapeaux', 'flags', 'cartes', 'maps', 'monde', 'world', 'cameroun', 'cameroon'] },
-  { key: 'pets', fr: 'Clinique Câlins', en: 'Cuddle Clinic', color: '#F76707', mx: 750, my: 470, px: 0, py: 0,
+  { key: 'pets', hi: 4, fr: 'Clinique Câlins', en: 'Cuddle Clinic', color: '#F76707', mx: 750, my: 470, px: 0, py: 0,
     lv: [['Soigne et compte 1-3', 'Care and count 1-3'], ['Soigne et compte 2-5', 'Care and count 2-5'], ['Soins en série', 'Care missions']],
     subject: { fr: 'SOINS & CŒUR', en: 'CARE & HEART', color: '#F76707' },
     topics: ['animaux', 'animals', 'soigner', 'care', 'vétérinaire', 'vet', 'docteur', 'doctor', 'chiot', 'puppy', 'chaton', 'kitten', 'lapin', 'bunny', 'nourrir', 'feed', 'laver', 'wash', 'câlin', 'cuddle'] },
@@ -1254,14 +1254,15 @@ let currentTrick = null;
 const ZoneAct = { cur: null };
 const ZONE_MENUS = {
   orchard: d => [
-    { id: 'count', fr: 'Compter', en: 'Counting', ic: '1·2·3' },
+    d <= 2 && { id: 'count', fr: 'Compter', en: 'Counting', ic: '1·2·3' },
     d >= 1 && { id: 'add', fr: 'Additions', en: 'Addition', ic: '+' },
     d >= 3 && { id: 'mult', fr: 'Multiplier', en: 'Multiply', ic: '×' },
     d >= 4 && { id: 'share', fr: 'Partager', en: 'Share', ic: '÷' }
   ].filter(Boolean),
   bubbles: d => [
-    { id: 'catch', fr: d <= 0 ? 'Attrape les poissons' : d <= 2 ? 'Pêche aux couleurs' : 'Chasse sous-marine', en: d <= 0 ? 'Catch the fish' : d <= 2 ? 'Color fishing' : 'Deep-sea hunt', ic: '🐠' },
-    d >= 2 && { id: 'sum', fr: d <= 3 ? 'Bulles à sommes' : 'Sommes géantes', en: d <= 3 ? 'Sum bubbles' : 'Giant sums', ic: '∑' }
+    d <= 3 && { id: 'catch', fr: d <= 0 ? 'Attrape les poissons' : d <= 2 ? 'Pêche aux couleurs' : 'Chasse sous-marine', en: d <= 0 ? 'Catch the fish' : d <= 2 ? 'Color fishing' : 'Deep-sea hunt', ic: '🐠' },
+    d >= 2 && { id: 'sum', fr: d <= 3 ? 'Bulles à sommes' : 'Sommes géantes', en: d <= 3 ? 'Sum bubbles' : 'Giant sums', ic: '∑' },
+    d >= 4 && { id: 'missing', fr: 'Plongée du nombre mystère', en: 'Mystery-number dive', ic: '❓' }
   ].filter(Boolean),
   paint: d => [
     { id: 'zebra', fr: 'Le zèbre', en: 'The zebra', ic: '🦓' },
@@ -1288,7 +1289,7 @@ const ZONE_MENUS = {
     return base.map(k2 => ({ id: k2, fr: names[k2][0], en: names[k2][1], ic: names[k2][2] })).concat([{ id: 'all', fr: 'Tous mélangés !', en: 'All mixed!', ic: '🏰' }]);
   },
   words: d => [
-    { id: 'first', fr: d <= 1 ? 'Première lettre' : 'Lettre éclair', en: d <= 1 ? 'First letter' : 'Lightning letter', ic: 'A' },
+    d <= 2 && { id: 'first', fr: d <= 1 ? 'Première lettre' : 'Lettre éclair', en: d <= 1 ? 'First letter' : 'Lightning letter', ic: 'A' },
     d >= 1 && { id: 'spell', fr: d <= 3 ? 'Épelle le mot' : 'Mots pièges', en: d <= 3 ? 'Spell the word' : 'Tricky words', ic: 'ABC' },
     d >= 1 && { id: 'bee', fr: 'Concours d\u2019épellation', en: 'Spelling Bee show', ic: '\uD83D\uDC1D' },
     { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' },
@@ -1310,11 +1311,11 @@ const ZONE_MENUS = {
     return acts;
   },
   river: d => [
-    { id: 'abc', fr: 'L\u2019ABC chantant', en: 'The singing ABC', ic: '\uD83C\uDD70\uFE0F' },
-    { id: 'blend', fr: 'Apprends à lire à Gloup', en: 'Teach Gloup to read', ic: '\uD83D\uDC7E' },
+    d <= 2 && { id: 'abc', fr: 'L\u2019ABC chantant', en: 'The singing ABC', ic: '\uD83C\uDD70\uFE0F' },
+    { id: 'blend', fr: d <= 2 ? 'Apprends à lire à Gloup' : 'Gloup : fusion de mots', en: d <= 2 ? 'Teach Gloup to read' : 'Gloup: word fusion', ic: '\uD83D\uDC7E' },
     { id: 'syllabes', fr: 'Pierres à syllabes', en: 'Syllable stones', ic: '\uD83E\uDEA8' },
     { id: 'rhyme', fr: 'Les mots qui riment', en: 'Rhyme time', ic: '\uD83C\uDFB6' }
-  ],
+  ].filter(Boolean),
   seek: d => [
     { id: 'cherche', fr: 'Cherche et trouve', en: 'Seek and find', ic: '\uD83D\uDD0E' },
     { id: 'memory', fr: 'Mémoire vs Robot', en: 'Memory vs Robot', ic: '\uD83E\uDDE0' }
@@ -1342,7 +1343,7 @@ const ZONE_MENUS = {
     { id: 'bunny', fr: 'Lapinou Coton', en: 'Cotton the bunny', ic: '🐰' }
   ],
   puzzle: d => [
-    { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
+    d <= 2 && { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
     d >= 1 && { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
     d >= 2 && { id: 'cross', fr: 'Mots croisés junior', en: 'Crossword junior', ic: '\u271A' }
   ].filter(Boolean)
@@ -2252,7 +2253,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     return w2;
   }
   const KINDS = { fish: ['le poisson', 'the fish'], star: ["l'étoile de mer", 'the starfish'], jelly: ['la méduse', 'the jellyfish'] };
-  let need = 0, caught = 0, sumMode = false, target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false;
+  let need = 0, caught = 0, sumMode = false, missMode = false, missAns = 0, eqTxt = ['', ''], target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false;
   let wantKind = 'fish', wantColor = null;
 
   function drawDots(n) {
@@ -2269,13 +2270,14 @@ ZONE_BUILDERS.bubbles = function (host) {
   }
   function spawnBubble() {
     if (!roundLive || activeZone !== 'bubbles') return;
-    const val = sumMode ? ri(1, Math.max(3, Math.floor(target * 0.7))) : 1;
-    const x = PT(rnd(330, 1400), rnd(140, 710)), r = PT(sumMode ? 62 : rnd(52, 72), sumMode ? 80 : rnd(72, 94));
+    const val = missMode ? (Math.random() < 0.45 ? missAns : Math.max(1, missAns + [-3, -2, -1, 1, 2, 3][ri(0, 5)])) : sumMode ? ri(1, Math.max(3, Math.floor(target * 0.7))) : 1;
+    const x = PT(rnd(330, 1400), rnd(140, 710)), r = PT(sumMode || missMode ? 62 : rnd(52, 72), sumMode || missMode ? 80 : rnd(72, 94));
     const g = S('g', { transform: `translate(${x},${SH + 60 + r})`, class: 'grab' }, layer);
     S('circle', { r: r, fill: 'url(#gBubble)', stroke: 'rgba(190,235,255,0.9)', 'stroke-width': 3 }, g);
     S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
     let kind2 = null, color2 = null;
-    if (sumMode) S('text', { x: 0, y: PT(14, 18), 'text-anchor': 'middle', 'font-size': PT(44, 58), 'font-weight': 800, fill: '#0B4F8A', 'font-family': 'inherit', text: String(val) }, g);
+    if (missMode) S('text', { x: 0, y: PT(14, 18), 'text-anchor': 'middle', 'font-size': PT(44, 58), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', text: String(val) }, g);
+    else if (sumMode) S('text', { x: 0, y: PT(14, 18), 'text-anchor': 'middle', 'font-size': PT(44, 58), 'font-weight': 800, fill: '#0B4F8A', 'font-family': 'inherit', text: String(val) }, g);
     else {
       const match = Math.random() < 0.52;
       if (match) { kind2 = wantKind; color2 = wantColor ? wantColor[0] : COLORS[ri(0, COLORS.length - 1)][0]; }
@@ -2316,7 +2318,18 @@ ZONE_BUILDERS.bubbles = function (host) {
       d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px)`, opacity: 0 }], { duration: 500 }).onfinish = () => d.remove();
     }
     g.remove();
-    if (sumMode) {
+    if (missMode) {
+      if (ob.val === missAns) {
+        caught++;
+        sfx.good();
+        say(String(missAns) + ' ! Oui !', String(missAns) + '! Yes!');
+        if (caught >= need) finishRound();
+      } else {
+        Rounds.miss(); sfx.bad();
+        say('Non : ' + eqTxt[0].replace('?', ob.val) + ', ça ne marche pas ! Vérifie : quel nombre complète ' + eqTxt[0] + ' ?',
+          'No: ' + eqTxt[1].replace('?', ob.val) + ' does not work! Check: which number completes ' + eqTxt[1] + '?', 0.82);
+      }
+    } else if (sumMode) {
       sum += ob.val;
       if (sum === target) { finishRound(); }
       else if (sum > target) { sfx.bad(); Rounds.miss(); say('Oh ! Trop ! On recommence.', 'Oops! Too much! Try again.'); sum = 0; bigNum.textContent = target; }
@@ -2349,7 +2362,20 @@ ZONE_BUILDERS.bubbles = function (host) {
     caught = 0; sum = 0; netShow(); layer.innerHTML = ''; alive = [];
     const d = D();
     sumMode = ZoneAct.cur ? ZoneAct.cur === 'sum' : d >= 3;
-    if (sumMode) {
+    missMode = ZoneAct.cur === 'missing';
+    if (missMode) {
+      // "12 + ? = 20" (CM1) / "6 × ? = 42" (CM2): pop ONLY the bubbles holding the mystery number
+      need = 3 + Rounds.ramp();
+      caught = 0;
+      const useMult = d >= 5 && Math.random() < 0.5;
+      if (useMult) { const a2 = ri(3, 9); missAns = ri(3, 9); eqTxt = [a2 + ' × ? = ' + (a2 * missAns), a2 + ' × ? = ' + (a2 * missAns)]; }
+      else { const a2 = ri(5, 30); missAns = ri(2, 9); eqTxt = [a2 + ' + ? = ' + (a2 + missAns), a2 + ' + ? = ' + (a2 + missAns)]; }
+      bigNum.textContent = '?'; drawDots(0);
+      let eq = board.querySelector('.eqline'); if (eq) eq.remove();
+      S('text', { x: 0, y: PT(-58, -66), 'text-anchor': 'middle', 'font-size': PT(40, 46), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', class: 'eqline', text: eqTxt[0] }, board);
+      mission('PLONGÉE DU NOMBRE MYSTÈRE : ' + eqTxt[0] + ' — attrape ' + need + ' bulles qui portent le nombre caché, et SEULEMENT elles !',
+        'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
+    } else if (sumMode) {
       target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
       bigNum.textContent = target; drawDots(0);
       mission('Attrape des bulles pour faire ' + target + ' !', 'Pop bubbles to make ' + target + '!', g => { ZONE_ICONS.bubbles(g); });

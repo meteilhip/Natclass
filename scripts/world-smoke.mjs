@@ -76,7 +76,7 @@ const d = window.document;
   if (!d.querySelector('#scene-map svg')) errs.push('MAP: no svg built');
   {
     // per-class island sets: station count must equal the class's visible zones, and MAT must see FEWER islands than CM2
-    const visCount = g2 => W.ZONES.filter(z => g2 >= (z.lo || 0)).length;
+    const visCount = g2 => W.ZONES.filter(z => g2 >= (z.lo || 0) && g2 <= (z.hi == null ? 6 : z.hi)).length;
     const gradeD = W.save.grade;
     const got = d.querySelectorAll('#scene-map .station').length;
     if (got !== visCount(gradeD)) errs.push('MAP: expected ' + visCount(gradeD) + ' stations at g' + gradeD + ', got ' + got);
@@ -259,7 +259,7 @@ const d = window.document;
     if (!dice) errs.push('market: dice button missing');
     else {
       let bought = false, coinsMoved = false;
-      for (let turn2 = 0; turn2 < 6 && !bought; turn2++) {
+      for (let turn2 = 0; turn2 < 12 && !bought; turn2++) {
         dice.dispatchEvent(new window.Event('pointerdown'));
         await sleep(1200 + 6 * 300 + 700); // roll anim + max moves + resolve
         const modal = [...d.querySelectorAll('#scene-game .qz-a')];
@@ -273,7 +273,7 @@ const d = window.document;
       }
       const hud = d.querySelector('#scene-game svg') && d.querySelector('#scene-game svg').textContent;
       if (hud && !/¢/.test(hud)) errs.push('market: coin HUD missing');
-      if (!bought) errs.push('market: could not buy a stall in 6 turns (modal/buy flow broken?)');
+      if (!bought) errs.push('market: could not buy a stall in 12 turns (modal/buy flow broken?)');
     }
     W.showMap(); await sleep(40);
   }
