@@ -277,6 +277,18 @@ const d = window.document;
     }
     W.showMap(); await sleep(40);
   }
+  // ---- PREREQUISITES: division demands practised tables; practising clears the gap ----
+  {
+    W.save.topicStats = {};
+    const gap = W.prereqGap('division');
+    if (!gap || gap.id !== 'compter') errs.push('prereq: fresh child division gap should be the deepest foundation (compter), got ' + (gap && gap.id));
+    W.save.topicStats = { compter: [5, 6], addition: [4, 5] };
+    const gap2 = W.prereqGap('division');
+    if (!gap2 || gap2.id !== 'tables') errs.push('prereq: with addition practised, division gap should be tables, got ' + (gap2 && gap2.id));
+    W.save.topicStats = { compter: [5, 6], addition: [4, 5], tables: [3, 4] };
+    if (W.prereqGap('division')) errs.push('prereq: division should be ready once tables practised');
+    W.save.topicStats = {};
+  }
   // ---- SAGE Q&A: every sample question + country lookups must answer ----
   {
     const QS = ['pourquoi il pleut', 'why does the sun shine', 'que mange le lion', 'comment poussent les plantes',

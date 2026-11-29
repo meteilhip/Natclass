@@ -678,7 +678,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.40.0';
+const APP_VERSION = '1.41.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1265,6 +1265,7 @@ const ZONE_MENUS = {
   ].filter(Boolean),
   paint: d => [
     { id: 'zebra', fr: 'Le zèbre', en: 'The zebra', ic: '🦓' },
+    { id: 'mix', fr: 'Labo des couleurs', en: 'Colour lab', ic: '\uD83E\uDDEA' },
     d >= 1 && { id: 'shapes', fr: 'Les formes', en: 'The shapes', ic: '▲' },
     d >= 4 && { id: 'fraction', fr: 'Fractions', en: 'Fractions', ic: '¾' }
   ].filter(Boolean),
@@ -1278,7 +1279,7 @@ const ZONE_MENUS = {
     d >= 2 && { id: 'organs', fr: d <= 3 ? 'Docteur des plantes' : 'Botaniste expert', en: d <= 3 ? 'Plant doctor' : 'Expert botanist', ic: '🌿' }
   ].filter(Boolean),
   safari: d => [
-    { id: 'lands', fr: 'Trouve les pays', en: 'Find the countries', ic: '🌍' },
+    { id: 'lands', fr: 'Trouve les pays \uD83D\uDEC2 ' + Object.keys(save.passport || {}).length + '/49', en: 'Find the countries \uD83D\uDEC2 ' + Object.keys(save.passport || {}).length + '/49', ic: '🌍' },
     d >= 2 && { id: 'capitals', fr: 'Les capitales', en: 'The capitals', ic: '🏛' }
   ].filter(Boolean),
   chess: d => {
@@ -1310,6 +1311,7 @@ const ZONE_MENUS = {
   },
   river: d => [
     { id: 'abc', fr: 'L\u2019ABC chantant', en: 'The singing ABC', ic: '\uD83C\uDD70\uFE0F' },
+    { id: 'blend', fr: 'Apprends à lire à Gloup', en: 'Teach Gloup to read', ic: '\uD83D\uDC7E' },
     { id: 'syllabes', fr: 'Pierres à syllabes', en: 'Syllable stones', ic: '\uD83E\uDEA8' },
     { id: 'rhyme', fr: 'Les mots qui riment', en: 'Rhyme time', ic: '\uD83C\uDFB6' }
   ],
@@ -1425,6 +1427,39 @@ function zoneQuizPool(z, d) {
   if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi);
   return pool;
 }
+/* ---- PREREQUISITES: a skill is only asked once its foundations were practised. ---- */
+const TOPIC_PREREQ = {
+  addition: ['compter'],
+  soustraction: ['addition'],
+  tables: ['addition'],
+  division: ['tables'],
+  fractions: ['division'],
+  perimetre: ['addition'],
+  aire: ['tables'],
+  volume: ['aire'],
+  pourcentages: ['fractions'],
+  decimaux: ['fractions'],
+  proportion: ['division'],
+  equations: ['soustraction'],
+  conjugaison: ['grammaire'],
+  prefixes: ['syllabes'],
+  phrases: ['syllabes']
+};
+function topicById(tid) { return QUIZ_TOPICS.find(t => t.id === tid); }
+function topicPractised(tid) { const s2 = (save.topicStats || {})[tid]; return !!(s2 && s2[0] >= 2); } // at least 2 correct answers ever
+function prereqGap(tid, depth) {
+  if ((depth || 0) > 4) return null;
+  for (const p of (TOPIC_PREREQ[tid] || [])) {
+    if (!topicPractised(p)) {
+      const deeper = prereqGap(p, (depth || 0) + 1);
+      const t = topicById(p);
+      if (deeper) return deeper;
+      if (t) return t;
+    }
+  }
+  return null;
+}
+function topicDepth(tid) { let d2 = 0, cur = tid, guard = 0; while (TOPIC_PREREQ[cur] && guard++ < 6) { cur = TOPIC_PREREQ[cur][0]; d2++; } return d2; }
 function statTopic(tid, ok) {
   save.topicStats = save.topicStats || {};
   const s2 = save.topicStats[tid] = save.topicStats[tid] || [0, 0];
@@ -1799,12 +1834,25 @@ function lessonScript(tid, q) {
 }
 // UNIVERSAL teaching logic: topics without a hand-made scene still get the SAME acted structure,
 // built from their trick steps + their visual stages — intro, one narrated step per scene, final trick.
+const PLAIN_WORDS = {
+  fractions: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; const n2 = m2[1], N2 = m2[2]; return n2 && N2 ? ['1 sur ' + n2 + ' de ' + N2 + ', en mots TOUT SIMPLES, c\u2019est : ' + N2 + ' divisé par ' + n2 + ' !', '1 over ' + n2 + ' of ' + N2 + ', in PLAIN WORDS, is: ' + N2 + ' divided by ' + n2 + '!', '1/' + n2 + ' de ' + N2 + '  =  ' + N2 + ' ÷ ' + n2] : null; },
+  division: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return m2[0] ? [m2[0] + ' divisé par ' + m2[1] + ', en mots simples, c\u2019est : partager ' + m2[0] + ' en ' + m2[1] + ' parts égales !', m2[0] + ' divided by ' + m2[1] + ', in plain words, means: share ' + m2[0] + ' into ' + m2[1] + ' equal parts!', m2[0] + ' ÷ ' + m2[1] + '  =  ' + T('partager', 'share')] : null; },
+  tables: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return m2[0] ? [m2[0] + ' fois ' + m2[1] + ', en mots simples, c\u2019est : ' + m2[0] + ' paquets de ' + m2[1] + ' !', m2[0] + ' times ' + m2[1] + ', in plain words, means: ' + m2[0] + ' packs of ' + m2[1] + '!', m2[0] + ' × ' + m2[1] + '  =  ' + m2[0] + ' ' + T('paquets de', 'packs of') + ' ' + m2[1]] : null; },
+  addition: q2 => ['Additionner, en mots simples, c\u2019est : METTRE ENSEMBLE et tout compter !', 'Adding, in plain words, means: PUT TOGETHER and count everything!', '+  =  ' + T('mettre ensemble', 'put together')],
+  soustraction: q2 => ['Soustraire, en mots simples, c\u2019est : ENLEVER, et compter ce qui reste !', 'Subtracting, in plain words, means: TAKE AWAY, and count what is left!', '\u2212  =  ' + T('enlever', 'take away')],
+  perimetre: q2 => ['Le périmètre, en mots simples, c\u2019est : la longueur de TOUT LE TOUR, comme une fourmi qui marche sur le bord !', 'Perimeter, in plain words, is: the length of ALL THE WAY AROUND, like an ant walking the edge!', T('périmètre = tout le tour', 'perimeter = all around')],
+  aire: q2 => ['L\u2019aire, en mots simples, c\u2019est : COMBIEN DE CARRÉS remplissent l\u2019intérieur !', 'Area, in plain words, is: HOW MANY SQUARES fill the inside!', T('aire = carrés dedans', 'area = squares inside')],
+  pourcentages: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return [m2[0] + ' pour cent, en mots simples, c\u2019est : ' + m2[0] + ' sur 100 !', m2[0] + ' percent, in plain words, is: ' + m2[0] + ' out of 100!', m2[0] + '%  =  ' + m2[0] + '/100']; },
+  syllabes: q2 => ['Une syllabe, en mots simples, c\u2019est : un morceau de mot dit d\u2019UN SEUL COUP de voix !', 'A syllable, in plain words, is: a chunk of a word said in ONE beat of your voice!', T('syllabe = 1 coup de voix', 'syllable = 1 voice beat')]
+};
 function lessonActs(tid, q) {
   const scripted = lessonScript(tid, q);
-  if (scripted) return scripted;
+  const pw = PLAIN_WORDS[tid] && PLAIN_WORDS[tid](q);
+  const pwAct = pw ? [{ fr: pw[0], en: pw[1], draw: g => { S('rect', { x: 60, y: 90, width: 480, height: 100, rx: 22, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 6 }, g); lvTxt(g, 300, 152, pw[2], 34, '#7A4E00'); lvTxt(g, 300, 55, T('EN MOTS SIMPLES :', 'IN PLAIN WORDS:'), 24, '#5E60CE'); mlPulse(g, 2); } }] : [];
+  if (scripted) return pwAct.concat(scripted);
   const viz = lessonViz(tid, q);
   const sList = (isEN() ? q.se : q.sf) || [];
-  const acts = [{ fr: 'Écoute bien, je t’explique tout, lentement : ' + q.qf, en: 'Listen closely, I’ll explain everything, slowly: ' + q.qe, draw: g => { try { viz.draw(g, 0); } catch (e) {} } }];
+  const acts = pwAct.concat([{ fr: 'Écoute bien, je t’explique tout, lentement : ' + q.qf, en: 'Listen closely, I’ll explain everything, slowly: ' + q.qe, draw: g => { try { viz.draw(g, 0); } catch (e) {} } }]);
   sList.forEach((s3, i) => acts.push({ fr: s3, en: s3, draw: g => { try { viz.draw(g, Math.min(Math.round((i + 1) / sList.length * (viz.stages - 1)), viz.stages - 1)); } catch (e) {} } }));
   acts.push({ fr: '✨ L’astuce à retenir : ' + (sList[sList.length - 1] || '') + ' Donc la réponse est : ' + q.ch[q.ci][0] + ' !', en: '✨ The trick to remember: ' + (sList[sList.length - 1] || '') + ' So the answer is: ' + q.ch[q.ci][1] + '!', draw: g => { try { viz.draw(g, viz.stages - 1); } catch (e) {} }, trick: true });
   return acts;
@@ -1814,11 +1862,18 @@ function buildIslandLesson(host, z) {
   const d = D();
   Rounds.start(z.key, 3);
   const pool = zoneQuizPool(z, d);
-  const topics = shuffle(pool.slice()).slice(0, 3);
+  let topics = shuffle(pool.slice()).slice(0, 3);
   while (topics.length < 3) topics.push(pool[ri(0, pool.length - 1)]);
+  // PREREQUISITE LAW: if a picked skill stands on an unpractised foundation, teach the foundation FIRST
+  const swapped = [];
+  topics = topics.map(t => { const gap = prereqGap(t.id); if (gap && gap.id !== t.id) { swapped.push([gap, t]); return gap; } return t; });
+  topics = topics.filter((t, i) => topics.findIndex(x => x.id === t.id) === i);
+  while (topics.length < 3) { const extra = pool.find(t => !topics.some(x => x.id === t.id)) || pool[ri(0, pool.length - 1)]; topics.push(extra); }
+  topics.sort((a, b) => topicDepth(a.id) - topicDepth(b.id)); // foundations before the skills built on them
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   wrap.style.background = 'linear-gradient(160deg,#2E9E5B 0%,#06D6A0 100%)';
   let ti = 0, lastTrick = null;
+  if (swapped.length) setTimeout(() => say('Avant ' + swapped[0][1].f + ', on pose les FONDATIONS : ' + swapped[0][0].f + ' ! Un bon mur commence par de bonnes briques.', 'Before ' + swapped[0][1].e + ', we lay the FOUNDATIONS: ' + swapped[0][0].e + '! A good wall starts with good bricks.', 0.72), 400);
   function demo() {
     const t = topics[ti];
     const q = freshQ(t.id, d, t.gen);
@@ -1847,8 +1902,8 @@ function buildIslandLesson(host, z) {
         const a = script[i];
         vg.innerHTML = '';
         try { a.draw(vg); } catch (e) {}
-        say(a.fr, a.en, 0.66);
-        const dur = Math.max(3400, T(a.fr, a.en).length * 82);
+        say(a.fr, a.en, 0.6);
+        const dur = Math.max(4000, T(a.fr, a.en).length * 95);
         i++;
         if (i < script.length) setTimeout(step, dur);
         else setTimeout(() => { if (activeZone === z.key) finishDemo(T(script[script.length - 1].fr, script[script.length - 1].en).replace('\u2728 ', '')); }, dur * 0.7);
@@ -1993,7 +2048,8 @@ function buildIslandLesson(host, z) {
 /* ---- GRAND DÉFI: the final chapter that sums up the island's curriculum (5 mixed questions, grade-tailored) ---- */
 function buildGrandDefi(host, z) {
   const d = D();
-  const pool = zoneQuizPool(z, d); // the SAME pool the Leçon du défi just taught
+  let pool = zoneQuizPool(z, d); // the SAME pool the Leçon du défi just taught
+  { const ready2 = pool.filter(t => !prereqGap(t.id)); if (ready2.length >= 2) pool = ready2; }
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   const QN = 5;
   let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], usedT = {};
@@ -2484,6 +2540,7 @@ ZONE_BUILDERS.river = function (host) {
   gradDefs(svg);
   if (ZoneAct.cur === 'rhyme') { buildRhyme(host, ST); return; }
   if (ZoneAct.cur === 'abc') { buildABC(host, ST); return; }
+  if (ZoneAct.cur === 'blend') { buildBlend(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: 'url(#gNight)' }, svg);
   S('circle', { cx: PT(1310, 700), cy: PT(130, 200), r: 56, fill: '#FFF3B0', opacity: 0.95 }, svg);
   S('circle', { cx: PT(1288, 678), cy: PT(118, 188), r: 50, fill: '#30346B' }, svg);
@@ -2587,9 +2644,83 @@ ZONE_BUILDERS.river = function (host) {
 };
 
 /* ================= Z4 — STUDIO DE ZARA (paint colors & shapes) ================= */
+/* ---- LABO DES COULEURS: predict → mix → discover (REA: Toca Lab experiments) ---- */
+function buildColorMix(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#FBF3FF' }, svg);
+  const MIXES = [
+    [['#E5252A', 'rouge', 'red'], ['#1C7ED6', 'bleu', 'blue'], ['#8E44AD', 'violet', 'purple']],
+    [['#E5252A', 'rouge', 'red'], ['#FFD23F', 'jaune', 'yellow'], ['#FF9F1C', 'orange', 'orange']],
+    [['#1C7ED6', 'bleu', 'blue'], ['#FFD23F', 'jaune', 'yellow'], ['#57CC57', 'vert', 'green']],
+    [['#E5252A', 'rouge', 'red'], ['#FFFFFF', 'blanc', 'white'], ['#FF9BC0', 'rose', 'pink']],
+    [['#1C7ED6', 'bleu', 'blue'], ['#FFFFFF', 'blanc', 'white'], ['#8FD6FF', 'bleu clair', 'light blue']],
+    [['#000000', 'noir', 'black'], ['#FFFFFF', 'blanc', 'white'], ['#9AA0B5', 'gris', 'grey']]
+  ];
+  const potG = S('g', {}, svg), bowlG = S('g', {}, svg), uiG = S('g', {}, svg);
+  let mix = null, phase = 0;
+  function drawPot(g, x, y, color, name) {
+    const w2 = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, g);
+    S('path', { d: 'M -46 -30 L 46 -30 L 36 56 L -36 56 Z', fill: color, stroke: 'rgba(0,0,0,0.3)', 'stroke-width': 4 }, w2);
+    S('ellipse', { cx: 0, cy: -30, rx: 46, ry: 12, fill: color, stroke: 'rgba(0,0,0,0.3)', 'stroke-width': 4 }, w2);
+    S('text', { y: 92, 'text-anchor': 'middle', 'font-size': PT(26, 28), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: name }, w2);
+    w2.addEventListener('pointerdown', () => { sfx.tap(); say(name, name, 0.85); fxPop(w2); });
+    return w2;
+  }
+  function nextRound() {
+    potG.innerHTML = ''; bowlG.innerHTML = ''; uiG.innerHTML = '';
+    phase = 0;
+    mix = pickFresh('colormix', MIXES, m2 => m2[2][1]);
+    const [a, b, res] = mix;
+    drawPot(potG, PT(430, 180), PT(300, 430), a[0], T(a[1], a[2]));
+    S('text', { x: PT(750, 425), y: PT(320, 450), 'text-anchor': 'middle', 'font-size': 60, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: '+' }, potG);
+    drawPot(potG, PT(1070, 670), PT(300, 430), b[0], T(b[1], b[2]));
+    // the empty bowl
+    S('path', { d: `M ${PT(750, 425) - 110} ${PT(620, 900)} A 110 86 0 0 0 ${PT(750, 425) + 110} ${PT(620, 900)} Z`, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 6, class: 'mixbowl' }, bowlG);
+    // PREDICT first (the Toca Lab / science arc)
+    const opts = shuffle([res].concat(shuffle(MIXES.filter(m2 => m2 !== mix)).slice(0, 2).map(m2 => m2[2])));
+    S('text', { x: PT(750, 425), y: PT(475, 640), 'text-anchor': 'middle', 'font-size': PT(30, 32), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('PRÉDIS : ça va donner quelle couleur ?', 'PREDICT: what colour will it make?') }, uiG);
+    opts.forEach((o, i) => {
+      const g = S('g', { transform: PT(`translate(${510 + i * 240},${540})`, `translate(${170 + i * 255},${720})`), class: 'grab' }, uiG);
+      const cc = S('circle', { r: PT(52, 58), fill: o[0], stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.25))' }, g);
+      S('text', { y: PT(92, 100), 'text-anchor': 'middle', 'font-size': PT(23, 25), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(o[1], o[2]) }, g);
+      g.setAttribute('data-k', o === res ? '1' : '0');
+      g.addEventListener('pointerdown', () => {
+        if (phase !== 0) return;
+        phase = 1;
+        sfx.tap();
+        const predicted = o === res;
+        uiG.innerHTML = '';
+        say('Tu as prédit ' + o[1] + ' ! Maintenant... MÉLANGEONS ! Je verse les deux pots !', 'You predicted ' + o[2] + '! Now... LET’S MIX! I pour both pots!', 0.8);
+        // pour animation: both pots tilt, streams fall, bowl fills with the result
+        setTimeout(() => {
+          if (activeZone !== 'paint') return;
+          [[PT(430, 180), a[0]], [PT(1070, 670), b[0]]].forEach(([x, c2]) => {
+            S('rect', { x: x > PT(750, 425) ? x - 60 : x + 40, y: PT(330, 470), width: 20, height: PT(240, 360), rx: 10, fill: c2, class: 'stream' }, bowlG);
+          });
+          sfx.splash();
+          setTimeout(() => {
+            if (activeZone !== 'paint') return;
+            [...bowlG.querySelectorAll('.stream')].forEach(n => n.remove());
+            const bowl = bowlG.querySelector('.mixbowl');
+            bowl.setAttribute('fill', res[0]);
+            fxPop(bowl); confetti(18); sfx.good();
+            if (!predicted) Rounds.miss();
+            say((predicted ? 'BONNE PRÉDICTION, scientifique ! ' : 'Surprise ! ') + a[1] + ' plus ' + b[1] + ', ça fait TOUJOURS ' + res[1] + ' ! Retiens la recette !',
+              (predicted ? 'GREAT PREDICTION, scientist! ' : 'Surprise! ') + a[2] + ' plus ' + b[2] + ' ALWAYS makes ' + res[2] + '! Remember the recipe!', 0.78);
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 3200);
+          }, 1400);
+        }, 1800);
+      });
+    });
+    mission('LABO DES COULEURS : regarde les 2 pots, PRÉDIS la couleur du mélange... puis verse et découvre !', 'COLOUR LAB: look at the 2 pots, PREDICT the mixed colour... then pour and discover!', ZONE_ICONS.paint);
+  }
+  nextRound();
+  say('Bienvenue au labo des couleurs ! Deux pots de peinture, une question : quelle couleur vont-ils fabriquer ? Prédis, puis mélange !', 'Welcome to the colour lab! Two pots of paint, one question: what colour will they make? Predict, then mix!');
+}
 ZONE_BUILDERS.paint = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'mix') { buildColorMix(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: '#FBEFF7' }, svg);
   for (let i = 0; i < 9; i++) S('circle', { cx: rnd(40, SW - 40), cy: rnd(40, SH - 30), r: rnd(16, 42), fill: ['#FDE2F0', '#E4D9FB', '#D7F2EA'][i % 3] }, svg);
   const easelG = S('g', { transform: PT('translate(750,420)', 'translate(425,660) scale(0.95)') }, svg);
@@ -3129,7 +3260,19 @@ ZONE_BUILDERS.safari = function (host) {
         drawStarIcon(stw, 1, '#FFD23F');
         fxPop(mk);
         sfx.good(); confetti(16);
-        say('Bravo ! ' + target.fr + ' ! Capitale : ' + target.cap + ' !', 'Great! ' + target.en + '! Capital: ' + target.cap + '!');
+        // PASSEPORT D'AFRIQUE: every country answered is stamped forever (REA: Stack the States collection)
+        save.passport = save.passport || {};
+        const newStamp = !save.passport[target.id];
+        save.passport[target.id] = 1; persist();
+        const nStamp = Object.keys(save.passport).length;
+        if (newStamp) {
+          const st2 = S('g', { transform: `translate(${ox + hit.x * K},${oy + hit.y * K - 46}) rotate(-12)` }, svg);
+          S('circle', { r: 26, fill: 'none', stroke: '#E5252A', 'stroke-width': 4, 'stroke-dasharray': '5 4' }, st2);
+          S('text', { y: 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#E5252A', 'font-family': 'inherit', text: '\uD83D\uDEC2' }, st2);
+          try { st2.animate([{ transform: `translate(${ox + hit.x * K},${oy + hit.y * K - 46}) rotate(-12) scale(3)`, opacity: 0 }, { transform: `translate(${ox + hit.x * K},${oy + hit.y * K - 46}) rotate(-12) scale(1)`, opacity: 1 }], { duration: 450, easing: 'cubic-bezier(0.3,1.4,0.5,1)' }); } catch (e) {}
+          setTimeout(() => st2.remove(), 2400);
+        }
+        say('Bravo ! ' + target.fr + ' ! Capitale : ' + target.cap + ' !' + (newStamp ? ' Tampon dans ton passeport : ' + nStamp + ' pays sur 49 !' : ''), 'Great! ' + target.en + '! Capital: ' + target.cap + '!' + (newStamp ? ' Stamped in your passport: ' + nStamp + ' countries out of 49!' : ''));
         setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1100);
       } else {
         Rounds.miss(); sfx.bad(); tries++;
@@ -3529,6 +3672,101 @@ ZONE_BUILDERS.seek = function (host) {
 };
 
 /* ================= Z11 — FABRIQUE DE MOTS (word building) ================= */
+/* ---- APPRENDS À LIRE À GLOUP: sound blending with a monster the CHILD teaches
+       (REA: Teach Your Monster to Read — 28.9M plays/yr: the child is the teacher, sounds FUSE into syllables) ---- */
+function drawGloup(g, s2) {
+  const w2 = S('g', { transform: `scale(${s2 || 1})` }, g);
+  S('path', { d: 'M -46 30 Q -56 -42 0 -46 Q 56 -42 46 30 Q 30 52 0 50 Q -30 52 -46 30 Z', fill: '#9B5DE5', stroke: '#6A3AB8', 'stroke-width': 4 }, w2);
+  [[-30, -52], [30, -52]].forEach(([x, y]) => { S('path', { d: `M ${x * 0.6} -40 Q ${x} ${y} ${x + (x > 0 ? 6 : -6)} ${y - 8}`, stroke: '#6A3AB8', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, w2); S('circle', { cx: x + (x > 0 ? 6 : -6), cy: y - 8, r: 7, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2.5 }, w2); });
+  [[-16, -12], [16, -12]].forEach(([x, y]) => { S('circle', { cx: x, cy: y, r: 12, fill: '#fff', stroke: '#6A3AB8', 'stroke-width': 2.5 }, w2); S('circle', { cx: x, cy: y + 2, r: 5.5, fill: '#2B2D42' }, w2); S('circle', { cx: x + 2, cy: y - 1, r: 2, fill: '#fff' }, w2); });
+  S('path', { d: 'M -14 16 Q 0 28 14 16', stroke: '#6A3AB8', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', class: 'gloup-mouth' }, w2);
+  [[-38, 36], [38, 36]].forEach(([x, y]) => S('ellipse', { cx: x, cy: y + 10, rx: 12, ry: 8, fill: '#9B5DE5', stroke: '#6A3AB8', 'stroke-width': 3 }, w2));
+  return w2;
+}
+function buildBlend(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(600, 1120), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
+  const gloup = S('g', { transform: PT('translate(1250,420) scale(1.3)', 'translate(620,330) scale(1.1)') }, svg);
+  drawGloup(gloup, 1);
+  fxBob(gloup, 10, 2200);
+  const CONS = [['M', 'mmm'], ['L', 'lll'], ['S', 'sss'], ['R', 'rrr'], ['F', 'fff'], ['B', 'b'], ['T', 't'], ['P', 'p']];
+  const VOW = [['A', 'aaa'], ['O', 'ooo'], ['I', 'iii'], ['U', 'uuu'], ['É', 'ééé']];
+  const WORD2 = [['BA', 'NANE', 'BANANE'], ['MA', 'MAN', 'MAMAN'], ['VÉ', 'LO', 'VÉLO'], ['MO', 'TO', 'MOTO'], ['LU', 'NE', 'LUNE'], ['SA', 'VON', 'SAVON']];
+  const stoneG = S('g', {}, svg), uiG = S('g', {}, svg);
+  let roundLive = false;
+  function stone(g, x, y, txt, onTap, color) {
+    const w2 = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, g);
+    S('path', { d: 'M -74 28 Q -86 -34 -20 -44 Q 60 -52 76 -6 Q 86 36 20 44 Q -50 52 -74 28 Z', fill: color || '#C9D3EE', stroke: '#8A93AD', 'stroke-width': 5 }, w2);
+    S('text', { y: 16, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: txt }, w2);
+    w2.addEventListener('pointerdown', () => { sfx.tap(); fxPop(w2); onTap && onTap(); });
+    return w2;
+  }
+  function gloupSpeaks(txt, happy) {
+    try { gloup.animate([{ transform: gloup.getAttribute('transform') + ' rotate(0)' }, { transform: gloup.getAttribute('transform') + ' rotate(-6)' }, { transform: gloup.getAttribute('transform') + ' rotate(6)' }, { transform: gloup.getAttribute('transform') + ' rotate(0)' }], { duration: 700 }); } catch (e) {}
+    if (happy) { confetti(14); sfx.good(); }
+    say('Gloup répète : ' + txt + ' ! ' + (happy ? 'Tu lui as appris à lire ' + txt + ' !' : ''), 'Gloup repeats: ' + txt + '! ' + (happy ? 'You taught him to read ' + txt + '!' : ''), 0.72);
+  }
+  function nextRound() {
+    stoneG.innerHTML = ''; uiG.innerHTML = '';
+    roundLive = false;
+    const wordMode = d >= 2 && Math.random() < 0.5;
+    let left, right, result, sayL, sayR;
+    if (wordMode) { const w2 = pickFresh('blend_w', WORD2, x => x[2]); left = w2[0]; right = w2[1]; result = w2[2]; sayL = left; sayR = right; }
+    else { const c = CONS[ri(0, Math.min(CONS.length - 1, 3 + d))]; const v = VOW[ri(0, Math.min(VOW.length - 1, 2 + d))]; left = c[0]; right = v[0]; result = c[0] + v[0]; sayL = c[1]; sayR = v[1]; }
+    const sl = stone(stoneG, PT(380, 140), PT(330, 620), left, () => say(sayL + ' !', sayL + '!', 0.6), '#FFD9A0');
+    const sr = stone(stoneG, PT(760, 500), PT(330, 620), right, () => say(sayR + ' !', sayR + '!', 0.6), '#A5D8FF');
+    // the FUSION button
+    const fb = S('g', { transform: PT('translate(570,320)', 'translate(235,800)'), class: 'grab' }, uiG);
+    S('rect', { x: -110, y: -42, width: 220, height: 84, rx: 42, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, fb);
+    S('text', { y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('FUSION ! ⚡', 'BLEND! ⚡') }, fb);
+    mlPulse(fb, 4);
+    fb.addEventListener('pointerdown', () => {
+      if (roundLive) return;
+      roundLive = true;
+      sfx.boing();
+      const cx = PT(570, 330), cy = PT(140, 620);
+      try {
+        sl.animate([{ transform: sl.getAttribute('transform') }, { transform: `translate(${cx - 80},${cy})` }], { duration: 900, fill: 'forwards' });
+        sr.animate([{ transform: sr.getAttribute('transform') }, { transform: `translate(${cx + 80},${cy})` }], { duration: 900, fill: 'forwards' });
+      } catch (e) { sl.setAttribute('transform', `translate(${cx - 80},${cy})`); sr.setAttribute('transform', `translate(${cx + 80},${cy})`); }
+      fb.remove();
+      say(sayL + '... ' + sayR + '... ' + sayL + sayR + '... ' + result + ' ! Les sons ont fusionné !', sayL + '... ' + sayR + '... ' + result + '! The sounds fused!', 0.56);
+      // now the child picks what they made — and TEACHES it to Gloup
+      setTimeout(() => {
+        if (activeZone !== 'river') return;
+        const others = wordMode ? shuffle(WORD2.filter(w2 => w2[2] !== result)).slice(0, 2).map(w2 => w2[2]) : shuffle([left + 'O', 'L' + right, left + 'I', 'S' + right].filter(x => x !== result)).slice(0, 2);
+        const opts = shuffle([result].concat(others));
+        S('text', { x: PT(750, 425), y: PT(560, 1000), 'text-anchor': 'middle', 'font-size': PT(30, 32), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Quel son as-tu fabriqué ? Apprends-le à Gloup !', 'What sound did you make? Teach it to Gloup!') }, uiG);
+        opts.forEach((o, i) => {
+          const g = S('g', { transform: PT(`translate(${450 + i * 300},${660})`, `translate(${145 + i * 280},${1130})`), class: 'grab' }, uiG);
+          const bg = S('rect', { x: -120, y: -46, width: 240, height: 92, rx: 24, fill: '#fff', stroke: '#0CA678', 'stroke-width': 6 }, g);
+          S('text', { y: 14, 'text-anchor': 'middle', 'font-size': Math.min(44, 220 / (o.length * 0.6)), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: o }, g);
+          g.setAttribute('data-k', o === result ? '1' : '0');
+          fxPop(g);
+          g.addEventListener('pointerdown', () => {
+            sfx.tap();
+            if (o === result) {
+              bg.setAttribute('fill', '#D3F9D8'); bg.setAttribute('stroke', '#2E9E5B');
+              gloupSpeaks(result, true);
+              setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2600);
+            } else {
+              Rounds.miss(); fxWobble(g); sfx.bad();
+              say('Écoute encore la fusion : ' + sayL + '... ' + sayR + '... ' + result + ' !', 'Listen to the blend again: ' + sayL + '... ' + sayR + '... ' + result + '!', 0.56);
+            }
+          });
+        });
+      }, 2600);
+    });
+    mission('GLOUP VEUT APPRENDRE À LIRE ! Touche les pierres pour entendre leurs sons, puis appuie sur FUSION et dis à Gloup ce que ça fait !',
+      'GLOUP WANTS TO LEARN TO READ! Tap the stones to hear their sounds, then press BLEND and tell Gloup what they make!', ZONE_ICONS.river);
+    say('Voici Gloup, ton petit monstre ! Il ne sait pas lire... C’est TOI le maître ! Écoute les deux pierres, puis fusionne leurs sons !',
+      'Meet Gloup, your little monster! He cannot read... YOU are the teacher! Listen to both stones, then blend their sounds!');
+  }
+  nextRound();
+  handHint(svg, PT(380, 140), PT(330, 620));
+}
 /* ---- L'ABC CHANTANT: learn letter NAMES + SOUNDS + example words, native FR/EN (REA: Khan Kids ABC / Lingokids alphabet) ---- */
 const ABC_FR = [['A', 'Avion', 'plane'], ['B', 'Banane', 'banana'], ['C', 'Chat', 'cat'], ['D', 'Domino', null], ['E', 'Éléphant', null], ['F', 'Fleur', 'flower2'], ['G', 'Gâteau', null], ['H', 'Hibou', null], ['I', 'Igloo', null], ['J', 'Jardin', null], ['K', 'Kangourou', null], ['L', 'Lion', 'lion'], ['M', 'Maman', 'maman'], ['N', 'Nuage', 'cloud2'], ['O', 'Orange', 'orange'], ['P', 'Papa', 'papa'], ['Q', 'Quatre', null], ['R', 'Roi', null], ['S', 'Soleil', 'sun2'], ['T', 'Tortue', null], ['U', 'Usine', null], ['V', 'Vélo', null], ['W', 'Wagon', null], ['X', 'Xylophone', null], ['Y', 'Yoyo', null], ['Z', 'Zèbre', null]];
 const ABC_EN = [['A', 'Apple', 'apple'], ['B', 'Ball', null], ['C', 'Cat', 'cat'], ['D', 'Dog', null], ['E', 'Egg', null], ['F', 'Fish', 'fish'], ['G', 'Goat', null], ['H', 'Hat', null], ['I', 'Ice', null], ['J', 'Juice', null], ['K', 'King', null], ['L', 'Lion', 'lion'], ['M', 'Moon', 'moon2'], ['N', 'Nose', 'nose'], ['O', 'Orange', 'orange'], ['P', 'Pencil', 'pencil'], ['Q', 'Queen', null], ['R', 'Rain', 'rain'], ['S', 'Sun', 'sun2'], ['T', 'Tree', 'tree2'], ['U', 'Umbrella', null], ['V', 'Van', null], ['W', 'Water', null], ['X', 'Xylophone', null], ['Y', 'Yellow', null], ['Z', 'Zebra', null]];
@@ -5206,7 +5444,9 @@ ZONE_BUILDERS.academy = function (host) {
     const QN = 5;
     const records = [];
     let qi = 0;
-    say(T(t.f, t.e) + ' ! ' + T('Cinq questions, à toi de jouer !', 'Five questions, your turn!'));
+    const gap = prereqGap(t.id);
+    if (gap && gap.id !== t.id) say('Conseil de champion : avant ' + t.f + ', la fondation c\u2019est ' + gap.f + ' ! Si c\u2019est difficile, entraîne-toi d\u2019abord là-bas. Je te montre quand même, tout doucement.', 'Champion tip: before ' + t.e + ', the foundation is ' + gap.e + '! If it feels hard, train there first. I\u2019ll still show you, nice and slow.', 0.78);
+    else say(T(t.f, t.e) + ' ! ' + T('Cinq questions, à toi de jouer !', 'Five questions, your turn!'));
     function ask() {
       wrap.innerHTML = '';
       const q = freshQ(t.id, d, t.gen);
@@ -5718,6 +5958,8 @@ function topicNextQ(subFilter) {
   return d2 => {
     let pool = QUIZ_TOPICS.filter(t => d2 >= t.lo && d2 <= t.hi && (!subFilter || t.sub === subFilter));
     if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d2 >= t.lo && d2 <= t.hi);
+    const ready = pool.filter(t => !prereqGap(t.id));
+    if (ready.length >= 2) pool = ready; // never duel a child on a skill whose foundation was never practised
     const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
     const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
     const t = cand[ri(0, cand.length - 1)];
@@ -7180,7 +7422,7 @@ if ('serviceWorker' in navigator) {
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch };
+window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs };
 })();
 </script>
 </body>

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.41.0 — 2026-11-28 (Plain words, prerequisites, and a top-game feature pack)
+- **"EN MOTS SIMPLES" opening scene in every lesson**: before anything else, the concept in a child's words with the formula on a golden card — "1/3 de 20, en mots TOUT SIMPLES, c'est : 20 divisé par 3 !" (same for ÷ = partager, × = paquets de, périmètre = tout le tour, aire = carrés dedans, syllabe = 1 coup de voix…). Narration slowed again (rate 0.60, longer pauses between scenes).
+- **PREREQUISITE LAW**: a skill is never asked before its foundations are practised. Chain: compter → addition → soustraction/tables → division → fractions → pourcentages/décimaux (+ grammar/syllable chains). The Leçon detects an unpractised foundation from the child's own stats, announces "Avant la division, on pose les FONDATIONS : les tables !", teaches the foundation first and orders topics easy→hard. Duels and Grand Défis prefer ready topics; Academy training names the missing foundation.
+- **REA feature pack — one signature mechanic from a top game per subject**:
+  - 📖 Reading ← *Teach Your Monster to Read* (BAFTA, 28.9M plays/yr): new river chapter "Apprends à lire à Gloup" — the CHILD is the teacher of a purple baby monster; tap the sound stones ("mmm !", "aaa !"), press FUSION ⚡ and the stones slide together while the blend is spoken slow-to-fast ("mmm…aaa…MA !"); pick what you built and Gloup repeats it, learning to read from the child (protégé effect). CV syllables at MAT/SIL, syllable→word fusion at CE1+.
+  - 🌍 Geography ← *Stack the States*: the Passeport d'Afrique — every country answered on the safari map is STAMPED 🛂 forever (animated stamp slam); the chapter door shows the collection "Trouve les pays 🛂 12/49".
+  - 🔬 Science ← *Toca Lab*: "Labo des couleurs" on the paint island — see two paint pots, PREDICT the mix, pour them with animated streams, discover the colour; recipes taught as rules (rouge + bleu = TOUJOURS violet).
+- All 3 test configs pass (22 islands × 3 grades), including new prerequisite-chain assertions.
+
 ## v1.40.0 — 2026-11-28 (The lesson that ACTS — for every subject, with a step-down ladder)
 - **Every lesson is now acted out like a patient teacher, same logic for ALL subjects.** Each topic plays as narrated SCENES — one slow action per scene, counting out loud, then ONE ✨ magic trick pinned in gold:
   - *1/3 de 12* : 12 marbles pop in and are counted → 3 baskets appear → the marbles are dealt ONE AT A TIME, basket by basket, with spoken counting → "chaque panier a 4 !" → trick: "divise par le nombre du BAS : 12 ÷ 3 = 4".
