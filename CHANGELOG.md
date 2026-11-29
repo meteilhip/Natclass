@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.49.0 — Real neural voices on Vercel + animated balance in Archimedes lab (2026-11-29)
+
+### 🗣 Native speakers, finally everywhere
+- New serverless endpoint **/api/tts** on Vercel: studio neural voices **fr-FR-Denise** and **en-US-Jenny** via Microsoft Edge's free read-aloud service — no API key needed. The game probes it first and uses it for all narration; CDN caches each spoken line for instant replays. OVH visitors reach the same endpoint cross-origin.
+- Narration slowed a little more on top of v1.46 (global ×0.86).
+
+### ⚖️ Archimedes lab: the concept is now ACTED OUT
+- After computing density, an **animated balance scale** appears: the object on one pan, the SAME volume of water on the other — the beam tips toward the heavier side while Denise explains ("la pierre est PLUS LOURDE que la même quantité d'eau..."), THEN the child predicts float/sink.
+- Tank fixed on phones: lowered clear of the buttons, "💧 EAU : densité 1" label now above the tank and always visible (it was hidden behind FLOTTE/COULE).
+
+### 🔍 Logic patterns: sequence cards now pop one by one with ticks, acting out the series before the child answers.
+
 ## v1.48.0 — Sandbox islands change game TYPE by class too (2026-11-29)
 
 ### 🎮 3 more brand-new game types

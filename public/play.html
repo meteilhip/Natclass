@@ -687,7 +687,7 @@ function ntts(text, lang, rate) {
   try {
     if (NTTS.state === 'unknown') {
       NTTS.state = 'probing';
-      const cands = ['tts', 'https://vps-6964d2a4.vps.ovh.us/school-game/tts'];
+      const cands = ['api/tts', 'tts', 'https://nateiva-school-game.vercel.app/api/tts'];
       const tryC = i => {
         if (i >= cands.length) { NTTS.state = 'off'; return; }
         let done = false;
@@ -702,7 +702,7 @@ function ntts(text, lang, rate) {
     }
     if (NTTS.state !== 'on') return false;
     if (NTTS.audio) { try { NTTS.audio.pause(); } catch (e) {} }
-    const a = new Audio((NTTS.base || 'tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(Math.max(0.55, (rate || 0.95) * 0.92)) + '&text=' + encodeURIComponent(text));
+    const a = new Audio((NTTS.base || 'tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(Math.max(0.5, (rate || 0.95) * 0.86)) + '&text=' + encodeURIComponent(text));
     NTTS.audio = a;
     a.onerror = () => { NTTS.state = 'off'; };
     a.play().catch(() => {});
@@ -727,7 +727,7 @@ function say(fr, en, rate, forceLang) {
       if (!ptxt) return;
       const u = new SpeechSynthesisUtterance(ptxt);
       u.lang = lang;
-      u.rate = Math.max(0.55, (rate || (D() <= 1 ? 0.78 : 0.88)) * 0.92); // global slow-down: kids need time
+      u.rate = Math.max(0.5, (rate || (D() <= 1 ? 0.78 : 0.88)) * 0.86); // global slow-down: kids need time
       u.pitch = 1.1;
       u.volume = 1;
       if (best) u.voice = best;
@@ -863,7 +863,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.48.0';
+const APP_VERSION = '1.49.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -4667,7 +4667,7 @@ function buildLogic(ST) {
       S('rect', { x: -CW2 / 2, y: -CW2 / 2 - 8, width: CW2, height: CW2 + 16, rx: 18, fill: v === '?' ? '#FFF3BF' : '#fff', stroke: v === '?' ? '#F59F00' : '#4CC9F0', 'stroke-width': 6 }, g);
       S('text', { y: 16, 'text-anchor': 'middle', 'font-size': Math.min(52, CW2 * 0.56), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: v }, g);
       if (v === '?') mlPulse(g, 5);
-      fxPop(g);
+      setTimeout(() => { fxPop(g); if (v !== '?') sfx.tap(); }, 700 + i2 * 430);
     });
     let done = false;
     shuffle([ans].concat(decoys)).forEach((o, i2) => {
@@ -4771,10 +4771,10 @@ function buildArchi(ST) {
     { fr: 'la glace', en: 'ice', pic: '\u{1F9CA}', m: 9, v: 10, ds: '0,9' },
     { fr: 'l’or', en: 'gold', pic: '\u{1FA99}', m: 8, v: 1, ds: '8' }
   ];
-  const TY0 = PT(560, 950), TH2 = PT(260, 380), TX0 = PT(900, 130), TW2 = PT(460, 590);
+  const TY0 = PT(560, 1060), TH2 = PT(260, 300), TX0 = PT(900, 130), TW2 = PT(460, 590);
   S('rect', { x: TX0 - 10, y: TY0 - 10, width: TW2 + 20, height: TH2 + 20, rx: 24, fill: '#B9E3F5', stroke: '#1C7ED6', 'stroke-width': 7 }, svg);
   S('rect', { x: TX0, y: TY0 + 40, width: TW2, height: TH2 - 40, fill: 'url(#gDeepSea)', opacity: 0.85 }, svg);
-  S('text', { x: TX0 + TW2 / 2, y: TY0 + 30, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('EAU : densité 1', 'WATER: density 1') }, svg);
+  S('text', { x: TX0 + TW2 / 2, y: TY0 - 26, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('💧 EAU : densité 1', '💧 WATER: density 1') }, svg);
   const lay = S('g', {}, svg);
   const left = shuffle(ITEMS.slice());
   function btn(x, y, label, cb, col) {
@@ -4784,10 +4784,46 @@ function buildArchi(ST) {
     g.addEventListener('pointerdown', () => { sfx.tap(); cb(g); });
     return g;
   }
+  /* the acted-out explanation: a balance scale tips toward the heavier side —
+     the object vs the SAME volume of water. Heavier than its water => sinks. */
+  function balanceDemo(it, floats, cb) {
+    const bal = S('g', { transform: PT('translate(400,560)', 'translate(425,700)'), 'data-bal': 1 }, lay);
+    S('rect', { x: -10, y: -10, width: 20, height: 120, rx: 8, fill: '#7A4E00' }, bal);
+    S('path', { d: 'M -70 110 L 70 110 L 50 128 L -50 128 Z', fill: '#7A4E00' }, bal);
+    const beam = S('g', {}, bal);
+    S('rect', { x: -190, y: -16, width: 380, height: 14, rx: 7, fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 3 }, beam);
+    const panL = S('g', { transform: 'translate(-170,0)' }, beam);
+    const panR = S('g', { transform: 'translate(170,0)' }, beam);
+    [panL, panR].forEach(p2 => { S('path', { d: 'M -46 0 L 46 0 L 30 34 Q 0 48 -30 34 Z', fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, p2); });
+    S('text', { y: -22, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', text: it.pic }, panL);
+    S('text', { y: 84, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: it.m + ' g' }, panL);
+    S('text', { y: -22, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', text: '💧' }, panR);
+    S('text', { y: 84, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: it.v + ' g ' + T('d’eau', 'water') }, panR);
+    S('text', { y: 160, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T('même volume : ' + it.v + ' cm³ chacun', 'same volume: ' + it.v + ' cm³ each') }, bal);
+    fxPop(bal);
+    const ang = floats ? 10 : -10;
+    setTimeout(() => {
+      try {
+        beam.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + ang + 'deg)' }], { duration: 1400, fill: 'forwards', easing: 'ease-in-out' });
+        panL.animate([{ transform: 'translate(-170px,0) rotate(0deg)' }, { transform: 'translate(-170px,0) rotate(' + (-ang) + 'deg)' }], { duration: 1400, fill: 'forwards', easing: 'ease-in-out' });
+        panR.animate([{ transform: 'translate(170px,0) rotate(0deg)' }, { transform: 'translate(170px,0) rotate(' + (-ang) + 'deg)' }], { duration: 1400, fill: 'forwards', easing: 'ease-in-out' });
+      } catch (e) {}
+      sfx.boing();
+      setTimeout(() => {
+        say(floats
+          ? it.fr + ' est PLUS LÉGER que la même quantité d’eau : la balance penche du côté de l’eau !'
+          : it.fr + ' est PLUS LOURD que la même quantité d’eau : la balance penche de son côté !',
+          floats
+          ? it.en + ' is LIGHTER than the same amount of water: the scale tips toward the water!'
+          : it.en + ' is HEAVIER than the same amount of water: the scale tips its way!', 0.76);
+        setTimeout(cb, 4200);
+      }, 1500);
+    }, 900);
+  }
   function nextRound() {
     lay.innerHTML = '';
     const it = left.pop() || shuffle(ITEMS.slice())[0];
-    const card = S('g', { transform: PT('translate(400,300)', 'translate(425,430)') }, lay);
+    const card = S('g', { transform: PT('translate(400,280)', 'translate(425,330)') }, lay);
     S('rect', { x: -230, y: -120, width: 460, height: 240, rx: 28, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 8 }, card);
     S('text', { y: -38, 'text-anchor': 'middle', 'font-size': 84, 'font-family': 'inherit', text: it.pic }, card);
     S('text', { y: 42, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(it.fr, it.en) }, card);
@@ -4798,18 +4834,21 @@ function buildArchi(ST) {
     let tries = 0;
     say('Un scientifique calcule la densité : masse divisée par volume. ' + it.m + ' divisé par ' + it.v + ', ça fait combien ?',
         'A scientist computes density: mass divided by volume. ' + it.m + ' divided by ' + it.v + ' — how much?', 0.78);
-    const BYQ = PT(620, 800);
+    const BYQ = PT(620, 930);
     opts.forEach((o, i) => btn(PT(250 + i * 250, 180 + i * 245), PT(BYQ, BYQ), o, g => {
       if (o === it.ds) {
         sfx.good(); fxPop(g);
         lay.querySelectorAll('.grab').forEach(x => { if (x !== g && x.parentNode === lay) x.remove(); });
-        say('Densité ' + it.ds + ' ! L’eau a une densité de 1. Alors... il flotte ou il coule ?',
-            'Density ' + it.ds.replace(',', '.') + '! Water has density 1. So... float or sink?', 0.78);
+        say('Densité ' + it.ds + ' ! Regarde la balance : ' + it.fr + ', contre la MÊME quantité d’eau !',
+            'Density ' + it.ds.replace(',', '.') + '! Watch the scale: ' + it.en + ' against the SAME amount of water!', 0.78);
         setTimeout(() => {
           g.remove();
-          btn(PT(270, 240), PT(760, 950), T('FLOTTE !', 'FLOATS!'), g2 => verdict(true), '#1C7ED6');
-          btn(PT(530, 610), PT(760, 950), T('COULE !', 'SINKS!'), g2 => verdict(false), '#30346B');
-        }, 300);
+          balanceDemo(it, floats, () => {
+            btn(PT(270, 240), PT(760, 930), T('FLOTTE !', 'FLOATS!'), g2 => verdict(true), '#1C7ED6');
+            btn(PT(530, 610), PT(760, 930), T('COULE !', 'SINKS!'), g2 => verdict(false), '#30346B');
+            say('Alors, à ton avis... il FLOTTE ou il COULE ?', 'So, your call... does it FLOAT or SINK?', 0.8);
+          });
+        }, 400);
       } else {
         tries++; Rounds.miss(); fxWobble(g); sfx.bad();
         say(tries < 2 ? 'Divise la masse par le volume : ' + it.m + ' ÷ ' + it.v + ' !' : 'Regarde : ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds + ' !',
@@ -4818,6 +4857,7 @@ function buildArchi(ST) {
     }));
     function verdict(saidFloat) {
       lay.querySelectorAll('.grab').forEach(x => x.remove());
+      const bal0 = lay.querySelector('[data-bal]'); if (bal0) bal0.remove();
       const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 64, 'font-family': 'inherit', text: it.pic }, lay);
       const endY = floats ? TY0 + 70 : TY0 + TH2 - 40;
       try { drop.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (endY - (TY0 - 20)) + 'px)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }); } catch (e) { drop.setAttribute('y', endY); }
