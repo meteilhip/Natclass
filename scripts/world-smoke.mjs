@@ -272,14 +272,24 @@ const d = window.document;
     for (const a of W.Mastery.zoneActs('orchard')) if (a.id !== '_final') W.Mastery.mark('orchard', a.id);
     W.enterZone('orchard', '_final'); await sleep(120);
     let okGD = true;
+    const PD = el => el.dispatchEvent(new d.defaultView.Event('pointerdown', { bubbles: true, cancelable: true }));
     for (let k = 0; k < 5 && okGD; k++) {
+      await sleep(60);
       const ans = [...d.querySelectorAll('#scene-game .qz-a')];
-      if (!ans.length) { errs.push('granddefi: no answers at Q' + (k + 1)); okGD = false; break; }
-      (ans.find(b => b.getAttribute('data-k') === '1') || ans[0]).click(); await sleep(60);
-      const nx = d.querySelector('#scene-game .qz-next.on');
-      if (!nx) { errs.push('granddefi: next missing at Q' + (k + 1)); okGD = false; break; }
-      nx.click(); await sleep(90);
+      if (ans.length) {
+        (ans.find(b => b.getAttribute('data-k') === '1') || ans[0]).click(); await sleep(60);
+        const nx = d.querySelector('#scene-game .qz-next.on');
+        if (!nx) { errs.push('granddefi: next missing at Q' + (k + 1)); okGD = false; break; }
+        nx.click(); await sleep(90);
+      } else {
+        // SVG format (balloon race / treasure): tap the element marked data-k='1'; it advances itself
+        const sv = [...d.querySelectorAll('#scene-game svg [data-k]')].filter(el => el.getAttribute('data-k') === '1' && el.isConnected);
+        if (!sv.length) { errs.push('granddefi: no answers at Q' + (k + 1)); okGD = false; break; }
+        PD(sv[0]);
+        await sleep(1700);
+      }
     }
+    if (okGD) await sleep(2600);
     if (okGD && !W.Mastery.has('orchard', '_final')) errs.push('granddefi: final not marked mastered after completion');
     if (okGD && !W.Mastery.zoneDone('orchard')) errs.push('granddefi: zone not crowned after final');
     d.getElementById('cheer-card').classList.remove('on');

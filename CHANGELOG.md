@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.50.0 — The big repair + Family accounts (2026-11-29)
+
+### 🎤 Mic can never block a child again
+- startRec hardened: single-fire callbacks (double-callback bug fixed), 8-second watchdog if the phone never answers.
+- After 2 mic failures the game switches itself to LISTEN MODE: Coco says the word, the child taps the right word card — the chapter completes without the mic.
+
+### 🫧 Lagune fixed for real
+- Bubbles rise 3× faster, hard cap of 6 on screen, calmer spawner, dead bubbles cleaned up — no more wall of 50 overlapping bubbles cut off at the bottom.
+- Every pop shows a big "+1"/number burst at the tap point.
+
+### 👨‍👩‍👧 Family accounts — 3-step setup
+- Parent Space → "Créer la famille": parent name, 4-digit PIN, children's first names. Done.
+- At launch the phone asks "Qui joue ?" — each child taps their name and gets their OWN save, progress, stars, crowns and time limits.
+- Parent panel: tabs per child; per-SUBJECT success rates (Maths, Lecture & langues, Sciences, Géographie, Culture générale) with color-coded %; time played; exams; difficulties; screen-time limits per child.
+- Parent gate is now an in-game keypad (browser prompt() is blocked in installed-app mode — that's why the 🔒 button did nothing).
+
+### 🏆 Grand Défi
+- Formats now alternate island by island within each band (balloon race ↔ boss battle at CP+), so neighbouring islands never share a final.
+- Failing shows written CORRECTIONS: each missed question + its right answer, in both formats; balloon race supports 4-answer CM questions inside the phone band.
+
+### 📱 Phone & UX
+- Map island names: length-aware fonts — no more clipped/overlapping rows.
+- Quiz/exam answer buttons can no longer overlap (grid minmax(0,1fr) + min heights).
+- Lessons: visible "Étape 2/7" numbering; answers active IMMEDIATELY (tap cancels the voice).
+- New ❓ Help button in the top bar: re-explains the current mission and the trick, slowly.
+- Victory screen always shows movement: "Chapitres : 4/6 • 👑 +1 • 👑 3/22 îles".
+
 ## v1.49.0 — Real neural voices on Vercel + animated balance in Archimedes lab (2026-11-29)
 
 ### 🗣 Native speakers, finally everywhere
