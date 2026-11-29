@@ -179,7 +179,7 @@ const d = window.document;
   console.log('MISSION VARIETY (zone:distinct across MAT/CE1/CM2):', diffReport.join(' '));
   // DOOR DIFFERENTIATION LAW: on curriculum islands the chapter set itself must change
   // between MAT (g0) and CM2 (g6) — baby doors retire, upper-class doors appear
-  for (const zk of ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'river', 'puzzle', 'create']) {
+  for (const zk of ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'river', 'puzzle', 'create', 'music', 'seek', 'pets']) {
     const mFn = W.ZONE_MENUS[zk];
     if (!mFn) { errs.push('doors: no menu for ' + zk); continue; }
     const ids0 = mFn(0).map(a => a.id).sort().join(','), ids6 = mFn(6).map(a => a.id).sort().join(',');

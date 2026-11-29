@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.48.0 — Sandbox islands change game TYPE by class too (2026-11-29)
+
+### 🎮 3 more brand-new game types
+- **🥁 Lecture de rythme** (Studio Rythmo, CE1+): the tam-tam plays short ● and long ▬ beats — the child READS the right rhythm card among three. Real music literacy, replacing the baby xylophone which now retires after CP.
+- **🔍 Suites logiques** (Cherche et Trouve, CM): find the hidden rule (add 3, double, repeating motif) and complete the sequence — pattern detective work, replacing I-spy which retires after CE1.
+- **🟦 Pixel-art coordonnées** (Atelier, CM): colour cell "C4" — column letter + row number — to reveal a mystery drawing. Grid/coordinate reading from the CM geometry program; free painting retires after CE1.
+
+### 🚪 More retirements
+- Pets: bunny is for the little ones (≤CP), the kitten joins from SIL — each class cares for a different pair before the island itself retires at CM1.
+- Door-differentiation law extended to 15 islands: MAT and CM2 may never see the same chapter set.
+
 ## v1.47.0 — True per-class differentiation: new upper-class games, baby doors retire (2026-11-29)
 
 ### 🧪 4 brand-new upper-class games (no more same game at every class)
