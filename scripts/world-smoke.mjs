@@ -177,6 +177,15 @@ const d = window.document;
     diffReport.push(z.key + ':' + seen.size);
   }
   console.log('MISSION VARIETY (zone:distinct across MAT/CE1/CM2):', diffReport.join(' '));
+  // DOOR DIFFERENTIATION LAW: on curriculum islands the chapter set itself must change
+  // between MAT (g0) and CM2 (g6) — baby doors retire, upper-class doors appear
+  for (const zk of ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'river', 'puzzle', 'create']) {
+    const mFn = W.ZONE_MENUS[zk];
+    if (!mFn) { errs.push('doors: no menu for ' + zk); continue; }
+    const ids0 = mFn(0).map(a => a.id).sort().join(','), ids6 = mFn(6).map(a => a.id).sort().join(',');
+    if (ids0 === ids6) errs.push('doors ' + zk + ': SAME door set at MAT and CM2 (' + ids0 + ')');
+    if (mFn(0).length < 1 || mFn(6).length < 2) errs.push('doors ' + zk + ': not enough doors (g0 ' + mFn(0).length + ', g6 ' + mFn(6).length + ')');
+  }
   // every activity door opens and builds a stage (pre-master everything so all chapters are unlocked for the crawl)
   const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot', 'mathlab', 'river', 'seek', 'create', 'academy'];
   for (const g of [0, 6]) { W.save.grade = g; for (const z of W.ZONES) for (const a of W.Mastery.zoneActs(z.key)) W.Mastery.mark(z.key, a.id); }

@@ -863,7 +863,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.46.0';
+const APP_VERSION = '1.47.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1456,13 +1456,15 @@ const ZONE_MENUS = {
     d >= 4 && { id: 'fraction', fr: 'Fractions', en: 'Fractions', ic: '¾' }
   ].filter(Boolean),
   splash: d => [
-    { id: 'observe', fr: 'Observe et réponds', en: 'Watch and answer', ic: '👁' },
-    d >= 2 && { id: 'hypo', fr: 'Mode scientifique', en: 'Scientist mode', ic: '🧪' },
-    { id: 'volcan', fr: 'Volcan du labo', en: 'Lab volcano', ic: '\uD83C\uDF0B' }
+    d <= 1 && { id: 'observe', fr: 'Observe et réponds', en: 'Watch and answer', ic: '👁' },
+    d >= 2 && d <= 3 && { id: 'hypo', fr: 'Mode scientifique', en: 'Scientist mode', ic: '🧪' },
+    d >= 4 && { id: 'archi', fr: 'Labo d\u2019Archimède : densité', en: 'Archimedes lab: density', ic: '⚖️' },
+    { id: 'volcan', fr: d <= 2 ? 'Volcan du labo' : 'Volcan : réaction chimique', en: d <= 2 ? 'Lab volcano' : 'Volcano: chemical reaction', ic: '\uD83C\uDF0B' }
   ].filter(Boolean),
   garden: d => [
-    { id: 'grow', fr: 'Fais pousser', en: 'Grow it', ic: '🌱' },
-    d >= 2 && { id: 'organs', fr: d <= 3 ? 'Docteur des plantes' : 'Botaniste expert', en: d <= 3 ? 'Plant doctor' : 'Expert botanist', ic: '🌿' }
+    d <= 3 && { id: 'grow', fr: 'Fais pousser', en: 'Grow it', ic: '🌱' },
+    d >= 2 && { id: 'organs', fr: d <= 3 ? 'Docteur des plantes' : 'Botaniste expert', en: d <= 3 ? 'Plant doctor' : 'Expert botanist', ic: '🌿' },
+    d >= 4 && { id: 'photo', fr: 'Labo photosynthèse', en: 'Photosynthesis lab', ic: '☀️' }
   ].filter(Boolean),
   safari: d => [
     { id: 'lands', fr: 'Trouve les pays \uD83D\uDEC2 ' + Object.keys(save.passport || {}).length + '/49', en: 'Find the countries \uD83D\uDEC2 ' + Object.keys(save.passport || {}).length + '/49', ic: '🌍' },
@@ -1480,19 +1482,21 @@ const ZONE_MENUS = {
     { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' },
     d >= 2 && { id: 'duel', fr: 'Duel d\u2019orthographe', en: 'Spelling duel', ic: '\uD83E\uDD16' }
   ].filter(Boolean),
-  builder: () => [
-    { id: 's1', fr: 'La maison', en: 'The house', ic: '🏠' },
-    { id: 's2', fr: 'La fusée', en: 'The rocket', ic: '🚀' },
+  builder: d => [
+    d <= 2 && { id: 's1', fr: 'La maison', en: 'The house', ic: '🏠' },
+    d <= 4 && { id: 's2', fr: 'La fusée', en: 'The rocket', ic: '🚀' },
     { id: 's3', fr: 'Le pont', en: 'The bridge', ic: '🌉' },
-    { id: 's4', fr: 'Le robot', en: 'The robot', ic: '🤖' },
-    { id: 's5', fr: 'Le bateau', en: 'The boat', ic: '⛵' }
-  ],
+    d >= 2 && { id: 's4', fr: 'Le robot', en: 'The robot', ic: '🤖' },
+    d <= 3 && { id: 's5', fr: 'Le bateau', en: 'The boat', ic: '⛵' },
+    d >= 3 && { id: 'circuit', fr: 'Circuit électrique', en: 'Electric circuit', ic: '💡' }
+  ].filter(Boolean),
   parrot: d => {
     const acts = [
       { id: 'ecoute', fr: 'Oreille magique', en: 'Magic ear', ic: '\uD83D\uDC42' }
     ];
     if (window.SpeechRecognition || window.webkitSpeechRecognition) acts.push({ id: 'repete', fr: 'Répète au micro', en: 'Repeat on the mic', ic: '\uD83C\uDFA4' });
     acts.push({ id: 'lire', fr: 'Lis avec Coco', en: 'Read with Coco', ic: '\uD83D\uDCD6' });
+    if (d >= 3 && (window.SpeechRecognition || window.webkitSpeechRecognition)) acts.push({ id: 'twister', fr: 'Virelangues de Coco', en: 'Tongue twisters', ic: '\uD83C\uDF00' });
     return acts;
   },
   river: d => [
@@ -1519,9 +1523,9 @@ const ZONE_MENUS = {
     { id: 'duel', fr: 'Duel de Maths vs Robot', en: 'Math Duel vs Robot', ic: '\uD83E\uDD16' }
   ],
   music: d => [
-    { id: 'xylo', fr: 'Xylophone libre', en: 'Free xylophone', ic: '🎵' },
+    { id: 'xylo', fr: d <= 3 ? 'Xylophone libre' : 'Studio du musicien', en: d <= 3 ? 'Free xylophone' : 'Musician studio', ic: '🎵' },
     { id: 'melody', fr: d <= 2 ? 'Répète la mélodie' : 'Mélodies de maestro', en: d <= 2 ? 'Repeat the melody' : 'Maestro melodies', ic: '🎶' }
-  ],
+  ].filter(Boolean),
   pets: () => [
     { id: 'puppy', fr: 'Chiot Biscuit', en: 'Biscuit the puppy', ic: '🐶' },
     { id: 'kitten', fr: 'Chaton Plume', en: 'Plume the kitten', ic: '🐱' },
@@ -1529,7 +1533,7 @@ const ZONE_MENUS = {
   ],
   puzzle: d => [
     d <= 2 && { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
-    d >= 1 && { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
+    { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
     d >= 2 && { id: 'cross', fr: 'Mots croisés junior', en: 'Crossword junior', ic: '\u271A' }
   ].filter(Boolean)
 };
@@ -3305,6 +3309,7 @@ ZONE_BUILDERS.splash = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'volcan') { buildVolcano(host, ST); return; }
+  if (ZoneAct.cur === 'archi') { buildArchi(ST); return; }
   const d = D();
   S('rect', { width: SW, height: PT(460, 640), fill: skyFill() }, svg);
   drawSun(svg, PT(150, 140), PT(110, 330), 0.85);
@@ -3450,6 +3455,7 @@ ZONE_BUILDERS.splash = function (host) {
 ZONE_BUILDERS.garden = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'photo') { buildPhotoLab(ST); return; }
   const GND = PT(600, 1020), PLX = PT(750, 425);
   S('rect', { width: SW, height: GND + 20, fill: skyFill() }, svg);
   S('rect', { y: GND, width: SW, height: SH - GND, fill: '#8A5A33' }, svg);
@@ -3898,6 +3904,7 @@ ZONE_BUILDERS.theatre = function (host) {
 ZONE_BUILDERS.builder = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'circuit') { buildCircuit(ST); return; }
   S('rect', { width: SW, height: PT(620, 1080), fill: skyFill() }, svg);
   S('rect', { y: PT(600, 1060), width: SW, height: PT(250, 440), fill: 'url(#gSand)' }, svg);
   drawSun(svg, PT(1380, 700), PT(100, 330), 0.8);
@@ -4550,6 +4557,226 @@ function buildCrossword(host, ST) {
   nextRound();
 }
 /* ---- LAB VOLCANO: predict → try → see → explain (changing the input changes the eruption) ---- */
+/* ---- CM1/CM2: Archimedes density lab (compute density = mass / volume, predict, verify) ---- */
+function buildArchi(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#EAF3FB' }, svg);
+  const ITEMS = [
+    { fr: 'le bois', en: 'wood', pic: '\u{1FAB5}', m: 3, v: 6, ds: '0,5' },
+    { fr: 'la pierre', en: 'the stone', pic: '\u{1FAA8}', m: 6, v: 2, ds: '3' },
+    { fr: 'le bouchon de liège', en: 'the cork', pic: '\u{1F7E4}', m: 1, v: 4, ds: '0,25' },
+    { fr: 'le fer', en: 'iron', pic: '\u{1F529}', m: 8, v: 2, ds: '4' },
+    { fr: 'la glace', en: 'ice', pic: '\u{1F9CA}', m: 9, v: 10, ds: '0,9' },
+    { fr: 'l’or', en: 'gold', pic: '\u{1FA99}', m: 8, v: 1, ds: '8' }
+  ];
+  const TY0 = PT(560, 950), TH2 = PT(260, 380), TX0 = PT(900, 130), TW2 = PT(460, 590);
+  S('rect', { x: TX0 - 10, y: TY0 - 10, width: TW2 + 20, height: TH2 + 20, rx: 24, fill: '#B9E3F5', stroke: '#1C7ED6', 'stroke-width': 7 }, svg);
+  S('rect', { x: TX0, y: TY0 + 40, width: TW2, height: TH2 - 40, fill: 'url(#gDeepSea)', opacity: 0.85 }, svg);
+  S('text', { x: TX0 + TW2 / 2, y: TY0 + 30, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('EAU : densité 1', 'WATER: density 1') }, svg);
+  const lay = S('g', {}, svg);
+  const left = shuffle(ITEMS.slice());
+  function btn(x, y, label, cb, col) {
+    const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lay);
+    S('rect', { x: -105, y: -44, width: 210, height: 88, rx: 24, fill: '#fff', stroke: col || '#5E60CE', 'stroke-width': 7 }, g);
+    S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: col || '#5E60CE', 'font-family': 'inherit', text: label }, g);
+    g.addEventListener('pointerdown', () => { sfx.tap(); cb(g); });
+    return g;
+  }
+  function nextRound() {
+    lay.innerHTML = '';
+    const it = left.pop() || shuffle(ITEMS.slice())[0];
+    const card = S('g', { transform: PT('translate(400,300)', 'translate(425,430)') }, lay);
+    S('rect', { x: -230, y: -120, width: 460, height: 240, rx: 28, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 8 }, card);
+    S('text', { y: -38, 'text-anchor': 'middle', 'font-size': 84, 'font-family': 'inherit', text: it.pic }, card);
+    S('text', { y: 42, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(it.fr, it.en) }, card);
+    S('text', { y: 90, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: T('masse ' + it.m + ' g — volume ' + it.v + ' cm³', 'mass ' + it.m + ' g — volume ' + it.v + ' cm³') }, card);
+    fxPop(card);
+    const floats = parseFloat(it.ds.replace(',', '.')) < 1;
+    const opts = shuffle([it.ds, String(it.m + it.v), String(Math.max(1, it.m - it.v) + 1)].filter((x, i, a) => a.indexOf(x) === i));
+    let tries = 0;
+    say('Un scientifique calcule la densité : masse divisée par volume. ' + it.m + ' divisé par ' + it.v + ', ça fait combien ?',
+        'A scientist computes density: mass divided by volume. ' + it.m + ' divided by ' + it.v + ' — how much?', 0.78);
+    const BYQ = PT(620, 800);
+    opts.forEach((o, i) => btn(PT(250 + i * 250, 180 + i * 245), PT(BYQ, BYQ), o, g => {
+      if (o === it.ds) {
+        sfx.good(); fxPop(g);
+        lay.querySelectorAll('.grab').forEach(x => { if (x !== g && x.parentNode === lay) x.remove(); });
+        say('Densité ' + it.ds + ' ! L’eau a une densité de 1. Alors... il flotte ou il coule ?',
+            'Density ' + it.ds.replace(',', '.') + '! Water has density 1. So... float or sink?', 0.78);
+        setTimeout(() => {
+          g.remove();
+          btn(PT(270, 240), PT(760, 950), T('FLOTTE !', 'FLOATS!'), g2 => verdict(true), '#1C7ED6');
+          btn(PT(530, 610), PT(760, 950), T('COULE !', 'SINKS!'), g2 => verdict(false), '#30346B');
+        }, 300);
+      } else {
+        tries++; Rounds.miss(); fxWobble(g); sfx.bad();
+        say(tries < 2 ? 'Divise la masse par le volume : ' + it.m + ' ÷ ' + it.v + ' !' : 'Regarde : ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds + ' !',
+            tries < 2 ? 'Divide mass by volume: ' + it.m + ' ÷ ' + it.v + '!' : 'Look: ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds.replace(',', '.') + '!', 0.78);
+      }
+    }));
+    function verdict(saidFloat) {
+      lay.querySelectorAll('.grab').forEach(x => x.remove());
+      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 64, 'font-family': 'inherit', text: it.pic }, lay);
+      const endY = floats ? TY0 + 70 : TY0 + TH2 - 40;
+      try { drop.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (endY - (TY0 - 20)) + 'px)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }); } catch (e) { drop.setAttribute('y', endY); }
+      const ok = saidFloat === floats;
+      setTimeout(() => {
+        if (ok) { sfx.good(); confetti(16); say('Exact ! Densité ' + it.ds + (floats ? ', plus léger que l’eau : il FLOTTE, comme l’a découvert Archimède !' : ', plus lourd que l’eau : il COULE !'), 'Correct! Density ' + it.ds.replace(',', '.') + (floats ? ', lighter than water: it FLOATS, as Archimedes discovered!' : ', heavier than water: it SINKS!'), 0.8); }
+        else { Rounds.miss(); sfx.bad(); say('Regarde le bassin ! Densité plus petite que 1, ça flotte. Plus grande que 1, ça coule.', 'Watch the tank! Density below 1 floats. Above 1 sinks.', 0.78); }
+        setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2200);
+      }, 1200);
+    }
+  }
+  mission('Labo d’Archimède : calcule la DENSITÉ (masse ÷ volume), compare à l’eau (1), prédis, puis vérifie dans le bassin !',
+          'Archimedes lab: compute DENSITY (mass ÷ volume), compare to water (1), predict, then verify in the tank!', ZONE_ICONS.splash);
+  nextRound();
+}
+
+/* ---- CM1/CM2: photosynthesis lab (feed the leaf its 3 real ingredients) ---- */
+function buildPhotoLab(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#F2FBEF' }, svg);
+  const LX = PT(750, 425), LY = PT(300, 430);
+  const leaf = S('g', { transform: `translate(${LX},${LY})` }, svg);
+  const glow = S('circle', { r: 150, fill: '#D8F5A2', opacity: 0 }, leaf);
+  S('path', { d: 'M 0 -120 Q 120 -40 0 120 Q -120 -40 0 -120 Z', fill: '#57CC57', stroke: '#2C6B2A', 'stroke-width': 7 }, leaf);
+  S('path', { d: 'M 0 -95 L 0 95 M 0 -40 Q 50 -30 70 -5 M 0 -40 Q -50 -30 -70 -5 M 0 20 Q 44 28 58 50 M 0 20 Q -44 28 -58 50', stroke: '#2C6B2A', 'stroke-width': 4, fill: 'none' }, svg === null ? null : leaf);
+  [[-28, -30], [28, -30]].forEach(([ex, ey]) => { S('circle', { cx: ex, cy: ey, r: 10, fill: '#fff' }, leaf); S('circle', { cx: ex + 1, cy: ey + 1, r: 4.6, fill: '#2B2D42' }, leaf); });
+  S('path', { d: 'M -18 16 Q 0 30 18 16', stroke: '#2B2D42', 'stroke-width': 4.5, fill: 'none', 'stroke-linecap': 'round' }, leaf);
+  const GOOD = [['☀️', 'la lumière du soleil', 'sunlight'], ['\u{1F4A7}', 'l’eau', 'water'], ['\u{1F32B}️', 'le CO₂ de l’air', 'CO₂ from the air']];
+  const BADS = [['\u{1F36C}', 'un bonbon', 'a candy'], ['\u{1F95B}', 'du lait', 'milk'], ['\u{1F4A8}', 'du vent', 'wind'], ['\u{1F9C3}', 'du jus', 'juice'], ['\u{1F9C2}', 'du sel', 'salt'], ['\u{1F355}', 'une pizza', 'a pizza']];
+  const lay = S('g', {}, svg);
+  function nextRound() {
+    lay.innerHTML = '';
+    glow.setAttribute('opacity', 0);
+    const chips = shuffle(GOOD.concat(shuffle(BADS.slice()).slice(0, 3)));
+    let found = 0;
+    chips.forEach((c, i) => {
+      const col = i % 3, row = (i / 3) | 0;
+      const g = S('g', { transform: `translate(${PT(300 + col * 300, 180 + col * 245)},${PT(620 + row * 140, 900 + row * 200)})`, class: 'grab' }, lay);
+      S('rect', { x: -115, y: -58, width: 230, height: 116, rx: 24, fill: '#fff', stroke: '#2C6B2A', 'stroke-width': 6 }, g);
+      S('text', { y: -4, 'text-anchor': 'middle', 'font-size': 46, 'font-family': 'inherit', text: c[0] }, g);
+      S('text', { y: 40, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(c[1], c[2]) }, g);
+      g.addEventListener('pointerdown', () => {
+        if (g.dataset.done) return;
+        sfx.tap();
+        if (GOOD.includes(c)) {
+          g.dataset.done = 1; g.style.opacity = 0.3; found++;
+          sfx.good(); fxPop(leaf);
+          glow.setAttribute('opacity', 0.25 * found);
+          say('Oui ! La feuille a besoin de ' + c[1] + ' !', 'Yes! The leaf needs ' + c[2] + '!', 0.8);
+          if (found === 3) setTimeout(cook, 1400);
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(g);
+          say('Non ! ' + c[1] + ', ce n’est pas pour la photosynthèse !', 'No! ' + c[2] + ' is not for photosynthesis!', 0.8);
+        }
+      });
+    });
+    say('La photosynthèse ! Donne à la feuille ses TROIS vrais ingrédients !', 'Photosynthesis! Give the leaf its THREE real ingredients!', 0.78);
+  }
+  function cook() {
+    lay.innerHTML = '';
+    for (let b = 0; b < 6; b++) {
+      const bub = S('text', { x: LX + rnd(-80, 80), y: LY - 60, 'font-size': 30, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: 'O₂' }, lay);
+      try { bub.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-170px)' }], { duration: 2200, delay: b * 260 }).onfinish = () => bub.remove(); } catch (e) {}
+    }
+    sfx.fanfare(); confetti(18);
+    say('Magie verte ! Avec la lumière, l’eau et le CO₂, la feuille fabrique du SUCRE pour grandir, et rejette de l’OXYGÈNE que nous respirons !',
+        'Green magic! With light, water and CO₂, the leaf makes SUGAR to grow and releases the OXYGEN we breathe!', 0.75);
+    setTimeout(() => {
+      const q = Rounds.idx % 2 === 0
+        ? { t: ['Que fabrique la feuille pour grandir ?', 'What does the leaf make to grow?'], good: ['du sucre', 'sugar'], bads: [['du lait', 'milk'], ['du sable', 'sand']] }
+        : { t: ['Que rejette la feuille pour nous ?', 'What does the leaf release for us?'], good: ['de l’oxygène', 'oxygen'], bads: [['de la fumée', 'smoke'], ['du sel', 'salt']] };
+      say(q.t[0], q.t[1], 0.8);
+      const opts = shuffle([q.good].concat(q.bads));
+      opts.forEach((o, i) => {
+        const g = S('g', { transform: `translate(${PT(300 + i * 300, 180 + i * 245)},${PT(650, 960)})`, class: 'grab' }, lay);
+        S('rect', { x: -118, y: -46, width: 236, height: 92, rx: 24, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 6 }, g);
+        S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T(o[0], o[1]) }, g);
+        g.addEventListener('pointerdown', () => {
+          sfx.tap();
+          if (o === q.good) { sfx.good(); confetti(14); say('Bravo, petit botaniste !', 'Well done, little botanist!'); setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 1500); }
+          else { Rounds.miss(); fxWobble(g); sfx.bad(); say('Réécoute la magie verte et choisis mieux !', 'Listen to the green magic again and choose better!', 0.8); }
+        });
+      });
+    }, 5200);
+  }
+  mission('Labo photosynthèse : nourris la feuille avec ses 3 vrais ingrédients, puis réponds comme un botaniste !',
+          'Photosynthesis lab: feed the leaf its 3 real ingredients, then answer like a botanist!', ZONE_ICONS.garden);
+  nextRound();
+}
+
+/* ---- CE1+: electric circuit (conductors vs insulators, close the switch, light the bulb) ---- */
+function buildCircuit(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#232946' }, svg);
+  const CX = PT(750, 425), CY = PT(330, 420), CW = PT(560, 560), CH = PT(260, 300);
+  const lay = S('g', {}, svg);
+  const COND = [['\u{1F511}', 'la clé en métal', 'the metal key'], ['\u{1F944}', 'la cuillère en métal', 'the metal spoon'], ['\u{1F9F2}', 'le clou en fer', 'the iron nail'], ['\u{1FA99}', 'la pièce de monnaie', 'the metal coin']];
+  const INSU = [['\u{1F9FD}', 'l’éponge', 'the sponge'], ['\u{1FAB5}', 'le bâton en bois', 'the wooden stick'], ['\u{1F4C4}', 'le papier', 'paper'], ['\u{1F9F6}', 'le fil de laine', 'the wool thread'], ['\u{1F964}', 'la paille en plastique', 'the plastic straw'], ['\u{1F9BA}', 'le gilet en tissu', 'the cloth vest']];
+  function nextRound() {
+    lay.innerHTML = '';
+    const good = shuffle(COND.slice())[0];
+    const cands = shuffle([good].concat(shuffle(INSU.slice()).slice(0, 2)));
+    // circuit drawing: battery -> wires -> bulb, with a GAP at the bottom
+    const x0 = CX - CW / 2, x1 = CX + CW / 2, y0 = CY - CH / 2, y1 = CY + CH / 2;
+    S('path', { d: `M ${x0 + 90} ${y1} L ${x0} ${y1} L ${x0} ${y0} L ${CX - 40} ${y0}`, stroke: '#FFD23F', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }, lay);
+    S('path', { d: `M ${CX + 40} ${y0} L ${x1} ${y0} L ${x1} ${y1} L ${x1 - 90} ${y1}`, stroke: '#FFD23F', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }, lay);
+    const bat = S('g', { transform: `translate(${x0 + 46},${y1 - 110})` }, lay);
+    S('rect', { x: -36, y: -56, width: 72, height: 112, rx: 12, fill: '#57CC57', stroke: '#2C6B2A', 'stroke-width': 5 }, bat);
+    S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '+' }, bat);
+    S('text', { x: x0 + 46, y: y1 - 180, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#A5D8FF', 'font-family': 'inherit', text: T('PILE', 'BATTERY') }, lay);
+    const bulbG = S('g', { transform: `translate(${CX},${y0})` }, lay);
+    const bulbGlow = S('circle', { r: 66, fill: '#FFD23F', opacity: 0 }, bulbG);
+    S('circle', { r: 36, fill: '#FFF8E1', stroke: '#8D99AE', 'stroke-width': 5 }, bulbG);
+    const fil = S('path', { d: 'M -12 6 Q 0 -14 12 6', stroke: '#8D99AE', 'stroke-width': 4, fill: 'none' }, bulbG);
+    S('rect', { x: -14, y: 30, width: 28, height: 18, rx: 4, fill: '#8D99AE' }, bulbG);
+    // the gap
+    const gap = S('g', { transform: `translate(${CX},${y1})` }, lay);
+    const gapBox = S('rect', { x: -84, y: -40, width: 168, height: 80, rx: 16, fill: 'none', stroke: '#FF6B6B', 'stroke-width': 5, 'stroke-dasharray': '10 8' }, gap);
+    S('text', { x: CX, y: y1 + 70, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 800, fill: '#FF8787', 'font-family': 'inherit', text: T('circuit COUPÉ ici !', 'circuit BROKEN here!') }, lay);
+    let placed = false;
+    cands.forEach((c, i) => {
+      const g = S('g', { transform: `translate(${PT(300 + i * 300, 180 + i * 245)},${PT(680, 1000)})`, class: 'grab' }, lay);
+      S('rect', { x: -115, y: -70, width: 230, height: 140, rx: 24, fill: '#fff', stroke: '#4CC9F0', 'stroke-width': 6 }, g);
+      S('text', { y: -12, 'text-anchor': 'middle', 'font-size': 48, 'font-family': 'inherit', text: c[0] }, g);
+      S('text', { y: 44, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(c[1], c[2]) }, g);
+      g.addEventListener('pointerdown', () => {
+        if (placed) return;
+        sfx.tap();
+        if (c === good) {
+          placed = true;
+          g.remove();
+          S('text', { y: 14, 'text-anchor': 'middle', 'font-size': 52, 'font-family': 'inherit', text: c[0] }, gap);
+          gapBox.setAttribute('stroke', '#57CC57'); gapBox.setAttribute('stroke-dasharray', 'none');
+          say(c[1] + ' est en MÉTAL : le courant passe ! Maintenant, ferme l’interrupteur !', c[2] + ' is METAL: current flows! Now close the switch!', 0.78);
+          const sw = S('g', { transform: `translate(${x1 - 46},${y1 - 110})`, class: 'grab' }, lay);
+          S('circle', { r: 46, fill: '#FF9F1C', stroke: '#fff', 'stroke-width': 6 }, sw);
+          const lever = S('rect', { x: -6, y: -40, width: 12, height: 42, rx: 6, fill: '#fff', transform: 'rotate(40)' }, sw);
+          S('text', { x: x1 - 46, y: y1 - 180, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#A5D8FF', 'font-family': 'inherit', text: T('INTERRUPTEUR', 'SWITCH') }, lay);
+          mlPulse(sw, 6);
+          sw.addEventListener('pointerdown', () => {
+            sfx.tap(); lever.setAttribute('transform', 'rotate(0)');
+            bulbGlow.setAttribute('opacity', 0.55); fil.setAttribute('stroke', '#E8590C');
+            try { bulbGlow.animate([{ opacity: 0.25 }, { opacity: 0.6 }, { opacity: 0.4 }], { duration: 900, iterations: 4 }); } catch (e) {}
+            sfx.fanfare(); confetti(20);
+            say('LUMIÈRE ! Le circuit est fermé, le courant fait briller l’ampoule ! Pile, fil, interrupteur, ampoule : le circuit électrique !',
+                'LIGHT! The circuit is closed, current lights the bulb! Battery, wire, switch, bulb: the electric circuit!', 0.76);
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 3200);
+          }, { once: true });
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(g);
+          say(c[1] + ' est un ISOLANT : le courant ne passe pas ! Cherche un objet en métal.', c[2] + ' is an INSULATOR: no current flows! Find something made of metal.', 0.78);
+        }
+      });
+    });
+    say('L’ampoule est éteinte : le circuit est coupé ! Quel objet laisse passer le courant ?', 'The bulb is off: the circuit is broken! Which object lets current through?', 0.76);
+  }
+  mission('Électricité CE2 : répare le circuit avec un CONDUCTEUR, ferme l’interrupteur, allume l’ampoule !',
+          'CE2 electricity: fix the circuit with a CONDUCTOR, close the switch, light the bulb!', ZONE_ICONS.builder);
+  nextRound();
+}
+
 function buildVolcano(host, ST) {
   const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   const d = D();
@@ -6970,9 +7197,13 @@ ZONE_BUILDERS.parrot = function (host) {
       S('path', { d: 'M -20 0 Q -20 22 0 22 Q 20 22 20 0 M 0 22 L 0 36 M -14 36 L 14 36', stroke: '#fff', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, mg);
       const lbl = S('text', { y: PT(98, 112), 'text-anchor': 'middle', 'font-size': PT(25, 30), 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Touche et RÉPÈTE : ' + targetWord, 'Tap and REPEAT: ' + targetWord) }, mg);
       fxPop(mg);
+      const hand2 = S('text', { x: PT(88, 100), y: PT(-6, -8), 'font-size': PT(48, 58), 'font-family': 'inherit', text: '\u{1F448}' }, mg);
+      try { hand2.animate([{ transform: 'translate(14px,0)' }, { transform: 'translate(-5px,0)' }, { transform: 'translate(14px,0)' }], { duration: 900, iterations: Infinity }); } catch (e) {}
+      setTimeout(() => { if (mg.isConnected) say('À toi ! Touche le micro rose et répète : ' + targetWord + ' !', 'Your turn! Tap the pink microphone and repeat: ' + targetWord + '!', 0.8); }, tip ? 4600 : 2600);
       let tries2 = 0, busyMic = false;
       mg.addEventListener('pointerdown', ev3 => {
         ev3.stopPropagation();
+        hand2.remove();
         if (busyMic) return;
         busyMic = true;
         lbl.textContent = T('Connexion du micro...', 'Connecting the mic...');
@@ -7093,7 +7324,10 @@ ZONE_BUILDERS.parrot = function (host) {
       S('path', { d: 'M -30 0 Q -30 34 0 34 Q 30 34 30 0 M 0 34 L 0 54 M -20 54 L 20 54', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, mg);
       const lbl = S('text', { y: PT(130, 160), 'text-anchor': 'middle', 'font-size': PT(28, 34), 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Touche le micro et dis : ' + word, 'Tap the mic and say: ' + word) }, mg);
       fxPop(mg); fxBob(mg, 7, 2000);
+      const hand = S('text', { x: PT(118, 128), y: PT(-10, -14), 'font-size': PT(60, 72), 'font-family': 'inherit', text: '\u{1F448}' }, mg);
+      try { hand.animate([{ transform: 'translate(16px,0)' }, { transform: 'translate(-6px,0)' }, { transform: 'translate(16px,0)' }], { duration: 900, iterations: Infinity }); } catch (e) {}
       mg.addEventListener('pointerdown', () => {
+        hand.remove();
         if (busyMic) return;
         busyMic = true;
         lbl.textContent = T('Connexion du micro...', 'Connecting the mic...');
@@ -7123,12 +7357,94 @@ ZONE_BUILDERS.parrot = function (host) {
       mission('Coco t’écoute ! Regarde le mot, touche le micro, et dis-le bien fort !', 'Coco is listening! Look at the word, tap the mic, and say it loud!', ZONE_ICONS.parrot);
       speakWaves();
       setTimeout(() => say(word, word, 0.7, lang2), 1200);
+      setTimeout(() => { if (mg.isConnected && !busyMic) say('Maintenant, touche le gros micro rose, et dis bien fort : ' + word + ' !', 'Now tap the big pink microphone and say it loud: ' + word + '!', 0.8); }, 4200);
+    }
+    nextRound();
+  }
+
+  /* ---------- door 4 (CE1+): VIRELANGUES — tongue twisters on the mic ---------- */
+  function buildTwister() {
+    const TW_FR = [
+      ['Un chasseur sachant chasser', 'chasseur,sachant,chasser'],
+      ['Les chaussettes de la duchesse', 'chaussettes,duchesse'],
+      ['Trois tortues trottent très vite', 'tortues,trottent,vite'],
+      ['Seize chaises sèchent au soleil', 'seize,chaises,soleil'],
+      ['Cinq chiens chassent six chats', 'chiens,chassent,chats'],
+      ['Le riz tenta le rat tenté', 'riz,tenta,rat']
+    ];
+    const TW_EN = [
+      ['She sells sea shells', 'sells,shells'],
+      ['Red lorry, yellow lorry', 'lorry,yellow'],
+      ['A big black bug bit a bear', 'black,bug,bear'],
+      ['Six sticky skeletons', 'sticky,skeletons'],
+      ['Four fine fresh fish for you', 'fresh,fish'],
+      ['Happy hippos hop and hum', 'hippos,hop']
+    ];
+    let busyMic = false, tries2 = 0;
+    function nextRound() {
+      cardLayer.innerHTML = '';
+      tries2 = 0; busyMic = false;
+      const useEN = isEN() || (d >= 4 && Math.random() < 0.5);
+      const tw = pickFresh('twister_' + (useEN ? 'en' : 'fr'), useEN ? TW_EN : TW_FR, x => x[0]);
+      const phrase = tw[0], keys = tw[1].split(',');
+      const lang2 = useEN ? 'en-US' : 'fr-FR';
+      const wg = S('g', { transform: PT('translate(820,380)', 'translate(425,560)') }, cardLayer);
+      S('rect', { x: PT(-300, -330), y: -108, width: PT(600, 660), height: 216, rx: 30, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 8 }, wg);
+      S('text', { y: -56, 'text-anchor': 'middle', 'font-size': 44, 'font-family': 'inherit', text: '\u{1F300}' }, wg);
+      const wds = phrase.split(' ');
+      const half = Math.ceil(wds.length / 2);
+      [wds.slice(0, half).join(' '), wds.slice(half).join(' ')].forEach((ln, li) => {
+        if (!ln) return;
+        S('text', { y: 8 + li * 52, 'text-anchor': 'middle', 'font-size': Math.min(40, PT(560, 600) / (ln.length * 0.56)), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: ln }, wg);
+      });
+      fxPop(wg);
+      const mg = S('g', { transform: PT('translate(820,640)', 'translate(425,940)'), class: 'grab' }, cardLayer);
+      const ring = S('circle', { r: PT(78, 100), fill: '#9B5DE5', stroke: '#fff', 'stroke-width': 8 }, mg);
+      S('rect', { x: -15, y: -42, width: 30, height: 52, rx: 15, fill: '#fff' }, mg);
+      S('path', { d: 'M -30 0 Q -30 34 0 34 Q 30 34 30 0 M 0 34 L 0 54 M -20 54 L 20 54', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, mg);
+      const lbl = S('text', { y: PT(130, 160), 'text-anchor': 'middle', 'font-size': PT(26, 30), 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Touche le micro et répète la phrase !', 'Tap the mic and repeat the phrase!') }, mg);
+      fxPop(mg); fxBob(mg, 7, 2000);
+      const hand3 = S('text', { x: PT(118, 128), y: PT(-10, -14), 'font-size': PT(60, 72), 'font-family': 'inherit', text: '\u{1F448}' }, mg);
+      try { hand3.animate([{ transform: 'translate(16px,0)' }, { transform: 'translate(-6px,0)' }, { transform: 'translate(16px,0)' }], { duration: 900, iterations: Infinity }); } catch (e) {}
+      const hit = alts => (alts || []).some(a => { const h = norm(a); return keys.filter(k2 => h.includes(norm(k2))).length >= Math.min(2, keys.length); });
+      mg.addEventListener('pointerdown', () => {
+        hand3.remove();
+        if (busyMic) return;
+        busyMic = true;
+        lbl.textContent = T('Connexion du micro...', 'Connecting the mic...');
+        sfx.tap();
+        startRec(lang2, (alts, err) => {
+          busyMic = false;
+          ring.setAttribute('fill', '#9B5DE5');
+          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim().slice(0, 24) + ' »', 'We heard: “' + alts[0].trim().slice(0, 24) + '”');
+          if (err === 'not-allowed' || err === 'service-not-allowed') { lbl.textContent = T('Micro bloqué — autorise-le dans le navigateur', 'Mic blocked — allow it in the browser'); say('Autorise le micro dans ton navigateur pour jouer !', 'Allow the microphone in your browser to play!'); return; }
+          if (hit(alts)) {
+            sfx.fanfare(); confetti(26); fxSquish(coco);
+            say('INCROYABLE ! Ta langue est plus rapide que Coco ! ' + phrase + ' !', 'AMAZING! Your tongue is faster than Coco! ' + phrase + '!', 0.8);
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 2200);
+            return;
+          }
+          tries2++;
+          if (tries2 >= 3) {
+            say('Ce virelangue est un vrai piège ! Écoute-le une dernière fois : ' + phrase + '. Au suivant !', 'That twister is a real trap! Hear it one last time: ' + phrase + '. Next one!', 0.66, lang2);
+            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 3400);
+          } else {
+            lbl.textContent = T('Encore ! Doucement puis vite !', 'Again! Slowly, then fast!');
+            say('Essaie encore, d’abord tout doucement : ' + phrase, 'Try again, slowly first: ' + phrase, 0.55, lang2);
+          }
+        }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
+      });
+      replayBtn(PT(1180, 380), PT(425, 752), () => say(phrase, phrase, 0.6, lang2));
+      mission('Virelangues : écoute Coco, entraîne ta langue, puis répète la phrase piège au micro !', 'Tongue twisters: listen to Coco, train your tongue, then repeat the tricky phrase on the mic!', ZONE_ICONS.parrot);
+      speakWaves();
+      setTimeout(() => say(phrase, phrase, 0.62, lang2), 1200);
     }
     nextRound();
   }
 
   if (mode === 'lire') buildLire();
   else if (mode === 'repete' && SR) buildRepete();
+  else if (mode === 'twister' && SR) buildTwister();
   else buildEcoute();
 };
 
@@ -7895,7 +8211,7 @@ if ('serviceWorker' in navigator) {
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent };
+window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS };
 })();
 </script>
 </body>

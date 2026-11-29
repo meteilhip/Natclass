@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.47.0 — True per-class differentiation: new upper-class games, baby doors retire (2026-11-29)
+
+### 🧪 4 brand-new upper-class games (no more same game at every class)
+- **⚖️ Labo d'Archimède** (Lagon, CM1/CM2): compute DENSITY = mass ÷ volume, compare to water (1), predict float/sink, verify in the tank — real CM2 science.
+- **☀️ Labo photosynthèse** (Jardin, CM1/CM2): feed the leaf its 3 real ingredients (light, water, CO₂) among traps, watch O₂ bubbles, answer like a botanist.
+- **💡 Circuit électrique** (Chantier, CE1+): the bulb is off — pick the CONDUCTOR (metal) vs insulators, repair the circuit, close the switch, light the bulb.
+- **🌀 Virelangues de Coco** (Perroquet, CE1+): tongue twisters on the mic, FR & EN, with slow-then-fast coaching.
+
+### 🚪 Doors now retire and appear by class
+- Lagon: watch-mode is Maternelle/SIL only → scientist-hypothesis mode CP–CE1 → Archimedes CM; volcano re-themed as chemical reaction at CE+.
+- Jardin: watering/growing retires after CE1; photosynthesis appears at CM.
+- Chantier: house (MAT–CP only), boat (≤CE1), rocket (≤CM1), robot (CP+), bridge (all), circuit (CE1+).
+- Perroquet: tongue twisters join at CE1+. Studio: melodies already scale; xylophone renamed per band.
+- **New law in the test suite**: on 12 curriculum islands the door SET must differ between MAT and CM2 — the build fails if any island serves the same chapters to babies and CM2.
+
+### 🎤 Also in this release
+- Pronunciation: bouncing finger 👈 + spoken "touche le gros micro rose et dis : …" so pre-readers know to tap the mic (both mic games + twisters).
+
 ## v1.46.0 — Phone overlap sweep, slower narration, neural-voice fallback (2026-11-28)
 
 ### 📱 No more overlap on phones
