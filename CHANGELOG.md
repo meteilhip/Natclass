@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.51.0 — Enhancement Prompt 3, wave 1 (2026-11-29)
+
+### 🆕 New island: "Comment ça marche ?" (Everyday Science)
+8 topics (rain, water-to-tap, bread, house, fruit, electricity, saving money, car engine), each with: WATCH (numbered steps, pointer + highlight, tap-to-advance, slow narration), TRY (put the story back in order), QUIZ (3 questions). Topics rotate by class; Grand Défi = 5 expert questions across the class's topics.
+
+### 🌱 Jardin: Grow Your Plant (real experiment)
+Water and sun pips (0–4), "Nuit suivante" day cycle: just-right → roots drink, stem rises, leaves cook light, flower, fruit (5 milestones = crown); too much/none → the plant wilts and says WHY. The child changes the variables and sees the result — organ functions learned by doing.
+
+### 📖 Lessons = the demo standard
+No step ever auto-advances (child taps Continuer, which pulses after narration); "🆘 Je suis perdu" on every lesson — opens the hands-on drawing walk-through (remedial) then returns.
+
+### 🏆 Grand Défi readiness
+GD prefers topics the child has actually PRACTISED; balloons now float up and BOB in place — unlimited reading time, no fly-away; corrections show the FULL question (wrapped), the child's answer, the right answer AND the trick (both formats); docs/TOPIC-MAP.md generated from live code.
+
+### 👨‍👩‍👧 Parent controls
+Topic checkboxes per skill (child's class only) — checked topics = only those islands on the map, "Tout afficher" resets; completion journal with day+time per activity + red ring on 🔒 until read; "Qui joue ?" picker now shows on every fresh load once a family exists.
+
+### 🎨 Fixes
+Mission pill docks top-left and minifies faster (never over questions); Atelier cartoon studio unlocked from the start; zebra has real stripes; puzzle pieces fully on screen; Cherche clear of the banner; Sage answers wrap as paragraphs; chapter-card subtitles never clip.
+
 ## v1.50.0 — The big repair + Family accounts (2026-11-29)
 
 ### 🎤 Mic can never block a child again

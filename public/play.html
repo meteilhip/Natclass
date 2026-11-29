@@ -56,7 +56,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #mission-icon{ width:48px; height:48px; flex:0 0 auto; }
 #mission-text{ flex:1 1 auto; min-width:0; font-size:1.1rem; font-weight:800; color:var(--ink); line-height:1.22; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 /* after a few seconds the bar folds into a small pill so the game is never hidden */
-#mission-bar.mini{ width:auto; padding:6px 10px; gap:7px; }
+#mission-bar.mini{ width:auto; padding:6px 10px; gap:7px; left:10px; transform:none; }
 #mission-bar.mini #mission-text, #mission-bar.mini #mission-subject{ display:none; }
 #mission-bar.mini #mission-icon{ width:34px; height:34px; }
 #mission-speaker{ margin-left:auto; flex:0 0 auto; width:44px; height:44px; }
@@ -141,7 +141,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .kp-kid{ font-family:inherit; font-weight:800; font-size:1.3rem; min-height:72px; min-width:150px; border-radius:22px; border:5px solid #FFD23F; background:#fff; color:#2B2D42; cursor:pointer; }
 .pp-panel input{ width:100%; box-sizing:border-box; margin:4px 0; }
 .sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; }
-.sage-card .sage-a{ flex:1; min-width:0; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.35; }
+.sage-card .sage-a{ flex:1 1 200px; min-width:200px; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.4; white-space:normal; }
+.sage-card{ width:100%; box-sizing:border-box; align-items:flex-start; }
 .sage-card button{ font-family:inherit; font-weight:800; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); border:3px solid #fff; border-radius:999px; padding:10px 14px; cursor:pointer; box-shadow:0 6px 14px rgba(229,37,42,0.35); }
 @media (max-width:700px){ .sage-card{ flex-wrap:wrap; } .sage-card button{ width:100%; } }
 #search-close{ width:56px; border-radius:50%; border:4px solid #fff; background:linear-gradient(145deg,#FF4D57,#E5252A); color:#fff; font-size:1.2rem; cursor:pointer; }
@@ -273,7 +274,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* ---------- Activity doors: pick your game inside a playground ---------- */
 .act-menu{ position:absolute; inset:0; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:120px 14px 30px; }
 .act-title{ font-size:1.6rem; font-weight:800; color:#fff; text-shadow:0 3px 8px rgba(0,0,0,0.35); text-align:center; }
-.act-sub{ font-weight:800; color:rgba(255,255,255,0.92); margin-top:-8px; }
+.act-sub{ font-weight:800; color:rgba(255,255,255,0.92); margin-top:-8px; font-size:clamp(0.68rem,2.4vw,0.88rem); line-height:1.18; white-space:normal; overflow-wrap:break-word; max-width:100%; }
 .act-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; width:min(640px,96%); }
 .act-card{ background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:16px 10px 14px; text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.18s cubic-bezier(0.34,1.56,0.64,1); position:relative; font-family:inherit; }
 .act-card:active{ transform:scale(0.94); }
@@ -719,6 +720,16 @@ const Parent = {
       ' ' + T('Par semaine :', 'Per week:') + ' <select id="pp-weekly"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + [120, 240, 420, 600].map(v => '<option value="' + v + '"' + (L.weekly === v ? ' selected' : '') + '>' + (v / 60) + ' h</option>').join('') + '</select></div>' +
       '<div class="pp-row" style="margin-top:8px">' + T('Heures autorisées :', 'Allowed hours:') + ' <select id="pp-from">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + (L.from === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> → <select id="pp-to">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + ((L.to == null ? 0 : L.to) === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> <small style="font-weight:700;color:#5C6784">' + T('(même heure = pas de restriction)', '(same hour = no restriction)') + '</small></div>' +
       '<div class="pp-row" style="margin-top:8px">' + T('Jours autorisés :', 'Allowed days:') + ' ' + DAYN.map(([v, n2]) => '<button class="pp-day' + ((L.days || [0, 1, 2, 3, 4, 5, 6]).includes(v) ? ' on' : '') + '" data-d="' + v + '">' + n2 + '</button>').join('') + '</div>' +
+      '<h3>\uD83D\uDCEC ' + T('Activités terminées', 'Completed activities') + '</h3>' +
+      ((blob.pNews || []).length
+        ? '<div style="max-height:150px;overflow:auto">' + blob.pNews.slice(0, 10).map(n9 => '<div class="pp-weak" style="background:#F0FFF4;border-color:#B2F2BB">\u2705 ' + n9.z + ' — ' + n9.a + ' (' + '\u2B50'.repeat(n9.s || 0) + ') \u2022 ' + new Date(n9.t).toLocaleString(isEN() ? 'en' : 'fr', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '</div>').join('') + '</div>'
+        : '<div class="pp-stat">' + T('Rien de terminé pour l\u2019instant.', 'Nothing completed yet.') + '</div>') +
+      '<h3>\uD83C\uDFAF ' + T('Choisir les matières et compétences', 'Pick subjects and skills') + '</h3>' +
+      (isCur
+        ? '<div class="pp-stat" style="background:#FFF8E1">' + T('Coché = visible sur la carte de l\u2019enfant. Tout décocher = tout afficher.', 'Checked = visible on the child\u2019s map. Uncheck all = show everything.') + '</div>' +
+          '<div class="pp-row" style="max-height:190px;overflow:auto">' + QUIZ_TOPICS.filter(t9 => t9.lo <= (blob.grade || 0) && (blob.grade || 0) <= t9.hi).map(t9 => '<label class="pp-stat" style="cursor:pointer;display:flex;gap:6px;align-items:center"><input type="checkbox" data-tp="' + t9.id + '"' + ((save.pTopics || []).includes(t9.id) ? ' checked' : '') + '> ' + T(t9.f, t9.e) + '</label>').join('') + '</div>' +
+          '<div class="pp-row"><button class="pp-day" id="pp-alltp" style="min-width:auto;padding:0 12px">\uD83D\uDC41 ' + T('Tout afficher', 'Show everything') + '</button></div>'
+        : '<div class="pp-stat">' + T('Sélectionne cet enfant comme joueur pour choisir ses matières.', 'Switch to this child as the player to pick their topics.') + '</div>') +
       '<h3>\uD83D\uDC6A ' + T('Famille', 'Family') + '</h3>' +
       (FAM
         ? '<div class="pp-row">' + (FAM.kids || []).map(k9 => '<div class="pp-stat">\uD83E\uDDD2 ' + k9.n + '</div>').join('') + '<button class="pp-day" id="pp-addkid" style="min-width:auto;padding:0 12px">\u2795 ' + T('Enfant', 'Child') + '</button><button class="pp-day" id="pp-switch" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Changer de joueur', 'Switch player') + '</button></div>'
@@ -735,7 +746,16 @@ const Parent = {
         to: parseInt($('pp-to').value, 10),
         days: days.length === 7 ? [] : days
       };
-      if (isCur) { save.pLimits = pl; persist(); } else { blob.pLimits = pl; try { localStorage.setItem('nateiva_world_v1_k_' + kidSlug(vk), JSON.stringify(blob)); } catch (e) {} }
+      if (isCur) {
+        save.pLimits = pl;
+        const picked9 = [...ov.querySelectorAll('[data-tp]:checked')].map(c9 => c9.dataset.tp);
+        const all9 = ov.querySelectorAll('[data-tp]').length;
+        save.pTopics = (picked9.length === 0 || picked9.length === all9) ? [] : picked9;
+        save.pNewsNew = 0;
+        const pb9 = $('btn-parent'); if (pb9) pb9.style.boxShadow = '';
+        persist();
+        try { showMap(); } catch (e) {}
+      } else { blob.pLimits = pl; try { localStorage.setItem('nateiva_world_v1_k_' + kidSlug(vk), JSON.stringify(blob)); } catch (e) {} }
       ov.classList.remove('on');
       const a = this.allowed();
       if (!a.ok) this.timeUp(a.why);
@@ -745,6 +765,7 @@ const Parent = {
     const setupB = ov.querySelector('#pp-setup'); if (setupB) setupB.addEventListener('click', () => { ov.classList.remove('on'); this.setup(); });
     const addB = ov.querySelector('#pp-addkid'); if (addB) addB.addEventListener('click', () => { ov.classList.remove('on'); this.setup(true); });
     const swB = ov.querySelector('#pp-switch'); if (swB) swB.addEventListener('click', () => { ov.classList.remove('on'); this.picker(true); });
+    const atB = ov.querySelector('#pp-alltp'); if (atB) atB.addEventListener('click', () => { ov.querySelectorAll('[data-tp]').forEach(c9 => { c9.checked = false; }); });
   }
 ,
   setup(addOnly) {
@@ -990,7 +1011,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.50.0';
+const APP_VERSION = '1.51.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1041,6 +1062,12 @@ function confetti(n = 36) {
   }
 }
 let currentMission = null;
+/* parent topic picking: when save.pTopics is set, only islands teaching a picked topic show on the map */
+function zonePicked(z9) {
+  const tp9 = save.pTopics;
+  if (!tp9 || !tp9.length) return true;
+  try { return zoneQuizPool(z9, D()).some(t9 => tp9.includes(t9.id)); } catch (e) { return true; }
+}
 function mission(fr, en, iconBuilder) {
   if (activeZone && Rounds.zone === activeZone && Rounds.isFinal()) {
     fr = '\u2B50 DÉFI FINAL : ' + fr;
@@ -1059,7 +1086,7 @@ function mission(fr, en, iconBuilder) {
   const mb = $('mission-bar');
   mb.classList.add('on'); mb.classList.remove('mini');
   clearTimeout(mission._mini);
-  mission._mini = setTimeout(() => mb.classList.add('mini'), 5200);
+  mission._mini = setTimeout(() => mb.classList.add('mini'), 3600);
   const z = activeZone && ZONES.find(zz => zz.key === activeZone);
   if (z && Rounds.idx === 0 && !Rounds._subjectSaid) {
     Rounds._subjectSaid = true;
@@ -1071,7 +1098,7 @@ $('mission-bar') && $('mission-bar').addEventListener('click', () => {
   if (mb.classList.contains('mini')) {
     mb.classList.remove('mini');
     clearTimeout(mission._mini);
-    mission._mini = setTimeout(() => mb.classList.add('mini'), 5200);
+    mission._mini = setTimeout(() => mb.classList.add('mini'), 3600);
   }
   if (currentMission) say(currentMission[0], currentMission[1]);
   sfx.tap();
@@ -1100,7 +1127,7 @@ const Rounds = {
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
-const GD_SKILL = { music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null }; // null = the island's last (hardest) chapter
+const GD_SKILL = { music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
 function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
@@ -1128,6 +1155,18 @@ function zoneComplete() {
   Mastery.mark(z, ZoneAct.gd ? '_final' : ZoneAct.cur);
   ZoneAct.gd = false;
   const newCrown = !wasZoneDone && Mastery.zoneDone(z);
+  // PARENT JOURNAL: every finished activity is logged with its time, shown in the Parent Space
+  try {
+    const zz9 = ZONES.find(x9 => x9.key === z);
+    const aId9 = ZoneAct.cur || '';
+    const men9 = (ZONE_MENUS[z] ? ZONE_MENUS[z](D()) : []).find(m9 => m9.id === aId9);
+    const aLbl9 = aId9 === '_final' ? T('Grand Défi', 'Grand Challenge') : aId9 === '_lesson' ? T('Leçon', 'Lesson') : (men9 ? T(men9.fr, men9.en) : aId9);
+    save.pNews = save.pNews || [];
+    save.pNews.unshift({ t: Date.now(), z: zz9 ? T(zz9.fr, zz9.en) : z, a: aLbl9, s: stars });
+    save.pNews = save.pNews.slice(0, 25);
+    save.pNewsNew = 1;
+    const pb9 = document.getElementById('btn-parent'); if (pb9) pb9.style.boxShadow = '0 0 0 4px #FF4D57';
+  } catch (e) {}
   const classNow = Mastery.classDone();
   persist();
   updateStarPill();
@@ -1268,7 +1307,11 @@ const ZONES = [
   { key: 'academy', fr: 'Académie des Champions', en: 'Champions Academy', color: '#5E60CE', mx: 1350, my: 645, px: 240, py: 1455,
     lv: [['Quiz images', 'Picture quiz'], ['Quiz de classe', 'Class quiz'], ['Astuce pas à pas', 'Step-by-step']],
     subject: { fr: 'QUIZ & ASTUCES', dens: '1', en: 'QUIZ & TRICKS', color: '#5E60CE' },
-    topics: ['quiz', 'révision', 'revision', 'réviser', 'examen', 'exam', 'test', 'astuce', 'trick', 'école', 'school', 'programme', 'curriculum', 'devoirs', 'homework', 'leçon', 'lesson', 'exercice', 'exercise', 'académie', 'academy'] }
+    topics: ['quiz', 'révision', 'revision', 'réviser', 'examen', 'exam', 'test', 'astuce', 'trick', 'école', 'school', 'programme', 'curriculum', 'devoirs', 'homework', 'leçon', 'lesson', 'exercice', 'exercise', 'académie', 'academy'] },
+  { key: 'marche', lo: 1, fr: 'Comment ça marche ?', en: 'How it works', color: '#06D6A0', mx: 750, my: 780, px: 240, py: 1455,
+    lv: [['La pluie, le pain, la maison...', 'Rain, bread, houses...'], ['Regarde, essaie, réponds !', 'Watch, try, answer!'], ['Électricité, argent, moteurs', 'Electricity, money, engines']],
+    subject: { fr: 'SCIENCES DU QUOTIDIEN', en: 'EVERYDAY SCIENCE', color: '#06D6A0' },
+    topics: ['comment ça marche', 'how it works', 'pluie', 'rain', 'pain', 'bread', 'maison', 'house', 'eau', 'water', 'robinet', 'tap', 'électricité', 'electricity', 'argent', 'money', 'économiser', 'save', 'voiture', 'car', 'moteur', 'engine', 'fruit'] }
 ];
 // Concept & trick coaching per zone — harder classes get real strategies (Astuces)
 const TRICKS = {
@@ -1313,6 +1356,7 @@ const TRICKS = {
 };
 // tiny drawn icon per zone for its medallion
 const ZONE_ICONS = {
+  marche: svg => { S('circle', { r: 52, fill: '#06D6A0', stroke: '#048A66', 'stroke-width': 6 }, svg); S('text', { y: 22, 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: '\u2699\uFE0F' }, svg); },
   bubbles: g => { S('circle', { cx: -10, cy: 4, r: 15, fill: 'url(#gBubble)', stroke: '#8FD6FF', 'stroke-width': 2 }, g); S('circle', { cx: 16, cy: -10, r: 9, fill: 'url(#gBubble)', stroke: '#8FD6FF', 'stroke-width': 2 }, g); },
   orchard: g => { S('circle', { cx: 0, cy: -6, r: 18, fill: '#57CC57' }, g); S('rect', { x: -4, y: 8, width: 8, height: 14, rx: 3, fill: '#8A5A33' }, g); S('circle', { cx: -7, cy: -8, r: 5, fill: '#FF4D57' }, g); S('circle', { cx: 8, cy: -2, r: 5, fill: '#FFD23F' }, g); },
   river: g => { S('ellipse', { cx: 0, cy: 8, rx: 20, ry: 8, fill: '#57CC57' }, g); S('circle', { cx: 0, cy: -6, r: 10, fill: '#59C14E' }, g); [-1, 1].forEach(s => S('circle', { cx: s * 5, cy: -12, r: 4, fill: '#fff' }, g)); [-1, 1].forEach(s => S('circle', { cx: s * 5, cy: -12, r: 1.8, fill: '#222' }, g)); },
@@ -1357,7 +1401,7 @@ function nextClass() {
 function buildTrailMap(host) {
   host.classList.add('scroll');
   const W = 850, rowH = 408, topPad = 640;
-  const VZ = visibleZones();
+  const VZ = visibleZones().filter(zonePicked);
   const TH = topPad + (VZ.length - 1) * rowH + 430;
   const svg = S('svg', { class: 'stage trail', viewBox: `0 0 ${W} ${TH}` }, host);
   gradDefs(svg);
@@ -1487,7 +1531,7 @@ function buildMap() {
   });
   const ZX = z => landscape ? z.mx : z.px, ZY = z => landscape ? z.my : z.py;
   let pd = '';
-  const VZl = visibleZones();
+  const VZl = visibleZones().filter(zonePicked);
   VZl.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + ZX(z) + ' ' + ZY(z); });
   S('path', { d: pd, fill: 'none', stroke: '#FFF4D6', 'stroke-width': 26, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.9 }, world);
   S('path', { d: pd, fill: 'none', stroke: '#E8B567', 'stroke-width': 6, 'stroke-dasharray': '2 26', 'stroke-linecap': 'round' }, world);
@@ -1658,6 +1702,16 @@ const ZONE_MENUS = {
     { id: 'lessons', fr: 'Leçons animées', en: 'Animated lessons', ic: '\uD83C\uDFAC' },
     { id: 'duel', fr: 'Duel de Maths vs Robot', en: 'Math Duel vs Robot', ic: '\uD83E\uDD16' }
   ],
+  marche: d => [
+    { id: 'pluie', fr: 'Comment naît la pluie', en: 'How rain is made', ic: '\uD83C\uDF27\uFE0F' },
+    { id: 'eau', fr: 'L\u2019eau jusqu\u2019au robinet', en: 'Water to the tap', ic: '\uD83D\uDEB0' },
+    d <= 2 && { id: 'pain', fr: 'Comment on fait le pain', en: 'How bread is made', ic: '\uD83C\uDF5E' },
+    d <= 3 && { id: 'maison', fr: 'Comment on bâtit une maison', en: 'How a house is built', ic: '\uD83C\uDFE0' },
+    d <= 4 && { id: 'fruit', fr: 'Comment pousse un fruit', en: 'How fruit grows', ic: '\uD83E\uDD6D' },
+    d >= 3 && { id: 'elec', fr: 'Comment marche l\u2019électricité', en: 'How electricity works', ic: '\uD83D\uDCA1' },
+    d >= 3 && { id: 'argent', fr: 'Comment on économise l\u2019argent', en: 'How money is saved', ic: '\uD83D\uDC37' },
+    d >= 4 && { id: 'voiture', fr: 'Comment avance une voiture', en: 'How a car moves', ic: '\uD83D\uDE97' }
+  ].filter(Boolean),
   music: d => [
     d <= 2 && { id: 'xylo', fr: 'Xylophone libre', en: 'Free xylophone', ic: '🎵' },
     { id: 'melody', fr: d <= 2 ? 'Répète la mélodie' : 'Mélodies de maestro', en: d <= 2 ? 'Repeat the melody' : 'Maestro melodies', ic: '🎶' },
@@ -1684,6 +1738,7 @@ function showActMenu(host, z, acts) {
   const nd = chapters.filter(a => Mastery.has(z.key, a.id)).length;
   const regular = chapters.filter(a => a.id !== '_final' && a.id !== '_lesson');
   const unlocked = a => {
+    if (z.key === 'create' && a.id !== '_final') return true; // creative studio: drawing & cartoons never locked behind coding
     if (a.id === '_final') return regular.every(r => Mastery.has(z.key, r.id)) && (!chapters.some(c => c.id === '_lesson') || Mastery.has(z.key, '_lesson'));
     if (a.id === '_lesson') return regular.every(r => Mastery.has(z.key, r.id));
     const i = regular.indexOf(a);
@@ -2228,6 +2283,9 @@ function buildIslandLesson(host, z) {
       nav.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;';
       const dots = H('div', {}, nav);
       dots.style.cssText = 'display:flex;gap:6px;';
+      const lost = H('button', { class: 'qz-next on', text: '\uD83C\uDD98 ' + T('Je suis perdu', 'I\u2019m lost') }, nav);
+      lost.style.cssText += ';min-height:48px;background:linear-gradient(135deg,#5E60CE,#4A3AA8);';
+      lost.addEventListener('click', () => { sfx.tap(); remedial(t, q, () => demo()); });
       const cont = H('button', { class: 'qz-next on', text: T('Continuer \u25B6', 'Continue \u25B6') }, nav);
       cont.style.cssText += ';min-height:48px;';
       const dotEls = script.map((x2, k) => { const d2 = H('span', {}, dots); d2.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#C9D3EE;display:inline-block;'; return d2; });
@@ -2239,12 +2297,14 @@ function buildIslandLesson(host, z) {
         i = k;
         const a = script[i];
         stepLbl.textContent = T('Étape ', 'Step ') + (i + 1) + ' / ' + script.length;
+        cont.style.animation = ''; cont.style.boxShadow = '';
         dotEls.forEach((d2, j) => d2.style.background = j < i ? '#57CC57' : j === i ? '#FFD23F' : '#C9D3EE');
         vg.innerHTML = '';
         try { a.draw(vg); } catch (e) {}
         say(a.fr, a.en, 0.6);
         const dur = Math.max(4000, T(a.fr, a.en).length * 95);
-        stepTimer = setTimeout(() => next(), dur);
+        // NO auto-advance: the child taps Continuer. After the narration, the button pulses to invite the tap.
+        stepTimer = setTimeout(() => { cont.style.animation = 'bob 1.1s ease-in-out infinite'; cont.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.55)'; }, dur);
       };
       const next = () => {
         if (activeZone !== z.key) return;
@@ -2518,18 +2578,15 @@ function gdRace(host, z, pool) {
       const ft = S('text', { y: 12, 'text-anchor': 'middle', 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: o.txt }, g);
       ft.style.fontSize = Math.min(PT(42, 46), RX * 2.05 / Math.max(2, o.txt.length * 0.6)) + 'px';
       g.setAttribute('data-k', o.ok ? '1' : '0');
-      const rise = PT(16000, 17000) - d * 1200 - qi * 700;
+      // balloons float UP to a resting spot and bob there: the child has ALL the time to read and choose
+      const restY = PT(430 + (i % 2) * 150, 640 + (i % 2) * 230);
       let anim = null;
-      try { anim = g.animate([{ transform: `translate(${x}px,${y0}px)` }, { transform: `translate(${x + rnd(-60, 60)}px,${-PT(230, 270)}px)` }], { duration: rise, easing: 'linear', fill: 'forwards' }); } catch (e) {}
+      try {
+        anim = g.animate([{ transform: `translate(${x}px,${y0}px)` }, { transform: `translate(${x}px,${restY}px)` }], { duration: 2400, easing: 'cubic-bezier(0.2,0.8,0.4,1)', fill: 'forwards' });
+        anim.onfinish = () => { g.setAttribute('transform', `translate(${x},${restY})`); try { g.animate([{ transform: `translate(${x}px,${restY}px)` }, { transform: `translate(${x}px,${restY - 14}px)` }, { transform: `translate(${x}px,${restY}px)` }], { duration: 2200, iterations: Infinity }); } catch (e) {} };
+      } catch (e) { g.setAttribute('transform', `translate(${x},${restY})`); }
       const b = { g, anim };
       balloons.push(b);
-      if (anim) anim.onfinish = () => {
-        try { g.remove(); } catch (e) {}
-        if (live && activeZone === z.key && balloons.includes(b) && balloons.every(x2 => !x2.g.isConnected)) {
-          say('Les ballons se sont envolés ! En voilà des nouveaux, même question !', 'The balloons flew away! New ones coming, same question!');
-          launch();
-        }
-      };
       g.addEventListener('pointerdown', () => {
         if (!live) return;
         live = false;
@@ -2546,7 +2603,7 @@ function gdRace(host, z, pool) {
         } else {
           statTopic(tNow.id, false);
           missed.push(tNow);
-          wrongQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1])]);
+          wrongQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, ((isEN() ? qNow.se : qNow.sf) || [])[1] || ((isEN() ? qNow.se : qNow.sf) || [])[0] || '']);
           Rounds.miss(); sfx.bad(); fxWobble(g);
           say('Pas ce ballon-là ! La bonne réponse était ' + qNow.ch[qNow.ci][0] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 'Not that balloon! The answer was ' + qNow.ch[qNow.ci][1] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 0.84);
         }
@@ -2577,13 +2634,17 @@ function gdRace(host, z, pool) {
       // written corrections: each missed question + its right answer
       if (wrongQ.length) {
         const cg = S('g', { transform: PT('translate(750,250)', 'translate(425,420)') }, svg);
-        const hh = 54 + wrongQ.length * 64;
+        const hh = 50 + Math.min(3, wrongQ.length) * 112;
         S('rect', { x: PT(-380, -330), y: -36, width: PT(760, 660), height: hh, rx: 22, fill: 'rgba(255,255,255,0.96)', stroke: '#E64980', 'stroke-width': 5 }, cg);
         S('text', { y: -4, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: '\uD83D\uDCDD ' + T('Tes corrections', 'Your corrections') }, cg);
-        wrongQ.slice(0, 4).forEach((w9, k9) => {
-          const qs = w9[0].length > 34 ? w9[0].slice(0, 33) + '\u2026' : w9[0];
-          S('text', { y: 30 + k9 * 64, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: qs }, cg);
-          S('text', { y: 56 + k9 * 64, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2E9E5B', 'font-family': 'inherit', text: '\u2705 ' + w9[1] }, cg);
+        let yy9 = 30;
+        wrongQ.slice(0, 3).forEach(w9 => {
+          const words9 = w9[0].split(' '); const l9 = [''];
+          words9.forEach(wd => { if ((l9[l9.length - 1] + ' ' + wd).trim().length > 38 && l9.length < 3) l9.push(wd); else l9[l9.length - 1] = (l9[l9.length - 1] + ' ' + wd).trim(); });
+          l9.forEach(ln9 => { S('text', { y: yy9, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: ln9 }, cg); yy9 += 25; });
+          S('text', { y: yy9, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: '#C92A2A', 'font-family': 'inherit', text: '\u274C ' + T('Toi : ', 'You: ') + (w9[2] || '?') + '   \u2705 ' + w9[1] }, cg); yy9 += 27;
+          if (w9[3]) { S('text', { y: yy9, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: '\uD83D\uDCA1 ' + (w9[3].length > 44 ? w9[3].slice(0, 43) + '\u2026' : w9[3]) }, cg); yy9 += 26; }
+          yy9 += 8;
         });
       }
       const rb = S('g', { transform: PT('translate(750,560)', 'translate(425,900)'), class: 'grab' }, svg);
@@ -2608,6 +2669,11 @@ function buildGrandDefi(host, z) {
   const d = D();
   let pool = zoneQuizPool(z, d); // the SAME pool the Leçon du défi just taught
   { const ready2 = pool.filter(t => !prereqGap(t.id)); if (ready2.length >= 2) pool = ready2; }
+  { // READINESS LAW: prefer topics the child has actually PRACTISED in this island's chapters/lessons
+    const st9 = save.topicStats || {};
+    const taught = pool.filter(t => st9[t.id] && st9[t.id][1] > 0);
+    if (taught.length >= 3) pool = taught;
+  }
   if (d <= 1) { gdTreasure(host, z); return; }   // MAT/SIL: spoken treasure hunt, zero reading
   // CP and above: formats ALTERNATE island by island, so no two neighbouring islands share a Grand Défi
   const zi9 = Math.max(0, ZONES.findIndex(zz => zz.key === z.key));
@@ -2660,7 +2726,7 @@ function buildGrandDefi(host, z) {
           try { bossBox.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 }); } catch (e) {}
           Rounds.gem();
           say(streak >= 2 ? 'TOUCHÉ ! Série de ' + streak + ' ! Le boss recule !' : 'TOUCHÉ ! Le boss perd un cœur !', streak >= 2 ? 'HIT! Streak of ' + streak + '! The boss steps back!' : 'HIT! The boss loses a heart!');
-        } else { streak = 0; gdMissed.push(t); gdWrongQ.push([T(q.qf, q.qe), T(q.ch[q.ci][0], q.ch[q.ci][1])]); Rounds.miss(); sfx.bad(); say('Le boss a bloqué ton attaque ! Bip-boup ! ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The boss blocked your attack! Beep-boop! ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.86); }
+        } else { streak = 0; gdMissed.push(t); gdWrongQ.push([T(q.qf, q.qe), T(q.ch[q.ci][0], q.ch[q.ci][1]), b.textContent, ((isEN() ? q.se : q.sf) || [])[1] || ((isEN() ? q.se : q.sf) || [])[0] || '']); Rounds.miss(); sfx.bad(); say('Le boss a bloqué ton attaque ! Bip-boup ! ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The boss blocked your attack! Beep-boop! ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.86); }
         next.classList.add('on');
       });
     });
@@ -2676,7 +2742,7 @@ function buildGrandDefi(host, z) {
     if (gdWrongQ.length) {
       const co = H('div', { class: 'qz-cur' }, p);
       co.style.textAlign = 'left';
-      co.innerHTML = '<b>\uD83D\uDCDD ' + T('Tes corrections :', 'Your corrections:') + '</b><br>' + gdWrongQ.map(w9 => '\u2022 ' + w9[0] + '<br>&nbsp;&nbsp;\u2705 ' + T('Bonne réponse : ', 'Right answer: ') + '<b>' + w9[1] + '</b>').join('<br>');
+      co.innerHTML = '<b>\uD83D\uDCDD ' + T('Tes corrections :', 'Your corrections:') + '</b><br>' + gdWrongQ.map(w9 => '\u2022 ' + w9[0] + '<br>&nbsp;&nbsp;\u274C ' + T('Ta réponse : ', 'Your answer: ') + (w9[2] || '?') + ' — \u2705 ' + T('Bonne réponse : ', 'Right answer: ') + '<b>' + w9[1] + '</b>' + (w9[3] ? '<br>&nbsp;&nbsp;\uD83D\uDCA1 ' + w9[3] : '')).join('<br>');
     }
     if (gdMissed.length) {
       const wk = H('div', { class: 'qz-cur' }, p);
@@ -3368,6 +3434,12 @@ ZONE_BUILDERS.paint = function (host) {
     [[-50], [40], [100], [160]].forEach(([x], i) => mk(`M ${x} 26 L ${x + 26} 26 L ${x + 22} 150 L ${x + 2} 150 Z`, 'leg' + i, 'la patte', 'the leg'));
     mk('M 178 -70 Q 240 -60 246 10 L 226 16 Q 214 -36 170 -40 Z', 'tail', 'la queue', 'the tail');
     const eye = S('circle', { cx: -196, cy: -74, r: 7, fill: '#2B2D42' }, artG);
+    // STRIPES — a zebra must look like a zebra
+    const st9 = S('g', { 'pointer-events': 'none', opacity: 0.9 }, artG);
+    [-78, -34, 10, 54, 98, 140].forEach((sx, i9) => S('path', { d: `M ${sx} ${-138 + Math.abs(sx) * 0.12} q 18 50 ${i9 % 2 ? 10 : -8} ${150 - Math.abs(sx) * 0.3}`, stroke: '#2B2D42', 'stroke-width': 13, fill: 'none', 'stroke-linecap': 'round' }, st9));
+    [[-212, -108, -206, -62], [-192, -116, -184, -70]].forEach(([x1, y1, x2, y2]) => S('path', { d: `M ${x1} ${y1} L ${x2} ${y2}`, stroke: '#2B2D42', 'stroke-width': 9, 'stroke-linecap': 'round' }, st9));
+    [[-50], [40], [100], [160]].forEach(([x]) => { S('rect', { x: x + 1, y: 52, width: 23, height: 11, rx: 5, fill: '#2B2D42' }, st9); S('rect', { x: x + 2, y: 96, width: 21, height: 10, rx: 5, fill: '#2B2D42' }, st9); });
+    S('path', { d: 'M -40 -150 Q 60 -196 150 -112', stroke: '#2B2D42', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '13 9' }, st9);
     return parts;
   };
   const shapeMural = () => {
@@ -3625,6 +3697,7 @@ ZONE_BUILDERS.garden = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'photo') { buildPhotoLab(ST); return; }
+  if (ZoneAct.cur === 'grow') { buildGrowLab(ST); return; }
   const GND = PT(600, 1020), PLX = PT(750, 425);
   S('rect', { width: SW, height: GND + 20, fill: skyFill() }, svg);
   S('rect', { y: GND, width: SW, height: SH - GND, fill: '#8A5A33' }, svg);
@@ -4221,7 +4294,7 @@ ZONE_BUILDERS.seek = function (host) {
   let found = 0, need = 0, roundLive = false;
   function decor() {
     for (let i = 0; i < 16; i++) {
-      const x = PT(rnd(60, 1240), rnd(60, 790)), y = PT(rnd(430, 800), rnd(470, 1430));
+      const x = PT(rnd(60, 1240), rnd(70, 780)), y = PT(rnd(430, 800), rnd(560, 1400));
       const kind = i % 3;
       if (kind === 0) { const b = S('g', { transform: `translate(${x},${y})` }, sceneG); [[0, 0, 34], [-28, 10, 26], [28, 10, 26]].forEach(([cx, cy, r]) => S('circle', { cx, cy, r, fill: i % 2 ? '#3FA34D' : '#57CC57' }, b)); }
       else if (kind === 1) { const f = S('g', { transform: `translate(${x},${y})` }, sceneG); [0, 72, 144, 216, 288].forEach(a => S('ellipse', { cx: 0, cy: -8, rx: 5, ry: 9, fill: ['#FF9BC0', '#FFD23F', '#C9B6F5'][i % 3], transform: `rotate(${a})` }, f)); S('circle', { r: 4.4, fill: '#FF9F1C' }, f); }
@@ -4727,6 +4800,161 @@ function buildCrossword(host, ST) {
   nextRound();
 }
 /* ---- LAB VOLCANO: predict → try → see → explain (changing the input changes the eruption) ---- */
+/* ---- COMMENT ÇA MARCHE ? — every topic: Watch (slow, numbered, highlighted) + Try (order it) + Quiz ---- */
+const MARCHE = {
+  pluie: { chain: [['☀️', 'Le soleil chauffe la mer et la rivière', 'The sun heats the sea and the river'], ['💨', 'L’eau devient vapeur et monte, invisible', 'Water becomes vapour and rises, invisible'], ['☁️', 'En haut il fait froid : la vapeur forme un nuage', 'Up high it is cold: the vapour forms a cloud'], ['🌧️', 'Le nuage devient trop lourd... il pleut !', 'The cloud gets too heavy... it rains!']],
+    quiz: [['Qui fait monter l’eau de la mer ?', 'Who makes sea water rise?', [['Le soleil qui chauffe', 'The heating sun'], ['Le vent froid', 'The cold wind'], ['Les poissons', 'The fish']], 0],
+      ['Un nuage, c’est fait de quoi ?', 'What is a cloud made of?', [['De vapeur d’eau', 'Water vapour'], ['De coton', 'Cotton'], ['De fumée de feu', 'Fire smoke']], 0],
+      ['Pourquoi la pluie tombe-t-elle ?', 'Why does rain fall?', [['Le nuage est trop lourd', 'The cloud is too heavy'], ['Le soleil la pousse', 'The sun pushes it'], ['La mer l’appelle', 'The sea calls it']], 0]] },
+  eau: { chain: [['🌧️', 'La pluie tombe sur les montagnes', 'Rain falls on the mountains'], ['🏞️', 'L’eau coule dans la rivière et le barrage', 'Water flows into the river and the dam'], ['🏭', 'L’usine nettoie l’eau pour la rendre potable', 'The plant cleans the water to make it safe'], ['🚰', 'Les tuyaux l’amènent jusqu’à ton robinet !', 'Pipes bring it to your tap!']],
+    quiz: [['D’où vient l’eau du robinet ?', 'Where does tap water come from?', [['De la pluie et des rivières', 'From rain and rivers'], ['Du magasin', 'From the shop'], ['Elle naît dans le tuyau', 'It is born in the pipe']], 0],
+      ['Que fait l’usine avant le robinet ?', 'What does the plant do before the tap?', [['Elle nettoie l’eau', 'It cleans the water'], ['Elle la colore', 'It colours it'], ['Elle la sucre', 'It sweetens it']], 0],
+      ['Dans quoi l’eau voyage-t-elle jusqu’à la maison ?', 'What does water travel in to your home?', [['Des tuyaux', 'Pipes'], ['Des sacs', 'Bags'], ['Des camions volants', 'Flying trucks']], 0]] },
+  pain: { chain: [['🌾', 'On récolte le blé dans le champ', 'Wheat is harvested in the field'], ['⚙️', 'Le moulin écrase le blé : ça fait la farine', 'The mill crushes the wheat: that makes flour'], ['🥣', 'Farine + eau + levure = la pâte qu’on pétrit', 'Flour + water + yeast = the dough we knead'], ['🍞', 'Le four chauffe la pâte... et voilà le pain !', 'The oven bakes the dough... and here is bread!']],
+    quiz: [['Avec quoi fait-on la farine ?', 'What is flour made from?', [['Avec le blé', 'From wheat'], ['Avec le sable', 'From sand'], ['Avec le lait', 'From milk']], 0],
+      ['Qui écrase le blé en farine ?', 'Who crushes wheat into flour?', [['Le moulin', 'The mill'], ['Le four', 'The oven'], ['La pluie', 'The rain']], 0],
+      ['Que fait le four à la pâte ?', 'What does the oven do to the dough?', [['Il la cuit', 'It bakes it'], ['Il la lave', 'It washes it'], ['Il la découpe', 'It cuts it']], 0]] },
+  maison: { chain: [['🪨', 'D’abord les FONDATIONS, bien solides dans le sol', 'First the FOUNDATIONS, solid in the ground'], ['🧱', 'Puis on monte les MURS, brique par brique', 'Then the WALLS go up, brick by brick'], ['🛖', 'Ensuite le TOIT, pour protéger de la pluie', 'Then the ROOF, to keep the rain out'], ['🏠', 'Enfin portes, fenêtres et peinture : une maison !', 'Finally doors, windows and paint: a house!']],
+    quiz: [['Par quoi commence une maison ?', 'What does a house start with?', [['Les fondations', 'The foundations'], ['Le toit', 'The roof'], ['La peinture', 'The paint']], 0],
+      ['À quoi sert le toit ?', 'What is the roof for?', [['Protéger de la pluie', 'Keeping the rain out'], ['Faire joli seulement', 'Just looking nice'], ['Compter les étoiles', 'Counting stars']], 0],
+      ['Peut-on faire le toit AVANT les murs ?', 'Can the roof come BEFORE the walls?', [['Non, chaque étape a son ordre', 'No, each step has its order'], ['Oui, peu importe', 'Yes, any order'], ['Oui, si on court vite', 'Yes, if you run fast']], 0]] },
+  fruit: { chain: [['🌰', 'Une graine dort dans la terre', 'A seed sleeps in the soil'], ['🌱', 'Eau + chaleur : la graine germe et pousse', 'Water + warmth: the seed sprouts and grows'], ['🌸', 'L’arbre grandit et fait des FLEURS', 'The tree grows and makes FLOWERS'], ['🥭', 'Chaque fleur devient un FRUIT plein de graines !', 'Each flower becomes a FRUIT full of seeds!']],
+    quiz: [['De quoi la graine a-t-elle besoin pour germer ?', 'What does a seed need to sprout?', [['D’eau et de chaleur', 'Water and warmth'], ['De bonbons', 'Candy'], ['De bruit', 'Noise']], 0],
+      ['Que devient la fleur ?', 'What does the flower become?', [['Un fruit', 'A fruit'], ['Une pierre', 'A stone'], ['Un nuage', 'A cloud']], 0],
+      ['Qu’y a-t-il dans le fruit pour recommencer ?', 'What is inside the fruit to start again?', [['Des graines', 'Seeds'], ['Du pain', 'Bread'], ['De l’électricité', 'Electricity']], 0]] },
+  elec: { chain: [['🔋', 'La pile pousse le courant, comme une pompe', 'The battery pushes the current, like a pump'], ['🔌', 'Le courant voyage dans le fil de métal', 'The current travels in the metal wire'], ['🔘', 'L’interrupteur ouvre ou ferme le chemin', 'The switch opens or closes the path'], ['💡', 'Chemin fermé : le courant allume l’ampoule !', 'Closed path: the current lights the bulb!']],
+    quiz: [['Qui pousse le courant dans le circuit ?', 'What pushes the current in the circuit?', [['La pile', 'The battery'], ['L’ampoule', 'The bulb'], ['Le plastique', 'The plastic']], 0],
+      ['Dans quoi le courant voyage-t-il ?', 'What does current travel through?', [['Le fil de métal', 'The metal wire'], ['Le bois', 'Wood'], ['L’air', 'Air']], 0],
+      ['Que fait l’interrupteur ouvert ?', 'What does an open switch do?', [['Il coupe le chemin du courant', 'It cuts the current’s path'], ['Il rend le courant plus fort', 'It makes current stronger'], ['Il fabrique la lumière', 'It makes the light']], 0]] },
+  argent: { chain: [['🪙', 'Tu GAGNES des pièces en travaillant', 'You EARN coins by working'], ['🐷', 'Tu en mets une partie dans la tirelire', 'You put part of them in the piggy bank'], ['🧾', 'Dépenser MOINS que ce qu’on gagne : la règle d’or', 'Spend LESS than you earn: the golden rule'], ['🚲', 'Pièce après pièce... tu peux acheter ton rêve !', 'Coin after coin... you can buy your dream!']],
+    quiz: [['C’est quoi, économiser ?', 'What is saving?', [['Garder une partie de ses pièces', 'Keeping part of your coins'], ['Tout dépenser vite', 'Spending it all fast'], ['Jeter les pièces', 'Throwing coins away']], 0],
+      ['La règle d’or de l’argent ?', 'The golden rule of money?', [['Dépenser moins que ce qu’on gagne', 'Spend less than you earn'], ['Dépenser plus que ce qu’on gagne', 'Spend more than you earn'], ['Ne jamais travailler', 'Never work']], 0],
+      ['Avec 10 pièces gagnées, pour économiser tu peux dépenser...', 'You earned 10 coins; to save you can spend...', [['7 pièces et garder 3', '7 coins and keep 3'], ['12 pièces', '12 coins'], ['10 pièces pile', 'Exactly 10 coins']], 0]] },
+  voiture: { chain: [['⛽', 'Le réservoir garde le carburant', 'The tank holds the fuel'], ['🔥', 'Le moteur BRÛLE le carburant : mini-explosions !', 'The engine BURNS the fuel: tiny explosions!'], ['⚙️', 'Les explosions poussent les pistons qui tournent', 'The explosions push the pistons, which turn'], ['🚗', 'Les roues tournent : la voiture avance !', 'The wheels turn: the car moves!']],
+    quiz: [['Que fait le moteur avec le carburant ?', 'What does the engine do with fuel?', [['Il le brûle pour pousser les pistons', 'It burns it to push the pistons'], ['Il le boit', 'It drinks it'], ['Il le garde au frais', 'It keeps it cool']], 0],
+      ['Qu’est-ce qui fait tourner les roues ?', 'What makes the wheels turn?', [['Le moteur', 'The engine'], ['Le vent', 'The wind'], ['Le klaxon', 'The horn']], 0],
+      ['Sans carburant ni énergie, la voiture...', 'Without fuel or energy, the car...', [['Ne peut pas avancer', 'Cannot move'], ['Va plus vite', 'Goes faster'], ['Vole', 'Flies']], 0]] }
+};
+ZONE_BUILDERS.marche = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  S('rect', { width: SW, height: SH, fill: '#E6FCF5' }, svg);
+  S('rect', { y: SH - PT(90, 120), width: SW, height: PT(90, 120), fill: 'url(#gGrass)' }, svg);
+  const tp = MARCHE[ZoneAct.cur] || MARCHE.pluie;
+  const lay = S('g', {}, svg);
+  const POS = i => [PT(330 + (i % 2) * 560, 240 + (i % 2) * 370), PT(260 + ((i / 2) | 0) * 330, 430 + ((i / 2) | 0) * 330)];
+  function drawChain(showN, order) {
+    lay.innerHTML = '';
+    const els = [];
+    tp.chain.forEach((c9, i9) => {
+      const [x, y] = POS(i9);
+      const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lay);
+      const ring = S('circle', { r: 105, fill: '#fff', stroke: '#06D6A0', 'stroke-width': 7, opacity: showN == null || i9 <= showN ? 1 : 0.25 }, g);
+      S('text', { y: 28, 'text-anchor': 'middle', 'font-size': 86, 'font-family': 'inherit', text: c9[0], opacity: showN == null || i9 <= showN ? 1 : 0.25 }, g);
+      S('text', { x: -78, y: -72, 'font-size': 34, 'font-weight': 800, fill: '#048A66', 'font-family': 'inherit', text: String(i9 + 1) }, g);
+      els.push({ g, ring, i: i9 });
+    });
+    return els;
+  }
+  function watch(k) {
+    const els = drawChain(k);
+    const c9 = tp.chain[k];
+    mlPulse(els[k].ring, 4);
+    const arrow9 = S('text', { x: POS(k)[0], y: POS(k)[1] - 140, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', text: '👇' }, lay);
+    try { arrow9.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(12px)' }, { transform: 'translateY(0)' }], { duration: 800, iterations: Infinity }); } catch (e) {}
+    S('text', { x: PT(750, 425), y: PT(70, 180), 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#048A66', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('🎬 REGARDE — Étape ' + (k + 1) + ' / ' + tp.chain.length, '🎬 WATCH — Step ' + (k + 1) + ' / ' + tp.chain.length) }, lay);
+    say(c9[1], c9[2], 0.72);
+    const nb = S('g', { transform: PT('translate(750,730)', 'translate(425,1250)'), class: 'grab' }, lay);
+    S('rect', { x: -170, y: -48, width: 340, height: 96, rx: 26, fill: '#06D6A0', stroke: '#fff', 'stroke-width': 6 }, nb);
+    S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: k < tp.chain.length - 1 ? T('Continuer ▶', 'Continue ▶') : T('💪 À toi d’essayer !', '💪 Your turn!') }, nb);
+    setTimeout(() => { try { mlPulse(nb, 6); } catch (e) {} }, 3500);
+    nb.addEventListener('pointerdown', () => { sfx.tap(); if (k < tp.chain.length - 1) watch(k + 1); else { Rounds.gem(); tryOrder(); } });
+  }
+  function tryOrder() {
+    const els = drawChain(null);
+    const order = shuffle(tp.chain.map((c9, i9) => i9));
+    // shuffle on screen: swap positions
+    els.forEach((e9, i9) => { const [x, y] = POS(order.indexOf(i9)); e9.g.setAttribute('transform', `translate(${x},${y})`); });
+    S('text', { x: PT(750, 425), y: PT(70, 180), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('💪 REMETS L’HISTOIRE DANS L’ORDRE : touche le 1er, le 2e...', '💪 PUT THE STORY IN ORDER: tap the 1st, the 2nd...') }, lay);
+    say('À toi ! Touche les images dans le bon ordre : qu’est-ce qui arrive en premier ?', 'Your turn! Tap the pictures in the right order: what happens first?', 0.74);
+    let want = 0;
+    els.forEach(e9 => e9.g.addEventListener('pointerdown', () => {
+      if (e9.done) return;
+      sfx.tap();
+      if (e9.i === want) {
+        e9.done = true; want++;
+        e9.ring.setAttribute('stroke', '#57CC57'); e9.ring.setAttribute('stroke-width', 12); fxPop(e9.g);
+        sfx.good();
+        say(tp.chain[e9.i][1], tp.chain[e9.i][2], 0.8);
+        if (want === tp.chain.length) { Rounds.gem(); confetti(20); sfx.fanfare(); setTimeout(() => quiz(0), 2200); }
+      } else { Rounds.miss(); sfx.bad(); fxWobble(e9.g); say('Hmm, pas encore ! Qu’est-ce qui vient juste après l’étape ' + want + ' ?', 'Hmm, not yet! What comes right after step ' + want + '?', 0.78); }
+    }));
+  }
+  function quiz(k) {
+    lay.innerHTML = '';
+    const Q = tp.quiz[k];
+    S('text', { x: PT(750, 425), y: PT(70, 200), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#048A66', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('❓ QUIZ ' + (k + 1) + ' / 3', '❓ QUIZ ' + (k + 1) + ' / 3') }, lay);
+    const words9 = T(Q[0], Q[1]).split(' '); const l9 = [''];
+    words9.forEach(wd => { if ((l9[l9.length - 1] + ' ' + wd).trim().length > PT(44, 30) && l9.length < 3) l9.push(wd); else l9[l9.length - 1] = (l9[l9.length - 1] + ' ' + wd).trim(); });
+    l9.forEach((ln9, li9) => S('text', { x: PT(750, 425), y: PT(130, 280) + li9 * 44, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: ln9 }, lay));
+    say(Q[0], Q[1], 0.76);
+    let done9 = false;
+    shuffle(Q[2].map((c9, i9) => ({ c: c9, ok: i9 === Q[3] }))).forEach((o9, i9) => {
+      const g = S('g', { transform: PT(`translate(${420 + i9 * 330},520)`, `translate(425,${560 + i9 * 230})`), class: 'grab' }, lay);
+      S('rect', { x: PT(-150, -300), y: -72, width: PT(300, 600), height: 144, rx: 26, fill: '#fff', stroke: '#06D6A0', 'stroke-width': 6 }, g);
+      S('text', { y: 12, 'text-anchor': 'middle', 'font-size': Math.min(30, PT(270, 560) / (T(o9.c[0], o9.c[1]).length * 0.56)), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(o9.c[0], o9.c[1]) }, g);
+      g.setAttribute('data-k', o9.ok ? '1' : '0');
+      fxPop(g);
+      g.addEventListener('pointerdown', () => {
+        if (done9) return;
+        sfx.tap();
+        if (o9.ok) {
+          done9 = true; sfx.good(); confetti(12);
+          say('Exact !', 'Correct!');
+          setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else if (k < 2) quiz(k + 1); else quiz(0); }, 1300);
+        } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Repense à l’histoire que tu viens de voir !', 'Think back to the story you just watched!', 0.8); }
+      });
+    });
+  }
+  if (ZoneAct.gd) {
+    // EXPERT final: 5 quiz questions across every topic of this class
+    const d9 = D();
+    const ids9 = (ZONE_MENUS.marche(d9) || []).map(a9 => a9.id);
+    const bank9 = [];
+    ids9.forEach(id9 => (MARCHE[id9] ? MARCHE[id9].quiz : []).forEach(q9 => bank9.push(q9)));
+    const picks9 = shuffle(bank9).slice(0, 5);
+    let k9 = 0;
+    const tpSaved = tp;
+    const runQ = () => {
+      lay.innerHTML = '';
+      const Q = picks9[k9 % picks9.length];
+      S('text', { x: PT(750, 425), y: PT(70, 200), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '⭐ GRAND DÉFI ' + (k9 + 1) + ' / 5' }, lay);
+      const wq = T(Q[0], Q[1]).split(' '); const l9 = [''];
+      wq.forEach(wd => { if ((l9[l9.length - 1] + ' ' + wd).trim().length > PT(44, 30) && l9.length < 3) l9.push(wd); else l9[l9.length - 1] = (l9[l9.length - 1] + ' ' + wd).trim(); });
+      l9.forEach((ln9, li9) => S('text', { x: PT(750, 425), y: PT(130, 280) + li9 * 44, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: ln9 }, lay));
+      say(Q[0], Q[1], 0.76);
+      let done9 = false;
+      shuffle(Q[2].map((c9, i9) => ({ c: c9, ok: i9 === Q[3] }))).forEach((o9, i9) => {
+        const g = S('g', { transform: PT(`translate(${420 + i9 * 330},520)`, `translate(425,${560 + i9 * 230})`), class: 'grab' }, lay);
+        S('rect', { x: PT(-150, -300), y: -72, width: PT(300, 600), height: 144, rx: 26, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 6 }, g);
+        S('text', { y: 12, 'text-anchor': 'middle', 'font-size': Math.min(30, PT(270, 560) / (T(o9.c[0], o9.c[1]).length * 0.56)), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(o9.c[0], o9.c[1]) }, g);
+        g.setAttribute('data-k', o9.ok ? '1' : '0');
+        g.addEventListener('pointerdown', () => {
+          if (done9) return;
+          sfx.tap();
+          if (o9.ok) { done9 = true; sfx.good(); confetti(12); k9++; setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else runQ(); }, 1200); }
+          else { Rounds.miss(); sfx.bad(); fxWobble(g); say('La bonne réponse était : ' + Q[2][Q[3]][0], 'The right answer was: ' + Q[2][Q[3]][1], 0.8); }
+        });
+      });
+    };
+    mission('GRAND DÉFI du quotidien : 5 questions sur tout ce que tu as découvert !', 'Everyday GRAND CHALLENGE: 5 questions on everything you discovered!', ZONE_ICONS.marche);
+    runQ();
+    return;
+  }
+  mission('REGARDE l’histoire étape par étape, puis REMETS-LA dans l’ordre, puis réponds au quiz !', 'WATCH the story step by step, then PUT IT IN ORDER, then answer the quiz!', ZONE_ICONS.marche);
+  watch(0);
+};
+
 /* ---- CE1+: rhythm reading (hear the pattern, read the rhythm card) ---- */
 function buildRhythm(ST) {
   const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
@@ -4859,6 +5087,97 @@ function buildLogic(ST) {
   mission('Suites logiques CM : observe, découvre la règle cachée, complète la suite !',
           'CM logic patterns: observe, discover the hidden rule, complete the pattern!', ZONE_ICONS.seek);
   nextRound();
+}
+
+/* ---- Jardin: GROW YOUR PLANT — change the variables (water, sun), see the result ---- */
+function buildGrowLab(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#E7F5FF' }, svg);
+  S('rect', { y: SH - PT(140, 200), width: SW, height: PT(140, 200), fill: 'url(#gGrass)' }, svg);
+  const PX = PT(750, 425), PY = SH - PT(150, 215);
+  let water = 2, sun = 2, growth = 0, day = 1, wilted = false;
+  const plantG = S('g', { transform: `translate(${PX},${PY})` }, svg);
+  S('path', { d: 'M -90 0 L 90 0 L 64 86 L -64 86 Z', fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 6 }, plantG);
+  const rootsG = S('g', { opacity: 0 }, plantG);
+  [[-30, 40], [0, 52], [30, 40]].forEach(([rx, ry]) => S('path', { d: `M 0 6 Q ${rx} ${ry * 0.6} ${rx * 1.4} ${ry + 26}`, stroke: '#F4E3C1', 'stroke-width': 5, fill: 'none' }, rootsG));
+  const bodyG = S('g', {}, plantG);
+  const lvl = S('g', {}, svg);
+  const HUDY = PT(120, 250);
+  function pips(x, n, col) {
+    const g = S('g', { transform: `translate(${x},${HUDY + 52})` }, lvl);
+    for (let i = 0; i < 4; i++) S('circle', { cx: -45 + i * 30, r: 11, fill: i < n ? col : '#fff', stroke: col, 'stroke-width': 3.5 }, g);
+    return g;
+  }
+  function btn(x, y, label, cb, col) {
+    const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lvl);
+    S('circle', { r: 40, fill: col, stroke: '#fff', 'stroke-width': 5 }, g);
+    S('text', { y: 14, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: label }, g);
+    g.addEventListener('pointerdown', () => { sfx.tap(); cb(); });
+    return g;
+  }
+  function drawPlant() {
+    bodyG.innerHTML = '';
+    rootsG.setAttribute('opacity', water > 0 ? 1 : 0.25);
+    const dead = wilted;
+    const colS = dead ? '#9A8C98' : '#2C6B2A', colL = dead ? '#B8B1B9' : '#57CC57';
+    const H9 = 50 + growth * 55;
+    const bend = dead ? 60 : 0;
+    S('path', { d: `M 0 0 Q ${bend * 0.4} ${-H9 * 0.6} ${bend} ${-H9}`, stroke: colS, 'stroke-width': 11, fill: 'none', 'stroke-linecap': 'round' }, bodyG);
+    for (let i = 1; i <= Math.min(growth, 4); i++) {
+      const ly = -H9 * (i / (growth + 1)), side = i % 2 ? -1 : 1;
+      S('path', { d: `M ${bend * (1 - i / 5)} ${ly} q ${side * 34} ${dead ? 18 : -8} ${side * 56} ${dead ? 26 : 2} q ${-side * 26} ${dead ? 6 : 18} ${-side * 56} ${dead ? -8 : -2} Z`, fill: colL, stroke: colS, 'stroke-width': 3.5 }, bodyG);
+    }
+    if (growth >= 4 && !dead) { const f = S('g', { transform: `translate(${bend},${-H9 - 14})` }, bodyG); for (let p9 = 0; p9 < 6; p9++) S('ellipse', { cx: 20 * Math.cos(p9 * Math.PI / 3), cy: 20 * Math.sin(p9 * Math.PI / 3), rx: 13, ry: 9, fill: '#FF6FB5', transform: `rotate(${p9 * 60})` }, f); S('circle', { r: 11, fill: '#FFD23F' }, f); }
+    if (growth >= 5 && !dead) S('text', { x: bend + 36, y: -H9 + 30, 'font-size': 46, 'font-family': 'inherit', text: '\u{1F96D}' }, bodyG);
+  }
+  function paint() {
+    lvl.innerHTML = '';
+    S('text', { x: PT(750, 425), y: PT(66, 190), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day + ' — règle l’eau et le soleil, puis passe la nuit !', '☀️ DAY ' + day + ' — set water and sun, then pass the night!') }, lvl);
+    const LX = PT(330, 220), RX = PT(1170, 630);
+    S('text', { x: LX, y: HUDY, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '\u{1F4A7} ' + T('EAU', 'WATER') }, lvl);
+    pips(LX, water, '#1C7ED6');
+    btn(LX - 70, HUDY + 130, '−', () => { water = Math.max(0, water - 1); paint(); }, '#5C6784');
+    btn(LX + 70, HUDY + 130, '+', () => { water = Math.min(4, water + 1); paint(); }, '#1C7ED6');
+    S('text', { x: RX, y: HUDY, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#E8860C', 'font-family': 'inherit', text: '☀️ ' + T('SOLEIL', 'SUN') }, lvl);
+    pips(RX, sun, '#E8860C');
+    btn(RX - 70, HUDY + 130, '−', () => { sun = Math.max(0, sun - 1); paint(); }, '#5C6784');
+    btn(RX + 70, HUDY + 130, '+', () => { sun = Math.min(4, sun + 1); paint(); }, '#E8860C');
+    const nb = S('g', { transform: PT('translate(750,560)', 'translate(425,760)'), class: 'grab' }, lvl);
+    S('rect', { x: -180, y: -50, width: 360, height: 100, rx: 26, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6 }, nb);
+    S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u{1F319} ' + T('Nuit suivante ▶', 'Next night ▶') }, nb);
+    nb.addEventListener('pointerdown', () => { sfx.boing(); night(); });
+    drawPlant();
+  }
+  function night() {
+    day++;
+    const okW = water >= 1 && water <= 3, okS = sun >= 1 && sun <= 3;
+    if (okW && okS) {
+      wilted = false;
+      growth = Math.min(5, growth + 1);
+      sfx.good(); fxPop(plantG); confetti(10);
+      const msgs = [
+        ['Les RACINES boivent l’eau... une pousse sort de terre !', 'The ROOTS drink the water... a sprout comes up!'],
+        ['La TIGE monte, elle porte l’eau vers le haut !', 'The STEM rises, carrying water upward!'],
+        ['Les FEUILLES cuisinent la lumière du soleil : c’est sa nourriture !', 'The LEAVES cook the sunlight: that is its food!'],
+        ['Une FLEUR s’ouvre ! Bientôt un fruit...', 'A FLOWER opens! A fruit is coming...'],
+        ['La fleur est devenue un FRUIT plein de graines ! Tu es un vrai jardinier !', 'The flower became a FRUIT full of seeds! You are a real gardener!']
+      ];
+      say(msgs[growth - 1][0], msgs[growth - 1][1], 0.74);
+      Rounds.gem();
+      if (growth >= 5) { setTimeout(zoneComplete, 2600); return; }
+    } else {
+      wilted = true;
+      Rounds.miss(); sfx.bad(); fxWobble(plantG);
+      if (water === 0) say('Oh non, pas d’eau ! Les racines n’ont rien à boire, la plante fane. Remets de l’eau !', 'Oh no, no water! The roots have nothing to drink, the plant wilts. Add water!', 0.74);
+      else if (water === 4) say('Trop d’eau ! Les racines se noient. Enlève un peu d’eau !', 'Too much water! The roots are drowning. Take some water away!', 0.74);
+      else if (sun === 0) say('Pas de soleil ! Les feuilles ne peuvent pas cuisiner leur nourriture. Donne de la lumière !', 'No sun! The leaves cannot cook their food. Give it light!', 0.74);
+      else say('Trop de soleil ! La plante grille. Baisse un peu le soleil !', 'Too much sun! The plant is scorching. Turn the sun down a bit!', 0.74);
+    }
+    paint();
+  }
+  mission('EXPÉRIENCE : règle l’EAU et le SOLEIL chaque jour. Juste ce qu’il faut, la plante grandit. Trop ou pas assez... elle fane !', 'EXPERIMENT: set the WATER and the SUN each day. Just enough, the plant grows. Too much or too little... it wilts!', ZONE_ICONS.garden);
+  say('Bienvenue au laboratoire du jardin ! Ta mission : faire grandir ta plante jusqu’au fruit. Règle l’eau et le soleil, puis passe la nuit... et observe !', 'Welcome to the garden lab! Your mission: grow your plant all the way to the fruit. Set the water and the sun, pass the night... and watch!', 0.74);
+  paint();
 }
 
 /* ---- CM: pixel-art by coordinates (grid reading: colour cell C4) ---- */
@@ -8315,7 +8634,7 @@ ZONE_BUILDERS.puzzle = function (host) {
     });
     let placed = 0;
     shuffle(keys2).forEach((k2, i) => {
-      const px2 = PT(300 + i * 180, 120 + (i % 3) * 230), py2 = PT(680, 1180 + Math.floor(i / 3) * 190);
+      const px2 = PT(300 + i * 180, 150 + (i % 3) * 230), py2 = PT(680, 1110 + Math.floor(i / 3) * 165);
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       S('circle', { r: PT(62, 76), fill: 'rgba(255,255,255,0.001)' }, pc);
       shapeEl(k2, SHAPES[k2].c, PT(1, 1.15), pc);
@@ -8594,7 +8913,7 @@ $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
 document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
 $('btn-parent').addEventListener('click', () => { try { Parent.gate(() => Parent.panel()); } catch (e) { console.warn('parent', e); } });
-if (FAM && FAM.kids && FAM.kids.length > 1) setTimeout(() => { try { Parent.picker(false); } catch (e) {} }, 500);
+if (FAM && FAM.kids && FAM.kids.length >= 1) setTimeout(() => { try { Parent.picker(false); } catch (e) {} }, 500);
 $('btn-help').addEventListener('click', () => {
   sfx.tap();
   const mb = $('mission-bar');
