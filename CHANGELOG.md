@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.52.0 — Enhancement Prompt 3, wave 2 (2026-11-29)
+
+### 🎼 Studio Rythmo → Song Builder
+A real SCORE: five staff lines, notes drawn as coloured dots (higher pitch = higher dot) with their names (DO, RÉ, MI…). New "Compose ta chanson" chapter in EVERY class: tap bars to write up to 10 notes, ▶ play it back with the score following, 🗑 clear, 🎲 surprise note. Melody memory now SHOWS the score while it plays (up to CM1) — ear-only is gone; CM2 keeps expert by-ear.
+
+### 🐸 Verger → Number-line frog (real math progression)
+New chapter from CP: the frog starts on a number, must land EXACTLY on the flag. +10/+1 jumps (and −10/−1 take-away at CM) teach carrying tens on a real number line, with arc trails and the named trick ("big ten-jumps first"). Simple fruit addition retires to SIL–CP.
+
+### 🧩 Puzzles → REAL jigsaw
+Tap-to-auto-place is gone: the child grabs each piece with their finger, drags it into the frame — close enough snaps, otherwise it springs back.
+
+### 🎈 Safari → learn first, then quiz
+First visit per class: DISCOVERY flyover — Léo's balloon flies to 5 countries one by one, each lights up gold while its name AND capital are spoken and written. Only then does the quiz start.
+
+### 🎭 Théâtre: characters are alive
+Tap Léo, Momo or the frog on stage — they hop, squish and speak.
+
+### 🗺 Exam: "Quoi réviser ensuite"
+Every missed exam topic now links to the exact ISLAND whose chapters teach it (one tap opens it), on top of the per-question practise buttons.
+
+### 🎮 Video-game feel
+Every scene (map, islands, quizzes) slides and pops in — no more instant cuts; cards carry depth shadows. Imagier confirmed as listen-and-find (word spoken, tap among 4 pictures).
+
 ## v1.51.0 — Enhancement Prompt 3, wave 1 (2026-11-29)
 
 ### 🆕 New island: "Comment ça marche ?" (Everyday Science)

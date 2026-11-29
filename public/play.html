@@ -57,6 +57,11 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #mission-text{ flex:1 1 auto; min-width:0; font-size:1.1rem; font-weight:800; color:var(--ink); line-height:1.22; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 /* after a few seconds the bar folds into a small pill so the game is never hidden */
 #mission-bar.mini{ width:auto; padding:6px 10px; gap:7px; left:10px; transform:none; }
+/* video-game feel: scenes slide-pop in, cards carry depth */
+#scene-game > svg, #scene-game > .quiz-wrap, #scene-map > svg{ animation: sceneIn 0.42s cubic-bezier(0.22,0.9,0.36,1); }
+@keyframes sceneIn{ from{ opacity:0; transform:translateY(30px) scale(0.975); } to{ opacity:1; transform:none; } }
+.act-card{ box-shadow:0 10px 22px rgba(27,31,75,0.22); }
+.qz-panel{ box-shadow:0 14px 34px rgba(27,31,75,0.22); }
 #mission-bar.mini #mission-text, #mission-bar.mini #mission-subject{ display:none; }
 #mission-bar.mini #mission-icon{ width:34px; height:34px; }
 #mission-speaker{ margin-left:auto; flex:0 0 auto; width:44px; height:44px; }
@@ -1011,7 +1016,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.51.0';
+const APP_VERSION = '1.52.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1618,7 +1623,8 @@ const ZoneAct = { cur: null };
 const ZONE_MENUS = {
   orchard: d => [
     d <= 2 && { id: 'count', fr: 'Compter', en: 'Counting', ic: '1·2·3' },
-    d >= 1 && { id: 'add', fr: 'Additions', en: 'Addition', ic: '+' },
+    d >= 1 && d <= 2 && { id: 'add', fr: 'Additions', en: 'Addition', ic: '+' },
+    d >= 2 && { id: 'ligne', fr: d <= 3 ? 'La grenouille des nombres' : 'Droite numérique express', en: d <= 3 ? 'The number frog' : 'Number-line express', ic: '🐸' },
     d >= 3 && { id: 'mult', fr: 'Multiplier', en: 'Multiply', ic: '×' },
     d >= 4 && { id: 'share', fr: 'Partager', en: 'Share', ic: '÷' }
   ].filter(Boolean),
@@ -1714,6 +1720,7 @@ const ZONE_MENUS = {
   ].filter(Boolean),
   music: d => [
     d <= 2 && { id: 'xylo', fr: 'Xylophone libre', en: 'Free xylophone', ic: '🎵' },
+    { id: 'song', fr: d <= 2 ? 'Ma première chanson' : 'Compose ta chanson', en: d <= 2 ? 'My first song' : 'Compose your song', ic: '🎼' },
     { id: 'melody', fr: d <= 2 ? 'Répète la mélodie' : 'Mélodies de maestro', en: d <= 2 ? 'Repeat the melody' : 'Maestro melodies', ic: '🎶' },
     d >= 3 && { id: 'rhythm', fr: 'Lecture de rythme', en: 'Rhythm reading', ic: '🥁' }
   ].filter(Boolean),
@@ -3051,10 +3058,95 @@ ZONE_BUILDERS.bubbles = function (host) {
   nextRound();
 };
 
+/* ---- Verger: NUMBER-LINE FROG — jump +10s and +1s, carry tens, land exactly ---- */
+function buildLigne(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: '#EBFBEE' }, svg);
+  S('rect', { y: SH - PT(120, 160), width: SW, height: PT(120, 160), fill: 'url(#gGrass)' }, svg);
+  const lay = S('g', {}, svg);
+  const LY = PT(430, 700);
+  function nextRound() {
+    lay.innerHTML = '';
+    const sub = d >= 5 && Rounds.idx % 2 === 1;
+    let a, b;
+    if (d <= 2) { a = ri(4, 9); b = ri(4, 9); }
+    else if (d <= 4) { a = ri(14, 55); b = ri(7, 28); }
+    else { a = ri(25, 70); b = ri(12, 29); }
+    if (sub) { const t9 = a + b; a = t9; } // subtraction: start at a, hop DOWN by b
+    const target = sub ? a - b : a + b;
+    const lo9 = Math.max(0, Math.floor(Math.min(a, target) / 10) * 10 - (d <= 2 ? 0 : 10));
+    const hi9 = lo9 + (d <= 2 ? 20 : 40);
+    const N9 = hi9 - lo9;
+    const X9 = v9 => PT(160, 86) + (v9 - lo9) / N9 * (SW - PT(320, 172));
+    // the line
+    S('line', { x1: X9(lo9), x2: X9(hi9), y1: LY, y2: LY, stroke: '#2C6B2A', 'stroke-width': 7, 'stroke-linecap': 'round' }, lay);
+    for (let v9 = lo9; v9 <= hi9; v9++) {
+      const big = v9 % 10 === 0;
+      S('line', { x1: X9(v9), x2: X9(v9), y1: LY - (big ? 22 : 11), y2: LY + (big ? 22 : 11), stroke: '#2C6B2A', 'stroke-width': big ? 5 : 2.5 }, lay);
+      if (big || d <= 2 && v9 % 5 === 0) S('text', { x: X9(v9), y: LY + 58, 'text-anchor': 'middle', 'font-size': PT(26, 24), 'font-weight': 800, fill: '#2C6B2A', 'font-family': 'inherit', text: v9 }, lay);
+    }
+    // target flag + frog
+    S('text', { x: X9(target), y: LY - 64, 'text-anchor': 'middle', 'font-size': 46, 'font-family': 'inherit', text: '\u{1F3C1}' }, lay);
+    let pos = a;
+    const frog = S('text', { x: X9(a), y: LY - 16, 'text-anchor': 'middle', 'font-size': 52, 'font-family': 'inherit', text: '\u{1F438}' }, lay);
+    const posLbl = S('text', { x: PT(750, 425), y: PT(120, 300), 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, lay);
+    const qLbl = S('text', { x: PT(750, 425), y: PT(60, 210), 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: (sub ? a + ' − ' + b : a + ' + ' + b) + ' = ?' }, lay);
+    const paintPos = () => { posLbl.textContent = T('Tu es sur ', 'You are on ') + pos; };
+    paintPos();
+    const hop = (dv, big) => {
+      if (done9) return;
+      const np = pos + dv;
+      if (np < lo9 || np > hi9) { sfx.bad(); fxWobble(frog); return; }
+      pos = np;
+      sfx.tap();
+      try { frog.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (big ? -60 : -34) + 'px)' }, { transform: 'translateY(0)' }], { duration: big ? 440 : 300 }); } catch (e) {}
+      frog.setAttribute('x', X9(pos));
+      paintPos();
+      const arc = S('path', { d: `M ${X9(pos - dv)} ${LY - 20} Q ${X9(pos - dv / 2)} ${LY - (big ? 95 : 55)} ${X9(pos)} ${LY - 20}`, stroke: big ? '#9B5DE5' : '#FF9F1C', 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '7 6' }, lay);
+      S('text', { x: X9(pos - dv / 2), y: LY - (big ? 102 : 62), 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: big ? '#9B5DE5' : '#E8860C', 'font-family': 'inherit', text: (dv > 0 ? '+' : '') + dv }, lay);
+      if (pos === target) {
+        done9 = true;
+        sfx.fanfare(); confetti(22);
+        say('ATTERRISSAGE PARFAIT sur ' + target + ' ! ' + (sub ? a + ' moins ' + b : a + ' plus ' + b) + ', ça fait ' + target + ' ! L’astuce de la grenouille : d’abord les GRANDS sauts de 10, puis les petits sauts de 1 !',
+            'PERFECT LANDING on ' + target + '! ' + (sub ? a + ' minus ' + b : a + ' plus ' + b) + ' makes ' + target + '! The frog trick: BIG jumps of 10 first, then little jumps of 1!', 0.75);
+        setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2800);
+      } else if ((sub && pos < target) || (!sub && pos > target)) {
+        Rounds.miss(); sfx.bad();
+        say('Oh, tu as dépassé le drapeau ! Reviens en arrière !', 'Oh, you jumped past the flag! Hop back!', 0.8);
+      }
+    };
+    let done9 = false;
+    const mkHop = (x, dv, label, col, big) => {
+      const g = S('g', { transform: `translate(${x},${PT(640, 1060)})`, class: 'grab' }, lay);
+      S('rect', { x: -105, y: -52, width: 210, height: 104, rx: 26, fill: col, stroke: '#fff', 'stroke-width': 6 }, g);
+      S('text', { y: 14, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: label }, g);
+      g.addEventListener('pointerdown', () => hop(dv, big));
+    };
+    if (d <= 2) {
+      mkHop(PT(560, 240), +1, '+1', '#FF9F1C');
+      mkHop(PT(940, 610), -1, '−1', '#5C6784');
+    } else {
+      mkHop(PT(390, 150), sub ? -10 : +10, sub ? '−10' : '+10', '#9B5DE5', true);
+      mkHop(PT(690, 425), sub ? -1 : +1, sub ? '−1' : '+1', '#FF9F1C');
+      mkHop(PT(990, 700), sub ? +1 : -1, sub ? '+1' : '−1', '#5C6784');
+    }
+    say(sub
+      ? 'La grenouille est sur ' + a + '. Elle doit RECULER de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord !'
+      : 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord, petits sauts de un ensuite !',
+      sub
+      ? 'The frog is on ' + a + '. It must hop BACK by ' + b + ' to reach the flag! Big ten-jumps first!'
+      : 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Big ten-jumps first, little one-jumps after!', 0.74);
+  }
+  mission('La grenouille des nombres : saute de 10 en 10, puis de 1 en 1, et atterris PILE sur le drapeau !', 'The number frog: jump by 10s, then by 1s, and land EXACTLY on the flag!', ZONE_ICONS.orchard);
+  nextRound();
+}
+
 /* ================= Z2 — VERGER DE MOMO (drag fruit: add, multiply, share) ================= */
 ZONE_BUILDERS.orchard = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'ligne') { buildLigne(ST); return; }
   S('rect', { width: SW, height: PT(560, 1180), fill: skyFill() }, svg);
   S('rect', { y: PT(540, 1160), width: SW, height: PT(310, 360), fill: 'url(#gGrass)' }, svg);
   drawSun(svg, PT(1370, 700), PT(110, 330), PT(0.9, 0.8));
@@ -3976,7 +4068,41 @@ ZONE_BUILDERS.safari = function (host) {
     else mission('Vole avec Léo vers ' + target.fr + ' ! Regarde sa forme !', 'Fly with Leo to ' + target.en + '! Look at its shape!', ZONE_ICONS.safari);
     roundLive = true;
   }
-  nextRound();
+  /* LEARN FIRST, THEN QUIZ: Leo flies over 5 countries — each lights up while its name
+     and capital are spoken and shown — before any question is asked. */
+  function discover() {
+    roundLive = false;
+    const po = shuffle(pool().slice()).slice(0, 5);
+    if (!po.length) { nextRound(); return; }
+    mission('DÉCOUVERTE : regarde chaque pays s\u2019allumer, écoute son nom et sa capitale. Le quiz vient APRÈS !', 'DISCOVERY: watch each country light up, hear its name and capital. The quiz comes AFTER!', ZONE_ICONS.safari);
+    say('Avant de jouer, on découvre ! Léo survole ' + po.length + ' pays : regarde et écoute bien.', 'Before playing, we discover! Leo flies over ' + po.length + ' countries: watch and listen.', 0.76);
+    const lbl = S('text', { x: PT(750, 425), y: PT(66, 190), 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
+    po.forEach((c9, k9) => {
+      setTimeout(() => {
+        if (activeZone !== 'safari') return;
+        po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke-width', 0.38); } });
+        const p9 = els[c9.id];
+        if (p9) {
+          p9.style.filter = 'brightness(1.45) drop-shadow(0 0 8px #FFD23F)';
+          p9.setAttribute('stroke', '#FFD23F'); p9.setAttribute('stroke-width', 1.4);
+          try { const bb9 = p9.getBBox(); if (bb9 && bb9.width) { balloon.setAttribute('transform', `translate(${bb9.x + bb9.width / 2},${bb9.y + bb9.height / 2 - 40})`); } } catch (e) {}
+        }
+        lbl.textContent = (k9 + 1) + '/' + po.length + ' — ' + c9.fr + ' \u2022 ' + c9.cap;
+        say(c9.fr + ' ! Sa capitale est ' + c9.cap + ' !', c9.en + '! Its capital is ' + c9.cap + '!', 0.74);
+      }, 2600 + k9 * 4300);
+    });
+    setTimeout(() => {
+      if (activeZone !== 'safari') return;
+      po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke', '#fff'); e9.setAttribute('stroke-width', 0.38); } });
+      lbl.remove();
+      say('Maintenant, à toi de jouer !', 'Now it is your turn to play!');
+      setTimeout(nextRound, 1400);
+    }, 2600 + po.length * 4300 + 600);
+  }
+  if (capMode() && !(save.safariTour && save.safariTour[D()])) {
+    save.safariTour = save.safariTour || {}; save.safariTour[D()] = 1; persist();
+    discover();
+  } else nextRound();
 };
 
 /* ================= Z8 — THÉÂTRE KALULU (watch & understand) ================= */
@@ -4001,6 +4127,20 @@ ZONE_BUILDERS.theatre = function (host) {
     actors.leo = drawLeo(stageG, 400, 480, 0.8);
     actors.momo = drawMonkey(stageG, 1050, 440, 0.8);
     actors.frog = drawFrog(stageG, 750, 520, 0.9);
+    // live stage: every character reacts when the child taps it
+    const LINES = { leo: [['Rooar ! Je suis Léo le lion !', 'Roar! I am Leo the lion!']], momo: [['Hihi ! Momo adore les histoires !', 'Hehe! Momo loves stories!']], frog: [['Croâ ! Bien le bonjour !', 'Ribbit! Hello there!']] };
+    Object.keys(actors).forEach(k9 => {
+      const a9 = actors[k9];
+      if (!a9) return;
+      a9.style.cursor = 'pointer'; // not class 'grab': the band detector cannot follow the stage's scaled wrapper
+      a9.addEventListener('pointerdown', () => {
+        sfx.boing(); fxSquish(a9);
+        try { a9.animate([{ transform: getComputedStyle(a9).transform === 'none' ? 'translateY(0)' : undefined }], { duration: 1 }); } catch (e) {}
+        try { a9.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-46px)' }, { transform: 'translateY(0)' }], { duration: 520, composite: 'add' }); } catch (e) {}
+        const L9 = LINES[k9][0];
+        say(L9[0], L9[1], 0.85);
+      });
+    });
   }
   function move(actor, x, y, ms = 900) {
     const m = new DOMMatrix(getComputedStyle(actor).transform);
@@ -7024,6 +7164,25 @@ ZONE_BUILDERS.academy = function (host) {
             (records.filter(r => !r.ok && r.sub === worst).length ? ' (' + [...new Set(records.filter(r => !r.ok && r.sub === worst).map(r => T(r.topic[0], r.topic[1])))].slice(0, 2).join(', ') + ')' : '');
         }
       }
+      // WHAT TO PRACTISE NEXT: every missed topic links to the island whose chapters teach it
+      {
+        const missedT = [...new Map(records.filter(r => !r.ok && r.t).map(r => [r.t.id, r.t])).values()];
+        if (missedT.length) {
+          const nx = H('div', { class: 'qz-cur' }, p);
+          nx.innerHTML = '<b>\uD83D\uDDFA ' + T('Quoi réviser ensuite :', 'What to practise next:') + '</b>';
+          missedT.slice(0, 4).forEach(t9 => {
+            const zk9 = Object.keys(GD_POOL).find(k9 => (GD_POOL[k9] || []).includes(t9.id));
+            const zz9 = zk9 && ZONES.find(z9 => z9.key === zk9);
+            const row9 = H('div', {}, nx);
+            row9.style.cssText = 'margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;';
+            H('span', { text: '\uD83D\uDD0E ' + T(t9.f, t9.e) }, row9);
+            if (zz9) {
+              const go9 = H('button', { class: 'qz-chip', text: '\u27A1 ' + T(zz9.fr, zz9.en) }, row9);
+              go9.addEventListener('click', () => { sfx.boing(); enterZone(zz9.key); });
+            }
+          });
+        }
+      }
       if (sessionNum === 3 && score >= 7 && save.grade < GRADES.length - 1) {
         save.champ = save.champ || {}; save.champ[save.grade] = 1; persist();
         const ch2 = H('div', { class: 'qz-diploma', style: 'margin:10px 0;padding:12px;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:16px;text-align:center;font-weight:800;' }, p);
@@ -8422,6 +8581,23 @@ ZONE_BUILDERS.music = function (host) {
     for (let k = 0; k < 3; k++) { const sp2 = S('circle', { cx: x0 + i * (BW + GAP) + rnd(-30, 30), cy: BARY - 120 + rnd(-30, 10), r: rnd(3, 7), fill: BARC[i] }, svg); sp2.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-70px)' }], { duration: 700 }).onfinish = () => sp2.remove(); }
   }
   let mode = ZoneAct.cur || 'xylo', seq = [], inputIdx = 0, listening = false, taps = 0;
+  /* THE SCORE: notes drawn as dots — higher pitch = higher dot, with its name. Music is READ, not ear-only. */
+  const scoreG = S('g', {}, svg);
+  const SCY = PT(210, 440), SCH = PT(150, 210);
+  function drawScore(arr, hot) {
+    scoreG.innerHTML = '';
+    if (!arr.length && mode !== 'song') return;
+    const w9 = Math.min(PT(90, 70), PT(1100, 660) / Math.max(4, arr.length));
+    const x9 = PT(750, 425) - (Math.max(4, arr.length) - 1) * w9 / 2;
+    S('rect', { x: x9 - 60, y: SCY - SCH / 2 - 26, width: Math.max(4, arr.length) * w9 + 100, height: SCH + 64, rx: 20, fill: 'rgba(255,255,255,0.12)', stroke: '#FFD23F', 'stroke-width': 3 }, scoreG);
+    for (let l9 = 0; l9 < 5; l9++) S('line', { x1: x9 - 40, x2: x9 + (Math.max(4, arr.length) - 1) * w9 + 40, y1: SCY - SCH / 2 + l9 * (SCH / 4), y2: SCY - SCH / 2 + l9 * (SCH / 4), stroke: 'rgba(255,255,255,0.35)', 'stroke-width': 2 }, scoreG);
+    arr.forEach((n9, k9) => {
+      const ny = SCY + SCH / 2 - (n9 / (nBars - 1)) * SCH;
+      const dot = S('circle', { cx: x9 + k9 * w9, cy: ny, r: hot === k9 ? 17 : 12, fill: BARC[n9], stroke: '#fff', 'stroke-width': hot === k9 ? 4 : 2.5 }, scoreG);
+      if (hot === k9) { try { dot.animate([{ r: 12 }, { r: 18 }, { r: 14 }], { duration: 300 }); } catch (e) {} }
+      S('text', { x: x9 + k9 * w9, y: ny - 20, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: NAMES[n9] }, scoreG);
+    });
+  }
   function tapBar(i, user) {
     if (user && mode === 'melody' && !listening) return;
     flash(i);
@@ -8455,8 +8631,8 @@ ZONE_BUILDERS.music = function (host) {
   }
   function playSeq() {
     listening = false; inputIdx = 0;
-    seq.forEach((n2, k) => setTimeout(() => flash(n2, 400), 600 + k * 620));
-    setTimeout(() => { listening = true; say('À toi !', 'Your turn!'); }, 600 + seq.length * 620 + 200);
+    seq.forEach((n2, k) => setTimeout(() => { flash(n2, 400); if (d <= 4) drawScore(seq.slice(0, k + 1), k); }, 600 + k * 620));
+    setTimeout(() => { listening = true; say('À toi ! ' + (d <= 4 ? 'Lis la partition et rejoue-la !' : ''), 'Your turn! ' + (d <= 4 ? 'Read the score and play it back!' : '')); if (d > 4) drawScore([]); }, 600 + seq.length * 620 + 200);
   }
   function melodyRound() {
     const len = 2 + Math.min(3, Math.floor(d / 2)) + (Rounds.idx >= 3 ? 1 : 0);
@@ -8465,7 +8641,44 @@ ZONE_BUILDERS.music = function (host) {
     mission('Écoute la mélodie de ' + len + ' notes, puis rejoue-la !', 'Listen to the ' + len + '-note melody, then play it back!', ZONE_ICONS.music);
     playSeq();
   }
-  if (mode === 'melody') melodyRound();
+  /* ---- SONG BUILDER: compose note by note on a real score, play it back, keep jamming ---- */
+  if (mode === 'song') {
+    let mySong = [], played = 0;
+    drawScore(mySong);
+    const mkBtn = (x, label, col, cb) => {
+      const g = S('g', { transform: `translate(${x},${PT(710, 1210)})`, class: 'grab' }, svg);
+      S('rect', { x: -115, y: -44, width: 230, height: 88, rx: 24, fill: col, stroke: '#fff', 'stroke-width': 5 }, g);
+      S('text', { y: 11, 'text-anchor': 'middle', 'font-size': 29, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: label }, g);
+      g.addEventListener('pointerdown', () => { sfx.tap(); cb(); });
+      return g;
+    };
+    mkBtn(PT(420, 180), T('\u25B6 Jouer', '\u25B6 Play'), '#57CC57', () => {
+      if (!mySong.length) { say('Compose d\u2019abord : touche les lames !', 'Compose first: tap the bars!'); return; }
+      mySong.forEach((n9, k9) => setTimeout(() => { flash(n9, 380); drawScore(mySong, k9); }, 300 + k9 * 560));
+      setTimeout(() => {
+        drawScore(mySong);
+        played++;
+        confetti(16); sfx.good();
+        say(played < 2 ? 'Ta chanson est belle ! Allonge-la ou compose-en une autre !' : 'Quel compositeur ! Chante-la avec moi : ' + mySong.map(n9 => NAMES[n9]).join(', ') + ' !',
+            played < 2 ? 'Your song is lovely! Make it longer or write another!' : 'What a composer! Sing it with me: ' + mySong.map(n9 => NAMES[n9]).join(', ') + '!', 0.78);
+        if (Rounds.gem()) setTimeout(zoneComplete, 1400);
+      }, 300 + mySong.length * 560 + 200);
+    });
+    mkBtn(PT(750, 425), T('\uD83D\uDDD1 Effacer', '\uD83D\uDDD1 Clear'), '#5C6784', () => { mySong = []; drawScore(mySong); });
+    mkBtn(PT(1080, 670), T('\uD83C\uDFB5 Surprise', '\uD83C\uDFB5 Surprise'), '#9B5DE5', () => { const n9 = ri(0, nBars - 1); mySong.push(n9); if (mySong.length > 10) mySong.shift(); flash(n9); drawScore(mySong, mySong.length - 1); });
+    tapBar = (i, user) => {
+      flash(i);
+      if (!user) return;
+      mySong.push(i);
+      if (mySong.length > 10) mySong.shift();
+      drawScore(mySong, mySong.length - 1);
+    };
+    mission('COMPOSE ta chanson : touche les lames, chaque note s\u2019écrit sur la partition (aigu = en haut !). Puis \u25B6 Jouer pour l\u2019écouter !', 'COMPOSE your song: tap the bars, each note is written on the score (high pitch = high up!). Then \u25B6 Play to hear it!', ZONE_ICONS.music);
+    say('Bienvenue au studio du compositeur ! DO est grave, tout en bas. Plus la note monte, plus le son est aigu ! Touche les lames pour écrire ta chanson.', 'Welcome to the composer studio! DO is low, at the bottom. The higher the note, the higher the sound! Tap the bars to write your song.', 0.74);
+    Rounds.start('music', 2);
+    handHint(svg, x0, BARY - 100);
+  }
+  else if (mode === 'melody') melodyRound();
   else {
     if (d <= 1) mission('Xylophone des tout-petits : touche chaque lame magique pour chanter !', 'Toddler xylophone: tap each magical bar to sing!', ZONE_ICONS.music);
     else if (d <= 3) mission('Xylophone CE1 : joue les notes de musique DO, RÉ, MI, FA, SOL !', 'CE1 xylophone: play musical notes DO, RE, MI, FA, SOL!', ZONE_ICONS.music);
@@ -8685,24 +8898,43 @@ ZONE_BUILDERS.puzzle = function (host) {
       (PICT[pk] || (() => {}))(art);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'none', stroke: '#3B5BDB', 'stroke-width': 5, rx: 6 }, pc);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'rgba(255,255,255,0.001)' }, pc);
-      pc.addEventListener('pointerdown', () => {
+      // REAL jigsaw: the child DRAGS the piece; close enough to its spot -> it snaps; otherwise it springs back
+      let cx9 = px2, cy9 = py2;
+      pc.addEventListener('pointerdown', ev0 => {
         if (pc.dataset.gone) return;
-        pc.dataset.gone = '1';
-        sfx.whoosh();
-        tween(540, kk => { const e = easeOut(kk); pc.setAttribute('transform', `translate(${px2 + (tx - px2) * e},${py2 + (ty - py2) * e - Math.sin(kk * Math.PI) * 140})`); }, () => {
-          sfx.pop();
-          placed++;
-          say(placed + ' !', placed + '!');
-          if (placed >= nSlices) {
-            sfx.good(); confetti(20); fxPop(boardG);
-            say('Puzzle terminé ! Quelle belle image !', 'Puzzle finished! What a lovely picture!');
-            setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 1500);
+        ev0.preventDefault();
+        sfx.tap();
+        try { pieceG.appendChild(pc); } catch (e) {}
+        const toSt = ev9 => { try { const p9 = svg.createSVGPoint(); p9.x = ev9.clientX; p9.y = ev9.clientY; const q9 = p9.matrixTransform(svg.getScreenCTM().inverse()); return [q9.x || 0, q9.y || 0]; } catch (e) { return [cx9, cy9]; } };
+        const [sx9, sy9] = toSt(ev0);
+        const ox9 = cx9 - sx9, oy9 = cy9 - sy9;
+        const mv9 = ev9 => { const [mx9, my9] = toSt(ev9); cx9 = mx9 + ox9; cy9 = my9 + oy9; pc.setAttribute('transform', `translate(${cx9},${cy9})`); };
+        const up9 = () => {
+          window.removeEventListener('pointermove', mv9);
+          window.removeEventListener('pointerup', up9);
+          if (Math.hypot(cx9 - tx, cy9 - ty) < Math.max(90, sliceW * 0.55)) {
+            pc.dataset.gone = '1';
+            pc.setAttribute('transform', `translate(${tx},${ty})`);
+            sfx.pop(); fxPop(pc);
+            placed++;
+            say(placed + ' !', placed + '!');
+            if (placed >= nSlices) {
+              sfx.good(); confetti(20); fxPop(boardG);
+              say('Puzzle terminé ! Tu as placé chaque morceau toi-même, comme un vrai puzzle !', 'Puzzle finished! You placed every piece yourself, like a real jigsaw!');
+              setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 1500);
+            }
+          } else {
+            sfx.bad();
+            const fx9 = cx9, fy9 = cy9;
+            tween(360, kk => { const e = easeOut(kk); cx9 = fx9 + (px2 - fx9) * e; cy9 = fy9 + (py2 - fy9) * e; pc.setAttribute('transform', `translate(${cx9},${cy9})`); });
           }
-        });
+        };
+        window.addEventListener('pointermove', mv9);
+        window.addEventListener('pointerup', up9);
       });
       slots.push(pc);
     });
-    mission('Reconstruis l’image : touche les morceaux du puzzle !', 'Rebuild the picture: tap the puzzle pieces!', ZONE_ICONS.puzzle);
+    mission('VRAI puzzle : attrape chaque morceau avec ton doigt et GLISSE-le à sa place dans le cadre !', 'REAL jigsaw: grab each piece with your finger and DRAG it into its place in the frame!', ZONE_ICONS.puzzle);
     handHint(svg, PT(260, 140), PT(700, 1230));
   }
   if (mode === 'images') imagesRound(); else formesRound();
