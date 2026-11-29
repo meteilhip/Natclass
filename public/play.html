@@ -678,7 +678,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.39.0';
+const APP_VERSION = '1.40.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1595,8 +1595,221 @@ function lessonViz(tid, q) {
     });
   }
 }
-/* ---- LEÇON DU DÉFI: slow animated worked example of each trick, then guided practice —
-       the bridge between the island's games and its Grand Défi (REA: Khan Academy worked examples) ---- */
+/* ---- LESSON SCRIPTS: the lesson ACTS OUT the math like a patient teacher — concrete objects,
+       one slow narrated action per scene, then ONE magic trick (REA: ST Math + Khan worked examples) ---- */
+function lvBasket(g, x, y, s2) { S('path', { d: `M ${x - 44 * s2} ${y} q -6 ${-34 * s2} ${8 * s2} ${-36 * s2} l ${72 * s2} 0 q ${14 * s2} ${2 * s2} ${8 * s2} ${36 * s2} q ${-4 * s2} ${18 * s2} ${-44 * s2} ${18 * s2} q ${-40 * s2} 0 ${-44 * s2} ${-18 * s2} Z`, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3.5 }, g); }
+function lvPopDots(g, n, x0, y0, perRow, gap, color, stagger) {
+  for (let i = 0; i < n; i++) {
+    const c = S('circle', { cx: x0 + (i % perRow) * gap, cy: y0 + Math.floor(i / perRow) * gap, r: 15, fill: color, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2.5 }, g);
+    try { c.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 360, delay: (stagger || 0) * i, fill: 'backwards' }); } catch (e) {}
+  }
+}
+function lvDeal(g, N, nB, done) {
+  // N marbles dealt ONE AT A TIME into nB baskets, round-robin, slow
+  const bx = i2 => 90 + i2 * (420 / Math.max(1, nB - 1));
+  for (let i2 = 0; i2 < nB; i2++) { lvBasket(g, bx(i2), 225, 1); lvTxt(g, bx(i2), 262, T('panier ', 'basket ') + (i2 + 1), 17, '#8A5A33'); }
+  const per = Math.floor(N / nB);
+  const counts = Array(nB).fill(0);
+  for (let i2 = 0; i2 < N; i2++) {
+    const b = i2 % nB, row = Math.floor(i2 / nB);
+    const sx = 70 + (i2 % 12) * 42, sy = 50 + Math.floor(i2 / 12) * 36;
+    const tx2 = bx(b) - 20 + (row % 3) * 20, ty2 = 208 - Math.floor(row / 3) * 14;
+    const c = S('circle', { cx: tx2, cy: ty2, r: 12, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2.5 }, g);
+    try { c.animate([{ transform: `translate(${sx - tx2}px,${sy - ty2}px)` }, { transform: 'translate(0,0)' }], { duration: 500, delay: i2 * (done ? 60 : 420), fill: 'backwards', easing: 'cubic-bezier(0.3,1.1,0.5,1)' }); } catch (e) {}
+  }
+  if (done) for (let i2 = 0; i2 < nB; i2++) { const bd = S('circle', { cx: bx(i2), cy: 150, r: 24, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, bx(i2), 159, per, 24, '#2E9E5B'); mlPulse(bd, 2); }
+}
+function lessonScript(tid, q) {
+  const nums = (String(q.qf).match(/\d+/g) || []).map(Number);
+  const A = (fr, en, draw, trick) => ({ fr, en, draw, trick });
+  const shareScript = (N, nB, label) => {
+    const k = Math.floor(N / nB);
+    return [
+      A('Regarde ! Voici ' + N + ' billes. Comptons-les ensemble, elles arrivent une par une !', 'Look! Here are ' + N + ' marbles. Let’s count them together, they arrive one by one!', g => { lvPopDots(g, N, 70, 60, 12, 42, '#FFD23F', 180); lvTxt(g, 300, 250, N + T(' billes', ' marbles'), 32, '#5E60CE'); }),
+      A(label[0] + ' Alors je pose ' + nB + ' paniers, bien égaux.', label[1] + ' So I set out ' + nB + ' equal baskets.', g => { lvPopDots(g, N, 70, 50, 12, 38, '#FFD23F', 0); for (let i2 = 0; i2 < nB; i2++) { lvBasket(g, 90 + i2 * (420 / Math.max(1, nB - 1)), 225, 1); } }),
+      A('Maintenant je distribue UNE bille à la fois : panier 1... panier 2... ' + (nB >= 3 ? 'panier 3... ' : '') + 'et je recommence, jusqu’à la DERNIÈRE bille !', 'Now I deal ONE marble at a time: basket 1... basket 2... ' + (nB >= 3 ? 'basket 3... ' : '') + 'and around again, until the LAST marble!', g => lvDeal(g, N, nB, false)),
+      A('Comptons un panier : ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + ' ! Chaque panier a ' + k + ' billes. La réponse est ' + k + ' !', 'Count one basket: ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + '! Every basket holds ' + k + ' marbles. The answer is ' + k + '!', g => lvDeal(g, N, nB, true)),
+      A('✨ L’astuce magique : partager ' + N + ' en ' + nB + ', c’est faire ' + N + ' divisé par ' + nB + '. ' + N + ' ÷ ' + nB + ' = ' + k + ' !', '✨ The magic trick: sharing ' + N + ' among ' + nB + ' means ' + N + ' divided by ' + nB + '. ' + N + ' ÷ ' + nB + ' = ' + k + '!', g => { lvDeal(g, N, nB, true); const bd = S('rect', { x: 150, y: 10, width: 300, height: 52, rx: 26, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 300, 44, N + ' ÷ ' + nB + ' = ' + k, 30, '#7A4E00'); mlPulse(bd, 3); }, true)
+    ];
+  };
+  switch (tid) {
+    case 'fractions': {
+      if (/de \d+|of \d+/.test(q.qf + q.qe) && nums.length >= 3) {
+        const n = nums[1], N = nums[2];
+        if (N > 24 || n > 6) return null;
+        return shareScript(N, n, ['1 sur ' + n + ', ça veut dire : couper en ' + n + ' parts ÉGALES et en prendre une.', '1 over ' + n + ' means: cut into ' + n + ' EQUAL parts and take one.']);
+      }
+      return null;
+    }
+    case 'division': { if (nums.length >= 2) { const N = nums[0], a = nums[1]; if (N > 24 || a > 6) return null; return shareScript(N, a, [N + ' divisé par ' + a + ', ça veut dire : partager ' + N + ' entre ' + a + '.', N + ' divided by ' + a + ' means: share ' + N + ' among ' + a + '.']); } return null; }
+    case 'tables': {
+      const t = nums[0], k = nums[1], r = t * k;
+      if (!t || !k || t > 6 || k > 10) return null;
+      const skips = Array.from({ length: t }, (x, i2) => k * (i2 + 1)).join(', ');
+      const rows = (g, nr, badge) => { for (let r2 = 0; r2 < nr; r2++) { lvPopDots(g, k, 110, 60 + r2 * 44, 10, 42, ['#FF4D57', '#FFD23F', '#57CC57', '#4CC9F0', '#9B5DE5', '#FF9F1C'][r2 % 6], r2 === nr - 1 ? 150 : 0); lvTxt(g, 60, 66 + r2 * 44, (r2 + 1), 22, '#8A93AD'); } if (badge) { const bd = S('rect', { x: 400, y: 215, width: 170, height: 50, rx: 25, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 485, 248, t + ' × ' + k + ' = ' + r, 24, '#7A4E00'); mlPulse(bd, 2); } };
+      return [
+        A('Voici UN paquet de ' + k + ' billes. Compte : ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + ' !', 'Here is ONE pack of ' + k + ' marbles. Count: ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + '!', g => rows(g, 1)),
+        A(t + ' fois ' + k + ', ça veut dire ' + t + ' paquets pareils ! Les voici, rangée par rangée.', t + ' times ' + k + ' means ' + t + ' same packs! Here they come, row by row.', g => rows(g, t)),
+        A('Comptons de ' + k + ' en ' + k + ', comme un kangourou qui saute : ' + skips + ' !', 'Count by ' + k + 's, like a jumping kangaroo: ' + skips + '!', g => rows(g, t, true)),
+        A('✨ L’astuce : ' + t + ' × ' + k + ', c’est ' + k + ' ajouté ' + t + ' fois. Saute de ' + k + ' en ' + k + ' sur tes doigts : ' + skips + '. Réponse : ' + r + ' !', '✨ The trick: ' + t + ' × ' + k + ' is ' + k + ' added ' + t + ' times. Skip-count by ' + k + ' on your fingers: ' + skips + '. Answer: ' + r + '!', g => rows(g, t, true), true)
+      ];
+    }
+    case 'addition': {
+      const a = nums[0], b = nums[1];
+      if (a == null || b == null || a > 12 || b > 12) return null;
+      const big = Math.max(a, b), small = Math.min(a, b);
+      const counting = Array.from({ length: small }, (x, i2) => big + i2 + 1).join(', ');
+      const scene = (g, both, badge) => { lvPopDots(g, a, 90, 80, 6, 46, '#FF4D57', 160); lvTxt(g, 180, 210, a, 36, '#FF4D57'); if (both) { lvPopDots(g, b, 380, 80, 6, 46, '#FFD23F', 160); lvTxt(g, 460, 210, b, 36, '#E58E09'); lvTxt(g, 300, 120, '+', 46, '#5E60CE'); } if (badge) { const bd = S('rect', { x: 200, y: 230, width: 200, height: 46, rx: 23, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, 300, 261, a + ' + ' + b + ' = ' + (a + b), 26, '#2E9E5B'); mlPulse(bd, 2); } };
+      return [
+        A('Voici ' + a + ' mangues rouges ! Compte-les avec ton doigt.', 'Here are ' + a + ' red mangoes! Count them with your finger.', g => scene(g, false)),
+        A('Et voilà ' + b + ' mangues jaunes qui arrivent ! On veut TOUT compter ensemble.', 'And here come ' + b + ' yellow mangoes! We want to count them ALL together.', g => scene(g, true)),
+        A('Le secret : garde le GRAND nombre, ' + big + ', dans ta tête... et avance avec tes doigts : ' + counting + ' !', 'The secret: keep the BIG number, ' + big + ', in your head... and count on with your fingers: ' + counting + '!', g => scene(g, true, true)),
+        A('✨ L’astuce : pars toujours du plus GRAND nombre et compte en avant. ' + a + ' + ' + b + ' = ' + (a + b) + ' !', '✨ The trick: always start from the BIGGER number and count on. ' + a + ' + ' + b + ' = ' + (a + b) + '!', g => scene(g, true, true), true)
+      ];
+    }
+    case 'soustraction': {
+      const a = nums[0], b = nums[1];
+      if (a == null || b == null || a > 20) return null;
+      const scene = (g, crossed, badge) => { for (let i2 = 0; i2 < a; i2++) { const gone = i2 >= a - crossed; const x = 70 + (i2 % 10) * 48, y = 80 + Math.floor(i2 / 10) * 52; S('circle', { cx: x, cy: y, r: 16, fill: gone ? '#C9D3EE' : '#FF9F1C', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2.5 }, g); if (gone) S('path', { d: `M ${x - 14} ${y - 14} l 28 28 m 0 -28 l -28 28`, stroke: '#E5252A', 'stroke-width': 5, 'stroke-linecap': 'round' }, g); } lvTxt(g, 300, 220, a + ' − ' + b + (badge ? ' = ' + (a - b) : ''), 36, '#5E60CE'); };
+      return [
+        A('Voici ' + a + ' billes.', 'Here are ' + a + ' marbles.', g => scene(g, 0)),
+        A('J’en enlève ' + b + ', une par une : regarde les croix rouges !', 'I take away ' + b + ', one by one: watch the red crosses!', g => scene(g, b)),
+        A('Compte ce qui RESTE, sans les croix : il reste ' + (a - b) + ' !', 'Count what is LEFT, skipping the crosses: ' + (a - b) + ' left!', g => scene(g, b, true)),
+        A('✨ L’astuce : pars de ' + a + ' et recule de ' + b + ' pas : ' + Array.from({ length: Math.min(b, 6) }, (x, i2) => a - i2 - 1).join(', ') + (b > 6 ? '...' : '') + ' !', '✨ The trick: start at ' + a + ' and step back ' + b + ' times!', g => scene(g, b, true), true)
+      ];
+    }
+    case 'perimetre': {
+      const L = nums[0], l = nums[1];
+      if (!L || !l) return null;
+      const P = 2 * (L + l);
+      const scene = (g, walked, badge) => {
+        const sc = Math.min(340 / L, 130 / l), W2 = L * sc, H2 = l * sc, x0 = 300 - W2 / 2, y0 = 120 - H2 / 2;
+        S('rect', { x: x0, y: y0, width: W2, height: H2, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 5, rx: 8 }, g);
+        lvTxt(g, 300, y0 - 12, L + ' m', 24, '#1C7ED6'); lvTxt(g, x0 - 28, 125, l + ' m', 24, '#E5252A');
+        const sides = [[x0, y0, x0 + W2, y0, '#1C7ED6'], [x0 + W2, y0, x0 + W2, y0 + H2, '#E5252A'], [x0 + W2, y0 + H2, x0, y0 + H2, '#1C7ED6'], [x0, y0 + H2, x0, y0, '#E5252A']];
+        sides.slice(0, walked).forEach(([xa, ya, xb, yb, c2]) => S('path', { d: `M ${xa} ${ya} L ${xb} ${yb}`, stroke: c2, 'stroke-width': 9, 'stroke-linecap': 'round' }, g));
+        if (walked) { const w2 = S('circle', { r: 11, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, g); const pts = [[x0, y0]].concat(sides.slice(0, walked).map(s3 => [s3[2], s3[3]])); try { w2.animate(pts.map(([px2, py2]) => ({ transform: `translate(${px2}px,${py2}px)` })), { duration: 700 * walked }); } catch (e) {} w2.setAttribute('cx', pts[pts.length - 1][0]); w2.setAttribute('cy', pts[pts.length - 1][1]); }
+        lvTxt(g, 300, 235, walked === 0 ? '' : walked <= 2 ? L + ' + ' + l + ' + ...' : L + ' + ' + l + ' + ' + L + ' + ' + l + (badge ? ' = ' + P + ' m' : ''), 28, '#5E60CE');
+        if (badge) { const bd = S('rect', { x: 400, y: 210, width: 170, height: 50, rx: 25, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 485, 243, P + ' m', 28, '#7A4E00'); mlPulse(bd, 2); }
+      };
+      return [
+        A('Voici le champ : ' + L + ' mètres de long, ' + l + ' mètres de large. Le périmètre, c’est TOUT LE TOUR !', 'Here is the field: ' + L + ' meters long, ' + l + ' meters wide. The perimeter is ALL THE WAY AROUND!', g => scene(g, 0)),
+        A('Je marche sur le bord ! Premier côté : ' + L + '... je tourne... deuxième côté : ' + l + ' !', 'I walk along the edge! First side: ' + L + '... I turn... second side: ' + l + '!', g => scene(g, 2)),
+        A('Je continue tout le tour : encore ' + L + '... encore ' + l + '... Me revoilà au départ !', 'I keep going all the way around: another ' + L + '... another ' + l + '... Back to the start!', g => scene(g, 4)),
+        A('J’additionne mes pas : ' + L + ' + ' + l + ' + ' + L + ' + ' + l + ' = ' + P + ' mètres !', 'I add up my steps: ' + L + ' + ' + l + ' + ' + L + ' + ' + l + ' = ' + P + ' meters!', g => scene(g, 4, true)),
+        A('✨ L’astuce rapide : (' + L + ' + ' + l + ') × 2 = ' + (L + l) + ' × 2 = ' + P + '. Longueur plus largeur, FOIS DEUX !', '✨ The fast trick: (' + L + ' + ' + l + ') × 2 = ' + (L + l) + ' × 2 = ' + P + '. Length plus width, TIMES TWO!', g => scene(g, 4, true), true)
+      ];
+    }
+    case 'compter': {
+      const n = parseInt(q.ch[q.ci][0], 10);
+      if (!n || n > 14) return null;
+      const scene = (g, hi) => { for (let i2 = 0; i2 < n; i2++) { const x = 80 + (i2 % 7) * 64, y = 90 + Math.floor(i2 / 7) * 70; S('circle', { cx: x, cy: y, r: 20, fill: i2 < hi ? '#57CC57' : '#FFD23F', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 3 }, g); if (i2 < hi) lvTxt(g, x, y + 7, i2 + 1, 20, '#fff'); } if (hi >= n) { const bd = S('circle', { cx: 520, cy: 230, r: 32, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, 520, 241, n, 30, '#2E9E5B'); mlPulse(bd, 2); } };
+      return [
+        A('Des billes arrivent ! Ne compte pas encore, regarde-les bien.', 'Marbles are coming! Don’t count yet, just look at them.', g => { lvPopDots(g, n, 80, 90, 7, 64, '#FFD23F', 200); }),
+        A('Maintenant, pose ton doigt sur CHAQUE bille et compte : ' + Array.from({ length: n }, (x, i2) => i2 + 1).join(', ') + ' !', 'Now put your finger on EACH marble and count: ' + Array.from({ length: n }, (x, i2) => i2 + 1).join(', ') + '!', g => scene(g, n)),
+        A('✨ L’astuce : le DERNIER nombre que tu dis, c’est la réponse : ' + n + ' !', '✨ The trick: the LAST number you say is the answer: ' + n + '!', g => scene(g, n), true)
+      ];
+    }
+    case 'aire': {
+      const L = Math.min(nums[0] || 4, 10), l = Math.min(nums[1] || 3, 6);
+      const scene = (g, rows, badge) => { const cs = Math.min(380 / L, 160 / l), x0 = 300 - L * cs / 2, y0 = 110 - l * cs / 2; for (let r2 = 0; r2 < l; r2++) for (let c2 = 0; c2 < L; c2++) S('rect', { x: x0 + c2 * cs + 2, y: y0 + r2 * cs + 2, width: cs - 4, height: cs - 4, rx: 5, fill: r2 < rows ? '#A5D8FF' : '#fff', stroke: '#1C7ED6', 'stroke-width': 2 }, g); lvTxt(g, 300, 235, rows === 0 ? '' : rows === 1 ? '1 rangée = ' + L : L + ' × ' + l + (badge ? ' = ' + L * l + T(' carrés !', ' squares!') : ''), 28, '#5E60CE'); if (badge) mlPulse(g, 2); };
+      return [
+        A('L’aire, c’est combien de CARRÉS remplissent le champ. Voici le champ vide, quadrillé.', 'Area is how many SQUARES fill the field. Here is the empty field, with its grid.', g => scene(g, 0)),
+        A('Je remplis UNE rangée : ' + L + ' carrés, comptés un par un !', 'I fill ONE row: ' + L + ' squares, counted one by one!', g => scene(g, 1)),
+        A('Il y a ' + l + ' rangées pareilles. Je les remplis toutes !', 'There are ' + l + ' rows the same. I fill them all!', g => scene(g, l)),
+        A('✨ L’astuce : ' + L + ' carrés par rangée, ' + l + ' rangées : ' + L + ' × ' + l + ' = ' + L * l + '. Longueur FOIS largeur !', '✨ The trick: ' + L + ' squares per row, ' + l + ' rows: ' + L + ' × ' + l + ' = ' + L * l + '. Length TIMES width!', g => scene(g, l, true), true)
+      ];
+    }
+    case 'syllabes': {
+      const word = (String(q.qf + ' ' + q.qe).match(/[A-ZÀ-Ü]{3,}/g) || []).sort((a, b) => b.length - a.length)[0];
+      const n = parseInt(q.ch[q.ci][0], 10);
+      if (!word || !n || n > 6) return null;
+      const scene = (g, claps, badge) => { lvTxt(g, 300, 90, word, 54, '#2B2D42'); for (let i2 = 0; i2 < claps; i2++) { const t2 = S('text', { x: 300 - (n - 1) * 45 + i2 * 90, y: 180, 'text-anchor': 'middle', 'font-size': 52, 'font-family': 'inherit', text: '👏' }, g); try { t2.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 420, delay: i2 * 650, fill: 'backwards' }); } catch (e) {} } if (badge) { const bd = S('circle', { cx: 300, cy: 240, r: 28, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, 300, 250, n, 26, '#2E9E5B'); mlPulse(bd, 2); } };
+      return [
+        A('Voici le mot : ' + word + '. Écoute-le bien : ' + word + '.', 'Here is the word: ' + word + '. Listen closely: ' + word + '.', g => scene(g, 0)),
+        A('Une syllabe, c’est un morceau qu’on dit d’un coup. Dis le mot LENTEMENT et frappe dans tes mains à chaque morceau : ' + word + ' !', 'A syllable is a chunk you say in one beat. Say the word SLOWLY and clap at every chunk: ' + word + '!', g => scene(g, n)),
+        A('J’ai frappé ' + n + ' fois ! Donc ' + word + ' a ' + n + ' syllabes.', 'I clapped ' + n + ' times! So ' + word + ' has ' + n + ' syllables.', g => scene(g, n, true)),
+        A('✨ L’astuce : pose ta main sous ton menton et dis le mot. Chaque fois que le menton DESCEND, c’est une syllabe !', '✨ The trick: put your hand under your chin and say the word. Every time your chin DROPS, that’s one syllable!', g => scene(g, n, true), true)
+      ];
+    }
+    case 'vocab': {
+      const good = q.ch[q.ci][0];
+      const scene = (g, reveal, badge) => {
+        S('rect', { x: 60, y: 80, width: 200, height: 90, rx: 18, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 5 }, g);
+        lvTxt(g, 160, 135, (String(q.qf).match(/«\s*([^»]+)\s*»/) || [0, '?'])[1], 30, '#1C7ED6');
+        lvTxt(g, 300, 135, '➡', 44, '#5E60CE');
+        S('rect', { x: 340, y: 80, width: 200, height: 90, rx: 18, fill: reveal ? '#D3F9D8' : '#FFF8E1', stroke: reveal ? '#2E9E5B' : '#E58E09', 'stroke-width': 5 }, g);
+        lvTxt(g, 440, 135, reveal ? good : '?', 30, reveal ? '#2E9E5B' : '#E58E09');
+        lvTxt(g, 160, 200, '🇫🇷', 34); lvTxt(g, 440, 200, '🇬🇧', 34);
+        if (badge) mlPulse(g, 2);
+      };
+      return [
+        A('Un mot, deux langues ! À gauche le français... à droite, le même mot en anglais, encore caché.', 'One word, two languages! French on the left... on the right, the same word in English, still hidden.', g => scene(g, false)),
+        A('Le voici : ' + good + ' ! Répète après moi, trois fois : ' + good + '... ' + good + '... ' + good + ' !', 'Here it is: ' + good + '! Repeat after me, three times: ' + good + '... ' + good + '... ' + good + '!', g => scene(g, true)),
+        A('✨ L’astuce : répète chaque nouveau mot TROIS fois à voix haute, et fais-en une image dans ta tête !', '✨ The trick: repeat every new word THREE times out loud, and make a picture of it in your head!', g => scene(g, true, true), true)
+      ];
+    }
+    case 'phrases': {
+      return [
+        A('Écoute bien la phrase, comme une petite histoire : ' + q.qf.replace(/Quel|Que|Qui|Combien|Où|Pourquoi/g, '') + '', 'Listen to the sentence like a little story.', g => { S('path', { d: 'M 90 70 h 420 a 20 20 0 0 1 20 20 v 80 a 20 20 0 0 1 -20 20 h -330 l -40 36 l 6 -36 h -56 a 20 20 0 0 1 -20 -20 v -80 a 20 20 0 0 1 20 -20 Z', fill: '#fff', stroke: '#4CC9F0', 'stroke-width': 5 }, g); lvTxt(g, 300, 135, '💬', 54); }),
+        A('Pose-toi les questions du détective : QUI ? fait QUOI ? OÙ ? Relis la question, le mot important s’y cache.', 'Ask the detective questions: WHO? does WHAT? WHERE? Re-read the question, the key word hides there.', g => { lvTxt(g, 160, 100, 'QUI ?', 34, '#E5252A'); lvTxt(g, 300, 160, 'QUOI ?', 34, '#1C7ED6'); lvTxt(g, 440, 100, 'OÙ ?', 34, '#2E9E5B'); lvTxt(g, 300, 235, '🕵️', 48); }),
+        A('✨ L’astuce : relis la phrase LENTEMENT et souligne dans ta tête le mot qui répond à la question. La réponse est toujours DANS la phrase !', '✨ The trick: re-read the sentence SLOWLY and underline in your head the word that answers the question. The answer is always IN the sentence!', g => { lvTxt(g, 300, 120, '💬 ➜ 🕵️ ➜ ✅', 44); lvTxt(g, 300, 200, T('la réponse est DANS la phrase', 'the answer is IN the sentence'), 26, '#5E60CE'); }, true)
+      ];
+    }
+    case 'flotte': {
+      const tank = g => S('rect', { x: 100, y: 110, width: 400, height: 140, rx: 16, fill: 'rgba(76,201,240,0.5)', stroke: '#1C7ED6', 'stroke-width': 4 }, g);
+      return [
+        A('Voici un grand bac d’eau. On va poser des objets dedans, un par un, et REGARDER ce qui se passe.', 'Here is a big tank of water. We will place objects in it, one by one, and WATCH what happens.', g => tank(g)),
+        A('Le morceau de bois est LÉGER pour sa taille... je le pose... il reste en haut : il FLOTTE !', 'The piece of wood is LIGHT for its size... I place it... it stays on top: it FLOATS!', g => { tank(g); const w2 = S('g', {}, g); S('rect', { x: 180, y: 108, width: 70, height: 34, rx: 8, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, w2); try { w2.animate([{ transform: 'translateY(-90px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 2200 }); } catch (e) {} lvTxt(g, 215, 90, T('FLOTTE !', 'FLOATS!'), 24, '#2E9E5B'); }),
+        A('La bille de métal est LOURDE pour sa taille... je la pose... elle descend tout au fond : elle COULE !', 'The metal marble is HEAVY for its size... I place it... it goes all the way down: it SINKS!', g => { tank(g); S('rect', { x: 180, y: 108, width: 70, height: 34, rx: 8, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, g); const m2 = S('circle', { cx: 400, cy: 228, r: 20, fill: '#9BB7D4', stroke: '#5E60CE', 'stroke-width': 3 }, g); try { m2.animate([{ transform: 'translateY(-150px)' }, { transform: 'translateY(0)' }], { duration: 1600, easing: 'ease-in' }); } catch (e) {} lvTxt(g, 400, 280, T('COULE !', 'SINKS!'), 24, '#5E60CE'); }),
+        A('✨ L’astuce : demande-toi « est-il lourd ou léger POUR SA TAILLE ? ». Léger pour sa taille : flotte. Lourd pour sa taille : coule !', '✨ The trick: ask “is it heavy or light FOR ITS SIZE?”. Light for its size: floats. Heavy for its size: sinks!', g => { tank(g); S('rect', { x: 180, y: 108, width: 70, height: 34, rx: 8, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, g); S('circle', { cx: 400, cy: 228, r: 20, fill: '#9BB7D4', stroke: '#5E60CE', 'stroke-width': 3 }, g); lvTxt(g, 300, 70, '🪵⬆️  🔩⬇️', 36); }, true)
+      ];
+    }
+    case 'matiere': {
+      const scene = (g, n2) => { const items = [['🧊', T('SOLIDE : dur, garde sa forme', 'SOLID: hard, keeps its shape'), '#A5D8FF'], ['💧', T('LIQUIDE : coule, prend la forme du verre', 'LIQUID: flows, takes the glass’s shape'), '#4CC9F0'], ['☁️', T('GAZ : invisible, s’envole partout', 'GAS: invisible, flies everywhere'), '#C9D3EE']]; items.slice(0, n2).forEach(([e2, n3, c2], i) => { S('circle', { cx: 130 + i * 170, cy: 110, r: 52, fill: '#fff', stroke: c2, 'stroke-width': 6 }, g); lvTxt(g, 130 + i * 170, 128, e2, 46); if (i > 0) lvTxt(g, 45 + i * 170, 115, '🔥→', 26); }); if (n2 >= 1) lvTxt(g, 300, 225, items[n2 - 1][1], 21, '#1C7ED6'); };
+      return [
+        A('Voici un glaçon : l’eau SOLIDE. Il est dur, il garde sa forme.', 'Here is an ice cube: SOLID water. It is hard, it keeps its shape.', g => scene(g, 1)),
+        A('Je le chauffe au soleil... il fond ! Il devient de l’eau LIQUIDE, qui coule.', 'I warm it in the sun... it melts! It becomes LIQUID water, which flows.', g => scene(g, 2)),
+        A('Je chauffe encore, comme dans la marmite... elle s’envole en vapeur : un GAZ !', 'I heat it more, like in the cooking pot... it flies away as steam: a GAS!', g => scene(g, 3)),
+        A('✨ L’astuce : pense au voyage de l’eau : FROID = glaçon solide, CHAUD = eau liquide, TRÈS CHAUD = vapeur gaz !', '✨ The trick: think of water’s journey: COLD = solid ice, WARM = liquid water, VERY HOT = gas steam!', g => scene(g, 3), true)
+      ];
+    }
+    case 'germination': {
+      const scene = (g, st) => { S('rect', { x: 0, y: 200, width: 600, height: 80, fill: '#8A5A33' }, g); S('ellipse', { cx: 300, cy: 215, rx: 16, ry: 11, fill: '#C58F5A', stroke: '#8A5A33', 'stroke-width': 3 }, g); if (st >= 1) S('path', { d: 'M 300 222 q -6 24 6 38 q 8 10 2 18', stroke: '#C58F5A', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g); if (st >= 2) S('path', { d: 'M 300 210 q 2 -50 -4 -80', stroke: '#57CC57', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, g); if (st >= 3) { [[-1, 0], [1, 1]].forEach(([s2, k]) => S('ellipse', { cx: 300 + s2 * 22, cy: 130 - k * 16, rx: 20, ry: 10, fill: '#57CC57', transform: `rotate(${s2 * 28} ${300 + s2 * 22} ${130 - k * 16})` }, g)); drawSun(g, 520, 60, 0.8); } };
+      return [
+        A('Je plante une graine dans la terre. Elle dort, bien au chaud.', 'I plant a seed in the soil. It sleeps, nice and warm.', g => scene(g, 0)),
+        A('Je l’arrose... et la RACINE sort en PREMIER, vers le BAS, pour boire !', 'I water it... and the ROOT comes out FIRST, going DOWN, to drink!', g => scene(g, 1)),
+        A('Ensuite la TIGE pousse vers le HAUT, pour chercher le soleil !', 'Then the STEM grows UP, looking for the sun!', g => scene(g, 2)),
+        A('Enfin les FEUILLES s’ouvrent au soleil. La graine est devenue une plante !', 'Finally the LEAVES open to the sun. The seed became a plant!', g => scene(g, 3)),
+        A('✨ L’astuce : dans l’ordre — GRAINE, puis RACINE en bas, puis TIGE en haut, puis FEUILLES. Eau + soleil à chaque étape !', '✨ The trick: in order — SEED, then ROOT down, then STEM up, then LEAVES. Water + sun at every step!', g => scene(g, 3), true)
+      ];
+    }
+    case 'photosynthese': {
+      const scene = (g, st) => { S('path', { d: 'M 300 250 q -10 -60 0 -110', stroke: '#2E9E5B', 'stroke-width': 8, fill: 'none' }, g); S('path', { d: 'M 300 140 C 230 130 220 60 300 55 C 380 60 370 130 300 140 Z', fill: '#57CC57', stroke: '#2E9E5B', 'stroke-width': 4 }, g); if (st >= 1) { drawSun(g, 100, 60, 0.9); S('path', { d: 'M 140 80 L 250 95', stroke: '#FFD23F', 'stroke-width': 5, 'stroke-dasharray': '10 7' }, g); } if (st >= 2) { lvTxt(g, 140, 220, '💧', 34); S('path', { d: 'M 160 210 Q 240 190 285 150', stroke: '#4CC9F0', 'stroke-width': 5, 'stroke-dasharray': '10 7', fill: 'none' }, g); lvTxt(g, 480, 90, T('air 💨', 'air 💨'), 26, '#8A93AD'); S('path', { d: 'M 455 100 L 365 95', stroke: '#C9D3EE', 'stroke-width': 5, 'stroke-dasharray': '10 7' }, g); } if (st >= 3) { lvTxt(g, 470, 190, '🍬 + 🫧', 36); S('path', { d: 'M 360 120 Q 430 150 455 180', stroke: '#2E9E5B', 'stroke-width': 5, 'stroke-dasharray': '10 7', fill: 'none' }, g); } };
+      return [
+        A('Voici une feuille verte : c’est une petite USINE à nourriture !', 'Here is a green leaf: it is a tiny food FACTORY!', g => scene(g, 0)),
+        A('Ingrédient 1 : la LUMIÈRE du soleil entre dans la feuille.', 'Ingredient 1: SUNLIGHT enters the leaf.', g => scene(g, 1)),
+        A('Ingrédient 2 : l’EAU monte des racines... Ingrédient 3 : l’AIR entre par de minuscules portes.', 'Ingredient 2: WATER climbs from the roots... Ingredient 3: AIR enters through tiny doors.', g => scene(g, 2)),
+        A('L’usine cuisine tout ça... et fabrique du SUCRE pour la plante, plus de l’oxygène pour nous !', 'The factory cooks it all... and makes SUGAR for the plant, plus oxygen for us!', g => scene(g, 3)),
+        A('✨ L’astuce : la recette de la feuille — LUMIÈRE + EAU + AIR = nourriture. Ça s’appelle la photosynthèse !', '✨ The trick: the leaf’s recipe — LIGHT + WATER + AIR = food. That is photosynthesis!', g => scene(g, 3), true)
+      ];
+    }
+    default: return null;
+  }
+}
+// UNIVERSAL teaching logic: topics without a hand-made scene still get the SAME acted structure,
+// built from their trick steps + their visual stages — intro, one narrated step per scene, final trick.
+function lessonActs(tid, q) {
+  const scripted = lessonScript(tid, q);
+  if (scripted) return scripted;
+  const viz = lessonViz(tid, q);
+  const sList = (isEN() ? q.se : q.sf) || [];
+  const acts = [{ fr: 'Écoute bien, je t’explique tout, lentement : ' + q.qf, en: 'Listen closely, I’ll explain everything, slowly: ' + q.qe, draw: g => { try { viz.draw(g, 0); } catch (e) {} } }];
+  sList.forEach((s3, i) => acts.push({ fr: s3, en: s3, draw: g => { try { viz.draw(g, Math.min(Math.round((i + 1) / sList.length * (viz.stages - 1)), viz.stages - 1)); } catch (e) {} } }));
+  acts.push({ fr: '✨ L’astuce à retenir : ' + (sList[sList.length - 1] || '') + ' Donc la réponse est : ' + q.ch[q.ci][0] + ' !', en: '✨ The trick to remember: ' + (sList[sList.length - 1] || '') + ' So the answer is: ' + q.ch[q.ci][1] + '!', draw: g => { try { viz.draw(g, viz.stages - 1); } catch (e) {} }, trick: true });
+  return acts;
+}
+/* ---- LEÇON DU DÉFI: acted-out demo → trick → guided try → (if stuck) hands-on remedial → back up ---- */
 function buildIslandLesson(host, z) {
   const d = D();
   Rounds.start(z.key, 3);
@@ -1605,66 +1818,140 @@ function buildIslandLesson(host, z) {
   while (topics.length < 3) topics.push(pool[ri(0, pool.length - 1)]);
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   wrap.style.background = 'linear-gradient(160deg,#2E9E5B 0%,#06D6A0 100%)';
-  let ti = 0;
+  let ti = 0, lastTrick = null;
   function demo() {
     const t = topics[ti];
     const q = freshQ(t.id, d, t.gen);
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
-    H('div', { class: 'qz-prog', text: '🎓 ' + T('LEÇON ' + (ti + 1) + '/3 — ' + t.f + ' : REGARDE la démonstration', 'LESSON ' + (ti + 1) + '/3 — ' + t.e + ': WATCH the demo') }, p);
+    H('div', { class: 'qz-prog', text: '🎓 ' + T('LEÇON ' + (ti + 1) + '/3 — ' + t.f + ' : REGARDE bien, je te montre tout', 'LESSON ' + (ti + 1) + '/3 — ' + t.e + ': WATCH closely, I’ll show you everything') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    const viz = lessonViz(t.id, q);
     const vsv = lvSvg(p);
     const vg = S('g', {}, vsv);
-    function vizDraw(stage) { vg.innerHTML = ''; try { viz.draw(vg, Math.min(stage, viz.stages - 1)); } catch (e) {} }
-    vizDraw(0);
-    const grid = H('div', { class: 'qz-answers' }, p);
-    const btns = q.ch.map(([cf, ce]) => { const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid); b.disabled = true; return b; });
-    const steps = H('div', { class: 'qz-steps on' }, p);
-    steps.innerHTML = '<h4>🧠 ' + T('L’astuce, pas à pas :', 'The trick, step by step:') + '</h4><ol></ol>';
-    const ol = steps.querySelector('ol');
-    const sList = isEN() ? q.se : q.sf;
-    say('Leçon ' + (ti + 1) + ' : ' + t.f + '. Regarde bien, je fais la démonstration lentement, étape par étape.', 'Lesson ' + (ti + 1) + ': ' + t.e + '. Watch closely, I will demonstrate slowly, step by step.', 0.8);
-    let si = 0;
-    function reveal() {
-      if (activeZone !== z.key) return;
-      if (si < sList.length) {
-        const li = H('li', { text: sList[si] }, ol);
-        li.style.cssText = 'background:#FFF8E1;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:700;';
-        fxPop && li.animate && li.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 400 });
-        say(sList[si], sList[si], 0.72);
-        vizDraw(Math.round((si + 1) / sList.length * (viz.stages - 1))); // the cartoon advances WITH the explanation
-        si++;
-        const wait = Math.max(2200, sList[si - 1].length * 65);
-        setTimeout(reveal, wait);
+    const trickBox = H('div', {}, p);
+    trickBox.style.cssText = 'display:none;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 12px;font-weight:800;color:#7A4E00;margin:8px 0;';
+    const script = lessonActs(t.id, q);
+    function finishDemo(trickTxt) {
+      lastTrick = trickTxt;
+      trickBox.style.display = '';
+      trickBox.textContent = '✨ ' + trickTxt;
+      const row = H('div', { class: 'qz-btnrow' }, p);
+      const go = H('button', { class: 'qz-next on', text: '💪 ' + T('À MOI D’ESSAYER AVEC L’ASTUCE !', 'MY TURN — WITH THE TRICK!') }, row);
+      go.addEventListener('click', () => { sfx.boing(); tryIt(t, 1); });
+    }
+    {
+      // acted-out scenes, SAME logic for every topic: one slow narrated action per scene
+      let i = 0;
+      const step = () => {
+        if (activeZone !== z.key) return;
+        const a = script[i];
+        vg.innerHTML = '';
+        try { a.draw(vg); } catch (e) {}
+        say(a.fr, a.en, 0.66);
+        const dur = Math.max(3400, T(a.fr, a.en).length * 82);
+        i++;
+        if (i < script.length) setTimeout(step, dur);
+        else setTimeout(() => { if (activeZone === z.key) finishDemo(T(script[script.length - 1].fr, script[script.length - 1].en).replace('\u2728 ', '')); }, dur * 0.7);
+      };
+      step();
+    }
+  }
+  function remedial(t, failedQ, after) {
+    // STEP DOWN to hands-on: the child DOES the concrete action themself, then we climb back up
+    wrap.innerHTML = '';
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    H('div', { class: 'qz-prog', text: '🤝 ' + T('ON LE FAIT ENSEMBLE, avec les mains !', 'LET’S DO IT TOGETHER, hands on!') }, p);
+    const vsv = lvSvg(p);
+    const vg = S('g', {}, vsv);
+    const nums = (String(failedQ.qf).match(/\d+/g) || []).map(Number);
+    const isShare = t.id === 'division' || t.id === 'fractions';
+    const numericAns = !isNaN(parseInt(failedQ.ch[failedQ.ci][0], 10));
+    if (!isShare && !numericAns) {
+      // language/science/geo: replay the acted lesson EXTRA slowly, then try again
+      say('On regarde la leçon encore une fois, tout doucement. Ouvre grand les yeux et les oreilles !', 'Let\u2019s watch the lesson one more time, extra slowly. Eyes and ears wide open!', 0.72);
+      const acts2 = lessonActs(t.id, failedQ);
+      let i2 = 0;
+      const step2 = () => {
+        if (activeZone !== z.key) return;
+        const a2 = acts2[i2];
+        vg.innerHTML = ''; try { a2.draw(vg); } catch (e) {}
+        say(a2.fr, a2.en, 0.6);
+        const dur2 = Math.max(4000, T(a2.fr, a2.en).length * 95);
+        i2++;
+        if (i2 < acts2.length) setTimeout(step2, dur2);
+        else setTimeout(() => { if (activeZone === z.key) after(); }, dur2);
+      };
+      setTimeout(step2, 2400);
+      return;
+    }
+    let N, nB;
+    if (isShare) { N = t.id === 'fractions' ? (nums[2] || 6) : (nums[0] || 6); nB = Math.min(t.id === 'fractions' ? (nums[1] || 3) : (nums[1] || 3), 5); if (N > 12) { N = Math.min(N, 12 - (12 % nB)); } if (N % nB) N = nB * Math.max(1, Math.floor(N / nB)); }
+    else { N = Math.min(parseInt(failedQ.ch[failedQ.ci][0], 10) || nums[0] || 5, 10); nB = 0; }
+    const per = isShare ? N / nB : 0;
+    let placed = 0;
+    const bx = i2 => 90 + i2 * (420 / Math.max(1, nB - 1));
+    function draw() {
+      vg.innerHTML = '';
+      if (isShare) {
+        for (let i2 = 0; i2 < nB; i2++) { lvBasket(vg, bx(i2), 225, 1); lvTxt(vg, bx(i2), 150, Math.max(0, Math.floor((placed - i2 - 1) / nB) + 1), 22, '#2E9E5B'); }
+        for (let i2 = 0; i2 < N; i2++) {
+          const inB = i2 < placed, b = i2 % nB, row = Math.floor(i2 / nB);
+          S('circle', { cx: inB ? bx(b) - 20 + (row % 3) * 20 : 70 + (i2 % 12) * 42, cy: inB ? 208 - Math.floor(row / 3) * 14 : 50 + Math.floor(i2 / 12) * 36, r: 12, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2.5 }, vg);
+        }
       } else {
-        vizDraw(viz.stages - 1);
-        btns[q.ci].classList.add('good');
-        btns[q.ci].style.boxShadow = '0 0 0 5px rgba(255,210,63,0.7)';
-        say('Donc la réponse est : ' + q.ch[q.ci][0] + ' ! Tu as vu l’astuce ? À toi d’essayer maintenant !', 'So the answer is: ' + q.ch[q.ci][1] + '! Did you see the trick? Your turn now!', 0.82);
-        const row = H('div', { class: 'qz-btnrow' }, p);
-        const go = H('button', { class: 'qz-next on', text: '💪 ' + T('À MOI D’ESSAYER !', 'MY TURN TO TRY!') }, row);
-        go.addEventListener('click', () => { sfx.boing(); tryIt(t, 1); });
+        for (let i2 = 0; i2 < N; i2++) { const x = 80 + (i2 % 7) * 64, y = 100 + Math.floor(i2 / 7) * 70; S('circle', { cx: x, cy: y, r: 20, fill: i2 < placed ? '#57CC57' : '#FFD23F', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 3 }, vg); if (i2 < placed) lvTxt(vg, x, y + 7, i2 + 1, 20, '#fff'); }
       }
     }
-    setTimeout(reveal, 2200);
+    draw();
+    const big = H('button', { class: 'qz-next on', text: isShare ? '👉 ' + T('DISTRIBUE une bille !', 'DEAL one marble!') : '👉 ' + T('COMPTE la suivante !', 'COUNT the next one!') }, H('div', { class: 'qz-btnrow' }, p));
+    big.style.cssText += ';font-size:1.15rem;min-height:56px;';
+    say(isShare ? 'À toi ! Touche le bouton pour mettre UNE bille à la fois dans les paniers. On partage ' + N + ' billes entre ' + nB + ' paniers !' : 'À toi ! Touche le bouton et compte chaque bille à voix haute avec moi !',
+      isShare ? 'Your turn! Tap the button to put ONE marble at a time into the baskets. We share ' + N + ' marbles among ' + nB + ' baskets!' : 'Your turn! Tap the button and count each marble out loud with me!', 0.74);
+    big.addEventListener('click', () => {
+      if (placed >= N) return;
+      placed++; sfx.tap(); draw();
+      if (isShare) say(placed < N ? 'Panier ' + (((placed - 1) % nB) + 1) + ' !' : 'Dernière bille !', placed < N ? 'Basket ' + (((placed - 1) % nB) + 1) + '!' : 'Last marble!', 0.95);
+      else say(String(placed), String(placed), 0.95);
+      if (placed >= N) {
+        setTimeout(() => {
+          const ask2 = H('div', { class: 'qz-q', text: isShare ? T('Alors : combien de billes dans CHAQUE panier ?', 'So: how many marbles in EACH basket?') : T('Alors : combien de billes en tout ?', 'So: how many marbles in all?') }, p);
+          const grid = H('div', { class: 'qz-answers' }, p);
+          const ans = isShare ? per : N;
+          shuffle([ans, ans + 1, Math.max(1, ans - 1)]).forEach(v => {
+            const b = H('button', { class: 'qz-a', text: String(v) }, grid);
+            b.setAttribute('data-k', v === ans ? '1' : '0');
+            b.addEventListener('click', () => {
+              if (v === ans) {
+                confetti(20); sfx.good();
+                say('OUI ! ' + (isShare ? 'Tu viens de faire ' + N + ' divisé par ' + nB + ' avec tes mains ! Maintenant, la vraie question !' : 'Tu sais compter jusqu’à ' + N + ' ! Maintenant, la vraie question !'),
+                  'YES! ' + (isShare ? 'You just did ' + N + ' divided by ' + nB + ' with your own hands! Now the real question!' : 'You can count to ' + N + '! Now the real question!'), 0.8);
+                setTimeout(() => after(), 2600);
+              } else { fxWobble(b); sfx.bad(); say(isShare ? 'Recompte les billes d’un panier, avec ton doigt !' : 'Recompte avec ton doigt, tout doucement !', 'Count again with your finger, nice and slow!', 0.8); }
+            });
+          });
+          big.style.display = 'none';
+        }, 600);
+      }
+    });
   }
   function tryIt(t, attempt) {
     const q = freshQ(t.id, d, t.gen);
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
-    H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI — ' + t.f + ' (l’astuce reste affichée !)', 'YOUR TURN — ' + t.e + ' (the trick stays visible!)') }, p);
+    H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI — utilise l’astuce !', 'YOUR TURN — use the trick!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    const trickBox = H('div', {}, p);
+    trickBox.style.cssText = 'background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 12px;font-weight:800;color:#7A4E00;margin:8px 0;';
+    trickBox.textContent = '✨ ' + (lastTrick || (isEN() ? q.se : q.sf)[0]);
     const grid = H('div', { class: 'qz-answers' }, p);
-    const steps = H('div', { class: 'qz-steps on' }, p);
-    steps.innerHTML = '<h4>🧠 ' + T('Rappel de l’astuce :', 'Trick reminder:') + '</h4><ol>' + (isEN() ? q.se : q.sf).map(s3 => '<li>' + s3 + '</li>').join('') + '</ol>';
-    say(T(q.qf, q.qe), null, 0.84);
+    say('Utilise l’astuce ! ' + (lastTrick ? '' : (isEN() ? q.se : q.sf)[0]), 'Use the trick!', 0.8);
     let done2 = false;
     const btns = [];
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
+      b.disabled = true;
       btns.push(b);
       b.addEventListener('click', () => {
         if (done2) return; done2 = true;
@@ -1675,26 +1962,32 @@ function buildIslandLesson(host, z) {
         statTopic(t.id, ok);
         if (ok) {
           confetti(18); sfx.good();
-          say('Exactement ! Tu maîtrises l’astuce ' + t.f + ' !', 'Exactly! You mastered the ' + t.e + ' trick!');
+          say('Exactement ! L’astuce a marché ! Tu maîtrises ' + t.f + ' !', 'Exactly! The trick worked! You mastered ' + t.e + '!');
           Rounds.gem();
           ti++;
-          setTimeout(() => { if (ti < 3) demo(); else { say('Leçon terminée ! Le Grand Défi va poser CES questions-là. Tu es prêt, champion !', 'Lesson complete! The Grand Challenge will ask THESE very questions. You are ready, champion!'); setTimeout(zoneComplete, 2400); } }, 1800);
+          setTimeout(() => { if (ti < 3) demo(); else { say('Leçon terminée, champion ! Le Grand Défi va poser CES questions-là. Tu es prêt !', 'Lesson complete, champion! The Grand Challenge asks THESE very questions. You are ready!'); setTimeout(zoneComplete, 2400); } }, 1800);
         } else if (attempt === 1) {
           sfx.bad();
-          say('Presque ! Relis l’astuce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' On réessaie avec une nouvelle question !', 'Almost! Re-read the trick: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Let’s retry with a new question!', 0.8);
-          setTimeout(() => tryIt(t, 2), 2600);
+          say('Presque ! Relis l’astuce en jaune, et on réessaie avec une nouvelle question !', 'Almost! Re-read the yellow trick, and let’s retry with a new question!', 0.8);
+          setTimeout(() => tryIt(t, 2), 2400);
+        } else if (attempt === 2) {
+          sfx.bad();
+          say('Pas grave du tout ! On descend d’une marche : on va le faire avec les MAINS, ensemble.', 'No problem at all! Let’s step down one stair: we’ll do it HANDS-ON, together.', 0.8);
+          setTimeout(() => remedial(t, q, () => tryIt(t, 3)), 2400);
         } else {
           Rounds.miss(); sfx.bad();
-          say('La réponse était ' + q.ch[q.ci][0] + '. Ce n’est pas grave : on continue, et tu pourras revenir à cette leçon !', 'The answer was ' + q.ch[q.ci][1] + '. No problem: we move on, and you can come back to this lesson!', 0.84);
+          say('La réponse était ' + q.ch[q.ci][0] + '. Tu y es presque — tu pourras revenir à cette leçon quand tu veux ! On continue.', 'The answer was ' + q.ch[q.ci][1] + '. You are almost there — come back to this lesson any time! Moving on.', 0.84);
           Rounds.gem();
           ti++;
-          setTimeout(() => { if (ti < 3) demo(); else setTimeout(zoneComplete, 600); }, 2600);
+          setTimeout(() => { if (ti < 3) demo(); else setTimeout(zoneComplete, 600); }, 2800);
         }
       });
     });
+    // the child hears the trick before answering (gentle 2-second lock)
+    setTimeout(() => { if (activeZone === z.key) btns.forEach(x => { if (!done2) x.disabled = false; }); }, 2200);
   }
-  mission('LEÇON DU DÉFI : regarde chaque démonstration LENTE pas à pas, puis essaie toi-même. Le Grand Défi posera exactement ces questions !',
-    'CHALLENGE LESSON: watch each SLOW step-by-step demo, then try it yourself. The Grand Challenge asks exactly these questions!', ZONE_ICONS[z.key]);
+  mission('LEÇON DU DÉFI : je te MONTRE tout, lentement, avec les objets — puis tu essaies avec l’astuce. Si c’est dur, on le fait avec les mains !',
+    'CHALLENGE LESSON: I SHOW you everything, slowly, with real objects — then you try with the trick. If it’s hard, we do it hands-on!', ZONE_ICONS[z.key]);
   demo();
 }
 /* ---- GRAND DÉFI: the final chapter that sums up the island's curriculum (5 mixed questions, grade-tailored) ---- */
