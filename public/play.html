@@ -239,6 +239,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @media(max-width:760px){ .ml-step{ font-size:0.95rem; padding:9px 11px; } }
 /* ---------- Griot story player ---------- */
 .gr-art{ width:min(340px,70%); margin:10px auto 0; display:block; }
+.gr-art.mini{ width:min(200px,44%); margin:4px auto 0; }
 .gr-text{ margin-top:12px; font-size:1.22rem; font-weight:800; color:#2B2D42; line-height:1.5; text-align:center; }
 .gr-page{ text-align:center; color:#A0522D; font-weight:800; margin-top:8px; }
 @media(max-width:760px){ .gr-text{ font-size:1.02rem; } }
@@ -843,7 +844,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.44.0';
+const APP_VERSION = '1.45.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -6611,6 +6612,9 @@ ZONE_BUILDERS.griot = function (host) {
       wrap.innerHTML = '';
       const p = H('div', { class: 'qz-panel' }, wrap);
       H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + st.qs.length + ' — ' + T(st.f, st.e) }, p);
+      const qa = S('svg', { viewBox: '-150 -115 300 230', class: 'gr-art mini' });
+      p.appendChild(qa);
+      (GRIOT_ART[st.art] || (() => {}))(qa);
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
       const grid = H('div', { class: 'qz-answers' }, p);
       const steps = H('div', { class: 'qz-steps' }, p);
@@ -6850,6 +6854,17 @@ ZONE_BUILDERS.parrot = function (host) {
     return (alts || []).some(a => { const h = norm(a); return h.includes(t2) || (t2.includes(h) && h.length >= Math.max(2, t2.length - 2)); });
   }
   const mode = ZoneAct.cur || 'ecoute';
+  /* picture of what we are pronouncing / reading */
+  const WORD_PIC = { BANANE: '\u{1F34C}', SOLEIL: '\u2600\uFE0F', MAISON: '\u{1F3E0}', POISSON: '\u{1F41F}', CADEAU: '\u{1F381}', TABLEAU: '\u{1F5BC}\uFE0F', CHAPEAU: '\u{1F452}', '\u00C9COLE': '\u{1F3EB}', LION: '\u{1F981}', CHAT: '\u{1F431}', BALLON: '\u26BD', FLEUR: '\u{1F338}', PAPA: '\u{1F468}', BATEAU: '\u26F5', MAMAN: '\u{1F469}', 'V\u00C9LO': '\u{1F6B2}', MOTO: '\u{1F3CD}\uFE0F', SAVON: '\u{1F9FC}', TOMATE: '\u{1F345}', LUNE: '\u{1F319}', CACAO: '\u{1F36B}', CAMION: '\u{1F69A}', PANTALON: '\u{1F456}', 'KARAT\u00C9': '\u{1F94B}', PAIN: '\u{1F956}', BAIN: '\u{1F6C1}', POULE: '\u{1F414}', BOULE: '\u{1F3B1}', VERRE: '\u{1F95B}', 'G\u00C2TEAU': '\u{1F382}', CHOU: '\u{1F966}',
+    SUN: '\u2600\uFE0F', CAT: '\u{1F431}', HOUSE: '\u{1F3E0}', WATER: '\u{1F4A7}', SCHOOL: '\u{1F3EB}', YELLOW: '\u{1F49B}', MONKEY: '\u{1F435}', FLOWER: '\u{1F338}', BALL: '\u26BD', FISH: '\u{1F41F}', BANANA: '\u{1F34C}', DADDY: '\u{1F468}', BOAT: '\u26F5', DOG: '\u{1F436}', BED: '\u{1F6CF}\uFE0F', HAT: '\u{1F3A9}', CUP: '\u2615', PEN: '\u{1F58A}\uFE0F', FOX: '\u{1F98A}', BUS: '\u{1F68C}', MAP: '\u{1F5FA}\uFE0F', SHIP: '\u{1F6A2}', SHEEP: '\u{1F411}', CUT: '\u2702\uFE0F', PAN: '\u{1F373}', BAT: '\u{1F987}', THREE: '3\uFE0F\u20E3' };
+  /* big framed picture card so the child SEES what is being pronounced */
+  function picCard(x, y, pic, r) {
+    const pg = S('g', { transform: `translate(${x},${y})` }, cardLayer);
+    S('circle', { r: r + 16, fill: '#FFF8E1', stroke: '#FFB800', 'stroke-width': 7 }, pg);
+    S('text', { y: r * 0.62, 'text-anchor': 'middle', 'font-size': r * 1.7, 'font-family': 'inherit', text: pic }, pg);
+    fxPop(pg); fxBob(pg, 5, 2400);
+    return pg;
+  }
 
   /* ---------- door 1: OREILLE MAGIQUE (listen & find, minimal pairs) ---------- */
   function buildEcoute() {
@@ -6887,8 +6902,14 @@ ZONE_BUILDERS.parrot = function (host) {
         const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardLayer);
         const wCard = PT(300, 340), hCard = PT(130, 165);
         const bgR = S('rect', { x: -wCard / 2, y: -hCard / 2, width: wCard, height: hCard, rx: 26, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, g);
-        const fs = Math.min(PT(56, 66), wCard / (wtext.length * 0.62));
-        colorWord(g, wtext, fs, fs * 0.35);
+        const pic2 = WORD_PIC[wtext];
+        const wAvail = pic2 ? wCard - 118 : wCard;
+        const fs = Math.min(PT(56, 62), (wAvail - 24) / (wtext.length * 0.62));
+        if (pic2) {
+          S('text', { x: -wCard / 2 + 58, 'text-anchor': 'middle', 'font-size': PT(58, 66), y: PT(21, 24), 'font-family': 'inherit', text: pic2 }, g);
+          const wg2 = S('g', { transform: 'translate(' + (pic2 ? 52 : 0) + ',0)' }, g);
+          colorWord(wg2, wtext, fs, fs * 0.35);
+        } else colorWord(g, wtext, fs, fs * 0.35);
         fxPop(g);
         cards.push({ g, bgR, wtext });
         g.addEventListener('pointerdown', () => {
@@ -6939,7 +6960,7 @@ ZONE_BUILDERS.parrot = function (host) {
         sfx.tap();
         startRec(lang2 === 'en' ? 'en-US' : 'fr-FR', (alts, err) => {
           busyMic = false;
-          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim() + ' »', 'We heard: \u201C' + alts[0].trim() + '\u201D');
+          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim().slice(0, 20) + ' »', 'We heard: \u201C' + alts[0].trim().slice(0, 20) + '\u201D');
           if (err === 'not-allowed' || err === 'service-not-allowed') { lbl.textContent = T('Micro bloqué — autorise-le dans le navigateur', 'Mic blocked — allow it in the browser'); say('Autorise le micro dans ton navigateur, puis réessaie !', 'Allow the microphone in your browser, then try again!'); setTimeout(proceed, 2200); return; }
           if (alts && matches(alts, targetWord)) { confetti(28); sfx.fanfare(); say('PARFAIT ! Ta prononciation est excellente !', 'PERFECT! Your pronunciation is excellent!'); setTimeout(proceed, 2000); return; }
           tries2++;
@@ -6960,7 +6981,7 @@ ZONE_BUILDERS.parrot = function (host) {
 
   /* ---------- door 2: LIS AVEC COCO (premium syllable-karaoke reading tool) ---------- */
   function buildLire() {
-    const READ_FR = [['BA', 'NANE'], ['MA', 'MAN'], ['VÉ', 'LO'], ['MO', 'TO'], ['SA', 'VON'], ['TO', 'MATE'], ['PA', 'PA'], ['LU', 'NE'], ['BA', 'TEAU'], ['DO', 'MI', 'NO'], ['CA', 'MI', 'ON'], ['PY', 'JA', 'MA'], ['TA', 'BLEAU'], ['KA', 'RA', 'TÉ']];
+    const READ_FR = [['BA', 'NANE'], ['MA', 'MAN'], ['VÉ', 'LO'], ['MO', 'TO'], ['SA', 'VON'], ['TO', 'MATE'], ['PA', 'PA'], ['LU', 'NE'], ['BA', 'TEAU'], ['CA', 'CA', 'O'], ['CA', 'MI', 'ON'], ['PAN', 'TA', 'LON'], ['TA', 'BLEAU'], ['KA', 'RA', 'TÉ']];
     const READ_EN = [['C', 'A', 'T'], ['S', 'U', 'N'], ['D', 'O', 'G'], ['B', 'E', 'D'], ['H', 'A', 'T'], ['C', 'U', 'P'], ['P', 'E', 'N'], ['F', 'O', 'X'], ['B', 'U', 'S'], ['M', 'A', 'P']];
     let roundLive = false;
     function nextRound() {
@@ -6972,6 +6993,7 @@ ZONE_BUILDERS.parrot = function (host) {
       const word = syls.join('');
       const lang2 = useEN ? 'en-US' : 'fr-FR';
       const n2 = syls.length;
+      picCard(PT(260, 425), PT(330, 430), WORD_PIC[word] || '\u2B50', PT(85, 88));
       const TW = Math.min(PT(230, 210), PT(700, 640) / n2 - 14);
       const x0 = PT(750, 425) - ((n2 - 1) / 2) * (TW + 14);
       const TY = PT(620, 700);
@@ -7021,7 +7043,7 @@ ZONE_BUILDERS.parrot = function (host) {
           say('Commence par la syllabe qui vient en premier !', 'Start with the part that comes first!', 0.8);
         }
       }
-      replayBtn(PT(750, 425), PT(430, 505), () => { say(word, word, 0.66, lang2); });
+      replayBtn(PT(750, 660), PT(430, 430), () => { say(word, word, 0.66, lang2); });
       mission(useEN ? 'Lecture anglaise : écoute, puis touche les lettres DANS L’ORDRE pour lire ' + word + ' !' : 'Écoute chaque syllabe s’allumer, puis touche-les DANS L’ORDRE pour lire le mot !',
         useEN ? 'English reading: listen, then tap the letters IN ORDER to read ' + word + '!' : 'Watch each syllable light up, then tap them IN ORDER to read the word!', ZONE_ICONS.parrot);
       if (d <= 3) demo(() => { roundLive = true; say('À toi de lire !', 'Your turn to read!'); });
@@ -7041,9 +7063,10 @@ ZONE_BUILDERS.parrot = function (host) {
       const useEN = isEN() || (d >= 3 && Math.random() < 0.5);
       word = pickFresh('repete_' + (useEN ? 'en' : 'fr'), useEN ? BANK_EN : BANK_FR, x => x);
       lang2 = useEN ? 'en-US' : 'fr-FR';
-      const wg = S('g', { transform: PT('translate(750,400)', 'translate(425,560)') }, cardLayer);
-      S('rect', { x: PT(-260, -300), y: -80, width: PT(520, 600), height: 160, rx: 30, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, wg);
-      colorWord(wg, word, Math.min(PT(72, 80), PT(480, 560) / (word.length * 0.62)), 24);
+      picCard(PT(330, 425), PT(400, 430), WORD_PIC[word] || '\u2B50', PT(95, 88));
+      const wg = S('g', { transform: PT('translate(820,400)', 'translate(425,650)') }, cardLayer);
+      S('rect', { x: PT(-230, -290), y: -72, width: PT(460, 580), height: 144, rx: 30, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, wg);
+      colorWord(wg, word, Math.min(PT(64, 74), PT(420, 540) / (word.length * 0.62)), 22);
       fxPop(wg);
       const mg = S('g', { transform: PT('translate(750,640)', 'translate(425,980)'), class: 'grab' }, cardLayer);
       const ring = S('circle', { r: PT(78, 100), fill: '#FF6FB5', stroke: '#fff', 'stroke-width': 8 }, mg);
@@ -7059,7 +7082,7 @@ ZONE_BUILDERS.parrot = function (host) {
         startRec(lang2, (alts, err) => {
           busyMic = false;
           ring.setAttribute('fill', '#FF6FB5');
-          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim() + ' »', 'We heard: \u201C' + alts[0].trim() + '\u201D');
+          if (alts && alts[0]) lbl.textContent = T('On a entendu : « ' + alts[0].trim().slice(0, 20) + ' »', 'We heard: \u201C' + alts[0].trim().slice(0, 20) + '\u201D');
           if (err === 'not-allowed' || err === 'service-not-allowed') { lbl.textContent = T('Micro bloqué — autorise-le dans le navigateur', 'Mic blocked — allow it in the browser'); say('Autorise le micro dans ton navigateur pour jouer !', 'Allow the microphone in your browser to play!'); return; }
           if (alts && matches(alts, word)) {
             sfx.fanfare(); confetti(26); fxSquish(coco);
@@ -7077,7 +7100,7 @@ ZONE_BUILDERS.parrot = function (host) {
           }
         }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
-      replayBtn(PT(1050, 400), PT(680, 560), () => say(word, word, 0.62, lang2));
+      replayBtn(PT(1180, 400), PT(425, 816), () => say(word, word, 0.62, lang2));
       mission('Coco t’écoute ! Regarde le mot, touche le micro, et dis-le bien fort !', 'Coco is listening! Look at the word, tap the mic, and say it loud!', ZONE_ICONS.parrot);
       speakWaves();
       setTimeout(() => say(word, word, 0.7, lang2), 1200);

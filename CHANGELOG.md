@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.45.0 — Pictures for pronunciation, reading & comprehension + phone overlap fixes (2026-11-28)
+
+### 🖼 See what you say
+- **Pronunciation (Répète au micro)**: a big framed picture of the word (🍌 for BANANE, 🚢 for SHIP…) now appears with the word — the child sees what they are pronouncing.
+- **Oreille magique**: every word card now carries its picture (SHIP 🚢 vs SHEEP 🐑 — the picture shows the meaning difference).
+- **Reading (Lis avec Coco)**: the picture of the word is shown above the syllable tiles, so reading is tied to meaning; PYJAMA/DOMINO replaced with picturable CACAO and PANTALON.
+- **Comprehension (Baobab du Griot)**: every question now shows the story's illustration above it — visual comprehension, not text-only.
+
+### 📱 Phone overlap fixes
+- Replay (play) button no longer sits in the middle of the word on phones — moved below the word card in Répète, and beside the picture in Lecture.
+- Word card, picture, replay and mic stacked with clear gaps in portrait; mic transcript clamped to 20 characters so it never spills off-screen.
+
 ## v1.44.0 — Correction Prompt 2 + Espace Parents (2026-11-28)
 
 ### 👨‍👩‍👧 Espace Parents (NEW)
