@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.38.0 — 2026-11-28 (Teach → Try → Test chain, ABC, native voices)
+- **🎓 Leçon du défi (new auto-chapter on every island, between the games and the Grand Défi)**: a SLOW animated worked example — the question appears, the trick's steps reveal one by one (highlighted and spoken slowly), the correct answer lights up gold — then "À MOI D'ESSAYER !": a brand-new question of the same type with DIFFERENT answers, the trick staying visible; a wrong try gets a re-explanation and one more fresh question. 3 tricks per lesson.
+- **Grand Défi now asks ONLY what the island taught**: a per-island topic map (GD_POOL) aligns the Lesson and the Grand Défi on the same question types that match the island's chapters (Verger → counting/addition/tables/division; Lagon → float-sink/matter; Jardin → germination/photosynthesis…). The final is no longer a surprise — it's the proof.
+- **🅰️ L'ABC chantant (new Chapter 1 of the Rivière island)**: big colourful letter tiles — EVERY tap teaches (letter name + example word + picture, spoken natively: "B ! B comme Banane !" / "B! B is for Ball!"), with find-the-letter rounds; 6 huge tiles at MAT, 9 at SIL+; full A→Z FR + EN banks with anti-repeat.
+- **Native pronunciation hardened**: voice picker is now strict-native — fr-FR and en-US accents heavily favoured (fr-CA/en-GB penalized), known native female voices preferred by name (Amélie, Audrey, Denise… / Samantha, Jenny, Aria…), neural/natural/wavenet boosted, robotic voices excluded.
+- All 3 screen configs pass across the 22 islands (lesson chapter crawled on every multi-chapter island).
+
 ## v1.37.0 — 2026-11-28 (A→Z completion — every remaining blueprint feature)
 - **🐝 Concours d'épellation (Spelling Bee Show)** — red-curtain stage, cheering audience, spotlight: the word is INVISIBLE — hear it, then tap its letters in order; applause and confetti on success. (words island, SIL+)
 - **🎶 Les mots qui riment (Rhyme Time)** — connect the 3 word pairs that end with the same sound; green singing lines on match; FR (CHAPEAU/BATEAU…) + EN (CAT/HAT…). (river island)

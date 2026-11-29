@@ -446,15 +446,21 @@ function bestVoice(lang2) {
   const femRe = key === 'en' ? FEMALE_EN : FEMALE_FR;
   const native = key === 'en' ? 'en-us' : 'fr-fr';
   let best = null, bestScore = -1e9;
+  const NATIVE_NAMES = key === 'en'
+    ? /samantha|jenny|aria|ava|allison|susan|joanna|zira|nicky|siri.*(en|us)|google us english|english united states/i
+    : /amélie|amelie|audrey|aurélie|aurelie|céline|celine|denise|éloïse|eloise|vivienne|charlotte|marie|siri.*(fr)|google français|google french|french france/i;
+  const OFF_LOCALE = key === 'en' ? /en[-_](gb|au|in|za|ie|ng|gh|ke)/i : /fr[-_](ca|ch|be)/i;
   (voices || []).forEach(v => {
     if (!v.lang || v.lang.toLowerCase().slice(0, 2) !== key) return;
     let s2 = 0;
     const L = v.lang.toLowerCase().replace('_', '-');
-    if (L.startsWith(native)) s2 += 6; else s2 += 2;
+    if (L.startsWith(native)) s2 += 12;                       // STRICT native accent: fr-FR / en-US first, always
+    else if (OFF_LOCALE.test(L)) s2 -= 6;
+    if (NATIVE_NAMES.test(v.name)) s2 += 10;                  // known native female voices by name
     if (femRe.test(v.name)) s2 += 8;
-    if (/natural|neural|premium|enhanced|google|online/i.test(v.name)) s2 += 4;
-    if (/male|homme|david|thomas|paul|henri|nicolas|daniel|george|ryan/i.test(v.name) && !femRe.test(v.name)) s2 -= 7;
-    if (/compact|eloquence|novelty/i.test(v.name)) s2 -= 4;
+    if (/natural|neural|premium|enhanced|wavenet|online|google|microsoft/i.test(v.name)) s2 += 5;
+    if (/male|homme|david|thomas|paul|henri|nicolas|daniel|george|ryan|guy|fred|albert/i.test(v.name) && !femRe.test(v.name)) s2 -= 8;
+    if (/compact|eloquence|novelty|espeak|bad|whisper|zarvox|trinoids|cellos|organ|bells|boing|bubbles|deranged/i.test(v.name)) s2 -= 12;
     if (s2 > bestScore) { bestScore = s2; best = v; }
   });
   _voiceCache[key] = best;
@@ -619,7 +625,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -732,7 +738,7 @@ const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
   mark(zKey, actId) { save.acts = save.acts || {}; save.acts[this.key(zKey, actId)] = 1; persist(); },
   has(zKey, actId) { const a = save.acts || {}; return !!(a[this.key(zKey, actId)] || a[zKey + ':' + (actId || 'main')]); },
-  zoneActs(zKey) { const m = ZONE_MENUS[zKey]; const acts = m ? m(D()) : null; if (!acts || !acts.length) return [{ id: 'main' }]; return acts.length > 1 ? acts.concat([{ id: '_final', fr: 'Grand Défi', en: 'Grand Challenge', ic: '\uD83C\uDFC6' }]) : acts; },
+  zoneActs(zKey) { const m = ZONE_MENUS[zKey]; const acts = m ? m(D()) : null; if (!acts || !acts.length) return [{ id: 'main' }]; return acts.length > 1 ? acts.concat([{ id: '_lesson', fr: 'Leçon du défi', en: 'Challenge lesson', ic: '\uD83C\uDF93' }, { id: '_final', fr: 'Grand Défi', en: 'Grand Challenge', ic: '\uD83C\uDFC6' }]) : acts; },
   zoneDone(zKey) { return this.zoneActs(zKey).every(a => this.has(zKey, a.id)); },
   classCount() { return visibleZones().filter(z => this.zoneDone(z.key)).length; },
   classDone() { return this.classCount() >= visibleZones().length; }
@@ -1238,6 +1244,7 @@ const ZONE_MENUS = {
     return acts;
   },
   river: d => [
+    { id: 'abc', fr: 'L\u2019ABC chantant', en: 'The singing ABC', ic: '\uD83C\uDD70\uFE0F' },
     { id: 'syllabes', fr: 'Pierres à syllabes', en: 'Syllable stones', ic: '\uD83E\uDEA8' },
     { id: 'rhyme', fr: 'Les mots qui riment', en: 'Rhyme time', ic: '\uD83C\uDFB6' }
   ],
@@ -1281,9 +1288,10 @@ function showActMenu(host, z, acts) {
   wrap.style.background = `linear-gradient(165deg, ${z.subject.color} 0%, rgba(43,45,66,0.92) 130%)`;
   H('div', { class: 'act-title', text: T(z.fr, z.en) }, wrap);
   const nd = chapters.filter(a => Mastery.has(z.key, a.id)).length;
-  const regular = chapters.filter(a => a.id !== '_final');
+  const regular = chapters.filter(a => a.id !== '_final' && a.id !== '_lesson');
   const unlocked = a => {
-    if (a.id === '_final') return regular.every(r => Mastery.has(z.key, r.id));
+    if (a.id === '_final') return regular.every(r => Mastery.has(z.key, r.id)) && Mastery.has(z.key, '_lesson');
+    if (a.id === '_lesson') return regular.every(r => Mastery.has(z.key, r.id));
     const i = regular.indexOf(a);
     return i === 0 || Mastery.has(z.key, regular[i - 1].id);
   };
@@ -1296,19 +1304,20 @@ function showActMenu(host, z, acts) {
     const isFinal = a.id === '_final';
     const open = unlocked(a);
     const card = H('button', { class: 'act-card' + (open ? '' : ' locked') + (nowChap === a ? ' now' : '') }, grid);
-    H('div', { class: 'act-chap', text: isFinal ? '\uD83C\uDFC6 ' + T('FINAL', 'FINAL') : T('Chapitre ' + (i + 1), 'Chapter ' + (i + 1)) }, card);
+    H('div', { class: 'act-chap', text: isFinal ? '\uD83C\uDFC6 ' + T('FINAL', 'FINAL') : a.id === '_lesson' ? '\uD83C\uDF93 ' + T('LEÇON', 'LESSON') : T('Chapitre ' + (i + 1), 'Chapter ' + (i + 1)) }, card);
     const ic = H('div', { class: 'act-ic', text: a.ic }, card);
     ic.style.background = isFinal ? 'linear-gradient(145deg,#FFD23F,#E58E09)' : `linear-gradient(145deg, ${z.color}, ${z.subject.color})`;
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
     if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; rl.textContent = T('5 questions · 4/5 pour la 👑 · rejouable', '5 questions · 4/5 for the 👑 · replayable'); }
+    if (a.id === '_lesson') { const rl2 = H('div', {}, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
         sfx.bad(); fxWobble(card);
         const pn = regular.indexOf(a); // 0-based index of a = 1-based number of the previous chapter
-        say(isFinal ? 'Le Grand Défi s\u2019ouvre quand tous les chapitres sont réussis !' : 'Termine d\u2019abord le chapitre ' + pn + ' !',
+        say(isFinal ? 'Le Grand Défi s\u2019ouvre après la Leçon du défi !' : a.id === '_lesson' ? 'La Leçon s\u2019ouvre quand tous les chapitres sont réussis !' : 'Termine d\u2019abord le chapitre ' + pn + ' !',
           isFinal ? 'The Grand Challenge opens once every chapter is mastered!' : 'Finish chapter ' + pn + ' first!');
         return;
       }
@@ -1320,6 +1329,37 @@ function showActMenu(host, z, acts) {
     nowChap.id === '_final' ? 'All chapters done! Take the GRAND CHALLENGE to win your crown!' : 'Your adventure continues: Chapter ' + (chapters.indexOf(nowChap) + 1) + ' — ' + nowChap.en + '!', ZONE_ICONS[z.key]);
   else mission('Île maîtrisée ! Rejoue le chapitre que tu préfères !', 'Island mastered! Replay any chapter you like!', ZONE_ICONS[z.key]);
 }
+// which quiz topics each island actually TEACHES in its chapters — the Leçon du défi and the
+// Grand Défi both draw from this same pool, so the final never asks something never shown.
+const GD_POOL = {
+  bubbles: ['compter', 'addition'],
+  orchard: ['compter', 'addition', 'tables', 'division'],
+  river: ['syllabes', 'phrases'],
+  parrot: ['syllabes', 'vocab'],
+  words: ['syllabes', 'vocab', 'phrases'],
+  paint: ['compter', 'fractions'],
+  splash: ['flotte', 'matiere'],
+  garden: ['germination', 'photosynthese'],
+  theatre: ['phrases'],
+  griot: ['phrases'],
+  puzzle: ['compter', 'perimetre', 'aire'],
+  themes: ['vocab'],
+  market: ['addition', 'soustraction', 'tables'],
+  music: ['compter'],
+  pets: ['compter', 'phrases'],
+  chess: ['compter', 'addition'],
+  builder: ['compter', 'perimetre']
+};
+function zoneQuizPool(z, d) {
+  const ids = GD_POOL[z.key];
+  let pool = ids ? QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && ids.includes(t.id)) : [];
+  if (pool.length < 2) {
+    const subKey = /MATH/.test(z.subject.fr) ? 'm' : /SCIEN|CONSTRUCTION/.test(z.subject.fr) ? 's' : /GÉO|OBSERVATION/.test(z.subject.fr) ? 'g' : 'l';
+    pool = pool.concat(QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && t.sub === subKey && !pool.includes(t)));
+  }
+  if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi);
+  return pool;
+}
 function statTopic(tid, ok) {
   save.topicStats = save.topicStats || {};
   const s2 = save.topicStats[tid] = save.topicStats[tid] || [0, 0];
@@ -1327,12 +1367,106 @@ function statTopic(tid, ok) {
   s2[1]++;
   persist();
 }
+/* ---- LEÇON DU DÉFI: slow animated worked example of each trick, then guided practice —
+       the bridge between the island's games and its Grand Défi (REA: Khan Academy worked examples) ---- */
+function buildIslandLesson(host, z) {
+  const d = D();
+  Rounds.start(z.key, 3);
+  const pool = zoneQuizPool(z, d);
+  const topics = shuffle(pool.slice()).slice(0, 3);
+  while (topics.length < 3) topics.push(pool[ri(0, pool.length - 1)]);
+  const wrap = H('div', { class: 'quiz-wrap' }, host);
+  wrap.style.background = 'linear-gradient(160deg,#2E9E5B 0%,#06D6A0 100%)';
+  let ti = 0;
+  function demo() {
+    const t = topics[ti];
+    const q = freshQ(t.id, d, t.gen);
+    wrap.innerHTML = '';
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    H('div', { class: 'qz-prog', text: '🎓 ' + T('LEÇON ' + (ti + 1) + '/3 — ' + t.f + ' : REGARDE la démonstration', 'LESSON ' + (ti + 1) + '/3 — ' + t.e + ': WATCH the demo') }, p);
+    H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
+    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    const grid = H('div', { class: 'qz-answers' }, p);
+    const btns = q.ch.map(([cf, ce]) => { const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid); b.disabled = true; return b; });
+    const steps = H('div', { class: 'qz-steps on' }, p);
+    steps.innerHTML = '<h4>🧠 ' + T('L’astuce, pas à pas :', 'The trick, step by step:') + '</h4><ol></ol>';
+    const ol = steps.querySelector('ol');
+    const sList = isEN() ? q.se : q.sf;
+    say('Leçon ' + (ti + 1) + ' : ' + t.f + '. Regarde bien, je fais la démonstration lentement, étape par étape.', 'Lesson ' + (ti + 1) + ': ' + t.e + '. Watch closely, I will demonstrate slowly, step by step.', 0.8);
+    let si = 0;
+    function reveal() {
+      if (activeZone !== z.key) return;
+      if (si < sList.length) {
+        const li = H('li', { text: sList[si] }, ol);
+        li.style.cssText = 'background:#FFF8E1;border-radius:8px;padding:4px 8px;margin:4px 0;font-weight:700;';
+        fxPop && li.animate && li.animate([{ opacity: 0, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'translateX(0)' }], { duration: 400 });
+        say(sList[si], sList[si], 0.72);
+        si++;
+        const wait = Math.max(2200, sList[si - 1].length * 65);
+        setTimeout(reveal, wait);
+      } else {
+        btns[q.ci].classList.add('good');
+        btns[q.ci].style.boxShadow = '0 0 0 5px rgba(255,210,63,0.7)';
+        say('Donc la réponse est : ' + q.ch[q.ci][0] + ' ! Tu as vu l’astuce ? À toi d’essayer maintenant !', 'So the answer is: ' + q.ch[q.ci][1] + '! Did you see the trick? Your turn now!', 0.82);
+        const row = H('div', { class: 'qz-btnrow' }, p);
+        const go = H('button', { class: 'qz-next on', text: '💪 ' + T('À MOI D’ESSAYER !', 'MY TURN TO TRY!') }, row);
+        go.addEventListener('click', () => { sfx.boing(); tryIt(t, 1); });
+      }
+    }
+    setTimeout(reveal, 2200);
+  }
+  function tryIt(t, attempt) {
+    const q = freshQ(t.id, d, t.gen);
+    wrap.innerHTML = '';
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI — ' + t.f + ' (l’astuce reste affichée !)', 'YOUR TURN — ' + t.e + ' (the trick stays visible!)') }, p);
+    H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
+    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    const grid = H('div', { class: 'qz-answers' }, p);
+    const steps = H('div', { class: 'qz-steps on' }, p);
+    steps.innerHTML = '<h4>🧠 ' + T('Rappel de l’astuce :', 'Trick reminder:') + '</h4><ol>' + (isEN() ? q.se : q.sf).map(s3 => '<li>' + s3 + '</li>').join('') + '</ol>';
+    say(T(q.qf, q.qe), null, 0.84);
+    let done2 = false;
+    const btns = [];
+    q.ch.forEach(([cf, ce], i) => {
+      const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
+      b.setAttribute('data-k', i === q.ci ? '1' : '0');
+      btns.push(b);
+      b.addEventListener('click', () => {
+        if (done2) return; done2 = true;
+        btns.forEach(x => x.disabled = true);
+        const ok = i === q.ci;
+        b.classList.add(ok ? 'good' : 'bad');
+        btns[q.ci].classList.add('good');
+        statTopic(t.id, ok);
+        if (ok) {
+          confetti(18); sfx.good();
+          say('Exactement ! Tu maîtrises l’astuce ' + t.f + ' !', 'Exactly! You mastered the ' + t.e + ' trick!');
+          Rounds.gem();
+          ti++;
+          setTimeout(() => { if (ti < 3) demo(); else { say('Leçon terminée ! Le Grand Défi va poser CES questions-là. Tu es prêt, champion !', 'Lesson complete! The Grand Challenge will ask THESE very questions. You are ready, champion!'); setTimeout(zoneComplete, 2400); } }, 1800);
+        } else if (attempt === 1) {
+          sfx.bad();
+          say('Presque ! Relis l’astuce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' On réessaie avec une nouvelle question !', 'Almost! Re-read the trick: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Let’s retry with a new question!', 0.8);
+          setTimeout(() => tryIt(t, 2), 2600);
+        } else {
+          Rounds.miss(); sfx.bad();
+          say('La réponse était ' + q.ch[q.ci][0] + '. Ce n’est pas grave : on continue, et tu pourras revenir à cette leçon !', 'The answer was ' + q.ch[q.ci][1] + '. No problem: we move on, and you can come back to this lesson!', 0.84);
+          Rounds.gem();
+          ti++;
+          setTimeout(() => { if (ti < 3) demo(); else setTimeout(zoneComplete, 600); }, 2600);
+        }
+      });
+    });
+  }
+  mission('LEÇON DU DÉFI : regarde chaque démonstration LENTE pas à pas, puis essaie toi-même. Le Grand Défi posera exactement ces questions !',
+    'CHALLENGE LESSON: watch each SLOW step-by-step demo, then try it yourself. The Grand Challenge asks exactly these questions!', ZONE_ICONS[z.key]);
+  demo();
+}
 /* ---- GRAND DÉFI: the final chapter that sums up the island's curriculum (5 mixed questions, grade-tailored) ---- */
 function buildGrandDefi(host, z) {
   const d = D();
-  const subKey = /MATH/.test(z.subject.fr) ? 'm' : /SCIEN|CONSTRUCTION/.test(z.subject.fr) ? 's' : /GÉO|OBSERVATION/.test(z.subject.fr) ? 'g' : 'l';
-  let pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && t.sub === subKey);
-  if (pool.length < 2) pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi);
+  const pool = zoneQuizPool(z, d); // the SAME pool the Leçon du défi just taught
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   const QN = 5;
   let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], usedT = {};
@@ -1399,7 +1533,7 @@ function buildGrandDefi(host, z) {
     rt.addEventListener('click', () => { sfx.boing(); enterZone(z.key, '_final'); });
     say('Presque, champion ! ' + gdScore + ' sur ' + QN + '. Entraîne-toi encore un peu, puis reviens gagner ta couronne !', 'Almost, champion! ' + gdScore + ' out of ' + QN + '. Train a little more, then come back to win your crown!');
   }
-  mission('Le GRAND DÉFI de ' + z.fr + ' : 5 questions qui mélangent tout ce que tu as appris ici ! Réussis-en 4 pour la couronne !', 'The GRAND CHALLENGE of ' + z.en + ': 5 questions mixing everything you learned here! Get 4 right for the crown!', ZONE_ICONS[z.key]);
+  mission('Le GRAND DÉFI de ' + z.fr + ' : 5 questions comme à la Leçon du défi ! Réussis-en 4 pour la couronne !', 'The GRAND CHALLENGE of ' + z.en + ': 5 questions just like the Challenge Lesson! Get 4 right for the crown!', ZONE_ICONS[z.key]);
   say('Grand Défi ! Montre tout ce que tu as appris dans ' + z.fr + '. Cinq questions... bonne chance, champion !', 'Grand Challenge! Show everything you learned in ' + z.en + '. Five questions... good luck, champion!');
   ask();
 }
@@ -1477,6 +1611,7 @@ function enterZone2(key, act) {
   ZoneAct.cur = act || null;
   fab.classList.toggle('on', !!(menu && menu.length > 1));
   if (act === '_final') buildGrandDefi(host, z);
+  else if (act === '_lesson') buildIslandLesson(host, z);
   else ZONE_BUILDERS[key](host);
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
 }
@@ -1812,6 +1947,7 @@ ZONE_BUILDERS.river = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'rhyme') { buildRhyme(host, ST); return; }
+  if (ZoneAct.cur === 'abc') { buildABC(host, ST); return; }
   S('rect', { width: SW, height: SH, fill: 'url(#gNight)' }, svg);
   S('circle', { cx: PT(1310, 700), cy: PT(130, 200), r: 56, fill: '#FFF3B0', opacity: 0.95 }, svg);
   S('circle', { cx: PT(1288, 678), cy: PT(118, 188), r: 50, fill: '#30346B' }, svg);
@@ -2857,6 +2993,77 @@ ZONE_BUILDERS.seek = function (host) {
 };
 
 /* ================= Z11 — FABRIQUE DE MOTS (word building) ================= */
+/* ---- L'ABC CHANTANT: learn letter NAMES + SOUNDS + example words, native FR/EN (REA: Khan Kids ABC / Lingokids alphabet) ---- */
+const ABC_FR = [['A', 'Avion', 'plane'], ['B', 'Banane', 'banana'], ['C', 'Chat', 'cat'], ['D', 'Domino', null], ['E', 'Éléphant', null], ['F', 'Fleur', 'flower2'], ['G', 'Gâteau', null], ['H', 'Hibou', null], ['I', 'Igloo', null], ['J', 'Jardin', null], ['K', 'Kangourou', null], ['L', 'Lion', 'lion'], ['M', 'Maman', 'maman'], ['N', 'Nuage', 'cloud2'], ['O', 'Orange', 'orange'], ['P', 'Papa', 'papa'], ['Q', 'Quatre', null], ['R', 'Roi', null], ['S', 'Soleil', 'sun2'], ['T', 'Tortue', null], ['U', 'Usine', null], ['V', 'Vélo', null], ['W', 'Wagon', null], ['X', 'Xylophone', null], ['Y', 'Yoyo', null], ['Z', 'Zèbre', null]];
+const ABC_EN = [['A', 'Apple', 'apple'], ['B', 'Ball', null], ['C', 'Cat', 'cat'], ['D', 'Dog', null], ['E', 'Egg', null], ['F', 'Fish', 'fish'], ['G', 'Goat', null], ['H', 'Hat', null], ['I', 'Ice', null], ['J', 'Juice', null], ['K', 'King', null], ['L', 'Lion', 'lion'], ['M', 'Moon', 'moon2'], ['N', 'Nose', 'nose'], ['O', 'Orange', 'orange'], ['P', 'Pencil', 'pencil'], ['Q', 'Queen', null], ['R', 'Rain', 'rain'], ['S', 'Sun', 'sun2'], ['T', 'Tree', 'tree2'], ['U', 'Umbrella', null], ['V', 'Van', null], ['W', 'Water', null], ['X', 'Xylophone', null], ['Y', 'Yellow', null], ['Z', 'Zebra', null]];
+function buildABC(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
+  S('rect', { y: PT(600, 1150), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
+  const BANK = isEN() ? ABC_EN : ABC_FR;
+  const LANG = isEN() ? 'en-US' : 'fr-FR';
+  const N = d <= 0 ? 6 : 9; // MAT: 6 huge tiles; above: 9
+  const picG = S('g', { transform: PT('translate(1320,160)', 'translate(700,180)') }, svg);
+  let target = null, found = 0, roundLive = false, misses = 0;
+  const gridG = S('g', {}, svg);
+  function speakLetter(entry, isTarget) {
+    const [L, wd] = entry;
+    say(L + ' ! ' + L + ' comme ' + wd + ' !', L + '! ' + L + ' is for ' + wd + '!', 0.72, LANG);
+    picG.innerHTML = '';
+    S('circle', { r: PT(78, 86), fill: '#fff', stroke: isTarget ? '#57CC57' : '#FFD23F', 'stroke-width': 6 }, picG);
+    if (entry[2] && PICT[entry[2]]) { const a2 = S('g', { transform: `scale(${PT(1.0, 1.1)})` }, picG); PICT[entry[2]](a2); }
+    else S('text', { y: PT(26, 30), 'text-anchor': 'middle', 'font-size': PT(72, 80), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: L }, picG);
+    fxPop(picG);
+  }
+  function nextRound() {
+    gridG.innerHTML = '';
+    found = 0; misses = 0;
+    // a fresh slice of the alphabet each exercise (anti-repeat), target among N tiles
+    const seq = pickFresh('abc_' + (isEN() ? 'en' : 'fr'), BANK, e => e[0]);
+    const others = shuffle(BANK.filter(e => e[0] !== seq[0])).slice(0, N - 1);
+    const tiles = shuffle([seq].concat(others));
+    target = seq;
+    const cols = PT(N <= 6 ? 3 : 3, N <= 6 ? 2 : 3);
+    const TS = PT(N <= 6 ? 190 : 165, N <= 6 ? 215 : 180);
+    const x0 = PT(750, 425) - ((cols - 1) / 2) * (TS + 18);
+    const rows = Math.ceil(N / cols);
+    const y0 = PT(420, 760) - ((rows - 1) / 2) * (TS + 18);
+    tiles.forEach((entry, i) => {
+      const x = x0 + (i % cols) * (TS + 18), y = y0 + Math.floor(i / cols) * (TS + 18);
+      const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, gridG);
+      const bg = S('rect', { x: -TS / 2, y: -TS / 2, width: TS, height: TS, rx: 26, fill: '#fff', stroke: ['#FF4D57', '#4CC9F0', '#FFD23F', '#57CC57', '#9B5DE5', '#FF9F1C'][i % 6], 'stroke-width': 6 }, g);
+      S('text', { y: TS * 0.18, 'text-anchor': 'middle', 'font-size': TS * 0.52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: entry[0] }, g);
+      S('text', { y: TS * 0.4, 'text-anchor': 'middle', 'font-size': TS * 0.14, 'font-weight': 800, fill: '#8A93AD', 'font-family': 'inherit', text: entry[0].toLowerCase() }, g);
+      fxPop(g);
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive) return;
+        sfx.tap();
+        speakLetter(entry, entry === target); // every tap TEACHES: letter name + sound + word, native voice
+        if (entry === target) {
+          roundLive = false;
+          bg.setAttribute('fill', '#D3F9D8'); bg.setAttribute('stroke', '#2E9E5B');
+          confetti(16); sfx.good(); fxPop(g);
+          setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2300);
+        } else {
+          fxWobble(g);
+          if (++misses === 2 && d >= 1) Rounds.miss();
+          setTimeout(() => say('Cherche la lettre ' + target[0] + ' ! ' + target[0] + ' comme ' + target[1] + ' !', 'Look for the letter ' + target[0] + '! ' + target[0] + ' is for ' + target[1] + '!', 0.72, LANG), 2100);
+        }
+      });
+    });
+    mission('L’ABC CHANTANT : touche les lettres pour les entendre chanter... et trouve la lettre ' + target[0] + ' !',
+      'THE SINGING ABC: tap letters to hear them sing... and find the letter ' + target[0] + '!', ZONE_ICONS.river);
+    roundLive = true;
+    setTimeout(() => say('Trouve la lettre ' + target[0] + ' ! ' + target[0] + ', comme ' + target[1] + ' !', 'Find the letter ' + target[0] + '! ' + target[0] + ', as in ' + target[1] + '!', 0.7, LANG), 900);
+  }
+  const rp = S('g', { transform: PT('translate(180,160)', 'translate(150,180)'), class: 'grab' }, svg);
+  S('circle', { r: PT(46, 50), fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 5 }, rp);
+  S('path', { d: 'M -12 -16 L -12 16 L 16 0 Z', fill: '#7A4E00' }, rp);
+  rp.addEventListener('pointerdown', () => { sfx.tap(); say('Trouve la lettre ' + target[0] + ' ! ' + target[0] + ' comme ' + target[1] + ' !', 'Find the letter ' + target[0] + '! ' + target[0] + ' is for ' + target[1] + '!', 0.68, LANG); });
+  nextRound();
+  handHint(svg, PT(750, 420), PT(425, 760));
+}
 /* ---- SPELLING BEE SHOW: hear it, spell it — stage, audience, applause (REA: classic spelling bee) ---- */
 function buildSpellingBee(host, ST) {
   const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
