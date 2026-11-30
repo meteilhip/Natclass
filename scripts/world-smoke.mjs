@@ -59,7 +59,7 @@ const d = window.document;
   await sleep(50);
   const W = window.__WORLD__;
   // seed intro cutscenes as seen (they are tested explicitly below), so crawls aren't blocked
-  W.save.seenIntro = {};
+  W.save.seenIntro = {}; W.save.demoSeen = { __all: 1 };
   for (let g2 = 0; g2 <= 6; g2++) for (const z of W.ZONES) W.save.seenIntro['g' + g2 + ':' + z.key] = 1;
   {
     // INTRO CUTSCENE: first visit shows a skippable cutscene; skipping builds the zone

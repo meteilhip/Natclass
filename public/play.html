@@ -1046,7 +1046,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.54.0';
+const APP_VERSION = '1.55.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1113,6 +1113,68 @@ function showGdCorrections(list9) {
   ov.querySelector('#gdc-x').addEventListener('click', () => { sfx.tap(); ov.remove(); });
   say('Regarde tes corrections : chaque question, ta réponse, la bonne réponse, et l\u2019astuce !', 'Look at your corrections: each question, your answer, the right one, and the trick!', 0.78);
 }
+/* CH_DEMO: 3-step acted intro per island — what you'll see, what YOU do, the named trick */
+const CH_DEMO = {
+  bubbles: [['Des bulles montent dans la mer, avec des nombres dedans', 'Bubbles rise in the sea, with numbers inside', '\u{1FAE7}\u{1F522}'], ['TOI, tu touches la bonne bulle avec ton doigt — POP !', 'YOU tap the right bubble with your finger — POP!', '\u{1F446}\u{1FAE7}'], ['L’astuce : lis la mission en haut, PUIS vise la bulle qui répond !', 'The trick: read the mission first, THEN pop the bubble that answers it!', '\u{1F4A1}']],
+  orchard: [['Momo le singe a besoin d’aide avec ses fruits et ses nombres', 'Momo the monkey needs help with his fruit and numbers', '\u{1F435}\u{1F96D}'], ['TOI, tu comptes, tu sautes ou tu déplaces pour trouver le résultat', 'YOU count, jump or move to find the result', '\u{1F438}➡'], ['L’astuce : les GRANDS sauts de 10 d’abord, les petits sauts de 1 ensuite !', 'The trick: BIG jumps of 10 first, little jumps of 1 after!', '\u{1F4A1}']],
+  river: [['Des syllabes et des sons arrivent sur la rivière', 'Syllables and sounds float down the river', '\u{1F30A}\u{1F524}'], ['TOI, tu touches les pierres dans l’ordre pour construire le mot', 'YOU tap the stones in order to build the word', '\u{1F446}\u{1FAA8}'], ['L’astuce : dis chaque syllabe à voix haute, puis colle-les : BA + NANE !', 'The trick: say each syllable out loud, then glue them: BA + NANA!', '\u{1F4A1}']],
+  parrot: [['Coco le perroquet dit des mots en français et en anglais', 'Coco the parrot says words in French and English', '\u{1F99C}\u{1F5E3}'], ['TOI, tu écoutes bien, puis tu parles au micro ou tu touches le bon mot', 'YOU listen closely, then speak into the mic or tap the right word', '\u{1F3A4}\u{1F446}'], ['L’astuce : regarde l’IMAGE du mot — elle te dit ce que tu prononces !', 'The trick: look at the word’s PICTURE — it shows what you are saying!', '\u{1F4A1}']],
+  music: [['Les lames du xylophone chantent : DO en bas, SI en haut', 'The xylophone bars sing: DO low, SI high', '\u{1F3B5}\u{1F3BC}'], ['TOI, tu touches les lames pour jouer et écrire des notes', 'YOU tap the bars to play and write notes', '\u{1F446}\u{1F3B6}'], ['L’astuce : plus la note est HAUTE sur la partition, plus le son est AIGU !', 'The trick: the HIGHER the note on the score, the HIGHER the sound!', '\u{1F4A1}']],
+  chess: [['Un échiquier avec des pièces qui bougent chacune à sa façon', 'A chessboard where each piece moves its own way', '♞\u{1F3C1}'], ['TOI, tu touches une case pour déplacer ta pièce', 'YOU tap a square to move your piece', '\u{1F446}♟'], ['L’astuce : regarde les cases ALLUMÉES — ce sont les coups permis !', 'The trick: look at the LIT squares — those are the legal moves!', '\u{1F4A1}']],
+  paint: [['Zara l’artiste a des dessins et des formes à colorier', 'Zara the artist has drawings and shapes to colour', '\u{1F3A8}\u{1F993}'], ['TOI, tu choisis la couleur, puis tu touches la bonne zone', 'YOU pick the colour, then tap the right area', '\u{1F446}\u{1F58C}'], ['L’astuce : écoute la consigne — elle dit QUOI colorier et COMBIEN !', 'The trick: listen to the instruction — it says WHAT to colour and HOW MUCH!', '\u{1F4A1}']],
+  splash: [['Le lagon est un vrai laboratoire : des objets flottent ou coulent', 'The lagoon is a real lab: things float or sink', '\u{1F9EA}\u{1F30A}'], ['TOI, tu observes, tu calcules, tu prédis, PUIS tu vérifies dans l’eau', 'YOU observe, compute, predict, THEN check in the water', '\u{1F446}⚖'], ['L’astuce : densité = masse ÷ volume. Moins de 1 → ça FLOTTE !', 'The trick: density = mass ÷ volume. Below 1 → it FLOATS!', '\u{1F4A1}']],
+  garden: [['Nana jardine : une graine veut devenir une plante avec un fruit', 'Nana gardens: a seed wants to become a plant with a fruit', '\u{1F331}☀'], ['TOI, tu règles l’EAU et le SOLEIL, puis tu passes la nuit et tu observes', 'YOU set the WATER and the SUN, then pass the night and watch', '\u{1F446}\u{1F4A7}'], ['L’astuce : juste ce qu’il faut ! Trop ou pas assez... la plante fane !', 'The trick: just enough! Too much or too little... it wilts!', '\u{1F4A1}']],
+  safari: [['L’Afrique en montgolfière : 49 pays, leurs formes, leurs capitales', 'Africa by balloon: 49 countries, their shapes, their capitals', '\u{1F388}\u{1F30D}'], ['TOI, tu voles et tu touches le bon pays sur la carte', 'YOU fly and tap the right country on the map', '\u{1F446}\u{1F5FA}'], ['L’astuce : la FORME du pays est un indice — compare-la à la carte !', 'The trick: the country’s SHAPE is a clue — match it on the map!', '\u{1F4A1}']],
+  pets: [['Un petit animal a besoin de toi : il a faim, soif, ou bobo', 'A little pet needs you: hungry, thirsty, or hurt', '\u{1F436}❤'], ['TOI, tu choisis le bon soin et tu réponds aux petites questions', 'YOU choose the right care and answer the little questions', '\u{1F446}\u{1F9FC}'], ['L’astuce : regarde ses yeux et sa bulle — ils montrent ce qu’il veut !', 'The trick: watch its eyes and its bubble — they show what it needs!', '\u{1F4A1}']],
+  theatre: [['Le théâtre de Kalulu joue une histoire avec des personnages', 'Kalulu’s theatre plays a story with characters', '\u{1F3AD}\u{1F981}'], ['TOI, tu écoutes l’histoire, puis tu réponds aux questions', 'YOU listen to the story, then answer the questions', '\u{1F442}\u{1F446}'], ['L’astuce : écoute QUI fait QUOI — c’est toujours ça la question !', 'The trick: listen for WHO does WHAT — that is always the question!', '\u{1F4A1}']],
+  builder: [['Le chantier a des plans : maison, pont, robot... et des circuits !', 'The site has plans: house, bridge, robot... and circuits!', '\u{1F3D7}\u{1F4A1}'], ['TOI, tu glisses les pièces à leur place, dans le bon ordre', 'YOU drag the pieces into place, in the right order', '\u{1F446}\u{1F9F1}'], ['L’astuce : regarde la FORME du trou — elle appelle sa pièce !', 'The trick: look at the SHAPE of the gap — it calls its piece!', '\u{1F4A1}']],
+  seek: [['Des objets se cachent, des cartes se retournent, des suites se dessinent', 'Objects hide, cards flip, patterns line up', '\u{1F50E}\u{1F0CF}'], ['TOI, tu cherches, tu retiens, tu trouves la règle', 'YOU search, remember, and find the rule', '\u{1F446}\u{1F9E0}'], ['L’astuce : prends ton temps — regarde TOUT avant de toucher !', 'The trick: take your time — look at EVERYTHING before tapping!', '\u{1F4A1}']],
+  griot: [['Le griot raconte une histoire sous le baobab, image par image', 'The griot tells a story under the baobab, picture by picture', '\u{1F333}\u{1F4D6}'], ['TOI, tu écoutes, tu regardes les images, puis tu réponds', 'YOU listen, watch the pictures, then answer', '\u{1F442}\u{1F5BC}'], ['L’astuce : les réponses sont DANS l’histoire — réécoute si tu hésites !', 'The trick: the answers are IN the story — listen again if unsure!', '\u{1F4A1}']],
+  words: [['La fabrique des mots : des lettres, des sons, des mots à bâtir', 'The word factory: letters, sounds, words to build', '\u{1F524}\u{1F3ED}'], ['TOI, tu touches les lettres dans l’ordre pour fabriquer le mot', 'YOU tap the letters in order to build the word', '\u{1F446}\u{1F520}'], ['L’astuce : dis le mot TOUT DOUCEMENT — chaque son te donne sa lettre !', 'The trick: say the word SLOWLY — each sound gives you its letter!', '\u{1F4A1}']],
+  puzzle: [['Des puzzles : des formes et des images découpées en morceaux', 'Puzzles: shapes and pictures cut into pieces', '\u{1F9E9}\u{1F5BC}'], ['TOI, tu attrapes chaque morceau et tu le GLISSES à sa place', 'YOU grab each piece and DRAG it into its place', '\u{1F446}\u{1F9E9}'], ['L’astuce : commence par les morceaux dont tu es SÛR !', 'The trick: start with the pieces you are SURE about!', '\u{1F4A1}']],
+  create: [['L’atelier des artistes : peindre, coder, faire ton dessin animé', 'The artists’ studio: paint, code, make your own cartoon', '\u{1F3AC}⚙'], ['TOI, tu choisis, tu crées, tu appuies sur JOUER pour voir ton œuvre', 'YOU choose, create, and press PLAY to watch your work', '\u{1F446}▶'], ['L’astuce : il n’y a pas de mauvaise idée — essaie, regarde, recommence !', 'The trick: there is no wrong idea — try, watch, try again!', '\u{1F4A1}']],
+  themes: [['L’imagier magique : des mots en français ET en anglais, avec images', 'The magic picture book: words in French AND English, with pictures', '\u{1F4DA}\u{1F5BC}'], ['TOI, tu écoutes le mot, puis tu touches la BONNE image', 'YOU hear the word, then tap the RIGHT picture', '\u{1F442}\u{1F446}'], ['L’astuce : répète chaque mot à voix haute — ta bouche aussi apprend !', 'The trick: repeat each word out loud — your mouth learns too!', '\u{1F4A1}']],
+  mathlab: [['Le labo des maths : des leçons animées et des défis', 'The maths lab: animated lessons and challenges', '\u{1F9EE}\u{1F52C}'], ['TOI, tu regardes la démonstration, puis tu essaies avec l’astuce', 'YOU watch the demonstration, then try with the trick', '\u{1F440}\u{1F446}'], ['L’astuce du labo : dessine le problème — des ronds, une droite, des parts !', 'The lab trick: draw the problem — circles, a line, shares!', '\u{1F4A1}']],
+  market: [['Le marché Nateiva : un plateau, un dé, des pièces et un robot rival', 'Nateiva market: a board, a die, coins and a robot rival', '\u{1F3B2}\u{1FA99}'], ['TOI, tu lances le dé, tu avances, tu achètes malin', 'YOU roll the die, move, and buy smart', '\u{1F446}\u{1F6D2}'], ['L’astuce : compte ta monnaie AVANT d’acheter — dépense moins que tu as !', 'The trick: count your money BEFORE buying — spend less than you have!', '\u{1F4A1}']],
+  academy: [['L’académie : réviser, s’entraîner, passer les examens', 'The academy: revise, train, take the exams', '\u{1F393}\u{1F4DD}'], ['TOI, tu réponds aux questions — il faut 8 sur 10 pour réussir', 'YOU answer the questions — you need 8 out of 10 to pass', '\u{1F446}✅'], ['L’astuce : si tu bloques, touche “Je suis perdu” — on dessine le chemin !', 'The trick: if stuck, tap “I’m lost” — we draw the way!', '\u{1F4A1}']],
+  marche: [['Comment ça marche ? La pluie, le pain, l’électricité...', 'How does it work? Rain, bread, electricity...', '⚙\u{1F327}'], ['TOI, tu regardes l’histoire, tu la remets dans l’ordre, tu réponds', 'YOU watch the story, put it in order, then answer', '\u{1F440}\u{1F522}'], ['L’astuce : chaque étape pousse la suivante — cherche ce qui vient AVANT !', 'The trick: each step pushes the next — ask what comes BEFORE!', '\u{1F4A1}']]
+};
+/* every chapter opens with this 3-step acted intro: numbered, tap-to-advance, pointer, trick named */
+function demoIntro(z, actId, cb) {
+  const key9 = save.grade + ':' + z.key + ':' + actId;
+  save.demoSeen = save.demoSeen || {};
+  if (save.demoSeen.__all || save.demoSeen[key9] || !CH_DEMO[z.key]) { cb(); return; }
+  save.demoSeen[key9] = 1; persist();
+  const steps9 = CH_DEMO[z.key];
+  let ov = document.getElementById('ch-demo');
+  if (ov) ov.remove();
+  ov = document.createElement('div');
+  ov.id = 'ch-demo';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:116;background:rgba(27,31,75,0.8);display:flex;align-items:center;justify-content:center;padding:14px;';
+  document.body.appendChild(ov);
+  let k9 = 0;
+  const show9 = () => {
+    const s9 = steps9[k9];
+    ov.innerHTML = '<div class="pp-panel" style="max-width:440px;text-align:center;border-color:#FFD23F">' +
+      '<div style="font-weight:800;color:#5E60CE">\u{1F3AC} ' + T('ÉTAPE ', 'STEP ') + (k9 + 1) + ' / 3 — ' + T(z.fr, z.en) + '</div>' +
+      '<div id="chd-pic" style="font-size:4.2rem;margin:10px 0">' + s9[2] + '</div>' +
+      '<div class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:1.05rem">' + (k9 === 2 ? '✨ ' : '') + s9[0] + '</div>' +
+      '<div style="font-weight:800;color:#C2255C">\u{1F447}</div>' +
+      '<button class="pp-close" id="chd-next">' + (k9 < 2 ? T('Continuer ▶', 'Continue ▶') : T('\u{1F3AE} JOUER !', '\u{1F3AE} PLAY!')) + '</button></div>';
+    const pic9 = ov.querySelector('#chd-pic');
+    try { pic9.animate([{ transform: 'scale(0.4) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(3deg)' }, { transform: 'scale(1)', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(0.34,1.56,0.64,1)' }); } catch (e) {}
+    try { pic9.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 1800, iterations: Infinity, delay: 700 }); } catch (e) {}
+    say(s9[0], s9[1], 0.74);
+    const nb9 = ov.querySelector('#chd-next');
+    setTimeout(() => { try { nb9.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.6)'; nb9.style.animation = 'bob 1.1s ease-in-out infinite'; } catch (e) {} }, 2600);
+    nb9.addEventListener('click', () => {
+      sfx.tap();
+      k9++;
+      if (k9 < 3) show9(); else { ov.remove(); try { speechSynthesis.cancel(); if (NTTS.audio) NTTS.audio.pause(); } catch (e) {} cb(); }
+    });
+  };
+  show9();
+}
 function zonePicked(z9) {
   const tp9 = save.pTopics;
   if (!tp9 || !tp9.length) return true;
@@ -1136,7 +1198,7 @@ function mission(fr, en, iconBuilder) {
   const mb = $('mission-bar');
   mb.classList.add('on'); mb.classList.remove('mini');
   clearTimeout(mission._mini);
-  mission._mini = setTimeout(() => mb.classList.add('mini'), 3600);
+  mission._mini = setTimeout(() => mb.classList.add('mini'), 2400);
   const z = activeZone && ZONES.find(zz => zz.key === activeZone);
   if (z && Rounds.idx === 0 && !Rounds._subjectSaid) {
     Rounds._subjectSaid = true;
@@ -1148,7 +1210,7 @@ $('mission-bar') && $('mission-bar').addEventListener('click', () => {
   if (mb.classList.contains('mini')) {
     mb.classList.remove('mini');
     clearTimeout(mission._mini);
-    mission._mini = setTimeout(() => mb.classList.add('mini'), 3600);
+    mission._mini = setTimeout(() => mb.classList.add('mini'), 2400);
   }
   if (currentMission) say(currentMission[0], currentMission[1]);
   sfx.tap();
@@ -1619,7 +1681,9 @@ function buildMap() {
     const subW = Math.max(118, T(z.subject.fr, z.subject.en).length * 11 + 26);
     S('rect', { x: -subW / 2, y: 64, width: subW, height: 28, rx: 14, fill: z.subject.color, stroke: '#fff', 'stroke-width': 3, class: 'st-pill' }, st);
     S('text', { x: 0, y: 84, 'text-anchor': 'middle', 'font-size': Math.min(15, (subW - 18) / (T(z.subject.fr, z.subject.en).length * 0.6)), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(z.subject.fr, z.subject.en) }, st);
-    S('text', { x: 0, y: 114, 'text-anchor': 'middle', 'font-size': Math.min(16.5, 158 / (T(z.fr, z.en).length * 0.54)), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, st);
+    { const nm9 = T(z.fr, z.en); const wds9 = nm9.split(' '); let l9 = [nm9];
+      if (nm9.length > 13 && wds9.length > 1) { const half9 = Math.ceil(wds9.length / 2); l9 = [wds9.slice(0, half9).join(' '), wds9.slice(half9).join(' ')]; }
+      l9.forEach((ln9, li9) => S('text', { x: 0, y: 110 + li9 * 17, 'text-anchor': 'middle', 'font-size': Math.min(15.5, 150 / (Math.max(...l9.map(s9 => s9.length)) * 0.52)), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln9 }, st)); }
     if (z.lv) { const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2; S('text', { x: 0, y: 136, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T(z.lv[band][0], z.lv[band][1]) }, st); }
     st.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
   });
@@ -1650,6 +1714,7 @@ window.addEventListener('resize', () => {
 const ZONE_BUILDERS = {};
 let activeZone = null;
 function showMap() {
+  ['gd-corr', 'help-card', 'cs-speak'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
   activeZone = null;
   ZoneAct.cur = null;
   $('act-fab').classList.remove('on');
@@ -1691,7 +1756,7 @@ const ZONE_MENUS = {
     { id: 'volcan', fr: d <= 2 ? 'Volcan du labo' : 'Volcan : réaction chimique', en: d <= 2 ? 'Lab volcano' : 'Volcano: chemical reaction', ic: '\uD83C\uDF0B' }
   ].filter(Boolean),
   garden: d => [
-    d <= 3 && { id: 'grow', fr: 'Fais pousser', en: 'Grow it', ic: '🌱' },
+    { id: 'grow', fr: d <= 3 ? 'Fais pousser' : 'Labo : fais-la pousser', en: d <= 3 ? 'Grow it' : 'Lab: make it grow', ic: '🌱' },
     d >= 2 && { id: 'organs', fr: d <= 3 ? 'Docteur des plantes' : 'Botaniste expert', en: d <= 3 ? 'Plant doctor' : 'Expert botanist', ic: '🌿' },
     d >= 4 && { id: 'photo', fr: 'Labo photosynthèse', en: 'Photosynthesis lab', ic: '☀️' }
   ].filter(Boolean),
@@ -2750,6 +2815,23 @@ function buildGrandDefi(host, z) {
     H('div', { class: 'qz-prog', text: T(z.fr, z.en) + ' — ' + T('Manche ', 'Round ') + (qi + 1) + ' / ' + QN }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    { // HELP THAT DRAWS THE WAY: reveal the method steps one by one — never the answer itself
+      const sList9 = (isEN() ? q.se : q.sf) || [];
+      if (sList9.length) {
+        const hb9 = H('button', { class: 'qz-chip', text: '\uD83C\uDD98 ' + T('Je suis perdu — montre-moi le chemin', 'I\u2019m lost — show me the way') }, p);
+        const box9 = H('div', {}, p);
+        box9.style.cssText = 'display:none;background:#F3F0FF;border:3px solid #D0BFFF;border-radius:14px;padding:10px 12px;font-weight:800;color:#4A3AA8;margin:6px 0;text-align:left;';
+        let rev9 = 0;
+        hb9.addEventListener('click', () => {
+          sfx.tap();
+          box9.style.display = 'block';
+          rev9 = Math.min(sList9.length, rev9 + 1);
+          box9.innerHTML = sList9.slice(0, rev9).map((s9, i9) => '<div>\u270F\uFE0F ' + (i9 + 1) + '. ' + s9 + '</div>').join('');
+          hb9.textContent = rev9 < sList9.length ? '\u270F\uFE0F ' + T('Étape suivante du chemin (' + rev9 + '/' + sList9.length + ')', 'Next step of the way (' + rev9 + '/' + sList9.length + ')') : '\u2705 ' + T('À toi de répondre !', 'Now you answer!');
+          say(sList9[rev9 - 1], sList9[rev9 - 1], 0.74);
+        });
+      }
+    }
     const grid = H('div', { class: 'qz-answers' }, p);
     const row = H('div', { class: 'qz-btnrow' }, p);
     const next = H('button', { class: 'qz-next', text: qi + 1 < QN ? T('Question suivante ➡', 'Next question ➡') : '\uD83C\uDFC6 ' + T('Gagner ma couronne !', 'Win my crown!') }, row);
@@ -2890,7 +2972,7 @@ function enterZone2(key, act) {
   }
   else if (act === '_final') buildGrandDefi(host, z);
   else if (act === '_lesson') buildIslandLesson(host, z);
-  else ZONE_BUILDERS[key](host);
+  else demoIntro(z, act, () => { if (activeZone === z.key) ZONE_BUILDERS[key](host); });
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
 }
 $('mission-trick').addEventListener('click', ev => {
@@ -4127,7 +4209,7 @@ ZONE_BUILDERS.safari = function (host) {
           try { const bb9 = p9.getBBox(); if (bb9 && bb9.width) { balloon.setAttribute('transform', `translate(${bb9.x + bb9.width / 2},${bb9.y + bb9.height / 2 - 40})`); } } catch (e) {}
         }
         lbl.textContent = (k9 + 1) + '/' + po.length + ' — ' + c9.fr + ' \u2022 ' + c9.cap;
-        say(c9.fr + ' ! Sa capitale est ' + c9.cap + ' !', c9.en + '! Its capital is ' + c9.cap + '!', 0.74);
+        say(capMode() ? c9.fr + ' ! Sa capitale est ' + c9.cap + ' !' : c9.fr + ' ! Regarde sa forme sur la carte !', capMode() ? c9.en + '! Its capital is ' + c9.cap + '!' : c9.en + '! Look at its shape on the map!', 0.74);
       }, 2600 + k9 * 4300);
     });
     setTimeout(() => {
@@ -4138,8 +4220,9 @@ ZONE_BUILDERS.safari = function (host) {
       setTimeout(nextRound, 1400);
     }, 2600 + po.length * 4300 + 600);
   }
-  if (capMode() && !(save.safariTour && save.safariTour[D()])) {
-    save.safariTour = save.safariTour || {}; save.safariTour[D()] = 1; persist();
+  const tourK = 'v2_' + D() + '_' + (capMode() ? 'cap' : 'lands');
+  if (!(save.safariTour && save.safariTour[tourK])) {
+    save.safariTour = save.safariTour || {}; save.safariTour[tourK] = 1; persist();
     discover();
   } else nextRound();
 };
@@ -4277,9 +4360,34 @@ ZONE_BUILDERS.theatre = function (host) {
     curtL.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-70px)' }], { duration: 900, fill: 'forwards', easing: 'ease-out' });
     curtR.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(70px)' }], { duration: 900, fill: 'forwards', easing: 'ease-out' });
   }
+  let didChoice = false;
+  /* INTERACTIVE STORY BEAT: the child decides what happens next, and the actors ACT the choice out */
+  function chooseBeat() {
+    if (activeZone !== 'theatre') return;
+    didChoice = true;
+    mission('À TOI de décider la suite de l\u2019histoire !', 'YOU decide what happens next!', ZONE_ICONS.theatre);
+    answerG.innerHTML = '';
+    say('Et maintenant... que doivent faire nos héros ? C\u2019est TOI qui choisis !', 'And now... what should our heroes do? YOU choose!', 0.78);
+    const OPTS9 = [
+      { f: '\uD83E\uDD1D S\u2019entraider !', e: '\uD83E\uDD1D Help each other!', act: () => { try { move(actors.leo, 650, 480, 1100); move(actors.momo, 860, 450, 1100); } catch (e) {} confetti(14); say('Léo court vers Momo... Ensemble, tout devient plus facile ! S\u2019entraider, c\u2019est la force des amis !', 'Leo runs to Momo... Together everything gets easier! Helping each other is the friends\u2019 power!', 0.76); } },
+      { f: '\uD83C\uDFC3 Partir chacun de son côté', e: '\uD83C\uDFC3 Go separate ways', act: () => { try { move(actors.leo, 220, 500, 1100); move(actors.momo, 1250, 460, 1100); move(actors.frog, 750, 560, 900); } catch (e) {} say('Chacun part de son côté... mais tout seul, c\u2019est plus dur ! Les voilà qui reviennent — ensemble, c\u2019est mieux !', 'They go their own ways... but alone it is harder! Here they come back — together is better!', 0.76); setTimeout(() => { try { move(actors.leo, 500, 480, 1000); move(actors.momo, 1000, 450, 1000); } catch (e) {} }, 4200); } }
+    ];
+    OPTS9.forEach((o9, i9) => {
+      const g = S('g', { transform: PT(`translate(${470 + i9 * 560},740)`, `translate(425,${1120 + i9 * 190})`), class: 'grab' }, answerG);
+      S('rect', { x: PT(-250, -310), y: -70, width: PT(500, 620), height: 140, rx: 26, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 7 }, g);
+      S('text', { y: 12, 'text-anchor': 'middle', 'font-size': PT(30, 34), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T(o9.f, o9.e) }, g);
+      fxPop(g);
+      g.addEventListener('pointerdown', () => {
+        sfx.tap();
+        answerG.innerHTML = '';
+        o9.act();
+        setTimeout(() => { if (activeZone === 'theatre') askQuestion(); }, 6200);
+      });
+    });
+  }
   function playLine() {
     if (activeZone !== 'theatre') return;
-    if (lineIdx >= story.lines.length) { askQuestion(); return; }
+    if (lineIdx >= story.lines.length) { if (!didChoice) { chooseBeat(); } else askQuestion(); return; }
     const L = story.lines[lineIdx];
     L.act && L.act();
     say(L.fr, L.en);
@@ -5533,9 +5641,71 @@ function buildArchi(ST) {
       }, 1200);
     }
   }
-  mission('Labo d’Archimède : calcule la DENSITÉ (masse ÷ volume), compare à l’eau (1), prédis, puis vérifie dans le bassin !',
-          'Archimedes lab: compute DENSITY (mass ÷ volume), compare to water (1), predict, then verify in the tank!', ZONE_ICONS.splash);
-  nextRound();
+  /* FREE EXPERIMENT: the child sets mass and volume THEMSELVES, plunges, and watches the water answer */
+  function expPhase() {
+    lay.innerHTML = '';
+    let m9 = 4, v9 = 4, plunges = 0;
+    const card = S('g', { transform: PT('translate(400,300)', 'translate(425,370)') }, lay);
+    S('rect', { x: -240, y: -150, width: 480, height: 300, rx: 28, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 8 }, card);
+    S('text', { y: -108, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T('\uD83E\uDDEA TON objet mystère', '\uD83E\uDDEA YOUR mystery object') }, card);
+    const cube = S('rect', { x: -40, y: -70, width: 80, height: 80, rx: 14, fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 5 }, card);
+    const mLbl = S('text', { x: -118, y: 56, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: '' }, card);
+    const vLbl = S('text', { x: 118, y: 56, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '' }, card);
+    const dLbl = S('text', { y: 118, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, card);
+    const paint9 = () => {
+      mLbl.textContent = T('masse ' + m9 + ' g', 'mass ' + m9 + ' g');
+      vLbl.textContent = T('volume ' + v9 + ' cm³', 'volume ' + v9 + ' cm³');
+      const dd9 = m9 / v9;
+      dLbl.textContent = T('densité = ' + m9 + ' ÷ ' + v9 + ' = ' + (Math.round(dd9 * 100) / 100), 'density = ' + m9 + ' ÷ ' + v9 + ' = ' + (Math.round(dd9 * 100) / 100));
+      const s9 = 40 + v9 * 7;
+      cube.setAttribute('x', -s9 / 2); cube.setAttribute('width', s9);
+      cube.setAttribute('y', -30 - s9 / 2); cube.setAttribute('height', s9);
+      cube.setAttribute('fill', dd9 >= 1 ? '#8D99AE' : '#FFB84D');
+    };
+    const mini = (x, y, lbl, cb, col) => {
+      const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lay);
+      S('circle', { r: 36, fill: col, stroke: '#fff', 'stroke-width': 5 }, g);
+      S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: lbl }, g);
+      g.addEventListener('pointerdown', () => { sfx.tap(); cb(); paint9(); });
+    };
+    const BY9 = PT(560, 620);
+    S('text', { x: PT(255, 215), y: BY9 - 58, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: T('MASSE', 'MASS') }, lay);
+    mini(PT(205, 150), BY9, '\u2212', () => { m9 = Math.max(1, m9 - 1); }, '#5C6784');
+    mini(PT(305, 280), BY9, '+', () => { m9 = Math.min(9, m9 + 1); }, '#C2255C');
+    S('text', { x: PT(545, 635), y: BY9 - 58, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('VOLUME', 'VOLUME') }, lay);
+    mini(PT(495, 570), BY9, '\u2212', () => { v9 = Math.max(1, v9 - 1); }, '#5C6784');
+    mini(PT(595, 700), BY9, '+', () => { v9 = Math.min(9, v9 + 1); }, '#1C7ED6');
+    const pb = S('g', { transform: PT('translate(400,700)', 'translate(425,790)'), class: 'grab' }, lay);
+    S('rect', { x: -150, y: -46, width: 300, height: 92, rx: 26, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 6 }, pb);
+    S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF0A ' + T('PLONGE !', 'PLUNGE!') }, pb);
+    pb.addEventListener('pointerdown', () => {
+      sfx.whoosh();
+      const dd9 = m9 / v9, fl9 = dd9 < 1;
+      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: fl9 ? '\uD83D\uDFE8' : '\u2B1B' }, lay);
+      const endY = fl9 ? TY0 + 70 : TY0 + TH2 - 40;
+      try { drop.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (endY - (TY0 - 20)) + 'px)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }); } catch (e) { drop.setAttribute('y', endY); }
+      setTimeout(() => drop.remove(), 4200);
+      plunges++;
+      say(fl9
+        ? 'Densité ' + (Math.round(dd9 * 100) / 100) + ', plus PETITE que 1 : il FLOTTE ! Change la masse ou le volume et re-plonge !'
+        : 'Densité ' + (Math.round(dd9 * 100) / 100) + ', plus GRANDE que 1 : il COULE ! Change la masse ou le volume et re-plonge !',
+        fl9
+        ? 'Density ' + (Math.round(dd9 * 100) / 100) + ', SMALLER than 1: it FLOATS! Change the mass or the volume and plunge again!'
+        : 'Density ' + (Math.round(dd9 * 100) / 100) + ', BIGGER than 1: it SINKS! Change the mass or the volume and plunge again!', 0.76);
+      if (plunges === 2) {
+        const nb = S('g', { transform: PT('translate(1180,700)', 'translate(425,950)'), class: 'grab' }, lay);
+        S('rect', { x: -170, y: -46, width: 340, height: 92, rx: 26, fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, nb);
+        S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u2694\uFE0F ' + T('Passer au défi !', 'On to the challenge!') }, nb);
+        mlPulse(nb, 6);
+        nb.addEventListener('pointerdown', () => { sfx.boing(); nextRound(); });
+      }
+    });
+    paint9();
+    say('EXPÉRIMENTE ! Règle la masse et le volume TOI-MÊME, plonge ton objet, et découvre la règle d\u2019Archimède !', 'EXPERIMENT! Set the mass and the volume YOURSELF, plunge your object, and discover Archimedes\u2019 rule!', 0.74);
+  }
+  mission('Labo d’Archimède : EXPÉRIMENTE d\u2019abord (change masse et volume, plonge !), puis relève le défi : densité = masse ÷ volume !',
+          'Archimedes lab: EXPERIMENT first (change mass and volume, plunge!), then take the challenge: density = mass ÷ volume!', ZONE_ICONS.splash);
+  expPhase();
 }
 
 /* ---- CM1/CM2: photosynthesis lab (feed the leaf its 3 real ingredients) ---- */
@@ -8541,12 +8711,39 @@ ZONE_BUILDERS.themes = function (host) {
     w2.style.fontSize = '1.25rem';
     const row = H('div', { class: 'qz-btnrow' }, p);
     const hear = H('button', { class: 'qz-hintbtn', text: '🔊 FR + EN' }, row);
-    const next = H('button', { class: 'qz-next on', text: i + 1 < th.items.length ? '➡ ' + T('Mot suivant', 'Next word') : '🎮 ' + T('Je joue !', 'Let’s play!') }, row);
+    const next = H('button', { class: 'qz-next on', text: '\uD83D\uDC46 ' + T('Trouve-le !', 'Find it!') }, row);
     next.style.marginLeft = '10px';
     hear.addEventListener('click', () => sayDuo(it, true));
     sayDuo(it);
-    next.addEventListener('click', () => { sfx.tap(); if (i + 1 < th.items.length) learn(th, i + 1); else quiz(th); });
-    if (i === 0) mission('Regarde, écoute, répète : ' + T(th.fr, th.en) + ' en deux langues !', 'Look, listen, repeat: ' + T(th.fr, th.en) + ' in two languages!', ZONE_ICONS.themes);
+    next.addEventListener('click', () => { sfx.tap(); findIt(th, i); });
+    if (i === 0) mission('Regarde, écoute... puis TROUVE chaque mot parmi les images !', 'Look, listen... then FIND each word among the pictures!', ZONE_ICONS.themes);
+  }
+  /* LISTEN AND FIND inside the learning itself: hear the word, tap its picture among distractors */
+  function findIt(th, i) {
+    wrap.innerHTML = '';
+    const it = th.items[i];
+    const p = H('div', { class: 'qz-panel' }, wrap);
+    H('div', { class: 'qz-prog', text: '\uD83D\uDC42 ' + T('Écoute et trouve !', 'Listen and find!') + ' — ' + (i + 1) + ' / ' + th.items.length }, p);
+    H('div', { class: 'qz-q', text: T('Touche : ', 'Tap: ') + T(it.fr, it.en) }, p);
+    const grid = H('div', { class: 'qz-answers' }, p);
+    const decoys = shuffle(th.items.filter(x9 => x9 !== it)).slice(0, 2);
+    let done9 = false;
+    shuffle([it].concat(decoys)).forEach(o9 => {
+      const b9 = H('button', { class: 'qz-a' }, grid);
+      b9.style.minHeight = '150px';
+      b9.appendChild(pictSvg(o9.p, 110));
+      b9.setAttribute('data-k', o9 === it ? '1' : '0');
+      b9.addEventListener('click', () => {
+        if (done9) return;
+        sfx.tap();
+        if (o9 === it) {
+          done9 = true; sfx.good(); confetti(12);
+          say('Oui ! ' + it.fr + ' ! ' + it.en + ' !', 'Yes! ' + it.en + '!', 0.8);
+          setTimeout(() => { if (i + 1 < th.items.length) learn(th, i + 1); else quiz(th); }, 1400);
+        } else { sfx.bad(); b9.classList.add('ko'); say('Écoute encore : ' + it.fr + ' !', 'Listen again: ' + it.en + '!', 0.78); sayDuo(it, true); }
+      });
+    });
+    sayDuo(it);
   }
   function quiz(th) {
     Rounds.start('themes', 5);

@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.55.0 — Rating report: the teaching core (2026-11-30)
+
+### 🎬 TEACH BEFORE PLAY — on every chapter of every island
+Opening any chapter now starts a 3-step acted intro (once per chapter per class): ÉTAPE 1 what you'll see → ÉTAPE 2 what YOU do → ÉTAPE 3 the named trick. Animated scene card, slow native narration, tap-to-advance (nothing advances alone), pulsing Continue, 👇 pointer. All 23 islands have their own script.
+
+### 🧪 Science: the child changes the variables
+- **Archimedes**: free EXPERIMENT phase first — set mass and volume yourself (± buttons), PLONGE, watch it float or sink with the live density ("4 ÷ 6 = 0,67"); after 2 plunges, on to the challenge.
+- **Grow Your Plant now in EVERY class** (was ≤CE1): CM2 gets the water/sun experiment too.
+
+### 🎭 Théâtre: the child directs the story
+After the scene plays, a choice beat: "Que doivent faire nos héros ?" — the child picks, and the actors ACT the choice out (they run to each other, or split and come back) before the comprehension questions. Characters also react when tapped.
+
+### 📖 Imagier: listen-and-find woven into learning
+Each word: look + listen (FR+EN), then "👆 Trouve-le !" — tap the right picture among distractors. No more passive flashcards.
+
+### 🎈 Safari: discovery flyover now on BOTH doors (shapes door hears names+shapes; capitals door hears capitals), and re-runs once after this update.
+
+### 🆘 Boss battle "Je suis perdu"
+Reveals the method steps ONE at a time ("✏️ 1. ... 2. ...") — the way, never the answer.
+
+### 📐 More layout
+Island names wrap to 2 lines (no micro-text, no clipping); mission pill folds in 2.4s; stray overlays auto-cleaned on returning to the map.
+
 ## v1.54.0 — Rating-report fixes (2026-11-30)
 
 ### 🎤 Mic (regression closed, now PROVEN by test)
