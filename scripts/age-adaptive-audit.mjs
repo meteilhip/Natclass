@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { results } = JSON.parse(readFileSync(join(root, 'scripts', 'smoke-results.json'), 'utf8'));
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+const html = readFileSync(join(root, 'arcade.html'), 'utf8');
 
 const CANVAS_GAMES = new Set(['chemistry', 'density', 'circuit', 'botany', 'comet', 'tetris_blocks', 'auto_racer', 'pronunciation_lab', 'maze_quest', 'tangram_puzzle']);
 const games = [...new Set(results.map(r => r.game))];

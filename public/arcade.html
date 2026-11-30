@@ -3430,6 +3430,300 @@ body {
     .sentence-train-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
+
+  /* ==========================================================================
+     V21.0 RESPONSIVE BOX-FITTING & ANTI-OVERLAP ARCHITECTURE
+     Ensures all questions, answers, cards, gates, and controls fit without overlap.
+     ========================================================================== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .portal-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .portal-titles {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .portal-titles h3 {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.25;
+    margin: 0 0 4px 0;
+  }
+
+  .card-rea-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  .instruction-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .instruction-box {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .instruction-box h3 {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.3;
+    margin: 0 0 4px 0;
+  }
+
+  .instruction-box p {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    margin: 0;
+  }
+
+  .btn-audio-speak {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .new-game-intro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.90);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .new-game-intro > div {
+    flex: 1 1 180px;
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .new-game-intro h2 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #FACC15;
+    margin: 0 0 4px 0;
+    word-break: break-word;
+  }
+
+  .new-game-intro p {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin: 0;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .new-game-audio {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #FF2A32 0%, #E5252A 100%);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    transition: transform 0.2s;
+  }
+
+  .race-question-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 2px solid #FDE047;
+    color: #FEF08A;
+    flex-wrap: wrap;
+    text-align: center;
+    width: 100%;
+  }
+
+  .race-question-card strong {
+    font: 900 clamp(1.2rem, 3.5vw, 1.8rem)/1.1 'Fredoka', 'Nunito', sans-serif;
+    word-break: break-word;
+  }
+
+  .race-touch-hint {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #FDE047;
+    text-align: center;
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: rgba(15, 23, 42, 0.7);
+    border-radius: 12px;
+    border: 1px solid rgba(253, 224, 71, 0.3);
+    word-break: break-word;
+  }
+
+  .battle-stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .hero-status-card, .monster-status-card {
+    flex: 1 1 120px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 8px 12px;
+    border-radius: 16px;
+    border: 2px solid #38BDF8;
+    min-width: 0;
+  }
+
+  .spells-deck {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .spell-btn, .spell-crystal {
+    min-height: 64px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+    text-align: center;
+  }
+
+  .picture-match-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .picture-match-lane {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 18px;
+    background: #1E1B4B;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .picture-match-card, .picture-match-word {
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: clamp(0.82rem, 2.3vw, 0.98rem);
+    text-align: center;
+  }
+
+  .sentence-train-deck {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .sentence-car {
+    min-height: 84px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: clamp(0.82rem, 2.3vw, 0.98rem);
+    text-align: center;
+  }
+
+  .time-portal-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .time-portal {
+    min-height: 68px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: clamp(0.78rem, 2.2vw, 0.92rem);
+    text-align: center;
+  }
+
+  .time-verb-deck {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .time-verb-token {
+    min-height: 60px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: clamp(0.82rem, 2.3vw, 0.98rem);
+    text-align: center;
+  }
+
+  .btn-interactive, .btn-lang-choice, .btn-mcq-choice {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  #answers-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .khan-visual-explainer {
+    width: 100%;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
 </style>
 <style id="nateiva-age-adaptive-css">
 /* ============================================================
@@ -4224,7 +4518,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       </select>
       <button class="btn-pill" id="btn-sound-toggle">🔊 Son</button>
       <button class="btn-pill" id="btn-open-exam-hall" style="background:linear-gradient(135deg,#4F46E5,#6366F1);border-color:#C7D2FE;color:#FFF;font-weight:900;">📝 Examens Blancs</button>
-      <button class="version-cache-pill" id="btn-version-cache" title="Version active • Cliquer pour vider le cache et recharger">🚀 v1.32.1 (NOUVEAU) • 🔄 Vider Cache</button>
+      <button class="version-cache-pill" id="btn-version-cache" title="Version active • Cliquer pour vider le cache et recharger">🚀 v1.53.0 (NOUVEAU) • 🔄 Vider Cache</button>
     </div>
   </header>
 
@@ -4784,7 +5078,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
         <div class="hud-badge red" id="hud-exercise-badge">🎯 Exercice 1/5 • Niveau 1</div>
       </div>
       <div class="hud-stats">
-        <span class="hud-badge" id="hud-version-pill" style="background:#312E81;color:#FDE047;border:1.5px solid #38BDF8;font-size:0.72rem;padding:4px 8px;">🚀 v1.32.1</span>
+        <span class="hud-badge" id="hud-version-pill" style="background:#312E81;color:#FDE047;border:1.5px solid #38BDF8;font-size:0.72rem;padding:4px 8px;">🚀 v1.53.0</span>
         <div class="hud-badge" id="hud-reward-chest" title="Coffre à Récompenses Éducatives (Stickers & Trophées)" style="background:#065F46;color:#FEF08A;border:1.5px solid #34D399;cursor:pointer;">🎁 <span id="hud-sticker-count">1</span> <span id="hud-latest-sticker">🦁</span></div>
         <div class="hud-badge">⭐ <span id="hud-score-val">0</span> XP</div>
         <div class="combo-multiplier" id="hud-combo-badge">🔥 COMBO x1</div>
@@ -8282,7 +8576,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       return s;
     },
 
-    fallbackWebSpeech(text, lang, myId, onEnded, rate = 0.80) {
+    fallbackWebSpeech(text, lang, myId, onEnded, rate = 0.74) {
       if (!('speechSynthesis' in window)) {
         if (onEnded) onEnded();
         return;
@@ -8293,7 +8587,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
         const utter = new SpeechSynthesisUtterance(naturalText.trim());
         const isEn = lang === 'en';
         utter.lang = isEn ? 'en-US' : 'fr-FR';
-        utter.rate = rate || 0.80;
+        utter.rate = rate || 0.74;
         utter.pitch = 1.04;
 
         const getBestVoice = (isEnglish) => {
@@ -8391,7 +8685,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       return 'neural_' + lang + '_' + hash + '.mp3';
     },
 
-    speak(text, onEnded, rate = 0.80) {
+    speak(text, onEnded, rate = 0.74) {
       if (!state.soundEnabled || !text) {
         if (onEnded) onEnded();
         return;
@@ -8416,7 +8710,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       const tryNextUrl = () => {
         if (this.currentUtteranceId !== myId) return;
         if (urlIdx >= urls.length) {
-          this.fallbackWebSpeech(text, lang, myId, onEnded, rate || 0.80);
+          this.fallbackWebSpeech(text, lang, myId, onEnded, rate || 0.74);
           return;
         }
         const candidateUrl = urls[urlIdx++];
@@ -11883,7 +12177,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       if (!game.awarded && game.lines >= game.goal) {
         game.awarded = true;
         if (state.nateivaGameTimer) { window.clearInterval(state.nateivaGameTimer); state.nateivaGameTimer = null; }
-        window.setTimeout(() => onActivityTaskCompleted(), 450);
+        window.setTimeout(() => onActivityTaskCompleted(), 1250);
         return;
       }
     }
@@ -11985,7 +12279,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
         });
         window.__NATEIVA_TETRIS_KEYS_BOUND__ = true;
       }
-      const baseSpeed = state.grade === 'MAT' ? 1000 : (state.grade === 'SIL' || state.grade === 'CP' ? 850 : 700);
+      const baseSpeed = state.grade === 'MAT' ? 1800 : (state.grade === 'SIL' || state.grade === 'CP' ? 1500 : (state.grade === 'CE' || state.grade === 'CE2' ? 1300 : 1100));
       state.nateivaGameTimer = window.setInterval(() => {
         const piece = state.numberTetris?.piece;
         if (!piece || state.numberTetris.awarded) return;
@@ -11995,7 +12289,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
         } else {
           lockTetrisPiece();
         }
-      }, Math.max(350, baseSpeed - (state.level - 1) * 35));
+      }, Math.max(900, baseSpeed - (state.level - 1) * 40));
       VoiceEngine.speak($('new-game-prompt').textContent);
       return;
     }
@@ -12040,7 +12334,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
             gate.classList.add('is-correct');
             if (driver) driver.classList.add('racing');
             AudioEngine.playLevelUp();
-            window.setTimeout(() => onActivityTaskCompleted(), 650);
+            window.setTimeout(() => onActivityTaskCompleted(), 1300);
           } else {
             gate.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration: 260});
             AudioEngine.playWrong();
@@ -12111,7 +12405,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
             createExplosion(CW / 2, CH / 2, '#F59E0B', 32);
             spawn3DConfettiBurst();
             VoiceEngine.speak(isEn ? 'Super spell! Monster defeated!' : 'Sort magique réussi ! Le monstre est vaincu !');
-            window.setTimeout(() => onActivityTaskCompleted(), 750);
+            window.setTimeout(() => onActivityTaskCompleted(), 1350);
           } else {
             btn.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration: 260});
             AudioEngine.playWrong();
@@ -12323,7 +12617,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
           slot.classList.add('is-correct');
           document.querySelector('.lang-quest-stage')?.classList.add('train-departure');
           AudioEngine.playLevelUp();
-          window.setTimeout(() => onActivityTaskCompleted(), 550);
+          window.setTimeout(() => onActivityTaskCompleted(), 1300);
         } else {
           AudioEngine.playWrong();
           VoiceEngine.speak(cleanRuleText);
@@ -12374,7 +12668,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
               if (slot) { slot.textContent = choice; slot.classList.add('is-correct'); }
               button.classList.add('verb-flight');
               AudioEngine.playLevelUp();
-              window.setTimeout(() => onActivityTaskCompleted(), 500);
+              window.setTimeout(() => onActivityTaskCompleted(), 1300);
             } else {
               AudioEngine.playWrong();
               VoiceEngine.speak(cleanRuleText);

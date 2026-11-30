@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.53.0 — Calm Speed Pacing, Slower Native Studio Voice & Responsive Box-Fitting (2026-11-29)
+
+### 🐢 Serene, Calmer Game Pacing
+- **SpeechSynthesis & Native Voice tempo**: Reduced from fast ~0.88–0.95 to calm native 0.70–0.76 (default: `0.74`) across both NATEIVA WORLD and Classic Arcade, allowing young learners to fully comprehend French and English phonics without rushing.
+- **Gentle Lagune Bubbles**: Bubble rise speed reduced from frantic 95–130 px/s down to gentle 48–70 px/s; bubble spawn intervals widened from 700–1100ms to 1400–1800ms so toddlers have plenty of time to target, read, and pop.
+- **Relaxed Number Tetris Pacing**: Drop interval slowed from 700–1000ms down to 1100–1800ms (MAT: 1800ms, SIL/CP: 1500ms, CE: 1300ms, CM: 1100ms; floor 900ms).
+- **Celebration & Reward Delays**: Post-exercise feedback pacing extended to 1250–1350ms, giving children unhurried time to see confetti, earn stickers, and absorb positive reinforcement.
+
+### 📐 Anti-Overlap & Responsive Box-Fitting Architecture
+- Enforced `box-sizing: border-box`, `word-break: break-word`, `overflow-wrap: break-word`, and `hyphens: auto` across all cards, questions, answers, HUD pills, quiz wraps, grammar cars, and mission banners.
+- Flexible responsive wrapping ensures 100% zero-clipping and zero-overflow on mobile viewports (390px iPhone, 412px Android) and wide desktop displays.
+
+### ✅ Automated Verification & Quality Assurance
+- **World Smoke**: Passed all 23 zones × 3 grades (Landscape & 390×844 Portrait).
+- **Arcade Smoke**: 154/154 game × class combinations passed with 0 errors.
+- **Age-Adaptive Quality Audit**: 22/22 games rated 5/5 ★★★★★.
+- **Learning Core Test Suite**: 6/6 pedagogical invariant tests passed.
+- **Playwright Test Suite**: 12/12 end-to-end mobile tests passed with 100% success.
+
+
 ## v1.52.0 — Enhancement Prompt 3, wave 2 (2026-11-29)
 
 ### 🎼 Studio Rythmo → Song Builder

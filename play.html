@@ -312,6 +312,19 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #act-fab.on{ display:flex; }
 #act-fab:active{ transform:scale(0.9); }
 @media(max-width:760px){ .act-grid{ grid-template-columns:repeat(2,1fr); gap:11px; } .act-ic{ width:64px; height:64px; font-size:2rem; } .act-name{ font-size:0.95rem; } .act-title{ font-size:1.3rem; } }
+
+/* V1.53.0 RESPONSIVE BOX-FITTING & ANTI-OVERLAP RULES */
+.quiz-wrap, .act-menu, .mission-bar, .card, .station, .dialog, .pp-card {
+  box-sizing: border-box !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+.qz-q, .qz-a, .mission-text, .act-card, .hbtn {
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  hyphens: auto;
+}
+
 </style>
 </head>
 <body>
@@ -855,7 +868,7 @@ function ntts(text, lang, rate) {
     }
     if (NTTS.state !== 'on') return false;
     if (NTTS.audio) { try { NTTS.audio.pause(); } catch (e) {} }
-    const a = new Audio((NTTS.base || 'tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(Math.max(0.5, (rate || 0.95) * 0.86)) + '&text=' + encodeURIComponent(text));
+    const a = new Audio((NTTS.base || 'tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(Math.max(0.5, (rate || 0.82) * 0.80)) + '&text=' + encodeURIComponent(text));
     NTTS.audio = a;
     a.onerror = () => { NTTS.state = 'off'; };
     a.play().catch(() => {});
@@ -880,7 +893,7 @@ function say(fr, en, rate, forceLang) {
       if (!ptxt) return;
       const u = new SpeechSynthesisUtterance(ptxt);
       u.lang = lang;
-      u.rate = Math.max(0.5, (rate || (D() <= 1 ? 0.78 : 0.88)) * 0.86); // global slow-down: kids need time
+      u.rate = Math.max(0.5, (rate || (D() <= 1 ? 0.70 : 0.76)) * 0.80); // calm gentle native speed: kids need time
       u.pitch = 1.1;
       u.volume = 1;
       if (best) u.voice = best;
@@ -1016,7 +1029,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.52.0';
+const APP_VERSION = '1.53.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2942,7 +2955,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       else if (kind2 === 'jelly') drawJelly(art2, PT(1.05, 1.35), color2);
       else drawFish(art2, 0, 0, PT(0.7, 0.95), color2);
     }
-    const speed = rnd(95, 130) + D() * 6; // fast rise: the sea never fills up
+    const speed = rnd(48, 70) + D() * 4; // calm gentle rise: relaxed child pace
     const ob = { g, x, y: SH + 60 + r, val, kind: kind2, color: color2, popped: false };
     alive.push(ob);
     const drift = rnd(-30, 30);
@@ -3053,7 +3066,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     roundLive = true;
     clearInterval(spawnTimer);
     for (let k2 = 0; k2 < 3; k2++) setTimeout(spawnBubble, 60 + k2 * 320); // instant action — no empty sea
-    spawnTimer = setInterval(spawnBubble, Math.max(700, 1100 - D() * 50 - Rounds.idx * 40));
+    spawnTimer = setInterval(spawnBubble, Math.max(1400, 1800 - D() * 60 - Rounds.idx * 40));
   }
   nextRound();
 };
