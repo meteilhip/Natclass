@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.56.0 — Rating-report v1.55 fixes: 3D everywhere, voice sync, visible help, acted theatre, flying safari balloon
+
+- **3D cartoon demos (flagship)**: every chapter intro is now a 3D stage — perspective-tilted SVG set, two parallax cloud layers, the mascot WALKS IN from the horizon (depth: scale 0.34 → 1.12), props flip in with rotateY, a pointer slides to the target, and each step page-flips in 3D. Lesson scenes also page-flip (rotateY + translateZ) on every step.
+- **Voice fixed**: scene token kills ALL queued speech on any screen change (no more old islands talking over new ones); sentence-chained speaking; wrong-language voices rejected (no English voice reading French); neural-voice probe gets 9s + 3 automatic re-probes (serverless cold starts no longer kill Denise/Jenny).
+- **Help works everywhere**: the mission-bar 💡 opens the visible help card; exam/quiz 💡 shows "🧭 Le chemin" revealing method steps one at a time (never the answer); the balloon race now has its own 🆘 on the question card.
+- **Grand Défi finished**: the corrections sheet lists ALL 5 questions (✅ right ones included, so nothing ever looks missing); clean end screen (question card cleared + score headline); stale profiles fall back to the island's easiest topics (no surprise decimals).
+- **Theatre acts for real**: safe attribute tween replaces the failing DOMMatrix move — actors actually walk, meet, and come back.
+- **Safari balloon FLIES**: country's screen box converted into stage coordinates, balloon arcs over each discovered country.
+- **Studio rebuilt**: 💬 PARLER, ✏️ DESSINER (real finger strokes on stage, colour from your palette, eraser), 🎞 MES FILMS (replay every saved cartoon) — all as visible buttons next to JOUER/GARDER; the hero "mouth-sync" bounces while speaking.
+- **Marche island**: all 8 topic doors open from the start (final still earned); Try no longer prints the order numbers — the number appears when you tap correctly.
+- **Desktop landscape layout law**: new smoke check fails any tappable element below y 780 (the desktop crop line); fixed free-paint palette (2 columns), seek spawns, archi tank, photo chips, song-builder row, stage headers moved below the top bar; map islands spaced (market/marche rows) so names never collide; exam answers can no longer overflow the card.
+
 ## v1.55.0 — Rating report: the teaching core (2026-11-30)
 
 ### 🎬 TEACH BEFORE PLAY — on every chapter of every island

@@ -91,25 +91,33 @@ const d = window.document;
   // visible-band detector: interactive controls must sit inside the slice-cropped band
   // (390px phone shows only x 78..772 of the 850-wide portrait stage)
   function bandCheck(svg, tag) {
-    if (!PORTRAIT || !svg) return;
-    const accX = el => {
-      let x = 0, n2 = el;
+    if (!svg) return;
+    const acc = (el, idx) => {
+      let v = 0, n2 = el;
       while (n2 && n2 !== svg) {
-        const m3 = /translate\(\s*(-?[\d.]+)/.exec((n2.getAttribute && n2.getAttribute('transform')) || '');
-        if (m3) x += parseFloat(m3[1]);
+        const m3 = /translate\(\s*(-?[\d.]+)[ ,]*(-?[\d.]+)?/.exec((n2.getAttribute && n2.getAttribute('transform')) || '');
+        if (m3) v += parseFloat(m3[idx]) || 0;
         n2 = n2.parentNode;
       }
-      return x;
+      return v;
     };
     let bb = 0, bbEx = '';
     svg.querySelectorAll('[class~="grab"]').forEach(el => {
       const hasOwn = /translate/.test((el.getAttribute('transform') || ''));
-      const cxA = parseFloat(el.getAttribute('cx') || el.getAttribute('x') || '0') || 0;
-      if (!hasOwn && !cxA && el.tagName !== 'g') return;
-      const x = accX(el) + (hasOwn ? 0 : cxA);
-      if (x < 64 || x > 786) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
+      if (PORTRAIT) {
+        const cxA = parseFloat(el.getAttribute('cx') || el.getAttribute('x') || '0') || 0;
+        if (!hasOwn && !cxA && el.tagName !== 'g') return;
+        const x = acc(el, 1) + (hasOwn ? 0 : cxA);
+        if (x < 64 || x > 786) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
+      } else {
+        // DESKTOP LANDSCAPE LAW: a 1919x998 screen crops the 1500x850 stage below y~780 — nothing tappable may start below it
+        const cyA = parseFloat(el.getAttribute('cy') || el.getAttribute('y') || '0') || 0;
+        if (!hasOwn && !cyA && el.tagName !== 'g') return;
+        const y = acc(el, 2) + (hasOwn ? 0 : cyA);
+        if (y > 782) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' y=' + Math.round(y); }
+      }
     });
-    if (bb) errs.push(tag + ' [BAND]: ' + bb + ' interactive el outside phone band (' + bbEx + ')');
+    if (bb) errs.push(tag + (PORTRAIT ? ' [BAND]: ' : ' [LANDY]: ') + bb + ' interactive el outside the visible screen (' + bbEx + ')');
   }
   for (const grade of [0, 2, 6]) {
     W.save.grade = grade;
