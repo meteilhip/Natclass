@@ -30,7 +30,13 @@ vc.on('jsdomError', e => { const m = String(e.detail?.stack || e.stack || e); if
 const dom = new JSDOM(html, { url: 'http://localhost:8081/play.html', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
 const { window } = dom;
 const PORTRAIT = !!process.env.PORTRAIT;
-const PW = process.env.PORTRAIT === '390' ? 390 : 412, PH = process.env.PORTRAIT === '390' ? 844 : 915;
+const PW = process.env.PORTRAIT === '390' ? 390 : process.env.PORTRAIT === '260' ? 260 : 412;
+const PH = process.env.PORTRAIT === '390' ? 844 : process.env.PORTRAIT === '260' ? 560 : 915;
+// the TRUE visible x-band on this screen (mkStage: preserveAspectRatio slice, sc = max(w/850, h/1500));
+// centers may sit 23px into the crop (big tap targets stay half-visible) — same slack the 412x915 law used.
+const SC_P = Math.max(PW / 850, PH / 1500);
+const CROP_X = Math.max(0, (850 - PW / SC_P) / 2);
+const BAND_LO = Math.round(CROP_X - 23), BAND_HI = Math.round(850 - CROP_X + 23);
 if (PORTRAIT) {
   Object.defineProperty(window, 'innerWidth', { get: () => PW, configurable: true });
   Object.defineProperty(window, 'innerHeight', { get: () => PH, configurable: true });
@@ -108,7 +114,7 @@ const d = window.document;
         const cxA = parseFloat(el.getAttribute('cx') || el.getAttribute('x') || '0') || 0;
         if (!hasOwn && !cxA && el.tagName !== 'g') return;
         const x = acc(el, 1) + (hasOwn ? 0 : cxA);
-        if (x < 64 || x > 786) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
+        if (x < BAND_LO || x > BAND_HI) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
       } else {
         // DESKTOP LANDSCAPE LAW: a 1919x998 screen crops the 1500x850 stage below y~780 — nothing tappable may start below it
         const cyA = parseFloat(el.getAttribute('cy') || el.getAttribute('y') || '0') || 0;

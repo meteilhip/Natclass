@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.57.0 — Enhancement Prompt 4: decimals spoken right, taught before asked, tap-to-fly Safari, tiny-phone law
+
+- **Voice decimals**: "3,5 + 6,1" is now spoken "3 virgule 5 plus 6 virgule 1" (EN: "3 point 5 plus 6 point 1"); the sentence chunker can no longer split a decimal in half; "+" is converted explicitly. Unit-tested against the exact lines the v1.55 test heard garbled.
+- **Labo teaches decimals**: new animated lesson ml11 "Nombres décimaux : additionner avec la virgule (3,5 + 6,1)" — align the commas, add column by column, put the comma back. Every Labo lesson now RECORDS what it taught (readiness contract), and mathlab has an explicit GD_POOL — the Défi can no longer ask what no lesson teaches. docs/TOPIC-MAP.md regenerated.
+- **Fractions lesson fixed**: progress dots now actually advance (per-step dot row + "ÉTAPE n/N" label + 3D page-flip on every Labo lesson step); title renamed "de 1/4 à 3/4" so it no longer contradicts step 3.
+- **Safari discovery is tap-to-fly**: "🎈 DÉCOUVERTE n sur 5" label (no quiz-like score), a bouncing "▶ PAYS SUIVANT" button advances each country — nothing auto-advances anywhere; the balloon flies to each tapped country.
+- **Théâtre acts every beat**: the root cause found — move() read getComputedStyle().transform which is 'none' for SVG, so ALL story-beat acting silently failed. Rebuilt as an attribute tween with walking hops: every narration line and both choice beats now move the actors.
+- **MAT parent filter fixed**: zonePicked used the broadened everything-pool, so every island matched "Compter" in MAT. It now uses the strict per-island topic pool — checking a topic genuinely filters the map in every class.
+- **Studio**: visible "✅ Film n°N gardé !" toast on save and the 🎞 MES FILMS button carries a live count.
+- **Cinematic transitions**: entering an island zooms/fades in instead of cutting.
+- **Tiny-phone law (260px)**: new 4th test config (260×560) in the smoke suite; the phone band check now derives the true visible band from the viewport; new ≤330px CSS tier (44px tap targets, wrapping HUD, clamped type, no horizontal overflow). All four configs pass: landscape, 412×915, 390×844, 260×560.
+
 ## v1.56.0 — Rating-report v1.55 fixes: 3D everywhere, voice sync, visible help, acted theatre, flying safari balloon
 
 - **3D cartoon demos (flagship)**: every chapter intro is now a 3D stage — perspective-tilted SVG set, two parallax cloud layers, the mascot WALKS IN from the horizon (depth: scale 0.34 → 1.12), props flip in with rotateY, a pointer slides to the target, and each step page-flips in 3D. Lesson scenes also page-flip (rotateY + translateZ) on every step.

@@ -298,6 +298,40 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .sage-chip{ animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards; }
 .sage-chip:nth-child(2){ animation-delay:0.06s; } .sage-chip:nth-child(3){ animation-delay:0.12s; } .sage-chip:nth-child(4){ animation-delay:0.18s; } .sage-chip:nth-child(5){ animation-delay:0.24s; } .sage-chip:nth-child(6){ animation-delay:0.3s; } .sage-chip:nth-child(7){ animation-delay:0.36s; } .sage-chip:nth-child(8){ animation-delay:0.42s; } .sage-chip:nth-child(9){ animation-delay:0.48s; }
 @media (prefers-reduced-motion: reduce){ .act-card,.qz-panel,.qz-a,.sage-card,.sage-chip{ animation:none; } }
+@media(max-width:330px){
+  html,body{ overflow-x:hidden; }
+  #hud{ padding:5px 4px; gap:4px; flex-wrap:wrap; }
+  .hbtn{ width:44px; height:44px; border-width:2px; }
+  .hbtn svg{ width:22px; height:22px; }
+  .hbtn.langbtn{ min-width:62px; padding:0 7px; font-size:0.8rem; }
+  #mission-bar{ gap:5px; padding:5px 6px; }
+  #mission-icon{ width:26px; height:26px; }
+  #mission-text{ font-size:0.78rem; line-height:1.15; }
+  #mission-subject{ font-size:0.54rem; padding:3px 5px; max-width:30%; }
+  #mission-trick,#mission-speaker{ width:30px; height:30px; font-size:0.95rem; }
+  .quiz-wrap{ padding:104px 4px 10px; }
+  .qz-panel{ padding:9px 7px; border-radius:14px; border-width:3px; max-width:100%; }
+  .qz-title{ font-size:1rem; } .qz-q{ font-size:0.96rem; }
+  .qz-answers{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .qz-a{ font-size:clamp(0.78rem,4vw,0.92rem); padding:9px 5px; min-height:44px; border-radius:12px; border-width:2px; }
+  .qz-next{ font-size:0.88rem; padding:9px 16px; }
+  .qz-hintbtn{ font-size:0.8rem; padding:7px 10px; }
+  .qz-chip{ font-size:0.76rem; padding:6px 8px; }
+  .pp-panel{ padding:12px 10px; max-width:96vw; border-width:3px; }
+  .pp-panel h2{ font-size:1.05rem; }
+  .pp-weak{ font-size:0.84rem; padding:8px 8px; }
+  .pp-close{ font-size:0.88rem; padding:9px 14px; }
+  .pp-row{ gap:6px; flex-wrap:wrap; }
+  .pp-stat{ font-size:0.78rem; }
+  input,select{ max-width:100%; box-sizing:border-box; }
+  .act-grid{ grid-template-columns:repeat(2,1fr); gap:7px; width:98%; }
+  .act-ic{ width:50px; height:50px; font-size:1.6rem; }
+  .act-name{ font-size:0.8rem; } .act-title{ font-size:1.05rem; }
+  .sage-chip{ font-size:0.78rem; padding:7px 9px; }
+  .ml-step{ font-size:0.84rem; padding:7px 8px; }
+  #round-gems{ gap:4px; } .gem{ width:14px; height:14px; }
+}
+
 .act-card.locked{ background:rgba(43,45,66,0.55); opacity:0.9; cursor:not-allowed; }
 .act-card.locked .act-name, .act-card.locked .act-chap{ color:#fff; opacity:0.95; }
 .act-card.locked .act-ic{ filter:grayscale(0.85); opacity:0.7; }
@@ -852,6 +886,9 @@ const NTTS = { state: 'unknown', audio: null };
 function speakable(t9, lang9) {
   const fr9 = !/^en/.test(lang9 || (isEN() ? 'en' : 'fr'));
   return String(t9)
+    .replace(/(\d),(\d)/g, fr9 ? '$1 virgule $2' : '$1 point $2')   // decimals spoken as words — and never split by the sentence chunker
+    .replace(/(\d)\.(\d)/g, fr9 ? '$1 virgule $2' : '$1 point $2')
+    .replace(/\s\+\s/g, fr9 ? ' plus ' : ' plus ')
     .replace(/(\d)\s*\/\s*(\d)/g, fr9 ? '$1 sur $2' : '$1 over $2')
     .replace(/\u00F7/g, fr9 ? ' divisé par ' : ' divided by ')
     .replace(/[\u00D7x]\s(?=\d)/g, fr9 ? ' fois ' : ' times ')
@@ -1065,7 +1102,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.56.0';
+const APP_VERSION = '1.57.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1242,7 +1279,18 @@ function demoIntro(z, actId, cb) {
 function zonePicked(z9) {
   const tp9 = save.pTopics;
   if (!tp9 || !tp9.length) return true;
-  try { return zoneQuizPool(z9, D()).some(t9 => tp9.includes(t9.id)); } catch (e) { return true; }
+  try {
+    // STRICT pool: only what this island genuinely teaches (GD_POOL entry, else its subject's topics)
+    // — never the broadened everything-fallback, which made every island match "Compter" in MAT.
+    const d9 = D();
+    const ids9 = GD_POOL[z9.key];
+    let pool9 = ids9 ? QUIZ_TOPICS.filter(t9 => d9 >= t9.lo && d9 <= t9.hi && ids9.includes(t9.id)) : [];
+    if (!pool9.length) {
+      const sub9 = /MATH/.test(z9.subject.fr) ? 'm' : /SCIEN|CONSTRUCTION/.test(z9.subject.fr) ? 's' : /GÉO|OBSERVATION/.test(z9.subject.fr) ? 'g' : 'l';
+      pool9 = QUIZ_TOPICS.filter(t9 => d9 >= t9.lo && d9 <= t9.hi && t9.sub === sub9);
+    }
+    return pool9.some(t9 => tp9.includes(t9.id));
+  } catch (e) { return true; }
 }
 function mission(fr, en, iconBuilder) {
   if (activeZone && Rounds.zone === activeZone && Rounds.isFinal()) {
@@ -1980,7 +2028,8 @@ const GD_POOL = {
   music: ['compter'],
   pets: ['compter', 'phrases'],
   chess: ['compter', 'addition'],
-  builder: ['compter', 'perimetre']
+  builder: ['compter', 'perimetre'],
+  mathlab: ['compter', 'addition', 'soustraction', 'tables', 'division', 'fractions', 'decimaux', 'pourcentages', 'equations']
 };
 function zoneQuizPool(z, d) {
   const ids = GD_POOL[z.key];
@@ -3042,6 +3091,7 @@ function enterZone(key, act) {
 function enterZone2(key, act) {
   const host = $('scene-game'); host.innerHTML = '';
   sceneBump();
+  try { host.animate([{ transform: 'scale(0.86)', opacity: 0, filter: 'blur(4px)' }, { transform: 'scale(1.015)', opacity: 1, filter: 'blur(0)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(0.22,0.9,0.36,1)' }); } catch (e) {}
   const z = ZONES.find(zz => zz.key === key);
   const chip = $('mission-subject');
   chip.textContent = T(z.subject.fr, z.subject.en) + ' \u00B7 ' + (GRADES[save.grade] ? GRADES[save.grade].code : '');
@@ -4292,39 +4342,45 @@ ZONE_BUILDERS.safari = function (host) {
     roundLive = false;
     const po = shuffle(pool().slice()).slice(0, 5);
     if (!po.length) { nextRound(); return; }
-    mission('DÉCOUVERTE : regarde chaque pays s\u2019allumer, écoute son nom et sa capitale. Le quiz vient APRÈS !', 'DISCOVERY: watch each country light up, hear its name and capital. The quiz comes AFTER!', ZONE_ICONS.safari);
-    say('Avant de jouer, on découvre ! Léo survole ' + po.length + ' pays : regarde et écoute bien.', 'Before playing, we discover! Leo flies over ' + po.length + ' countries: watch and listen.', 0.76);
-    const lbl = S('text', { x: PT(750, 425), y: PT(66, 190), 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
-    po.forEach((c9, k9) => {
-      setTimeout(() => {
-        if (activeZone !== 'safari') return;
-        po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke-width', 0.38); } });
-        const p9 = els[c9.id];
-        if (p9) {
-          p9.style.filter = 'brightness(1.45) drop-shadow(0 0 8px #FFD23F)';
-          p9.setAttribute('stroke', '#FFD23F'); p9.setAttribute('stroke-width', 1.4);
-          try { // FLY the balloon over the country: convert the country's screen box into stage coordinates
-            const r9 = p9.getBoundingClientRect();
-            const pt9 = svg.createSVGPoint(); pt9.x = r9.left + r9.width / 2; pt9.y = r9.top + r9.height / 2;
-            const q9 = pt9.matrixTransform(svg.getScreenCTM().inverse());
-            if (q9 && isFinite(q9.x) && q9.x) {
-              const m9 = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(balloon.getAttribute('transform') || '');
-              const sx9 = m9 ? parseFloat(m9[1]) : 170, sy9 = m9 ? parseFloat(m9[2]) : 260;
-              tween(1700, k9 => balloon.setAttribute('transform', `translate(${sx9 + (q9.x - sx9) * easeOut(k9)},${sy9 + (q9.y - 80 - sy9) * easeOut(k9) - Math.sin(k9 * Math.PI) * 60})`));
-            }
-          } catch (e) {}
-        }
-        lbl.textContent = (k9 + 1) + '/' + po.length + ' — ' + c9.fr + ' \u2022 ' + c9.cap;
-        say(capMode() ? c9.fr + ' ! Sa capitale est ' + c9.cap + ' !' : c9.fr + ' ! Regarde sa forme sur la carte !', capMode() ? c9.en + '! Its capital is ' + c9.cap + '!' : c9.en + '! Look at its shape on the map!', 0.74);
-      }, 2600 + k9 * 4300);
-    });
-    setTimeout(() => {
-      if (activeZone !== 'safari') return;
-      po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke', '#fff'); e9.setAttribute('stroke-width', 0.38); } });
-      lbl.remove();
-      say('Maintenant, à toi de jouer !', 'Now it is your turn to play!');
-      setTimeout(nextRound, 1400);
-    }, 2600 + po.length * 4300 + 600);
+    mission('DÉCOUVERTE (pas un quiz !) : touche le bouton pour voler de pays en pays. Le quiz vient APRÈS !', 'DISCOVERY (not a quiz!): tap the button to fly from country to country. The quiz comes AFTER!', ZONE_ICONS.safari);
+    say('Avant de jouer, on découvre ! Touche le bouton pour que Léo survole chaque pays.', 'Before playing, we discover! Tap the button so Leo flies over each country.', 0.76);
+    const lbl = S('text', { x: PT(750, 425), y: PT(122, 190), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '🎈 ' + T('DÉCOUVERTE — touche ▶ pour voler !', 'DISCOVERY — tap ▶ to fly!') }, svg);
+    const nextB = S('g', { transform: PT('translate(750,700)', 'translate(425,1120)'), class: 'grab' }, svg);
+    S('rect', { x: -230, y: -46, width: 460, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, nextB);
+    const nbT = S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '▶ ' + T('PREMIER PAYS !', 'FIRST COUNTRY!') }, nextB);
+    fxBob(nextB, 6, 1400);
+    let k9 = -1;
+    const flyTo = () => { // the child taps; no screen ever advances on its own
+      k9++;
+      if (k9 >= po.length) {
+        po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke', '#fff'); e9.setAttribute('stroke-width', 0.38); } });
+        lbl.remove(); nextB.remove();
+        say('Maintenant, à toi de jouer !', 'Now it is your turn to play!');
+        setTimeout(() => { if (activeZone === 'safari') nextRound(); }, 1400);
+        return;
+      }
+      po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke-width', 0.38); } });
+      const c9 = po[k9];
+      const p9 = els[c9.id];
+      if (p9) {
+        p9.style.filter = 'brightness(1.45) drop-shadow(0 0 8px #FFD23F)';
+        p9.setAttribute('stroke', '#FFD23F'); p9.setAttribute('stroke-width', 1.4);
+        try { // FLY the balloon over the country: convert the country's screen box into stage coordinates
+          const r9 = p9.getBoundingClientRect();
+          const pt9 = svg.createSVGPoint(); pt9.x = r9.left + r9.width / 2; pt9.y = r9.top + r9.height / 2;
+          const q9 = pt9.matrixTransform(svg.getScreenCTM().inverse());
+          if (q9 && isFinite(q9.x) && q9.x) {
+            const m9 = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(balloon.getAttribute('transform') || '');
+            const sx9 = m9 ? parseFloat(m9[1]) : 170, sy9 = m9 ? parseFloat(m9[2]) : 260;
+            tween(1700, t9 => balloon.setAttribute('transform', `translate(${sx9 + (q9.x - sx9) * easeOut(t9)},${sy9 + (q9.y - 80 - sy9) * easeOut(t9) - Math.sin(t9 * Math.PI) * 60})`));
+          }
+        } catch (e) {}
+      }
+      lbl.textContent = '🎈 ' + T('DÉCOUVERTE ', 'DISCOVERY ') + (k9 + 1) + ' sur ' + po.length + ' — ' + T(c9.fr, c9.en) + ' • ' + c9.cap;
+      say(capMode() ? c9.fr + ' ! Sa capitale est ' + c9.cap + ' !' : c9.fr + ' ! Regarde sa forme sur la carte !', capMode() ? c9.en + '! Its capital is ' + c9.cap + '!' : c9.en + '! Look at its shape on the map!', 0.74);
+      nbT.textContent = k9 + 1 >= po.length ? '🎮 ' + T('AU QUIZ !', 'TO THE QUIZ!') : '▶ ' + T('PAYS SUIVANT', 'NEXT COUNTRY');
+    };
+    nextB.addEventListener('pointerdown', () => { sfx.tap(); flyTo(); });
   }
   const tourK = 'v2_' + D() + '_' + (capMode() ? 'cap' : 'lands');
   if (!(save.safariTour && save.safariTour[tourK])) {
@@ -4371,12 +4427,18 @@ ZONE_BUILDERS.theatre = function (host) {
     });
   }
   function move(actor, x, y, ms = 900) {
-    const m = new DOMMatrix(getComputedStyle(actor).transform);
-    actor.animate([
-      { transform: `translate(${m.e}px,${m.f}px) scale(0.8)` },
-      { transform: `translate(${(m.e + x) / 2}px,${Math.min(m.f, y) - 60}px) scale(0.8)` },
-      { transform: `translate(${x}px,${y}px) scale(0.8)` }
-    ], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    // read the SVG transform ATTRIBUTE (getComputedStyle gives 'none' in SVG — this silently killed all acting)
+    try {
+      const tr9 = actor.getAttribute('transform') || '';
+      const m9 = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(tr9);
+      const sc9 = /scale\(([\d.-]+)/.exec(tr9);
+      const sx = m9 ? parseFloat(m9[1]) : 400, sy = m9 ? parseFloat(m9[2]) : 480;
+      const ss = ' scale(' + (sc9 ? sc9[1] : '0.8') + ')';
+      tween(ms, k9 => {
+        const hop9 = Math.sin(k9 * Math.PI * 3) * 14 * (1 - k9 * 0.4); // little walking hops
+        actor.setAttribute('transform', `translate(${sx + (x - sx) * easeOut(k9)},${sy + (y - sy) * easeOut(k9) - Math.max(0, hop9)})` + ss);
+      });
+    } catch (e) {}
   }
   const STORIES = [
     {
@@ -6476,7 +6538,7 @@ function buildCartoonStudio(host) {
   drawB.style.background = 'linear-gradient(145deg,#FF9F1C,#F77F00)';
   const saveB = H('button', { class: 'qz-next on', text: '💾 ' + T('GARDER', 'SAVE') }, rr);
   saveB.style.background = 'linear-gradient(145deg,#06D6A0,#118AB2)';
-  const filmB = H('button', { class: 'qz-next on', text: '🎞 ' + T('MES FILMS', 'MY FILMS') }, rr);
+  const filmB = H('button', { class: 'qz-next on', text: '🎞 ' + T('MES FILMS', 'MY FILMS') + ((save.cartoons || []).length ? ' (' + save.cartoons.length + ')' : '') }, rr);
   filmB.style.background = 'linear-gradient(145deg,#118AB2,#073B4C)';
   // ✏️ real finger drawing on the stage
   let drawOn = false, strokeNow = null;
@@ -6576,6 +6638,15 @@ function buildCartoonStudio(host) {
     persist();
     confetti(22); sfx.good();
     played = false;
+    filmB.textContent = '🎞 ' + T('MES FILMS', 'MY FILMS') + ' (' + save.cartoons.length + ')';
+    { // visible confirmation, not just confetti
+      const tst9 = document.createElement('div');
+      tst9.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:130;background:#06D6A0;color:#fff;font-weight:800;padding:12px 22px;border-radius:30px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-size:1.05rem;';
+      tst9.textContent = '✅ ' + T('Film n°' + save.cartoons.length + ' gardé dans MES FILMS !', 'Film #' + save.cartoons.length + ' saved in MY FILMS!');
+      document.body.appendChild(tst9);
+      try { tst9.animate([{ opacity: 0, transform: 'translateX(-50%) scale(0.6)' }, { opacity: 1, transform: 'translateX(-50%) scale(1.06)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: 450 }); } catch (e) {}
+      setTimeout(() => { try { tst9.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).onfinish = () => tst9.remove(); } catch (e) { tst9.remove(); } }, 2600);
+    }
     say('Dessin animé numéro ' + save.cartoons.length + ' gardé ! Montre-le à un parent ! Crée-en un autre, différent !', 'Cartoon number ' + save.cartoons.length + ' saved! Show a parent! Now make a different one!');
     if (Rounds.gem()) setTimeout(zoneComplete, 1200);
   });
@@ -7744,7 +7815,7 @@ const ML_LESSONS = [
       { f: 'Chaque panier a 4 oranges : 12 ÷ 3 = 4 ! Vérifie : 3 × 4 = 12.', e: 'Each basket holds 4 oranges: 12 ÷ 3 = 4! Check: 3 × 4 = 12.', run() { mlTxt(sv, 450, 130, '12 ÷ 3 = 4', 50, '#2E9E5B'); mlUnder(sv, 450, 148, 250, '#2E9E5B'); counts.forEach((c, i) => mlHalo(sv, bx[i], 368, 85, 55)); } }
     ];
   } },
-  { id: 'ml7', f: 'Fractions : partager une orange (3/4)', e: 'Fractions: sharing an orange (3/4)', lo: 5, hi: 6, make(sv) {
+  { id: 'ml7', f: 'Fractions : partager une orange (de 1/4 à 3/4)', e: 'Fractions: sharing an orange (from 1/4 to 3/4)', lo: 5, hi: 6, make(sv) {
     const cx = 250, cy = 240, R = 115;
     S('circle', { cx, cy, r: R, fill: '#FF9F1C', stroke: '#D97800', 'stroke-width': 6 }, sv);
     function wedge(a0, a1, fill) { const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1); const p = S('path', { d: `M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 0 1 ${x1} ${y1} Z`, fill, stroke: '#D97800', 'stroke-width': 4 }, sv); mlPulse(p, 2); return p; }
@@ -7759,6 +7830,19 @@ const ML_LESSONS = [
         for (let g2 = 0; g2 < 4; g2++) { S('rect', { x: 120 + g2 * 180, y: 380, width: 140, height: 66, rx: 12, fill: 'none', stroke: g2 < 3 ? '#2E9E5B' : '#C9D3EE', 'stroke-width': 5 }, sv); for (let k = 0; k < 2; k++) { const b = mlBall(sv, '#FF9F1C', 18); b.setAttribute('transform', `translate(${155 + g2 * 180 + k * 70},413)`); } }
         mlTxt(sv, 795, 350, '= 6 !', 42, '#2E9E5B');
       } }
+    ];
+  } },
+  { id: 'ml11', f: 'Nombres décimaux : additionner avec la virgule (3,5 + 6,1)', e: 'Decimals: adding with the point (3.5 + 6.1)', lo: 5, hi: 6, make(sv) {
+    const t1 = mlTxt(sv, 300, 110, '3,5', 64, '#E5252A'), t2 = mlTxt(sv, 300, 190, '+ 6,1', 64, '#1C7ED6');
+    S('rect', { x: 180, y: 215, width: 260, height: 7, rx: 3, fill: '#2B2D42' }, sv);
+    const res = mlTxt(sv, 300, 285, '', 64, '#2E9E5B');
+    return [
+      { f: 'Un nombre décimal a une VIRGULE : 3,5 c’est 3 entiers et 5 dixièmes.', e: 'A decimal number has a POINT: 3.5 is 3 wholes and 5 tenths.', run() { mlPulse(t1, 2); } },
+      { f: 'L’astuce : aligne les virgules L’UNE SOUS L’AUTRE, comme des soldats !', e: 'The trick: line the points up ONE UNDER THE OTHER, like soldiers!', run() { S('rect', { x: 318, y: 60, width: 14, height: 240, rx: 6, fill: '#FFD23F', opacity: 0.55 }, sv); mlPulse(t2, 2); } },
+      { f: 'Additionne colonne par colonne : les dixièmes d’abord... 5 + 1 = 6.', e: 'Add column by column: the tenths first... 5 + 1 = 6.', run() { mlHalo(sv, 365, 95, 45, 45); mlHalo(sv, 380, 175, 45, 45); mlTxt(sv, 560, 150, '5 + 1 = 6', 40, '#9B5DE5'); } },
+      { f: 'Puis les entiers : 3 + 6 = 9.', e: 'Then the wholes: 3 + 6 = 9.', run() { mlHalo(sv, 255, 95, 45, 45); mlHalo(sv, 268, 175, 45, 45); mlTxt(sv, 560, 220, '3 + 6 = 9', 40, '#9B5DE5'); } },
+      { f: 'Remets la virgule à sa place : 3,5 + 6,1 = 9,6 !', e: 'Put the point back in its place: 3.5 + 6.1 = 9.6!', run() { res.textContent = '9,6'; mlPulse(res, 3); mlUnder(sv, 300, 310, 170, '#2E9E5B'); } },
+      { f: 'Astuce à retenir : ALIGNE LES VIRGULES, additionne, remets la virgule !', e: 'Trick to remember: LINE UP THE POINTS, add, put the point back!', run() { mlTxt(sv, 450, 400, '✨', 50); } }
     ];
   } },
   { id: 'ml8', f: 'Pourcentages : la grille de 100 (25 %)', e: 'Percentages: the 100 grid (25%)', lo: 6, hi: 6, make(sv) {
@@ -7977,24 +8061,44 @@ ZONE_BUILDERS.mathlab = function (host) {
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
     H('div', { class: 'qz-prog', text: T(L.f, L.e) }, p);
+    const p3d = H('div', {}, p);
+    p3d.style.cssText = 'perspective:900px;';
     const sv = S('svg', { viewBox: '0 0 900 460', class: 'ml-stage' });
-    p.appendChild(sv);
+    p3d.appendChild(sv);
+    sv.style.transformStyle = 'preserve-3d';
+    const dotRow = H('div', {}, p);
+    dotRow.style.cssText = 'display:flex;gap:7px;justify-content:center;margin:4px 0;';
+    const stepLbl = H('div', {}, p);
+    stepLbl.style.cssText = 'text-align:center;font-weight:800;color:#5E60CE;font-size:0.95rem;';
     const stepDiv = H('div', { class: 'ml-step' }, p);
     const row = H('div', { class: 'qz-btnrow' }, p);
     const back = H('button', { class: 'qz-hintbtn', text: '🔁 ' + T('Revoir', 'Replay') }, row);
     const next = H('button', { class: 'qz-next on' }, row);
     next.style.marginLeft = '10px';
     let steps = L.make(sv, d), si = -1;
+    function drawDots() { // progress dots that actually advance with the step
+      dotRow.innerHTML = '';
+      steps.forEach((s2, i2) => { const d2 = H('span', {}, dotRow); d2.style.cssText = 'width:13px;height:13px;border-radius:50%;background:' + (i2 <= si ? '#F77F00' : '#E3E8F7') + ';border:2px solid ' + (i2 === si ? '#C2255C' : '#C9D3EE') + ';transition:background 0.3s;'; });
+    }
     function show() {
       si++;
       if (si >= steps.length) {
         sfx.fanfare(); confetti(40);
+        // READINESS CONTRACT: this lesson just TAUGHT its quiz topic — the Grand Défi may now ask it
+        try {
+          const ML_TEACHES = { ml1: 'compter', ml2: 'addition', ml3: 'addition', ml4: 'soustraction', ml5: 'tables', ml6: 'division', ml7: 'fractions', ml8: 'pourcentages', ml10: 'equations', ml11: 'decimaux' };
+          const tid9 = ML_TEACHES[L.id];
+          if (tid9) { save.taught = save.taught || {}; const tk9 = save.grade + ':mathlab'; save.taught[tk9] = [...new Set((save.taught[tk9] || []).concat([tid9]))]; persist(); }
+        } catch (e) {}
         const complete = Rounds.gem();
         if (complete || lessons.length < 2) setTimeout(zoneComplete, 900); else picker();
         return;
       }
       const st = steps[si];
+      drawDots();
+      stepLbl.textContent = '🎬 ' + T('ÉTAPE ', 'STEP ') + (si + 1) + ' / ' + steps.length;
       stepDiv.textContent = T(st.f, st.e);
+      try { sv.animate([{ transform: 'rotateY(62deg) translateZ(-90px)', opacity: 0.3 }, { transform: 'rotateY(-7deg) translateZ(10px)', opacity: 1 }, { transform: 'rotateY(0) translateZ(0)' }], { duration: 560, easing: 'cubic-bezier(0.22,0.9,0.36,1)' }); } catch (e) {}
       say(st.f, st.e, d <= 2 ? 0.8 : 0.9);
       try { st.run(); } catch (e) {}
       next.textContent = si + 1 >= steps.length ? '🏁 ' + T('Leçon terminée !', 'Lesson done!') : '▶ ' + T('Étape suivante', 'Next step');
