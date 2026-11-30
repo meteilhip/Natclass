@@ -98,6 +98,7 @@ const d = window.document;
   // (390px phone shows only x 78..772 of the 850-wide portrait stage)
   function bandCheck(svg, tag) {
     if (!svg) return;
+    try { W.clampBand && W.clampBand(); } catch (e) {} // the game's own self-healing guard runs first — the law then verifies the healed scene
     const acc = (el, idx) => {
       let v = 0, n2 = el;
       while (n2 && n2 !== svg) {
@@ -114,7 +115,19 @@ const d = window.document;
         const cxA = parseFloat(el.getAttribute('cx') || el.getAttribute('x') || '0') || 0;
         if (!hasOwn && !cxA && el.tagName !== 'g') return;
         const x = acc(el, 1) + (hasOwn ? 0 : cxA);
-        if (x < BAND_LO || x > BAND_HI) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
+        // EDGE LAW: a button's whole box must be on screen, not just its center —
+        // the +10/−1 frog buttons were half cut off on a real phone.
+        let lo9 = 0, hi9 = 0;
+        for (const ch of el.children || []) {
+          if (ch.tagName === 'rect' && ch.hasAttribute('width')) { const rx = parseFloat(ch.getAttribute('x') || 0), rw = parseFloat(ch.getAttribute('width') || 0); lo9 = Math.min(lo9, rx); hi9 = Math.max(hi9, rx + rw); }
+          else if (ch.tagName === 'ellipse') { const rcx = parseFloat(ch.getAttribute('cx') || 0), rr = parseFloat(ch.getAttribute('rx') || 0); lo9 = Math.min(lo9, rcx - rr); hi9 = Math.max(hi9, rcx + rr); }
+          else if (ch.tagName === 'circle') { const rcx = parseFloat(ch.getAttribute('cx') || 0), rr = parseFloat(ch.getAttribute('r') || 0); lo9 = Math.min(lo9, rcx - rr); hi9 = Math.max(hi9, rcx + rr); }
+        }
+        if (hi9 > lo9) { // shaped element: its box is the truth (clip-offset groups make the raw center meaningless)
+          const left9 = x + lo9, right9 = x + hi9;
+          const trueLo = BAND_LO + 23, trueHi = BAND_HI - 23; // the real crop line (center slack removed)
+          if (left9 < trueLo - 8 || right9 > trueHi + 8) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' edges ' + Math.round(left9) + '..' + Math.round(right9); }
+        } else if (x < BAND_LO || x > BAND_HI) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' x=' + Math.round(x); }
       } else {
         // DESKTOP LANDSCAPE LAW: a 1919x998 screen crops the 1500x850 stage below y~780 — nothing tappable may start below it
         const cyA = parseFloat(el.getAttribute('cy') || el.getAttribute('y') || '0') || 0;

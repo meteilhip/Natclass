@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.58.0 — Nothing covered, nothing cut: fluid one-row HUD, edge law, self-healing band guard
+
+- **HUD can never wrap again**: the top bar is sized from the viewport with clamp() (after every media block, so it always wins) — all 7 buttons + star pill fit ONE row on 412, 390, 360 and 260px. A wrapped HUD was pushing the 💡/🔊 pill down over question text on real phones (Noah's frog screenshot).
+- **EDGE LAW in the suite**: the phone check now verifies each tappable element's WHOLE box (rect/ellipse/circle extents), not just its centre — it immediately caught ~25 real half-cut buttons across 14 islands (frog +10/−1, treasure choices, lesson-choice pills, pots, music bars & Jouer/Surprise, pets bowls, splash buttons, word columns, seek cards, river word pads, code blocks, jigsaw tray).
+- **Self-healing band guard in the game**: on portrait phones, any tappable element whose box would be cut by the screen edge is automatically nudged back inside (MutationObserver + resize). Current and future layouts both covered; the suite runs the guard then verifies the healed scene.
+- **Frog number line**: +10 / +1 / −1 buttons re-centred and narrowed — fully visible, no overlap.
+- **Jigsaw**: pieces' clip-offset content is now centred on each tray spot and clamped into the band (some slices were drawn half or fully off-screen on phones).
+- All four configs ALL CLEAR: landscape, 412×915, 390×844, 260×560.
+
 ## v1.57.0 — Enhancement Prompt 4: decimals spoken right, taught before asked, tap-to-fly Safari, tiny-phone law
 
 - **Voice decimals**: "3,5 + 6,1" is now spoken "3 virgule 5 plus 6 virgule 1" (EN: "3 point 5 plus 6 point 1"); the sentence chunker can no longer split a decimal in half; "+" is converted explicitly. Unit-tested against the exact lines the v1.55 test heard garbled.
