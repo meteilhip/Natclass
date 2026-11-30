@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.54.0 — Rating-report fixes (2026-11-30)
+
+### 🎤 Mic (regression closed, now PROVEN by test)
+- A blocked mic switches to LISTEN MODE on the FIRST tap (no second attempt needed); any other mic failure switches after 2. The test suite now stubs a failing mic and FAILS the build if the fallback doesn't appear and complete the chapter.
+
+### 🗣 The "garbled voice" bug
+- Root cause: the voice was reading raw math symbols ("3/5 ÷ 2 =") as junk. All speech (neural + fallback) now converts math to words ("3 sur 5, divisé par 2, égale...") and strips emoji; one bad audio line no longer disables the native voice (3 strikes before fallback), and starting a line hard-stops the previous one (no overlap).
+
+### 🏆 Grand Défi
+- Corrections are now a scrollable sheet with ALL questions — full text, the child's answer, the right answer, the FULL trick ("J'ai compris !" to close).
+- Readiness contract: each lesson RECORDS what it taught; the Défi may only ask taught or practised topics (no more untaught decimal questions).
+
+### ❓ Help is visible
+- The HUD ❓ now opens a card showing the mission and the trick in text, with a 🔊 "Répète-le-moi" button — never voice-only. Lessons show a "👇 Regarde ici" pointer that pulses at the scene on every step, and the scene flashes a gold ring.
+
+### 📐 Layout
+- Rythmo buttons moved clear of the note labels; puzzle pieces fully inside the desktop viewport; exam report no longer says "À revoir : MATHS" when Maths was perfect (says "Toutes les matières sont solides !").
+
+### ⚙️ Comment ça marche ?
+- All 8 topics now available at CE2+: rain, water, bread, house, fruit, electricity, money, car (5 for the youngest).
+
+### 💬 Cartoon studio speaks
+- New 💬 button: type what your hero says — the native voice speaks it, and the line is saved with the film.
+
 ## v1.53.0 — Calm Speed Pacing, Slower Native Studio Voice & Responsive Box-Fitting (2026-11-29)
 
 ### 🐢 Serene, Calmer Game Pacing

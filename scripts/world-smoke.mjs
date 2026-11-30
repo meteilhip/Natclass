@@ -46,6 +46,8 @@ class FA { constructor() { this.currentTime = 0; this.destination = {}; this.sta
 window.AudioContext = FA; window.webkitAudioContext = FA;
 window.speechSynthesis = { cancel: () => {}, speak: () => {}, getVoices: () => [] };
 window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+// mic that always fails: proves the never-block listen-mode fallback
+window.SpeechRecognition = class { start() { setTimeout(() => { this.onerror && this.onerror({ error: 'not-allowed' }); this.onend && this.onend(); }, 25); } abort() {} };
 window.onerror = (m, s, l) => errs.push('onerror: ' + m + ' @' + l);
 try {
   window.eval(africaData);
@@ -343,6 +345,27 @@ const d = window.document;
     W.save.topicStats = { compter: [5, 6], addition: [4, 5], tables: [3, 4] };
     if (W.prereqGap('division')) errs.push('prereq: division should be ready once tables practised');
     W.save.topicStats = {};
+  }
+  // ---- MIC NEVER BLOCKS: 2 failed mic attempts must open listen-mode and let the chapter complete ----
+  {
+    W.save.grade = 2;
+    W.enterZone('parrot', 'repete'); await sleep(140);
+    const mic = d.querySelector('#scene-game svg [data-mic]');
+    if (!mic) errs.push('mic: repete did not render a mic');
+    else {
+      const PD9 = el => el.dispatchEvent(new d.defaultView.Event('pointerdown', { bubbles: true, cancelable: true }));
+      PD9(mic); await sleep(350);
+      const mic2 = d.querySelector('#scene-game svg [data-mic]');
+      if (mic2) { PD9(mic2); await sleep(500); }
+      const cards = [...d.querySelectorAll('#scene-game svg [data-k]')];
+      if (!cards.length) errs.push('mic: listen-mode fallback did NOT appear after 2 mic failures');
+      else {
+        const good9 = cards.find(c9 => c9.getAttribute('data-k') === '1');
+        if (!good9) errs.push('mic: fallback has no correct card');
+        else { PD9(good9); await sleep(120); }
+      }
+    }
+    W.showMap(); await sleep(80);
   }
   // ---- PARENT SPACE: time limits logic ----
   {
