@@ -57,6 +57,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #mission-text{ flex:1 1 auto; min-width:0; font-size:1.1rem; font-weight:800; color:var(--ink); line-height:1.22; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 /* after a few seconds the bar folds into a small pill so the game is never hidden */
 #mission-bar.mini{ width:auto; padding:6px 10px; gap:7px; left:10px; transform:none; }
+#mission-bar.mini:not(.on){ display:none; }
 /* video-game feel: scenes slide-pop in, cards carry depth */
 #scene-game > svg, #scene-game > .quiz-wrap, #scene-map > svg{ animation: sceneIn 0.42s cubic-bezier(0.22,0.9,0.36,1); }
 @keyframes sceneIn{ from{ opacity:0; transform:translateY(30px) scale(0.975); } to{ opacity:1; transform:none; } }
@@ -713,13 +714,32 @@ const Parent = {
       '<div id="pg-disp" style="font-size:2rem;font-weight:800;letter-spacing:10px;min-height:48px;color:#2B2D42;">\u2022</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', '\u232B', '0', 'OK'].map(k9 => '<button class="pp-day" style="min-height:54px;font-size:1.3rem;" data-pg="' + k9 + '">' + k9 + '</button>').join('') +
-      '</div><button class="pp-close" id="pg-x" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button></div>';
+      '</div><button class="pp-close" id="pg-x" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button>' +
+      (usePin ? '<div id="pg-forgot" style="margin-top:8px;font-size:0.82rem;color:#5E60CE;text-decoration:underline;cursor:pointer;">' + T('PIN oublié ?', 'Forgot PIN?') + '</div>' : '') + '</div>';
     const disp = ov.querySelector('#pg-disp');
     const paint9 = () => { disp.textContent = typed ? '\u25CF'.repeat(typed.length) : '\u2022'; };
     const submit = () => {
       if (typed === want) { ov.classList.remove('on'); cb(); }
       else { typed = ''; paint9(); disp.textContent = '\u274C'; say('Ce code est pour les parents !', 'That code is for parents!'); }
     };
+    const fg9 = ov.querySelector('#pg-forgot');
+    if (fg9) fg9.addEventListener('click', () => { // recovery: type the FAMILY NAME to reset the PIN, then set a new one
+      ov.innerHTML = '<div class="pp-panel" style="max-width:380px;text-align:center;">' +
+        '<h2 style="font-size:1rem">\uD83D\uDD11 ' + T('Pour réinitialiser le PIN, écris le nom de ta famille', 'To reset the PIN, type your family name') + '</h2>' +
+        '<div class="pp-weak" style="font-size:0.8rem">' + T('Indice : la 1\u02B3\u1D49 lettre est \u00AB ', 'Hint: the 1st letter is \u00AB ') + String(FAM.name || '?').charAt(0).toUpperCase() + ' \u00BB</div>' +
+        '<input id="pg-fam" maxlength="40" style="width:90%;font-size:1.1rem;padding:10px;border-radius:12px;border:3px solid #C9D3EE;text-align:center;">' +
+        '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="pg-rok">' + T('Réinitialiser', 'Reset') + '</button><button class="pp-close" id="pg-rx" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button></div></div>';
+      ov.querySelector('#pg-rx').addEventListener('click', () => { ov.classList.remove('on'); Parent.gate(cb); });
+      ov.querySelector('#pg-rok').addEventListener('click', () => {
+        const v9 = (ov.querySelector('#pg-fam').value || '').trim().toLowerCase();
+        if (v9 && v9 === String(FAM.name || '').trim().toLowerCase()) {
+          FAM.pin = ''; saveFam();
+          say('PIN réinitialisé ! Choisis un nouveau code.', 'PIN reset! Choose a new code.');
+          ov.classList.remove('on');
+          Parent.gate(cb); // falls back to the maths gate, then the panel offers setting a new PIN
+        } else { ov.querySelector('#pg-fam').value = ''; ov.querySelector('#pg-fam').placeholder = '\u274C'; }
+      });
+    });
     ov.querySelectorAll('[data-pg]').forEach(b9 => b9.addEventListener('click', () => {
       const k9 = b9.dataset.pg;
       if (k9 === 'OK') return submit();
@@ -940,7 +960,7 @@ function clampBand(root9) {
       let dx9 = 0;
       if (x9 + loE < lo9) dx9 = lo9 - (x9 + loE);
       else if (x9 + hiE > hi9) dx9 = hi9 - (x9 + hiE);
-      if (!dx9 || Math.abs(dx9) > 150) return;
+      if (!dx9 || Math.abs(dx9) > 320) return;
       const tr9 = el9.getAttribute('transform') || '';
       const t9 = /translate\(\s*(-?[\d.]+)/.exec(tr9);
       if (!t9) return;
@@ -1002,7 +1022,10 @@ function ntts(text, lang, rate) {
 function say(fr, en, rate, forceLang) {
   if (!save.sound || !('speechSynthesis' in window)) return;
   const text = speakable(T(fr, en == null ? fr : en), forceLang || (isEN() ? 'en' : 'fr'));
+  // EVERY new line hard-stops the previous one, neural mp3 included — no more
+  // "Q2 opens with a fragment of Q1" fragments between questions.
   try { speechSynthesis.cancel(); } catch (e) {}
+  try { if (NTTS.audio) { NTTS.audio.onended = null; NTTS.audio.pause(); } } catch (e) {}
   clearTimeout(say._t);
   // Android Chrome swallows an utterance spoken right after cancel(): re-queue after a beat,
   // split long texts into sentences (long utterances get cut on mobile), pin lang + best voice.
@@ -1160,7 +1183,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.58.0';
+const APP_VERSION = '1.59.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1257,6 +1280,18 @@ const CH_DEMO = {
   marche: [['Comment ça marche ? La pluie, le pain, l’électricité...', 'How does it work? Rain, bread, electricity...', '⚙\u{1F327}'], ['TOI, tu regardes l’histoire, tu la remets dans l’ordre, tu réponds', 'YOU watch the story, put it in order, then answer', '\u{1F440}\u{1F522}'], ['L’astuce : chaque étape pousse la suivante — cherche ce qui vient AVANT !', 'The trick: each step pushes the next — ask what comes BEFORE!', '\u{1F4A1}']]
 };
 /* every chapter opens with this 3-step acted intro: numbered, tap-to-advance, pointer, trick named */
+/* what each island's demo ACTS OUT: the items enter one by one, counted and tapped */
+const DEMO_SEQ = {
+  orchard: ['\u{1F96D}', '\u{1F96D}', '\u{1F96D}'], bubbles: ['1', '2', '3'], river: ['BA', 'NA', 'NE'],
+  parrot: ['A', 'O', 'I'], music: ['\u{1F535}', '\u{1F7E1}', '\u{1F534}'], chess: ['\u265F', '\u265E', '\u265B'],
+  paint: ['\u{1F534}', '\u{1F7E1}', '\u{1F535}'], splash: ['\u{1FAA8}', '\u{1F343}', '\u{1F986}'],
+  garden: ['\u{1F4A7}', '\u2600\uFE0F', '\u{1F331}'], safari: ['\u{1F30D}', '\u{1F5FA}\uFE0F', '\u{1F388}'],
+  pets: ['\u{1F9B4}', '\u{1F4A7}', '\u{1F6CF}\uFE0F'], theatre: ['\u{1F981}', '\u{1F435}', '\u{1F438}'],
+  builder: ['\u{1F9F1}', '\u{1F9F1}', '\u{1F3E0}'], seek: ['\u{1F98B}', '\u{1F41E}', '\u2B50'],
+  griot: ['\u{1F451}', '\u{1F941}', '\u{1F4DC}'], words: ['C', 'H', 'A', 'T'], puzzle: ['\u{1F9E9}', '\u{1F9E9}', '\u{1F9E9}'],
+  create: ['\u{1F3A8}', '\u25B6\uFE0F', '\u{1F4BE}'], themes: ['\u{1F34C}', '\u{1F96D}', '\u{1F34A}'],
+  mathlab: ['\u00BC', '\u00BD', '\u00BE'], market: ['\u{1FA99}', '\u{1FA99}', '\u{1FA99}'], academy: ['\u2B50', '\u2B50', '\u2B50']
+};
 function demoIntro(z, actId, cb) {
   const key9 = save.grade + ':' + z.key + ':' + actId;
   save.demoSeen = save.demoSeen || {};
@@ -1269,6 +1304,17 @@ function demoIntro(z, actId, cb) {
   ov.id = 'ch-demo';
   ov.style.cssText = 'position:fixed;inset:0;z-index:116;background:rgba(27,31,75,0.8);display:flex;align-items:center;justify-content:center;padding:14px;';
   document.body.appendChild(ov);
+  try { // Comment ça marche: the demo IS the tapped topic — rain shows rain, never a generic lightbulb
+    const tp9 = z.key === 'marche' && typeof MARCHE !== 'undefined' && MARCHE[actId];
+    if (tp9 && tp9.chain && tp9.chain.length >= 3) {
+      const ch9 = tp9.chain, la9 = ch9[ch9.length - 1];
+      steps9 = [
+        [ch9[0][1], ch9[0][2], ch9[0][0]],
+        [ch9[1][1], ch9[1][2], ch9[1][0]],
+        ['L\u2019astuce : retiens l\u2019ordre \u2014 ' + ch9.map(c9 => c9[0]).join(' \u2192 ') + ' \u2014 et \u00e0 la fin... ' + la9[1], 'The trick: remember the order \u2014 ' + ch9.map(c9 => c9[0]).join(' \u2192 ') + ' \u2014 and at the end... ' + la9[2], la9[0]]
+      ];
+    }
+  } catch (e) {}
   let k9 = 0;
   /* a 3D CARTOON STAGE, not a flat card: perspective-tilted set, parallax sky,
      the mascot WALKS IN from the distance (depth), the prop flips in 3D, steps page-flip. */
@@ -1323,6 +1369,34 @@ function demoIntro(z, actId, cb) {
     try {
       ptr9.setAttribute('opacity', 1);
       ptr9.animate([{ transform: `translate(${to9[0] + 40}px,${to9[1] - 40}px)`, opacity: 0 }, { transform: 'translate(300px,158px)', opacity: 1 }, { transform: 'translate(316px,150px)' }], { duration: 1100, delay: 1200, fill: 'forwards', easing: 'ease-in-out' });
+    } catch (e) {}
+    // ACT IT OUT: on the middle step the island's own items march in from the horizon,
+    // one by one, each counted with a badge and tapped by the pointer — the skill, acted.
+    try {
+      const seq9 = (z.key === 'marche' && typeof MARCHE !== 'undefined' && MARCHE[actId] && MARCHE[actId].chain) ? MARCHE[actId].chain.map(c9 => c9[0]) : DEMO_SEQ[z.key];
+      const old9 = scene9.querySelector('#chd-seq'); if (old9) old9.remove();
+      if (k9 === 1 && seq9) {
+        const sq9 = S('g', { id: 'chd-seq' }, scene9);
+        const n9 = Math.min(4, seq9.length);
+        const x09 = 260 - (n9 - 1) * 42;
+        for (let i9 = 0; i9 < n9; i9++) {
+          const it9 = S('g', { transform: 'translate(256,196) scale(0.2)', opacity: 0 }, sq9);
+          S('text', { 'text-anchor': 'middle', y: 12, 'font-size': 46, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: seq9[i9] }, it9);
+          const bd9 = S('g', { opacity: 0 }, it9);
+          S('circle', { cy: -46, r: 17, fill: '#F77F00', stroke: '#fff', 'stroke-width': 3.5 }, bd9);
+          S('text', { y: -38, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: String(i9 + 1) }, bd9);
+          it9.animate([
+            { transform: 'translate(256px,196px) scale(0.2)', opacity: 0 },
+            { transform: `translate(${(256 + x09 + i9 * 84) / 2}px,160px) scale(0.65)`, opacity: 1 },
+            { transform: `translate(${x09 + i9 * 84}px,118px) scale(1)`, opacity: 1 }
+          ], { duration: 820, delay: 900 + i9 * 760, fill: 'forwards', easing: 'cubic-bezier(0.3,1.2,0.5,1)' });
+          bd9.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1620 + i9 * 760, fill: 'forwards' });
+          setTimeout(() => { try { if (document.body.contains(it9)) sfx.tap(); } catch (e2) {} }, 1660 + i9 * 760);
+        }
+        if (n9 > 1) ptr9.animate(
+          Array.from({ length: n9 }, (x9, i9) => ({ transform: `translate(${x09 + i9 * 84 + 18}px,150px)`, offset: i9 / (n9 - 1) })),
+          { duration: 760 * n9, delay: 1700, fill: 'forwards', easing: 'ease-in-out' });
+      }
     } catch (e) {}
     say(s9[0], s9[1], 0.74);
     setTimeout(() => { try { nb9.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.6)'; nb9.style.animation = 'bob 1.1s ease-in-out infinite'; } catch (e) {} }, 2600);
@@ -1530,67 +1604,67 @@ const ZONES = [
     lv: [['Couleurs du corps', 'Body colors'], ['Formes', 'Shapes'], ['Fractions 3/5', 'Fractions 3/5']],
     subject: { fr: 'FORMES & COULEURS', dens: '1', en: 'SHAPES & COLORS', color: '#9B5DE5' },
     topics: ['formes', 'shapes', 'couleurs', 'colors', 'géométrie', 'geometry', 'triangle', 'cercle', 'circle', 'carré', 'square', 'vocabulaire', 'vocabulary', 'corps', 'body', 'art'] },
-  { key: 'splash', fr: 'Lagon Splash', en: 'Splash Lagoon', color: '#1C7ED6', mx: 1350, my: 470, px: 610, py: 580,
+  { key: 'splash', fr: 'Lagon Splash', en: 'Splash Lagoon', color: '#1C7ED6', mx: 1350, my: 513, px: 610, py: 580,
     lv: [['Regarde et trie', 'Watch and sort'], ['Flotte ou coule', 'Float or sink'], ['Hypothèse + densité', 'Hypothesis + density']],
     subject: { fr: 'SCIENCES', dens: '1', en: 'SCIENCE', color: '#2EC4B6' },
     topics: ['sciences', 'science', 'flotte', 'coule', 'float', 'sink', 'densité', 'density', 'archimède', 'archimedes', 'eau', 'water', 'physique', 'physics', 'expérience', 'experiment'] },
-  { key: 'garden', fr: 'Jardin de Nana', en: "Nana's Garden", color: '#3FA34D', mx: 1150, my: 470, px: 610, py: 755,
+  { key: 'garden', fr: 'Jardin de Nana', en: "Nana's Garden", color: '#3FA34D', mx: 1150, my: 513, px: 610, py: 755,
     lv: [['Eau et soleil', 'Water and sun'], ['Organes de la plante', 'Plant organs'], ['Rôle des organes', 'Organ functions']],
     subject: { fr: 'SCIENCES', dens: '1', en: 'SCIENCE', color: '#2EC4B6' },
     topics: ['sciences', 'science', 'plantes', 'plants', 'jardin', 'garden', 'photosynthèse', 'photosynthesis', 'germination', 'nature', 'biologie', 'biology', 'eau', 'soleil', 'sun'] },
-  { key: 'safari', fr: 'Safari Ballon', en: 'Balloon Safari', color: '#E5252A', mx: 950, my: 470, px: 240, py: 755,
+  { key: 'safari', fr: 'Safari Ballon', en: 'Balloon Safari', color: '#E5252A', mx: 950, my: 513, px: 240, py: 755,
     lv: [['10 grands pays', '10 big countries'], ['Formes + régions', 'Shapes + regions'], ['Capitales expertes', 'Expert capitals']],
     subject: { fr: 'GÉOGRAPHIE', dens: '1', en: 'GEOGRAPHY', color: '#E5252A' },
     topics: ['géographie', 'geography', 'pays', 'countries', 'afrique', 'africa', 'capitales', 'capitals', 'drapeaux', 'flags', 'cartes', 'maps', 'monde', 'world', 'cameroun', 'cameroon'] },
-  { key: 'pets', hi: 4, fr: 'Clinique Câlins', en: 'Cuddle Clinic', color: '#F76707', mx: 750, my: 470, px: 0, py: 0,
+  { key: 'pets', hi: 4, fr: 'Clinique Câlins', en: 'Cuddle Clinic', color: '#F76707', mx: 750, my: 513, px: 0, py: 0,
     lv: [['Soigne et compte 1-3', 'Care and count 1-3'], ['Soigne et compte 2-5', 'Care and count 2-5'], ['Soins en série', 'Care missions']],
     subject: { fr: 'SOINS & CŒUR', en: 'CARE & HEART', color: '#F76707' },
     topics: ['animaux', 'animals', 'soigner', 'care', 'vétérinaire', 'vet', 'docteur', 'doctor', 'chiot', 'puppy', 'chaton', 'kitten', 'lapin', 'bunny', 'nourrir', 'feed', 'laver', 'wash', 'câlin', 'cuddle'] },
-  { key: 'theatre', lo: 1, fr: 'Théâtre Kalulu', en: 'Kalulu Theatre', color: '#F25CA2', mx: 550, my: 470, px: 240, py: 930,
+  { key: 'theatre', lo: 1, fr: 'Théâtre Kalulu', en: 'Kalulu Theatre', color: '#F25CA2', mx: 550, my: 513, px: 240, py: 930,
     lv: [['2 images', '2 pictures'], ['3 images', '3 pictures'], ['Histoires complètes', 'Full stories']],
     subject: { fr: 'COMPRÉHENSION', dens: '1', en: 'COMPREHENSION', color: '#F25CA2' },
     topics: ['compréhension', 'comprehension', 'histoires', 'stories', 'contes', 'tales', 'écouter', 'listening', 'trivia', 'questions', 'fables', 'lecture', 'reading'] },
-  { key: 'builder', fr: 'Chantier de Tibo', en: "Tibo's Building Site", color: '#B4654A', mx: 350, my: 470, px: 610, py: 930,
+  { key: 'builder', fr: 'Chantier de Tibo', en: "Tibo's Building Site", color: '#B4654A', mx: 350, my: 513, px: 610, py: 930,
     lv: [['3 pièces', '3 pieces'], ['4 pièces', '4 pieces'], ['5 pièces', '5 pieces']],
     subject: { fr: 'CONSTRUCTION', dens: '1', en: 'BUILDING', color: '#B4654A' },
     topics: ['construction', 'building', 'build', 'bâtir', 'maison', 'house', 'pont', 'bridge', 'fusée', 'rocket', 'blocs', 'blocks', 'ingénieur', 'engineer', 'projet', 'project', 'chantier', 'robot', 'bateau', 'boat'] },
-  { key: 'seek', fr: 'Cherche & Trouve', en: 'Seek & Find', color: '#FFB703', mx: 150, my: 470, px: 610, py: 1105,
+  { key: 'seek', fr: 'Cherche & Trouve', en: 'Seek & Find', color: '#FFB703', mx: 150, my: 513, px: 610, py: 1105,
     lv: [['Gros et faciles', 'Big and easy'], ['Plus petits', 'Smaller'], ['Pièges sosies', 'Look-alike traps']],
     subject: { fr: 'OBSERVATION', dens: '1', en: 'OBSERVATION', color: '#F3A712' },
     topics: ['observation', 'chercher', 'cherche', 'search', 'trouve', 'find', 'seek', 'caché', 'hidden', 'papillon', 'butterfly', 'attention', 'regarder', 'look'] },
-  { key: 'griot', lo: 2, fr: 'Baobab du Griot', en: "Griot's Baobab", color: '#A0522D', mx: 150, my: 645, px: 240, py: 1105,
+  { key: 'griot', lo: 2, fr: 'Baobab du Griot', en: "Griot's Baobab", color: '#A0522D', mx: 150, my: 731, px: 240, py: 1105,
     lv: [['Drapeau, montagne', 'Flag, mountain'], ['Pyramides, Mali', 'Pyramids, Mali'], ['Njoya, Mandela', 'Njoya, Mandela']],
     subject: { fr: 'HISTOIRE', en: 'HISTORY', color: '#A0522D' },
     topics: ['histoire', 'history', 'afrique', 'africa', 'cameroun', 'cameroon', 'griot', 'rois', 'kings', 'reine', 'empire', 'mali', 'égypte', 'egypt', 'pyramides', 'pyramids', 'mandela', 'njoya', 'indépendance', 'independence', 'drapeau', 'flag'] },
-  { key: 'words', fr: 'Fabrique de Mots', en: 'Word Factory', color: '#06B6D4', mx: 350, my: 645, px: 240, py: 1280,
+  { key: 'words', fr: 'Fabrique de Mots', en: 'Word Factory', color: '#06B6D4', mx: 350, my: 731, px: 240, py: 1280,
     lv: [['Première lettre', 'First letter'], ['Épelle le mot', 'Spell the word'], ['Lettres pièges', 'Trap letters']],
     subject: { fr: 'MOTS & LETTRES', dens: '1', en: 'WORDS & LETTERS', color: '#06B6D4' },
     topics: ['mots', 'words', 'lettres', 'letters', 'orthographe', 'spelling', 'écrire', 'write', 'writing', 'alphabet', 'word game', 'jeu de mots', 'vocabulaire', 'vocabulary', 'épeler', 'spell'] },
-  { key: 'puzzle', fr: "Puzzles de l'Île", en: 'Island Puzzles', color: '#3B5BDB', mx: 550, my: 645, px: 0, py: 0,
+  { key: 'puzzle', fr: "Puzzles de l'Île", en: 'Island Puzzles', color: '#3B5BDB', mx: 550, my: 731, px: 0, py: 0,
     lv: [['3 formes faciles', '3 easy shapes'], ['Puzzles 3 pièces', '3-piece jigsaws'], ['Puzzles 4 pièces', '4-piece jigsaws']],
     subject: { fr: 'PUZZLE & LOGIQUE', en: 'PUZZLE & LOGIC', color: '#3B5BDB' },
     topics: ['puzzle', 'puzzles', 'formes', 'shapes', 'logique', 'logic', 'encastrement', 'jigsaw', 'pièces', 'pieces', 'assembler', 'match', 'réfléchir'] },
-  { key: 'create', lo: 1, fr: 'Atelier Magique', en: 'Magic Workshop', color: '#FF6FB5', mx: 750, my: 645, px: 610, py: 1280,
+  { key: 'create', lo: 1, fr: 'Atelier Magique', en: 'Magic Workshop', color: '#FF6FB5', mx: 750, my: 731, px: 610, py: 1280,
     lv: [['Crée et compte', 'Create and count'], ['Crée et raconte', 'Create and tell'], ['Crée et raconte', 'Create and tell']],
     subject: { fr: 'CRÉATION', dens: '1', en: 'CREATION', color: '#FF6FB5' },
     topics: ['création', 'creation', 'créer', 'create', 'art', 'dessin', 'drawing', 'imagination', 'atelier', 'studio', 'tableau', 'picture', 'inventer', 'invent', 'libre', 'free'] },
-  { key: 'themes', fr: 'Imagier Magique', en: 'Magic Picture Book', color: '#D6336C', mx: 950, my: 645, px: 0, py: 0,
+  { key: 'themes', fr: 'Imagier Magique', en: 'Magic Picture Book', color: '#D6336C', mx: 950, my: 731, px: 0, py: 0,
     lv: [['4 images par thème', '4 pictures per theme'], ['FR + EN mélangés', 'FR + EN mixed'], ['Quiz en anglais', 'Quiz in English']],
     subject: { fr: 'THÉMATIQUES', en: 'THEMES', color: '#D6336C' },
     topics: ['thème', 'thèmes', 'theme', 'themes', 'imagier', 'vocabulaire', 'vocabulary', 'animaux', 'animals', 'fruits', 'couleurs', 'colors', 'corps', 'body', 'météo', 'weather', 'transports', 'transport', 'famille', 'family', 'école', 'school', 'apprendre', 'learn'] },
-  { key: 'mathlab', lo: 2, fr: 'Labo des Maths', en: 'Math Lab', color: '#F77F00', mx: 1150, my: 645, px: 610, py: 1455,
+  { key: 'mathlab', lo: 2, fr: 'Labo des Maths', en: 'Math Lab', color: '#F77F00', mx: 1150, my: 731, px: 610, py: 1455,
     lv: [['Compter en images', 'Counting in pictures'], ['Dizaine amie, tableaux', 'Make-ten, arrays'], ['Fractions, %, racines', 'Fractions, %, roots']],
     subject: { fr: 'MATHS • LEÇONS', en: 'MATH LESSONS', color: '#F77F00' },
     topics: ['leçon', 'leçons', 'lesson', 'lessons', 'maths', 'math', 'comprendre', 'understand', 'méthode', 'method', 'démonstration', 'demo', 'visuel', 'visual', 'addition', 'soustraction', 'multiplication', 'division', 'fractions', 'racine', 'square root', 'pourcentage', 'balance', 'dizaine', 'ten'] },
-  { key: 'market', lo: 1, fr: 'Marché Nateiva', en: 'Nateiva Market', color: '#FF9F1C', mx: 450, my: 845, px: 610, py: 1455,
+  { key: 'market', lo: 1, fr: 'Marché Nateiva', en: 'Nateiva Market', color: '#FF9F1C', mx: 450, my: 949, px: 610, py: 1455,
     lv: [['Achète avec tes pièces !', 'Buy with your coins!'], ['Gagne des étals au marché', 'Win market stalls'], ['Stratégie, loyers et calculs', 'Strategy, rents and sums']],
     subject: { fr: 'MATHS & MARCHÉ', en: 'MATH & MARKET', color: '#FF9F1C' },
     topics: ['marché', 'market', 'monnaie', 'money', 'pièces', 'coins', 'argent', 'acheter', 'buy', 'monopoly', 'jeu de plateau', 'board game', 'fcfa'] },
-  { key: 'academy', fr: 'Académie des Champions', en: 'Champions Academy', color: '#5E60CE', mx: 1350, my: 645, px: 240, py: 1455,
+  { key: 'academy', fr: 'Académie des Champions', en: 'Champions Academy', color: '#5E60CE', mx: 1350, my: 731, px: 240, py: 1455,
     lv: [['Quiz images', 'Picture quiz'], ['Quiz de classe', 'Class quiz'], ['Astuce pas à pas', 'Step-by-step']],
     subject: { fr: 'QUIZ & ASTUCES', dens: '1', en: 'QUIZ & TRICKS', color: '#5E60CE' },
     topics: ['quiz', 'révision', 'revision', 'réviser', 'examen', 'exam', 'test', 'astuce', 'trick', 'école', 'school', 'programme', 'curriculum', 'devoirs', 'homework', 'leçon', 'lesson', 'exercice', 'exercise', 'académie', 'academy'] },
-  { key: 'marche', lo: 1, fr: 'Comment ça marche ?', en: 'How it works', color: '#06D6A0', mx: 750, my: 845, px: 240, py: 1455,
+  { key: 'marche', lo: 1, fr: 'Comment ça marche ?', en: 'How it works', color: '#06D6A0', mx: 750, my: 949, px: 240, py: 1455,
     lv: [['La pluie, le pain, la maison...', 'Rain, bread, houses...'], ['Regarde, essaie, réponds !', 'Watch, try, answer!'], ['Électricité, argent, moteurs', 'Electricity, money, engines']],
     subject: { fr: 'SCIENCES DU QUOTIDIEN', en: 'EVERYDAY SCIENCE', color: '#06D6A0' },
     topics: ['comment ça marche', 'how it works', 'pluie', 'rain', 'pain', 'bread', 'maison', 'house', 'eau', 'water', 'robinet', 'tap', 'électricité', 'electricity', 'argent', 'money', 'économiser', 'save', 'voiture', 'car', 'moteur', 'engine', 'fruit'] }
@@ -1848,13 +1922,18 @@ function buildMap() {
     for (let i = 0; i < 3; i++) { const sg2 = S('g', { transform: `translate(${i * 24},0)` }, starRow); drawStarIcon(sg2, 0.95, (save.stars[z.key] || 0) > i ? '#FFD23F' : '#E6E9F5'); }
     if (Mastery.zoneDone(z.key)) { const cw = drawCrown(st, 0, -66, 0.68); fxBob(cw, 4, 2600); }
     // subject pill (kids always know the school subject)
-    const subW = Math.max(118, T(z.subject.fr, z.subject.en).length * 11 + 26);
-    S('rect', { x: -subW / 2, y: 64, width: subW, height: 28, rx: 14, fill: z.subject.color, stroke: '#fff', 'stroke-width': 3, class: 'st-pill' }, st);
-    S('text', { x: 0, y: 84, 'text-anchor': 'middle', 'font-size': Math.min(15, (subW - 18) / (T(z.subject.fr, z.subject.en).length * 0.6)), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(z.subject.fr, z.subject.en) }, st);
+    const subW = Math.max(112, T(z.subject.fr, z.subject.en).length * 10.4 + 22);
+    S('rect', { x: -subW / 2, y: 60, width: subW, height: 26, rx: 13, fill: z.subject.color, stroke: '#fff', 'stroke-width': 3, class: 'st-pill' }, st);
+    S('text', { x: 0, y: 79, 'text-anchor': 'middle', 'font-size': Math.min(14.5, (subW - 16) / (T(z.subject.fr, z.subject.en).length * 0.6)), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(z.subject.fr, z.subject.en) }, st);
     { const nm9 = T(z.fr, z.en); const wds9 = nm9.split(' '); let l9 = [nm9];
       if (nm9.length > 13 && wds9.length > 1) { const half9 = Math.ceil(wds9.length / 2); l9 = [wds9.slice(0, half9).join(' '), wds9.slice(half9).join(' ')]; }
-      l9.forEach((ln9, li9) => S('text', { x: 0, y: 110 + li9 * 17, 'text-anchor': 'middle', 'font-size': Math.min(15.5, 150 / (Math.max(...l9.map(s9 => s9.length)) * 0.52)), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln9 }, st)); }
-    if (z.lv) { const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2; S('text', { x: 0, y: 136, 'text-anchor': 'middle', 'font-size': 13.5, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T(z.lv[band][0], z.lv[band][1]) }, st); }
+      l9.forEach((ln9, li9) => S('text', { x: 0, y: 100 + li9 * 16, 'text-anchor': 'middle', 'font-size': Math.min(15.5, 150 / (Math.max(...l9.map(s9 => s9.length)) * 0.52)), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln9 }, st)); }
+    if (z.lv) { // the level line sits BELOW the whole name, never through its second line
+      const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2;
+      const nmLines9 = (T(z.fr, z.en).length > 13 && T(z.fr, z.en).split(' ').length > 1) ? 2 : 1;
+      let lv9 = T(z.lv[band][0], z.lv[band][1]); if (lv9.length > 22) lv9 = lv9.slice(0, 21) + '\u2026';
+      S('text', { x: 0, y: 102 + nmLines9 * 16 + 3, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 3.5, 'paint-order': 'stroke', 'font-family': 'inherit', text: lv9 }, st);
+    }
     st.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
   });
   leoMapAvatar = drawLeo(world, ZX(ZONES[0]), ZY(ZONES[0]) - 92, 0.62);
@@ -1894,6 +1973,8 @@ function showMap() {
   $('grade-dock').style.display = 'flex';
   speechSynthesis && speechSynthesis.cancel();
   $('mission-bar').classList.remove('on');
+  $('mission-bar').classList.remove('mini'); // .mini sets transform:none, which kept the pill visible over the map
+  clearTimeout(mission._mini);
   $('round-gems').innerHTML = '';
   buildMap();
   $('scene-game').classList.remove('on');
@@ -1908,7 +1989,8 @@ const ZONE_MENUS = {
     d >= 1 && d <= 2 && { id: 'add', fr: 'Additions', en: 'Addition', ic: '+' },
     d >= 2 && { id: 'ligne', fr: d <= 3 ? 'La grenouille des nombres' : 'Droite numérique express', en: d <= 3 ? 'The number frog' : 'Number-line express', ic: '🐸' },
     d >= 3 && { id: 'mult', fr: 'Multiplier', en: 'Multiply', ic: '×' },
-    d >= 4 && { id: 'share', fr: 'Partager', en: 'Share', ic: '÷' }
+    d >= 4 && d <= 4 && { id: 'share', fr: 'Partager', en: 'Share', ic: '÷' },
+    d >= 5 && { id: 'frachv', fr: 'Récolte des fractions', en: 'Fraction harvest', ic: '\u{1F96D}\u00BE' }
   ].filter(Boolean),
   bubbles: d => [
     d <= 3 && { id: 'catch', fr: d <= 0 ? 'Attrape les poissons' : d <= 2 ? 'Pêche aux couleurs' : 'Chasse sous-marine', en: d <= 0 ? 'Catch the fish' : d <= 2 ? 'Color fishing' : 'Deep-sea hunt', ic: '🐠' },
@@ -1946,7 +2028,8 @@ const ZONE_MENUS = {
     d >= 1 && { id: 'spell', fr: d <= 3 ? 'Épelle le mot' : 'Mots pièges', en: d <= 3 ? 'Spell the word' : 'Tricky words', ic: 'ABC' },
     d >= 1 && { id: 'bee', fr: 'Concours d\u2019épellation', en: 'Spelling Bee show', ic: '\uD83D\uDC1D' },
     { id: 'search', fr: d <= 1 ? 'Safari des mots' : 'Mots cachés safari', en: d <= 1 ? 'Word safari' : 'Hidden word safari', ic: '\uD83D\uDD0D' },
-    d >= 2 && { id: 'duel', fr: 'Duel d\u2019orthographe', en: 'Spelling duel', ic: '\uD83E\uDD16' }
+    d >= 2 && { id: 'duel', fr: 'Duel d\u2019orthographe', en: 'Spelling duel', ic: '\uD83E\uDD16' },
+    d >= 4 && { id: 'prefab', fr: 'Usine des préfixes', en: 'Prefix factory', ic: '\u{1F3ED}' }
   ].filter(Boolean),
   builder: d => [
     d <= 2 && { id: 's1', fr: 'La maison', en: 'The house', ic: '🏠' },
@@ -2090,6 +2173,13 @@ const GD_POOL = {
   mathlab: ['compter', 'addition', 'soustraction', 'tables', 'division', 'fractions', 'decimaux', 'pourcentages', 'equations']
 };
 function zoneQuizPool(z, d) {
+  if (z.key === 'academy') { // champions' quiz asks what the child was TAUGHT across all islands
+    const okIds = new Set();
+    Object.keys(save.taught || {}).forEach(k9 => { if (k9.split(':')[0] == save.grade) (save.taught[k9] || []).forEach(t9 => okIds.add(t9)); });
+    QUIZ_TOPICS.forEach(t9 => { if (topicPractised(t9.id)) okIds.add(t9.id); });
+    const tp9 = QUIZ_TOPICS.filter(t9 => d >= t9.lo && d <= t9.hi && okIds.has(t9.id));
+    if (tp9.length >= 3) return tp9;
+  }
   const ids = GD_POOL[z.key];
   let pool = ids ? QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && ids.includes(t.id)) : [];
   if (pool.length < 2) {
@@ -2858,7 +2948,7 @@ function gdRace(host, z, pool) {
   let qi = 0, score = 0, missed = [], wrongQ = [], allQ = [], usedT = {}, balloons = [], live = false, qNow = null, tNow = null;
   const qCard = S('g', { transform: PT('translate(750,120)', 'translate(425,190)') }, svg);
   const scoreTxt = S('text', { x: PT(160, 120), y: PT(56, 66), 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
-  function scoreUpd() { scoreTxt.textContent = '⭐ ' + score + ' / ' + QN; }
+  function scoreUpd() { scoreTxt.textContent = T('Question ', 'Question ') + Math.min(QN, qi + 1) + ' / ' + QN + (score ? '  \u2B50 ' + score : ''); }
   function clearBalloons() { balloons.forEach(b => { try { b.g.remove(); } catch (e) {} }); balloons = []; }
   function launch() {
     clearBalloons();
@@ -2920,6 +3010,13 @@ function gdRace(host, z, pool) {
     tNow = cand[ri(0, cand.length - 1)];
     usedT[tNow.id] = (usedT[tNow.id] || 0) + 1;
     qNow = freshQ(tNow.id, d, tNow.gen);
+    { // no duplicate questions in one Défi (the tester got "relire" twice)
+      ask._seen = ask._seen || {};
+      let tries9 = 0;
+      while (ask._seen[qNow.qf] && tries9 < 8) { qNow = freshQ(tNow.id, d, tNow.gen); tries9++; }
+      ask._seen[qNow.qf] = 1;
+    }
+    scoreTxt.textContent = T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + (score ? '  \u2B50 ' + score : '');
     qCard.innerHTML = '';
     S('rect', { x: PT(-430, -340), y: -54, width: PT(860, 680), height: 108, rx: 26, fill: 'rgba(255,255,255,0.96)', stroke: z.color, 'stroke-width': 6 }, qCard);
     const qt = S('text', { y: 10, 'text-anchor': 'middle', 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(qNow.qf, qNow.qe) }, qCard);
@@ -2949,7 +3046,11 @@ function gdRace(host, z, pool) {
   function finish() {
     clearBalloons();
     qCard.innerHTML = ''; // clean end screen: no question card left behind
-    if (score >= 4) { confetti(50); sfx.fanfare(); say('COURSE GAGNÉE, ' + score + ' sur 5 ! La couronne est à toi !', 'RACE WON, ' + score + ' out of 5! The crown is yours!'); setTimeout(zoneComplete, 1800); }
+    if (score >= 4) {
+      confetti(50); sfx.fanfare(); say('COURSE GAGNÉE, ' + score + ' sur 5 ! La couronne est à toi !', 'RACE WON, ' + score + ' out of 5! The crown is yours!');
+      if (allQ.length) showGdCorrections(allQ); // review on WIN too — every answer, Q1..Q5
+      setTimeout(zoneComplete, 1800);
+    }
     else {
       const hd9 = S('g', { transform: PT('translate(750,120)', 'translate(425,220)') }, svg);
       S('rect', { x: -260, y: -52, width: 520, height: 104, rx: 26, fill: '#fff', stroke: '#E64980', 'stroke-width': 7 }, hd9);
@@ -3469,10 +3570,188 @@ function buildLigne(ST) {
 }
 
 /* ================= Z2 — VERGER DE MOMO (drag fruit: add, multiply, share) ================= */
+/* ========= RÉCOLTE DES FRACTIONS (CM1-CM2 maths, purpose-built — no scaled baby game) =========
+   Teach first: the demo CUTS the harvest into equal parts with rings and a drawn division,
+   step by step at speaking pace. Then the child harvests exactly num/den of the mangoes. */
+function buildFracHarvest(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: PT(560, 980), fill: skyFill() }, svg);
+  S('rect', { y: PT(540, 960), width: SW, height: SH, fill: 'url(#gGrass)' }, svg);
+  drawSun(svg, PT(1370, 700), PT(100, 150), 0.8);
+  const treeG = S('g', { transform: PT('translate(400,300)', 'translate(425,560)') }, svg);
+  S('rect', { x: -26, y: 40, width: 52, height: 170, rx: 18, fill: 'url(#gWood)' }, treeG);
+  [[-120, -10, 95], [0, -70, 115], [120, -10, 95]].forEach(([x, y, r]) => S('circle', { cx: x, cy: y, r, fill: '#3FA34D', stroke: '#2C6B2A', 'stroke-width': 5 }, treeG));
+  const basket = S('g', { transform: PT('translate(1150,620)', 'translate(425,1240)') }, svg);
+  S('path', { d: 'M -120 0 L 120 0 L 92 86 Q 0 102 -92 86 Z', fill: 'url(#gWood)', stroke: '#6B421D', 'stroke-width': 5 }, basket);
+  const bCnt = S('text', { y: 62, 'text-anchor': 'middle', 'font-size': 42, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '0' }, basket);
+  const qT = S('text', { x: PT(750, 425), y: PT(126, 180), 'text-anchor': 'middle', 'font-size': PT(37, 31), 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+  const subT = S('text', { x: PT(750, 425), y: PT(176, 224), 'text-anchor': 'middle', 'font-size': PT(26, 22), 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+  const lay = S('g', {}, svg);
+  const SETS = [[3, 4, 12], [1, 2, 10], [2, 3, 12], [1, 4, 12], [3, 5, 10], [2, 5, 10], [1, 3, 12], [5, 6, 12]];
+  let round = 0, picked = 0, target = 0, live = false;
+  const monkey = drawMonkey(svg, PT(180, 92), PT(560, 1180), PT(1, 0.85));
+  function nextRound() {
+    lay.innerHTML = ''; picked = 0; live = false; bCnt.textContent = '0';
+    const [num, den, tot] = SETS[(round + (save.day || 0) * 3) % SETS.length];
+    const per = tot / den; target = per * num;
+    qT.textContent = T('Récolte ' + num + '/' + den + ' de ' + tot + ' mangues !', 'Harvest ' + num + '/' + den + ' of ' + tot + ' mangoes!');
+    subT.textContent = '';
+    mission('Récolte EXACTEMENT ' + num + '/' + den + ' des ' + tot + ' mangues, puis touche PANIER PLEIN !', 'Harvest EXACTLY ' + num + '/' + den + ' of the ' + tot + ' mangoes, then tap BASKET FULL!', ZONE_ICONS.orchard);
+    const mg = [];
+    for (let i = 0; i < tot; i++) {
+      const gx = PT(250 + (i % 4) * 100, 230 + (i % 4) * 130), gy = PT(140 + Math.floor(i / 4) * 95, 400 + Math.floor(i / 4) * 105);
+      const m9 = S('g', { transform: `translate(${gx},${gy})`, class: 'grab' }, lay);
+      S('ellipse', { rx: 30, ry: 36, fill: 'url(#gMang)', stroke: '#B8431B', 'stroke-width': 4 }, m9);
+      S('path', { d: 'M 0 -34 Q 8 -48 20 -46', stroke: '#2C6B2A', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, m9);
+      mg.push(m9);
+      m9.addEventListener('pointerdown', () => {
+        if (!live || m9._done) return;
+        m9._done = true; picked++; sfx.pop();
+        const bx = PT(1150, 425) - gx, by = PT(640, 1250) - gy;
+        tween(600, k9 => m9.setAttribute('transform', `translate(${gx + bx * easeOut(k9)},${gy + by * easeOut(k9) - Math.sin(k9 * Math.PI) * 120}) scale(${1 - 0.45 * k9})`));
+        bCnt.textContent = String(picked);
+        if (picked <= target) say(String(picked), String(picked), 0.95);
+      });
+    }
+    // ===== THE DEMO, drawn and highlighted step by step at a child's pace =====
+    const demoKey = 'fh' + den;
+    const steps = [
+      ['On partage les ' + tot + ' mangues en ' + den + ' parts ÉGALES. Regarde les cercles !', 'We split the ' + tot + ' mangoes into ' + den + ' EQUAL parts. Watch the rings!', () => {
+        for (let p9 = 0; p9 < den; p9++) {
+          const ring9 = S('rect', { x: PT(210, 196) - 6, y: PT(104 + (p9 * (tot / den) / 4) * 95 * 4 / (tot / den), 0), width: 0, height: 0 }, lay); ring9.remove();
+        }
+        mg.forEach((m9, i9) => { const p9 = Math.floor(i9 / per); const ring = S('circle', { r: 42, fill: 'none', stroke: ['#E5252A', '#1C7ED6', '#F77F00', '#9B5DE5', '#0CA678', '#C2255C'][p9 % 6], 'stroke-width': 5, 'stroke-dasharray': '10 7', opacity: 0 }, m9); ring.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 350 * p9, fill: 'forwards' }); });
+      }],
+      [tot + ' ÷ ' + den + ' = ' + per + ' : chaque part a ' + per + ' mangues. C’est DESSINÉ en haut !', tot + ' ÷ ' + den + ' = ' + per + ': each part has ' + per + ' mangoes. It is DRAWN at the top!', () => {
+        subT.textContent = tot + ' ÷ ' + den + ' = ' + per;
+        try { fxPop(subT); } catch (e) {}
+      }],
+      ['Toi tu prends ' + num + ' parts : ' + per + ' × ' + num + ' = ' + target + ' mangues. À TOI !', 'You take ' + num + ' parts: ' + per + ' × ' + num + ' = ' + target + ' mangoes. YOUR TURN!', () => {
+        subT.textContent = tot + ' ÷ ' + den + ' = ' + per + '   →   ' + per + ' × ' + num + ' = ' + target;
+        try { fxSquish(monkey); } catch (e) {}
+      }]
+    ];
+    let k9 = -1;
+    const stepB = S('g', { transform: PT('translate(750,700)', 'translate(425,1420)'), class: 'grab' }, lay);
+    S('rect', { x: PT(-210, -175), y: -44, width: PT(420, 350), height: 88, rx: 44, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, stepB);
+    const stepT = S('text', { y: 11, 'text-anchor': 'middle', 'font-size': PT(28, 25), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '▶ ' + T('DÉMO : ÉTAPE 1', 'DEMO: STEP 1') }, stepB);
+    fxBob(stepB, 6, 1400);
+    const advance = () => {
+      k9++;
+      if (k9 < steps.length) {
+        steps[k9][2]();
+        say(steps[k9][0], steps[k9][1], 0.74);
+        stepT.textContent = k9 + 1 < steps.length ? '▶ ' + T('ÉTAPE ', 'STEP ') + (k9 + 2) + '/3' : '🧺 ' + T('PANIER PLEIN !', 'BASKET FULL!');
+        if (k9 === steps.length - 1) live = true; // harvesting opens on the last demo step
+      } else { // PANIER PLEIN — check the harvest
+        if (!live) return;
+        if (picked === target) {
+          live = false; confetti(26); sfx.good();
+          say('PARFAIT ! ' + num + '/' + den + ' de ' + tot + ', c’est bien ' + target + ' !', 'PERFECT! ' + num + '/' + den + ' of ' + tot + ' is exactly ' + target + '!');
+          statTopic('fractions', true);
+          try { save.taught = save.taught || {}; const tk9 = save.grade + ':orchard'; save.taught[tk9] = [...new Set((save.taught[tk9] || []).concat(['fractions']))]; persist(); } catch (e) {}
+          round++;
+          if (Rounds.gem()) setTimeout(zoneComplete, 1000); else setTimeout(nextRound, 1400);
+        } else {
+          Rounds.miss(); sfx.bad(); statTopic('fractions', false);
+          say(picked < target ? 'Il en manque ! Tu as ' + picked + ', il en faut ' + target + ' : ' + per + ' mangues par part, ' + num + ' parts.' : 'Trop ! Tu as ' + picked + ', il en faut ' + target + ' seulement. Recommence la cueillette !',
+            picked < target ? 'Not enough! You have ' + picked + ', you need ' + target + ': ' + per + ' mangoes per part, ' + num + ' parts.' : 'Too many! You have ' + picked + ', you only need ' + target + '. Harvest again!', 0.8);
+          if (picked > target) setTimeout(nextRound, 2600);
+        }
+      }
+    };
+    stepB.addEventListener('pointerdown', () => { sfx.tap(); advance(); });
+    say('Nouvelle récolte ! Touche le bouton pour voir la démo, étape par étape.', 'New harvest! Tap the button to see the demo, step by step.', 0.78);
+  }
+  nextRound();
+}
+
+/* ========= L'USINE DES PRÉFIXES (CE2-CM2 français, purpose-built) =========
+   The machine ASSEMBLES re+lire itself first (drawn, highlighted, spoken slowly),
+   then the child picks the prefix that builds the asked meaning. */
+function buildPrefixFactory(ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  S('rect', { width: SW, height: SH, fill: '#E8F1FF' }, svg);
+  S('rect', { y: PT(620, 1150), width: SW, height: SH, fill: '#C9D8F0' }, svg);
+  // the machine
+  const mach = S('g', { transform: PT('translate(750,330)', 'translate(425,480)') }, svg);
+  S('rect', { x: PT(-330, -290), y: -120, width: PT(660, 580), height: 240, rx: 30, fill: '#5E60CE', stroke: '#3F3D9E', 'stroke-width': 7 }, mach);
+  S('circle', { cx: PT(-285, -248), cy: -78, r: 13, fill: '#FFD23F' }, mach);
+  S('circle', { cx: PT(-245, -212), cy: -78, r: 13, fill: '#57CC57' }, mach);
+  S('rect', { x: PT(-240, -205), y: -62, width: PT(480, 410), height: 124, rx: 18, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 5 }, mach);
+  const slotP = S('text', { x: PT(-120, -105), y: 16, 'text-anchor': 'middle', 'font-size': PT(52, 44), 'font-weight': 800, fill: '#E5252A', 'font-family': 'inherit', text: '?' }, mach);
+  const slotW = S('text', { x: PT(90, 80), y: 16, 'text-anchor': 'middle', 'font-size': PT(52, 44), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, mach);
+  const outT = S('text', { x: 0, y: PT(168, 164), 'text-anchor': 'middle', 'font-size': PT(34, 30), 'font-weight': 800, fill: '#0CA678', 'font-family': 'inherit', text: '' }, mach);
+  const qT = S('text', { x: PT(750, 425), y: PT(126, 186), 'text-anchor': 'middle', 'font-size': PT(32, 26), 'font-weight': 800, fill: '#3F3D9E', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+  const lay = S('g', {}, svg);
+  const DATA = [
+    ['lire', 'RE', 'relire', 'lire ENCORE une fois', 'read AGAIN'],
+    ['coller', 'DÉ', 'décoller', 'enlever ce qui est collé', 'remove what is stuck'],
+    ['venir', 'RE', 'revenir', 'venir ENCORE, retourner', 'come back again'],
+    ['voir', 'PRÉ', 'prévoir', 'voir AVANT, à l’avance', 'see BEFORE, in advance'],
+    ['porter', 'TRANS', 'transporter', 'porter D’UN LIEU À UN AUTRE', 'carry from place to place'],
+    ['visible', 'IN', 'invisible', 'qu’on ne peut PAS voir', 'that CANNOT be seen'],
+    ['possible', 'IM', 'impossible', 'qui ne peut PAS se faire', 'that CANNOT be done'],
+    ['ranger', 'DÉ', 'déranger', 'le CONTRAIRE de ranger', 'the OPPOSITE of tidy']
+  ];
+  const PREFIXES = ['RE', 'DÉ', 'PRÉ', 'IN', 'IM', 'TRANS'];
+  const MEAN = { RE: ['RE- veut dire : ENCORE, de nouveau', 'RE- means: AGAIN'], 'DÉ': ['DÉ- veut dire : le CONTRAIRE, enlever', 'DE- means: the OPPOSITE, remove'], 'PRÉ': ['PRÉ- veut dire : AVANT', 'PRE- means: BEFORE'], IN: ['IN- veut dire : PAS, le contraire', 'IN- means: NOT'], IM: ['IM- veut dire : PAS, le contraire', 'IM- means: NOT'], TRANS: ['TRANS- veut dire : À TRAVERS, d’un lieu à l’autre', 'TRANS- means: ACROSS'] };
+  let round = 0, live = false, cur = null, demoDone = false;
+  function machineRun(prefix, base, result, win) {
+    slotP.textContent = prefix + '-';
+    try { slotP.animate([{ transform: 'translateY(-90px)', opacity: 0 }, { transform: 'translateY(8px)' }, { transform: 'translateY(0)' }], { duration: 700, easing: 'cubic-bezier(0.3,1.3,0.5,1)' }); } catch (e) {}
+    setTimeout(() => { try { mach.animate([{ transform: mach.getAttribute('transform') + ' scale(1)' }, { transform: mach.getAttribute('transform') + ' scale(1.03)' }, { transform: mach.getAttribute('transform') + ' scale(1)' }], { duration: 420 }); sfx.boing(); } catch (e) {} }, 750);
+    setTimeout(() => {
+      outT.textContent = win ? '✅ ' + result : result + ' ?';
+      try { fxPop(outT); } catch (e) {}
+    }, 1150);
+  }
+  function nextRound() {
+    lay.innerHTML = ''; outT.textContent = ''; slotP.textContent = '?';
+    cur = DATA[(round + (save.day || 0)) % DATA.length];
+    slotW.textContent = cur[0].toUpperCase();
+    qT.textContent = T('Fabrique le mot qui veut dire : « ' + cur[3] + ' »', 'Build the word that means: « ' + cur[4] + ' »');
+    mission('L’usine des préfixes : choisis le préfixe qui fabrique « ' + cur[3] + ' » !', 'The prefix factory: pick the prefix that builds « ' + cur[4] + ' »!', ZONE_ICONS.words);
+    const opts = shuffle([cur[1]].concat(shuffle(PREFIXES.filter(p9 => p9 !== cur[1])).slice(0, 3)));
+    opts.forEach((p9, i9) => {
+      const bx = PT(330 + i9 * 280, 230 + (i9 % 2) * 390), by = PT(640, 1260 + Math.floor(i9 / 2) * 150);
+      const b9 = S('g', { transform: `translate(${bx},${by})`, class: 'grab' }, lay);
+      S('rect', { x: PT(-110, -112), y: -48, width: PT(220, 224), height: 96, rx: 22, fill: '#fff', stroke: '#F77F00', 'stroke-width': 6 }, b9);
+      S('text', { y: 13, 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#E5252A', 'font-family': 'inherit', text: p9 + '-' }, b9);
+      fxPop(b9);
+      b9.addEventListener('pointerdown', () => {
+        if (!live) return;
+        sfx.tap();
+        if (p9 === cur[1]) {
+          live = false;
+          machineRun(p9, cur[0], cur[2].toUpperCase(), true);
+          setTimeout(() => {
+            confetti(22); sfx.good(); statTopic('prefixes', true);
+            say(cur[1] + ' plus ' + cur[0] + ' : ' + cur[2] + ' ! ' + MEAN[cur[1]][0], cur[1] + ' plus ' + cur[0] + ': ' + cur[2] + '! ' + MEAN[cur[1]][1], 0.78);
+            try { save.taught = save.taught || {}; const tk9 = save.grade + ':words'; save.taught[tk9] = [...new Set((save.taught[tk9] || []).concat(['prefixes']))]; persist(); } catch (e) {}
+            round++;
+            if (Rounds.gem()) setTimeout(zoneComplete, 1600); else setTimeout(nextRound, 2600);
+          }, 1300);
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(b9); statTopic('prefixes', false);
+          say(p9 + ' ne va pas ici : ' + MEAN[p9][0] + '. Cherche le préfixe pour « ' + cur[3] + ' » !', p9 + ' does not fit: ' + MEAN[p9][1] + '. Find the prefix for « ' + cur[4] + ' »!', 0.78);
+        }
+      });
+    });
+    if (!demoDone) { // ===== the machine demonstrates ITSELF first, slowly =====
+      demoDone = true; live = false;
+      say('Bienvenue à l’usine ! Un PRÉFIXE se colle DEVANT un mot et change son sens. Regarde la machine faire RE plus LIRE...', 'Welcome to the factory! A PREFIX sticks to the FRONT of a word and changes its meaning. Watch the machine do RE plus LIRE...', 0.74);
+      setTimeout(() => { if (activeZone === 'words') machineRun('RE', 'lire', 'RELIRE', true); }, 4200);
+      setTimeout(() => { if (activeZone === 'words') { say('RE veut dire ENCORE : relire, c’est lire encore une fois ! À toi maintenant !', 'RE means AGAIN: reread is to read again! Your turn now!', 0.76); live = true; slotP.textContent = '?'; outT.textContent = ''; } }, 7600);
+    } else { live = true; say(qT.textContent, null, 0.8); }
+  }
+  nextRound();
+}
 ZONE_BUILDERS.orchard = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'ligne') { buildLigne(ST); return; }
+  if (ZoneAct.cur === 'frachv') { buildFracHarvest(ST); return; }
   S('rect', { width: SW, height: PT(560, 1180), fill: skyFill() }, svg);
   S('rect', { y: PT(540, 1160), width: SW, height: PT(310, 360), fill: 'url(#gGrass)' }, svg);
   drawSun(svg, PT(1370, 700), PT(110, 330), PT(0.9, 0.8));
@@ -3915,6 +4194,21 @@ ZONE_BUILDERS.paint = function (host) {
   function announceTask() {
     const t = tasks[taskIdx];
     mission(t.fr, t.en, g => { S('circle', { cx: 0, cy: 0, r: 22, fill: t.color[2], stroke: '#fff', 'stroke-width': 5 }, g); });
+    { // the instruction is WRITTEN on the stage, with the target colour as a dot — never audio-only
+      let s9 = svg.querySelector('#pz-task');
+      if (!s9) {
+        const w9 = S('g', { id: 'pz-task' }, svg);
+        S('rect', { x: PT(-320, -286), y: -34, width: PT(640, 572), height: 64, rx: 32, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 5, opacity: 0.96 }, w9);
+        S('circle', { id: 'pz-task-dot', cx: PT(-280, -248), cy: 0, r: 17, stroke: '#2B2D42', 'stroke-width': 3 }, w9);
+        S('text', { id: 'pz-task-txt', x: 16, y: 9, 'text-anchor': 'middle', 'font-size': PT(27, 25), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit' }, w9);
+        w9.setAttribute('transform', PT('translate(750,122)', 'translate(425,200)'));
+        s9 = w9;
+      }
+      s9.querySelector('#pz-task-dot').setAttribute('fill', t.color[2]);
+      const tt9 = T(t.fr, t.en);
+      s9.querySelector('#pz-task-txt').textContent = tt9.length > 40 ? tt9.slice(0, 39) + '\u2026' : tt9;
+      try { fxPop(s9); } catch (e) {}
+    }
     if (D() <= 1) {
       // toddlers: the right pot picks itself and bounces — they only paint
       selected = t.color;
@@ -4622,11 +4916,17 @@ ZONE_BUILDERS.theatre = function (host) {
       });
     });
   }
+  function subtitle(t9) { // every narrated line is READABLE, not audio-only
+    let s9 = svg.querySelector('#th-sub');
+    if (!s9) s9 = S('text', { id: 'th-sub', x: PT(750, 425), y: PT(806, 760), 'text-anchor': 'middle', 'font-size': PT(30, 26), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+    s9.textContent = t9.length > 64 ? t9.slice(0, 63) + '\u2026' : t9;
+  }
   function playLine() {
     if (activeZone !== 'theatre') return;
     if (lineIdx >= story.lines.length) { if (!didChoice) { chooseBeat(); } else askQuestion(); return; }
     const L = story.lines[lineIdx];
     L.act && L.act();
+    subtitle(T(L.fr, L.en));
     say(L.fr, L.en);
     const ms = Math.max(2600, T(L.fr, L.en).length * (D() <= 1 ? 110 : 80));
     lineIdx++;
@@ -4635,6 +4935,7 @@ ZONE_BUILDERS.theatre = function (host) {
   function askQuestion() {
     if (activeZone !== 'theatre') return;
     mission(story.q.fr, story.q.en, ZONE_ICONS.theatre);
+    subtitle('\u2753 ' + T(story.q.fr, story.q.en)); // the question is on screen, never audio-only
     answerG.innerHTML = '';
     let panelSet = story.panels;
     if (D() <= 1) panelSet = shuffle([panelSet.find(p => p.ok)].concat(shuffle(panelSet.filter(p => !p.ok)).slice(0, 1)));
@@ -6261,6 +6562,7 @@ ZONE_BUILDERS.words = function (host) {
   gradDefs(svg);
   if (ZoneAct.cur === 'search') { buildWordSearch(host, ST); return; }
   if (ZoneAct.cur === 'bee') { buildSpellingBee(host, ST); return; }
+  if (ZoneAct.cur === 'prefab') { buildPrefixFactory(ST); return; }
   S('rect', { width: SW, height: SH, fill: '#E9F5FB' }, svg);
   for (let i = 0; i < 10; i++) S('circle', { cx: rnd(40, SW - 40), cy: rnd(40, SH - 40), r: rnd(14, 36), fill: ['#D2EDF8', '#C4E8F5', '#DEF2FA'][i % 3] }, svg);
   const picG = S('g', { transform: PT('translate(260,430)', 'translate(425,480)') }, svg);

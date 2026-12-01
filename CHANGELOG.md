@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.59.0 — Scaled games discontinued: first purpose-built class games, acting demos, voice hard-stop, readable map
+
+- **NEW LAW — scaled games are discontinued.** docs/GAME-MATRIX.md published: every island × class door, with the 42 still-shared doors as the burn-down list. First two purpose-built replacements shipped:
+  - **🥭 Récolte des fractions (CM1–CM2, orchard)**: a drawn, highlighted, 3-step demo (12 mangues partagées en 4 parts ÉGALES → 12÷4=3 → 3×3=9, rings per part, the division written on screen), then the child harvests EXACTLY num/den and validates with PANIER PLEIN; wrong counts get the full reasoning. Records taught 'fractions'.
+  - **🏭 Usine des préfixes (CE2–CM2, words)**: the machine assembles RE+LIRE itself first (slow, spoken, animated), then the child picks the prefix that builds the asked meaning; every wrong prefix explains its real meaning. Records taught 'prefixes'.
+- **Demos now ACT the skill**: on the middle step, the island's own items (mangues, syllabes, notes, pièces...) march in from the horizon one by one, each counted with a badge and tapped by the pointer. "Comment ça marche" demos are now the TAPPED TOPIC itself — rain shows sun→vapeur→nuage→pluie, never a generic lightbulb.
+- **Voice**: every say() hard-stops the previous line INCLUDING the neural mp3 (no more Q1 fragments over Q2); Théâtre now has on-stage SUBTITLES for every narrated line and the question in big text; the colouring game shows its instruction in a written banner with the target colour dot.
+- **Map rebuilt**: row pitch was 175px but a station is 216px tall — labels were mathematically guaranteed to collide. Pitch widened (513/731/949), label block compressed, level line sits BELOW the full name, spacing law re-simulated clean.
+- **Grand Défi**: duplicate questions impossible (seen-set with regeneration); the corrections sheet opens on WIN too; Académie draws from topics taught ANYWHERE this class (never random untaught subjects); the pill shows "Question n / 5" — no score displayed before it is earned.
+- **Parent Space**: "PIN oublié ?" recovery — type the family name (first-letter hint) to reset the PIN and set a new one.
+- **Mission pill leak fixed**: .mini set transform:none which kept the pill visible over the map and Grand Défi after leaving a game; it is now removed and display-gated on Home.
+- Self-heal cap raised to 320px (one jigsaw arrangement needed 155). All 4 configs ALL CLEAR: landscape, 412×915, 390×844, 260×560.
+
 ## v1.58.0 — Nothing covered, nothing cut: fluid one-row HUD, edge law, self-healing band guard
 
 - **HUD can never wrap again**: the top bar is sized from the viewport with clamp() (after every media block, so it always wins) — all 7 buttons + star pill fit ONE row on 412, 390, 360 and 260px. A wrapped HUD was pushing the 💡/🔊 pill down over question text on real phones (Noah's frog screenshot).
