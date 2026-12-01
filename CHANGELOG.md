@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.60.0 — Report v1.59.1 fixes: live scores, Safari that answers, theatre that corrects, per-subject tests, 250px law documented
+
+- **Real scores, live**: passing an Académie test now awards stars on the spot (8+/10 = 3★) and the header counter pops as it changes — progress always moves from play.
+- **Stale captions killed**: entering any island wipes the previous island's mission text before anything renders (the "CODE AVEC MOMO over Lagon" class of bug).
+- **Safari answers every tap**: balloon parks over the Atlantic (it was sitting on Morocco — a quiz target); big on-stage "🎯 Trouve : ..." banner refreshed and spoken every round (the target never changes silently); sea taps answer "c'est la mer !", already-found countries answer too, and taps while Leo flies wobble the clue card — never dead silence.
+- **Théâtre corrects**: choice boxes moved clear of the subtitle; right answers get the explicit correction ("C'est le TAMBOUR de Momo qui a réveillé Léo !") written and spoken; after two misses the correct panel is ringed green with the explanation.
+- **Atelier for pre-readers**: 🎤 "DIS-LE au micro" in the speak dialog (speech recognition with the never-block typing fallback).
+- **Parent PIN first-run**: with no PIN set, the gate IS the "Choisis TON code parent" step — the guessable maths sum is gone for families.
+- **Per-subject tests**: Académie now offers 📚 Tests PAR MATIÈRE (Maths / Français / Sciences / Géo — 10 questions of one subject, same corrections screen); Session 3 exam name now matches the class (CEP/FSLC only for CM2, "Préparation CM2" for CM1, class mock below).
+- **Code game shows its verdict**: "🎉 BRAVO !" and every failure hint ("Trop court : ajoute des pas !", "Le rocher ! Utilise SAUTE !") are written on stage, not only spoken; Lagon hypothesis banner lifted off the object.
+- **Map subtitles**: full meaning up to 33 chars with length-aware font — no more "Stratégie, loyers et …".
+- **250px LAW DOCUMENTED**: tiny-phone config moved to 250×540; `docs/TEST-LAWS.md` published and §6 added to SchoolGameSoul.md — no overflow, no overlap/overshadow of boxes, writing, images, symbols or text, on any screen down to 250px. All four configs ALL CLEAR.
+
 ## v1.59.1 — PIN by e-mail from support@nateiva.com
 
 - Family setup now asks for the parent's e-mail (optional, pre-filled on edit) — used only for PIN recovery.

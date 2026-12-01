@@ -722,6 +722,23 @@ const Parent = {
     if (!ov) { ov = document.createElement('div'); ov.id = 'pg-overlay'; document.body.appendChild(ov); }
     ov.classList.add('on');
     const usePin = !!(FAM && FAM.pin);
+    if (FAM && !FAM.pin) { // explicit first-run step: SET your PIN — never a guessable maths gate
+      ov.innerHTML = '<div class="pp-panel" style="max-width:380px;text-align:center;">' +
+        '<h2 style="font-size:1.05rem">\uD83D\uDD10 ' + T('Choisis TON code parent (4 chiffres)', 'Choose YOUR parent PIN (4 digits)') + '</h2>' +
+        '<div class="pp-weak" style="font-size:0.82rem">' + T('Ce code protège l\u2019Espace Parents. Les enfants ne doivent pas le connaître.', 'This code protects the Parent Space. Children must not know it.') + '</div>' +
+        '<input id="pg-new" inputmode="numeric" maxlength="4" placeholder="\u2022\u2022\u2022\u2022" style="width:60%;font-size:1.6rem;padding:10px;border-radius:12px;border:3px solid #C9D3EE;text-align:center;letter-spacing:10px;">' +
+        '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="pg-nok">\u2705 ' + T('Enregistrer', 'Save') + '</button><button class="pp-close" id="pg-nx" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button></div></div>';
+      ov.querySelector('#pg-nx').addEventListener('click', () => ov.classList.remove('on'));
+      ov.querySelector('#pg-nok').addEventListener('click', () => {
+        const v9 = (ov.querySelector('#pg-new').value || '').trim();
+        if (!/^\d{4}$/.test(v9)) { ov.querySelector('#pg-new').value = ''; ov.querySelector('#pg-new').placeholder = '4 chiffres !'; return; }
+        FAM.pin = v9; saveFam();
+        say('Code enregistré !', 'PIN saved!');
+        ov.classList.remove('on');
+        cb && cb();
+      });
+      return;
+    }
     const a = ri(12, 29), b = ri(13, 29);
     const want = usePin ? String(FAM.pin) : String(a + b);
     let typed = '';
@@ -1199,7 +1216,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.59.1';
+const APP_VERSION = '1.60.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1947,8 +1964,8 @@ function buildMap() {
     if (z.lv) { // the level line sits BELOW the whole name, never through its second line
       const band = D() <= 1 ? 0 : D() <= 3 ? 1 : 2;
       const nmLines9 = (T(z.fr, z.en).length > 13 && T(z.fr, z.en).split(' ').length > 1) ? 2 : 1;
-      let lv9 = T(z.lv[band][0], z.lv[band][1]); if (lv9.length > 22) lv9 = lv9.slice(0, 21) + '\u2026';
-      S('text', { x: 0, y: 102 + nmLines9 * 16 + 3, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 3.5, 'paint-order': 'stroke', 'font-family': 'inherit', text: lv9 }, st);
+      let lv9 = T(z.lv[band][0], z.lv[band][1]); if (lv9.length > 34) lv9 = lv9.slice(0, 33) + '\u2026';
+      S('text', { x: 0, y: 102 + nmLines9 * 16 + 3, 'text-anchor': 'middle', 'font-size': lv9.length > 26 ? 10.5 : lv9.length > 21 ? 11.5 : 13, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 3.5, 'paint-order': 'stroke', 'font-family': 'inherit', text: lv9 }, st);
     }
     st.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
   });
@@ -3266,6 +3283,7 @@ function enterZone(key, act) {
 function enterZone2(key, act) {
   const host = $('scene-game'); host.innerHTML = '';
   sceneBump();
+  try { $('mission-text').textContent = ''; $('mission-bar').classList.remove('mini'); clearTimeout(mission._mini); } catch (e) {} // no stale caption from the previous island
   try { host.animate([{ transform: 'scale(0.86)', opacity: 0, filter: 'blur(4px)' }, { transform: 'scale(1.015)', opacity: 1, filter: 'blur(0)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(0.22,0.9,0.36,1)' }); } catch (e) {}
   const z = ZONES.find(zz => zz.key === key);
   const chip = $('mission-subject');
@@ -4372,7 +4390,7 @@ ZONE_BUILDERS.splash = function (host) {
   }
   function askPredict(it) {
     phase = 'predict';
-    const title = S('g', { transform: `translate(${PT(750, 425)},${BY - 95})` }, btnLayer);
+    const title = S('g', { transform: `translate(${PT(750, 425)},${BY - 136})` }, btnLayer);
     S('rect', { x: -210, y: -30, width: 420, height: 54, rx: 27, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 5 }, title);
     S('text', { x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#B4654A', 'font-family': 'inherit', text: T('🧪 Ton HYPOTHÈSE d’abord !', '🧪 Your HYPOTHESIS first!') }, title);
     const go = pred => {
@@ -4608,7 +4626,7 @@ ZONE_BUILDERS.safari = function (host) {
     p.addEventListener('pointerleave', () => { if (!found.includes(c.id)) p.style.filter = ''; });
   });
   // balloon with Leo
-  const balloon = S('g', { transform: PT('translate(170,190)', 'translate(170,260)') }, svg);
+  const balloon = S('g', { transform: PT('translate(150,620)', 'translate(150,330)') }, svg); // parked over the Atlantic — never covering a country
   const balloonInner = S('g', {}, balloon);
   S('path', { d: 'M 0 -96 A 62 70 0 1 1 -0.1 -96 Z', fill: '#FF4D57', stroke: '#C42631', 'stroke-width': 5 }, balloonInner);
   S('path', { d: 'M 0 -96 A 62 70 0 0 1 0 36 A 24 70 0 0 0 0 -96 Z', fill: '#FFD23F', opacity: 0.9 }, balloonInner);
@@ -4616,7 +4634,7 @@ ZONE_BUILDERS.safari = function (host) {
   S('path', { d: 'M -18 60 L 18 60 L 12 92 L -12 92 Z', fill: 'url(#gWood)', stroke: '#6B421D', 'stroke-width': 4 }, balloonInner);
   drawLeo(balloonInner, 0, 44, 0.42);
   fxBob(balloonInner, 13, 3000);
-  let balloonPos = { x: 170, y: PT(190, 260) };
+  let balloonPos = { x: 150, y: PT(620, 330) };
   // clue card: the country's REAL shape + name (or only its capital for the big kids)
   const clueCard = S('g', { transform: PT('translate(170,600)', 'translate(425,1330)') }, svg);
   const EASY = ['ma', 'eg', 'ng', 'cm', 'za', 'cd', 'ke', 'sn', 'dz', 'mg'];
@@ -4655,9 +4673,10 @@ ZONE_BUILDERS.safari = function (host) {
     setTimeout(() => { p.setAttribute('stroke', '#fff'); p.setAttribute('stroke-width', 0.38); p.style.filter = ''; }, 1800);
   }
   map.addEventListener('pointerdown', ev => {
-    if (!roundLive) return;
+    if (!roundLive) { try { fxWobble(clueCard); } catch (e) {} return; } // busy (flying/speaking): visible cue, never dead silence
     const hit = DATA.find(c => els[c.id] === ev.target);
-    if (!hit || found.includes(hit.id)) return;
+    if (!hit) { sfx.tap(); say('Là, c\u2019est la mer ! Touche un pays sur la carte.', 'That is the sea! Tap a country on the map.', 0.85); return; }
+    if (found.includes(hit.id)) { sfx.tap(); say(hit.fr + ', déjà trouvé ! Cherche ' + (capMode() ? 'le pays de ' + target.cap : target.fr) + ' !', hit.en + ', already found! Look for ' + (capMode() ? 'the country of ' + target.cap : target.en) + '!', 0.85); return; }
     roundLive = false;
     const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -4700,8 +4719,15 @@ ZONE_BUILDERS.safari = function (host) {
     target = po[ri(0, po.length - 1)] || DATA[ri(0, DATA.length - 1)];
     showClue();
     const d = D();
+    { // the instruction is WRITTEN big on the stage, and announced — the target never changes silently
+      let q9 = svg.querySelector('#sf-q');
+      if (!q9) q9 = S('text', { id: 'sf-q', x: PT(750, 425), y: PT(122, 196), 'text-anchor': 'middle', 'font-size': PT(33, 27), 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+      q9.textContent = '\uD83C\uDFAF ' + (capMode() ? T('Trouve le pays de : ' + target.cap, 'Find the country of: ' + target.cap) : T('Trouve : ' + target.fr, 'Find: ' + target.en));
+      try { fxPop(q9); } catch (e) {}
+    }
     if (capMode()) mission('Vole vers le pays dont la capitale est ' + target.cap + ' !', 'Fly to the country whose capital is ' + target.cap + '!', ZONE_ICONS.safari);
     else mission('Vole avec Léo vers ' + target.fr + ' ! Regarde sa forme !', 'Fly with Leo to ' + target.en + '! Look at its shape!', ZONE_ICONS.safari);
+    say(capMode() ? 'Trouve le pays dont la capitale est ' + target.cap + ' !' : 'Trouve ' + target.fr + ' sur la carte !', capMode() ? 'Find the country whose capital is ' + target.cap + '!' : 'Find ' + target.en + ' on the map!', 0.8);
     roundLive = true;
   }
   /* LEARN FIRST, THEN QUIZ: Leo flies over 5 countries — each lights up while its name
@@ -4857,6 +4883,7 @@ ZONE_BUILDERS.theatre = function (host) {
         { fr: 'Alors Momo a joué tout doucement, et Léo a dansé.', en: 'So Momo played very softly, and Leo danced.', act: () => { fxSquish(actors.leo); sfx.good(); } }
       ],
       q: { fr: 'Qu’est-ce qui a réveillé Léo ?', en: 'What woke Leo up?' },
+      corr: { fr: 'C’est le TAMBOUR de Momo qui a réveillé Léo !', en: 'It was Momo’s DRUM that woke Leo!' },
       panels: [
         { ok: true, draw: g => { S('ellipse', { cx: 0, cy: 16, rx: 34, ry: 12, fill: '#C68B59' }, g); S('rect', { x: -34, y: -14, width: 68, height: 30, fill: '#E5252A', stroke: '#9E1C24', 'stroke-width': 3 }, g); S('ellipse', { cx: 0, cy: -14, rx: 34, ry: 12, fill: '#FFF4D6', stroke: '#9E1C24', 'stroke-width': 3 }, g); S('path', { d: 'M -20 -34 L -8 -16 M 20 -34 L 8 -16', stroke: '#6B421D', 'stroke-width': 4, 'stroke-linecap': 'round' }, g); } },
         { ok: false, draw: g => drawFish(g, 0, 0, 0.9, '#4CC9F0') },
@@ -4870,6 +4897,7 @@ ZONE_BUILDERS.theatre = function (host) {
         { fr: 'Et Fela la grenouille était la plus heureuse du monde !', en: 'And Fela the frog was the happiest in the world!', act: () => { fxSquish(actors.frog); sfx.good(); } }
       ],
       q: { fr: 'Qui était la plus heureuse ?', en: 'Who was the happiest?' },
+      corr: { fr: 'Fela la GRENOUILLE était la plus heureuse — elle adore la pluie !', en: 'Fela the FROG was the happiest — she loves the rain!' },
       panels: [
         { ok: false, draw: g => drawLeo(g, 0, -2, 0.46) },
         { ok: true, draw: g => drawFrog(g, 0, 6, 0.6) },
@@ -4903,6 +4931,7 @@ ZONE_BUILDERS.theatre = function (host) {
     didChoice = true;
     mission('À TOI de décider la suite de l\u2019histoire !', 'YOU decide what happens next!', ZONE_ICONS.theatre);
     answerG.innerHTML = '';
+    subtitle('\uD83E\uDD14 ' + T('Que doivent faire nos héros ? Choisis !', 'What should our heroes do? Choose!'));
     say('Et maintenant... que doivent faire nos héros ? C\u2019est TOI qui choisis !', 'And now... what should our heroes do? YOU choose!', 0.78);
     const safeMove = (a9, x9, y9, ms9) => {
       try {
@@ -4920,7 +4949,7 @@ ZONE_BUILDERS.theatre = function (host) {
       { f: '\uD83C\uDFC3 Partir chacun de son côté', e: '\uD83C\uDFC3 Go separate ways', act: () => { safeMove(actors.leo, 220, 500, 1100); safeMove(actors.momo, 1250, 460, 1100); safeMove(actors.frog, 750, 560, 900); say('Chacun part de son côté... mais tout seul, c\u2019est plus dur ! Les voilà qui reviennent — ensemble, c\u2019est mieux !', 'They go their own ways... but alone it is harder! Here they come back — together is better!', 0.76); setTimeout(() => { try { move(actors.leo, 500, 480, 1000); move(actors.momo, 1000, 450, 1000); } catch (e) {} }, 4200); } }
     ];
     OPTS9.forEach((o9, i9) => {
-      const g = S('g', { transform: PT(`translate(${470 + i9 * 560},740)`, `translate(425,${1120 + i9 * 190})`), class: 'grab' }, answerG);
+      const g = S('g', { transform: PT(`translate(${470 + i9 * 560},656)`, `translate(425,${1120 + i9 * 190})`), class: 'grab' }, answerG);
       S('rect', { x: PT(-250, -310), y: -70, width: PT(500, 620), height: 140, rx: 26, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 7 }, g);
       S('text', { y: 12, 'text-anchor': 'middle', 'font-size': PT(30, 34), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T(o9.f, o9.e) }, g);
       fxPop(g);
@@ -4950,6 +4979,7 @@ ZONE_BUILDERS.theatre = function (host) {
   }
   function askQuestion() {
     if (activeZone !== 'theatre') return;
+    askQuestion._miss = 0;
     mission(story.q.fr, story.q.en, ZONE_ICONS.theatre);
     subtitle('\u2753 ' + T(story.q.fr, story.q.en)); // the question is on screen, never audio-only
     answerG.innerHTML = '';
@@ -4960,11 +4990,26 @@ ZONE_BUILDERS.theatre = function (host) {
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, answerG);
       S('rect', { x: PT(-120, -200), y: -70, width: PT(240, 400), height: 140, rx: 22, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 6 }, g);
       const art = S('g', { transform: 'translate(0,6)' }, g); p.draw(art); fxPop(g);
+      g._ok = p.ok;
       g.addEventListener('pointerdown', () => {
         if (p.ok) {
-          sfx.good(); answerG.innerHTML = '';
-          if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1000);
-        } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Regarde encore la scène !', 'Watch the scene again!'); }
+          sfx.good(); confetti(14);
+          const c9 = story.corr || { fr: 'Exact ! Tu as bien suivi l\u2019histoire !', en: 'Exactly! You followed the story well!' };
+          subtitle('\u2705 ' + T(c9.fr, c9.en));
+          say(c9.fr, c9.en, 0.8);
+          answerG.innerHTML = '';
+          if (Rounds.gem()) setTimeout(zoneComplete, 1400); else setTimeout(nextRound, 1800);
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(g);
+          askQuestion._miss = (askQuestion._miss || 0) + 1;
+          if (askQuestion._miss >= 2) { // full correction after two tries — never just confetti or silence
+            const okG9 = [...answerG.children].find(gg9 => gg9._ok);
+            if (okG9) { okG9.querySelector('rect').setAttribute('stroke', '#57CC57'); try { fxPop(okG9); } catch (e) {} }
+            const c9 = story.corr || { fr: 'La bonne réponse est entourée en VERT !', en: 'The right answer is ringed in GREEN!' };
+            subtitle('\uD83D\uDCA1 ' + T(c9.fr, c9.en));
+            say(c9.fr, c9.en, 0.78);
+          } else say('Regarde encore la scène, et réécoute l\u2019histoire !', 'Look at the scene again, and listen to the story again!');
+        }
       });
     });
   }
@@ -6789,7 +6834,14 @@ function buildCodeMomo(host) {
     return out;
   }
   runB.addEventListener('pointerdown', () => {
-    if (running || !prog.length) { if (!prog.length) say('Ajoute des blocs à ton programme d’abord !', 'Add blocks to your program first!'); return; }
+    const codeBanner = (tx9, co9) => { // the outcome is WRITTEN on the stage, win or lose
+      let b9 = svg.querySelector('#cd-res');
+      if (!b9) b9 = S('text', { id: 'cd-res', x: PT(750, 425), y: PT(170, 240), 'text-anchor': 'middle', 'font-size': PT(36, 29), 'font-weight': 800, stroke: '#fff', 'stroke-width': 8, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
+      b9.setAttribute('fill', co9); b9.textContent = tx9;
+      try { fxPop(b9); } catch (e) {}
+    };
+    if (running || !prog.length) { if (!prog.length) { codeBanner(T('\u270B Ajoute des blocs d\u2019abord !', '\u270B Add blocks first!'), '#C2255C'); say('Ajoute des blocs à ton programme d’abord !', 'Add blocks to your program first!'); } return; }
+    codeBanner('', '#2E9E5B');
     running = true;
     let pos = 0, dead = false;
     const steps = expand();
@@ -6800,11 +6852,13 @@ function buildCodeMomo(host) {
         running = false;
         if (!dead && pos === layout.star) {
           confetti(26); sfx.fanfare();
+          codeBanner('\uD83C\uDF89 ' + T('BRAVO ! Programme réussi !', 'BRAVO! Program complete!'), '#2E9E5B');
           say('PROGRAMME RÉUSSI ! Momo a attrapé l’étoile ! Tu es un vrai codeur !', 'PROGRAM COMPLETE! Momo caught the star! You are a real coder!');
           setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1800);
         } else if (!dead) {
           fails++; if (fails === 2) { Rounds.miss(); fails = 0; }
           sfx.bad();
+          codeBanner(pos < layout.star ? '\uD83D\uDCA1 ' + T('Trop court : ajoute des pas !', 'Too short: add steps!') : '\uD83D\uDCA1 ' + T('Trop loin : enlève un bloc !', 'Too far: remove a block!'), '#C2255C');
           say(pos < layout.star ? 'Momo s’arrête avant l’étoile... ajoute des pas !' : 'Momo a dépassé l’étoile ! Enlève un bloc.', pos < layout.star ? 'Momo stops before the star... add more steps!' : 'Momo went past the star! Remove a block.');
           momoAt(0);
         }
@@ -6822,6 +6876,7 @@ function buildCodeMomo(host) {
         dead = true;
         fxWobble(momoG); sfx.bad();
         fails++; if (fails === 2) { Rounds.miss(); fails = 0; }
+        codeBanner('\uD83E\uDEA8 ' + T('Le rocher ! Utilise SAUTE !', 'The rock! Use JUMP!'), '#C2255C');
         say('Ouille, le rocher ! Utilise SAUTE pour passer par-dessus !', 'Ouch, the rock! Use JUMP to get over it!');
         setTimeout(() => { if (activeZone === 'create') { momoAt(0); running = false; } }, 1200);
         return;
@@ -6948,9 +7003,27 @@ function buildCartoonStudio(host) {
     ov9.style.cssText = 'position:fixed;inset:0;z-index:125;background:rgba(27,31,75,0.6);display:flex;align-items:center;justify-content:center;padding:14px;';
     ov9.innerHTML = '<div class="pp-panel" style="max-width:420px;text-align:center"><h2>\uD83D\uDCAC ' + T('Fais parler ton héros !', 'Make your hero speak!') + '</h2>' +
       '<input id="cs-line" maxlength="80" placeholder="' + T('Écris ce qu\u2019il va dire...', 'Type what it will say...') + '" value="' + (cfg.line || '') + '">' +
+      '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cs-mic" style="background:linear-gradient(145deg,#F25CA2,#C2255C)">\uD83C\uDFA4 ' + T('DIS-LE au micro', 'SAY it to the mic') + '</button></div>' +
       '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cs-go">\uD83D\uDDE3 ' + T('Parle !', 'Speak!') + '</button><button class="pp-close" id="cs-k" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button></div></div>';
     document.body.appendChild(ov9);
     ov9.querySelector('#cs-k').addEventListener('click', () => ov9.remove());
+    ov9.querySelector('#cs-mic').addEventListener('click', () => { // pre-readers speak INTO the mic; typing stays as the never-block fallback
+      const mb9 = ov9.querySelector('#cs-mic');
+      const SR9 = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const fail9 = () => { mb9.textContent = '\u2328\uFE0F ' + T('Le micro ne répond pas — écris la phrase !', 'The mic is not answering — type the line!'); try { ov9.querySelector('#cs-line').focus(); } catch (e) {} };
+      if (!SR9) { fail9(); return; }
+      try {
+        const r9 = new SR9();
+        r9.lang = isEN() ? 'en-US' : 'fr-FR';
+        mb9.textContent = '\uD83D\uDD34 ' + T('Parle maintenant...', 'Speak now...');
+        let got9 = false;
+        r9.onresult = e9 => { try { got9 = true; const t9 = e9.results[0][0].transcript; ov9.querySelector('#cs-line').value = t9; mb9.textContent = '\u2705 \u00AB ' + t9.slice(0, 26) + ' \u00BB'; sfx.good(); } catch (e2) { fail9(); } };
+        r9.onerror = () => fail9();
+        r9.onend = () => { if (!got9 && mb9.textContent.indexOf('\u2705') < 0) fail9(); };
+        r9.start();
+        setTimeout(() => { try { r9.stop(); } catch (e2) {} }, 6000);
+      } catch (e) { fail9(); }
+    });
     ov9.querySelector('#cs-go').addEventListener('click', () => {
       const line9 = (ov9.querySelector('#cs-line').value || '').trim();
       if (!line9) return;
@@ -7764,7 +7837,10 @@ ZONE_BUILDERS.academy = function (host) {
     const SESSIONS = [
       { id: 1, icon: '🌱', fr: 'Session 1 · Trimestre 1', en: 'Session 1 · Term 1', subFr: 'Fondations & Éveil (10 Qs)', subEn: 'Foundations & Early Skills (10 Qs)', grad: 'linear-gradient(135deg,#06D6A0,#118AB2)' },
       { id: 2, icon: '🌿', fr: 'Session 2 · Trimestre 2', en: 'Session 2 · Term 2', subFr: 'Calcul Mental & Compréhension (10 Qs)', subEn: 'Mental Math & Comprehension (10 Qs)', grad: 'linear-gradient(135deg,#4EA8DE,#5E60CE)' },
-      { id: 3, icon: '🎓', fr: 'Session 3 · Grand Examen Blanc', en: 'Session 3 · National Mock Exam', subFr: 'CEP / FSLC / Brevet Blanc (10 Qs)', subEn: 'Official Graduation Mock (10 Qs)', grad: 'linear-gradient(135deg,#E5252A,#F77F00)' }
+      { id: 3, icon: '🎓', fr: 'Session 3 · Grand Examen Blanc', en: 'Session 3 · National Mock Exam',
+        subFr: D() >= 6 ? 'CEP / FSLC Blanc (10 Qs)' : D() >= 5 ? 'Préparation CM2 (10 Qs)' : D() >= 3 ? 'Examen blanc de classe (10 Qs)' : 'Grand bilan de classe (10 Qs)',
+        subEn: D() >= 6 ? 'CEP / FSLC mock (10 Qs)' : D() >= 5 ? 'CM2 preparation (10 Qs)' : D() >= 3 ? 'Class mock exam (10 Qs)' : 'Big class check-up (10 Qs)',
+        grad: 'linear-gradient(135deg,#E5252A,#F77F00)' }
     ];
     H('div', { class: 'qz-sub', style: 'font-weight:bold;margin-top:12px;font-size:15px;', text: '📝 ' + T('Examens Officiels par Session :', 'Official Exam Sessions:') }, p);
     const exGrid = H('div', { class: 'qz-btnrow', style: 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 14px 0;' }, p);
@@ -7778,6 +7854,14 @@ ZONE_BUILDERS.academy = function (host) {
         (bestSess != null ? ('🏆 ' + bestSess + ' / 10') : T('Pas encore passé', 'Not taken yet')) + '</div>';
       sessBtn.addEventListener('click', () => { sfx.boing(); playExam(sess.id); });
     });
+    { // PER-SUBJECT tests (Lingokids-style skill organisation): same 10-question format, same corrections screen
+      H('div', { class: 'qz-sub', text: '\uD83D\uDCDA ' + T('Tests PAR MATIÈRE — 10 questions d\u2019une seule matière :', 'Tests BY SUBJECT — 10 questions of one subject:') }, p);
+      const sjRow = H('div', { class: 'qz-btnrow', style: 'flex-wrap:wrap;gap:8px;justify-content:center;' }, p);
+      [['m', '\uD83D\uDD22 Maths', '#1C7ED6'], ['l', '\uD83D\uDCD6 Français', '#9B5DE5'], ['s', '\uD83D\uDD2C Sciences', '#0CA678'], ['g', '\uD83C\uDF0D Géo', '#F77F00']].forEach(([sb9, lb9, cl9]) => {
+        const b9 = H('button', { class: 'qz-hintbtn', text: lb9, style: 'border-color:' + cl9 + ';color:' + cl9 + ';font-weight:800;' }, sjRow);
+        b9.addEventListener('click', () => { sfx.boing(); playExam(1, sb9); });
+      });
+    }
     const best0 = (save.examBest || {})[save.grade];
     const log0 = ((save.examLog || {})[save.grade] || []);
     if (log0.length) {
@@ -7921,15 +8005,20 @@ ZONE_BUILDERS.academy = function (host) {
     ask();
   }
 
-  function playExam(sessionNum = 1) {
+  const SUBJ_LBL = { m: ['Maths', 'Maths'], l: ['Français & langues', 'French & languages'], s: ['Sciences', 'Science'], g: ['Géographie', 'Geography'] };
+  function playExam(sessionNum = 1, subj = null) {
     const QN = 10;
     Rounds.start('academy', QN);
-    const order = sessionNum === 1
+    const order = subj
+      ? Array(QN).fill(subj) // PER-SUBJECT test: ten questions of ONE subject
+      : sessionNum === 1
       ? ['m', 'l', 'm', 'l', 's', 'm', 'l', 'g', 'm', 'l']
       : sessionNum === 2
       ? ['m', 'm', 'l', 'l', 's', 's', 'g', 'm', 'l', 's']
       : ['m', 'l', 's', 'g', 'm', 'l', 's', 'g', 'm', 'l'];
-    const sessTitle = sessionNum === 1
+    const sessTitle = subj
+      ? T('Test de ' + SUBJ_LBL[subj][0], SUBJ_LBL[subj][1] + ' test')
+      : sessionNum === 1
       ? T('Session 1 · Trimestre 1', 'Session 1 · Term 1')
       : sessionNum === 2
       ? T('Session 2 · Trimestre 2', 'Session 2 · Term 2')
@@ -7985,6 +8074,13 @@ ZONE_BUILDERS.academy = function (host) {
       const log2 = save.examLog[save.grade] = (save.examLog[save.grade] || []);
       log2.push(score);
       if (log2.length > 10) log2.shift();
+      { // REAL SCORES LAW: progress updates from play, right now, on screen
+        const st9 = score >= 8 ? 3 : score >= 6 ? 2 : score >= 4 ? 1 : 0;
+        const sk9 = 'exam' + save.grade + '_s' + sessionNum;
+        if (st9 > (save.stars[sk9] || 0)) { save.stars[sk9] = st9; }
+        updateStarPill();
+        try { fxPop($('star-pill')); } catch (e) {}
+      }
       persist();
       wrap.innerHTML = '';
       const p = H('div', { class: 'qz-panel' }, wrap);
@@ -8061,7 +8157,7 @@ ZONE_BUILDERS.academy = function (host) {
       const again = H('button', { class: 'qz-next on', text: '🔁 ' + T('Repasser l’examen', 'Retake the exam') }, row3);
       const fin = H('button', { class: 'qz-next on', text: '🏁 ' + T('Terminer', 'Finish') }, row3);
       again.style.marginRight = '10px';
-      again.addEventListener('click', () => playExam(sessionNum));
+      again.addEventListener('click', () => playExam(sessionNum, subj));
       fin.addEventListener('click', () => zoneComplete());
       if (score >= 9) { confetti(80); sfx.fanfare(); }
       say(T('Ton score : ', 'Your score: ') + score + T(' sur dix ! ', ' out of ten! '));

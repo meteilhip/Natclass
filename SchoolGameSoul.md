@@ -84,3 +84,8 @@ All code changes, features, and assets in **Nateiva School Game** MUST be commit
 ## 5. Single Localhost Architecture
 - Local development and testing must run on a **single unified localhost port (`http://localhost:8081`)** serving both the web application (`index.html`, `arcade.html`, `public/*`) and the `/tts` neural voice endpoint—never split across multiple ports.
 - Always sync all 4 HTML targets (`index.html`, `arcade.html`, `public/index.html`, `public/arcade.html`) before committing and deploying.
+
+---
+
+## 6. Testing Laws (Release Gate)
+Every release MUST pass the four-configuration suite in `scripts/world-smoke.mjs` — desktop landscape, 412×915, 390×844 and **250×540 (tiny phone)** — before any push. The binding law, documented in [docs/TEST-LAWS.md](./docs/TEST-LAWS.md): **no overflow and no overlap/overshadow of boxes, writing, images, symbols or text on any screen down to 250px wide**, enforced by the whole-box edge law, the desktop y-780 crop law, the in-game self-healing band guard, the fluid one-row HUD law and the map pitch law. Scaled games are discontinued (see `docs/GAME-MATRIX.md`): every class × subject gets a purpose-built game with an acted, step-by-step, highlighted demo at a child's pace.
