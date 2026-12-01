@@ -768,7 +768,11 @@ const Parent = {
             say('Le code vient d\u2019\u00EAtre envoyé par e-mail au parent !', 'The code was just e-mailed to the parent!');
           } else { Parent._forgotFallback(ov, cb); }
         })
-        .catch(() => Parent._forgotFallback(ov, cb));
+        .catch(() => {
+          Outbox.push({ url: 'api/send-pin', body: { email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '' } });
+          fg9.textContent = '\uD83D\uDCE4 ' + T('Hors-ligne : le PIN partira tout seul à la reconnexion', 'Offline: the PIN will send itself when back online');
+          setTimeout(() => Parent._forgotFallback(ov, cb), 2200);
+        });
     }, { once: true });
     else if (fg9) fg9.addEventListener('click', () => Parent._forgotFallback(ov, cb));
     ov.querySelectorAll('[data-pg]').forEach(b9 => b9.addEventListener('click', () => {
@@ -1216,7 +1220,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.60.0';
+const APP_VERSION = '1.61.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -10256,6 +10260,49 @@ if ('serviceWorker' in navigator) {
     });
   } catch (e) {}
 }
+/* ============ OFFLINE-FIRST & SYNC-BACK (built for African connectivity) ============
+   All progress lives on the device (localStorage) and NEVER needs the network.
+   The outbox queues anything that does (PIN e-mails); reconnecting flushes it,
+   re-checks for a new game version, and tells the child in one friendly line. */
+function netToast(tx9, col9) {
+  try {
+    let t9 = document.getElementById('net-toast');
+    if (t9) t9.remove();
+    t9 = document.createElement('div');
+    t9.id = 'net-toast';
+    t9.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:140;background:' + col9 + ';color:#fff;font-weight:800;padding:10px 18px;border-radius:26px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-size:0.92rem;max-width:92vw;text-align:center;';
+    t9.textContent = tx9;
+    document.body.appendChild(t9);
+    setTimeout(() => { try { t9.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => t9.remove(); } catch (e) { t9.remove(); } }, 3400);
+  } catch (e) {}
+}
+const Outbox = {
+  key: 'nateiva_outbox',
+  all() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
+  push(it9) { const a9 = this.all(); a9.push(it9); try { localStorage.setItem(this.key, JSON.stringify(a9.slice(-20))); } catch (e) {} },
+  async flush() {
+    const a9 = this.all();
+    if (!a9.length) return 0;
+    const left9 = [];
+    for (const it9 of a9) {
+      try {
+        const r9 = await fetch(it9.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it9.body) });
+        if (!r9.ok && r9.status !== 501 && r9.status !== 400) left9.push(it9); // retry later only for transient failures
+      } catch (e) { left9.push(it9); }
+    }
+    try { localStorage.setItem(this.key, JSON.stringify(left9)); } catch (e) {}
+    return a9.length - left9.length;
+  }
+};
+addEventListener('online', async () => {
+  try { const reg9 = await navigator.serviceWorker.getRegistration(); reg9 && reg9.update(); } catch (e) {}
+  const n9 = await Outbox.flush();
+  netToast('\uD83D\uDCF6 ' + T('Connecté ! Progrès à jour sur l\u2019appareil', 'Connected! Progress up to date on this device') + (n9 ? ' \u2022 ' + n9 + ' ' + T('message(s) envoyé(s)', 'message(s) sent') : ''), '#0CA678');
+});
+addEventListener('offline', () => {
+  netToast('\uD83D\uDCF4 ' + T('Mode hors-ligne : tu peux jouer, tout est gardé sur l\u2019appareil !', 'Offline mode: you can play, everything is saved on this device!'), '#5E60CE');
+});
+setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-ligne — le jeu marche quand même !', 'Offline — the game still works!'), '#5E60CE'); }, 1800);
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.61.0 — Offline-first for Africa: play with no network, sync back on reconnect, one-port dev server
+
+- **Offline from the first visit**: the service worker now PRECACHES play.html at install (it previously cached the page only after a fetch), so a child who opened the game once can play fully offline. Neural voice lines already heard are replayed from cache offline; unheard lines fall back to the device voice.
+- **Sync back on reconnect**: a device outbox queues anything that needs the network (parent PIN e-mails) and flushes it automatically on 'online'; reconnecting also re-checks for a new game version. Friendly status lines: "📴 Mode hors-ligne : tu peux jouer, tout est gardé sur l'appareil !" / "📶 Connecté ! Progrès à jour". All child progress lives on the device and never needs the network.
+- **Fast for low bandwidth**: one file, zero external fonts or trackers, ~250 KB gzipped over the wire, /api/tts audio cached 30 days on the CDN and on-device; repeat visits load from cache instantly.
+- **SchoolGameSoul §5 honoured**: new `scripts/dev-server.mjs` — ONE localhost port (8081) serving the app AND /api/tts AND /api/send-pin, verified end-to-end (200/405/501 responses correct); all 4 HTML targets confirmed in sync.
+- OVH mirror: `.github/workflows/deploy-ovh.yml` present and gated as the constitution requires; activation still needs the repository secrets (owner step).
+- Four-configuration gate (incl. 250×540) ALL CLEAR.
+
 ## v1.60.0 — Report v1.59.1 fixes: live scores, Safari that answers, theatre that corrects, per-subject tests, 250px law documented
 
 - **Real scores, live**: passing an Académie test now awards stars on the spot (8+/10 = 3★) and the header counter pops as it changes — progress always moves from play.
