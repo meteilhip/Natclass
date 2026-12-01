@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.59.1 — PIN by e-mail from support@nateiva.com
+
+- Family setup now asks for the parent's e-mail (optional, pre-filled on edit) — used only for PIN recovery.
+- "PIN oublié ?" now e-mails the PIN to the registered parent address FROM support@nateiva.com via the new `api/send-pin` serverless endpoint (Resend HTTP API; validated input, no-store, soft rate cap). Unit-tested: 501 without key, correct from/to/subject/pin payload with key, 400 on junk, 405 on GET.
+- If the e-mail service is not configured or unreachable, the flow falls back automatically to the offline family-name reset — parents are never locked out.
+- Activation (owner steps): verify nateiva.com in Resend and add `RESEND_API_KEY` in Vercel → the e-mail path turns on by itself.
+
 ## v1.59.0 — Scaled games discontinued: first purpose-built class games, acting demos, voice hard-stop, readable map
 
 - **NEW LAW — scaled games are discontinued.** docs/GAME-MATRIX.md published: every island × class door, with the 42 still-shared doors as the burn-down list. First two purpose-built replacements shipped:

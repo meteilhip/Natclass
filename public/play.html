@@ -699,6 +699,23 @@ const Parent = {
     }));
     say('C’est l’heure de se reposer ! Reviens bientôt, champion !', 'Time to rest! Come back soon, champion!');
   },
+  _forgotFallback(ov, cb) { // offline recovery: type the FAMILY NAME to reset the PIN
+    ov.innerHTML = '<div class="pp-panel" style="max-width:380px;text-align:center;">' +
+      '<h2 style="font-size:1rem">\uD83D\uDD11 ' + T('Pour réinitialiser le PIN, écris le nom de ta famille', 'To reset the PIN, type your family name') + '</h2>' +
+      '<div class="pp-weak" style="font-size:0.8rem">' + T('Indice : la 1\u02B3\u1D49 lettre est \u00AB ', 'Hint: the 1st letter is \u00AB ') + String((FAM && FAM.name) || '?').charAt(0).toUpperCase() + ' \u00BB</div>' +
+      '<input id="pg-fam" maxlength="40" style="width:90%;font-size:1.1rem;padding:10px;border-radius:12px;border:3px solid #C9D3EE;text-align:center;">' +
+      '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="pg-rok">' + T('Réinitialiser', 'Reset') + '</button><button class="pp-close" id="pg-rx" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button></div></div>';
+    ov.querySelector('#pg-rx').addEventListener('click', () => { ov.classList.remove('on'); Parent.gate(cb); });
+    ov.querySelector('#pg-rok').addEventListener('click', () => {
+      const v9 = (ov.querySelector('#pg-fam').value || '').trim().toLowerCase();
+      if (v9 && v9 === String((FAM && FAM.name) || '').trim().toLowerCase()) {
+        FAM.pin = ''; saveFam();
+        say('PIN réinitialisé ! Choisis un nouveau code.', 'PIN reset! Choose a new code.');
+        ov.classList.remove('on');
+        Parent.gate(cb);
+      } else { ov.querySelector('#pg-fam').value = ''; ov.querySelector('#pg-fam').placeholder = '\u274C'; }
+    });
+  },
   gate(cb) {
     // DOM keypad gate: browser prompt() is blocked in installed-app mode, so we never use it
     let ov = $('pg-overlay');
@@ -723,23 +740,20 @@ const Parent = {
       else { typed = ''; paint9(); disp.textContent = '\u274C'; say('Ce code est pour les parents !', 'That code is for parents!'); }
     };
     const fg9 = ov.querySelector('#pg-forgot');
-    if (fg9) fg9.addEventListener('click', () => { // recovery: type the FAMILY NAME to reset the PIN, then set a new one
-      ov.innerHTML = '<div class="pp-panel" style="max-width:380px;text-align:center;">' +
-        '<h2 style="font-size:1rem">\uD83D\uDD11 ' + T('Pour réinitialiser le PIN, écris le nom de ta famille', 'To reset the PIN, type your family name') + '</h2>' +
-        '<div class="pp-weak" style="font-size:0.8rem">' + T('Indice : la 1\u02B3\u1D49 lettre est \u00AB ', 'Hint: the 1st letter is \u00AB ') + String(FAM.name || '?').charAt(0).toUpperCase() + ' \u00BB</div>' +
-        '<input id="pg-fam" maxlength="40" style="width:90%;font-size:1.1rem;padding:10px;border-radius:12px;border:3px solid #C9D3EE;text-align:center;">' +
-        '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="pg-rok">' + T('Réinitialiser', 'Reset') + '</button><button class="pp-close" id="pg-rx" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button></div></div>';
-      ov.querySelector('#pg-rx').addEventListener('click', () => { ov.classList.remove('on'); Parent.gate(cb); });
-      ov.querySelector('#pg-rok').addEventListener('click', () => {
-        const v9 = (ov.querySelector('#pg-fam').value || '').trim().toLowerCase();
-        if (v9 && v9 === String(FAM.name || '').trim().toLowerCase()) {
-          FAM.pin = ''; saveFam();
-          say('PIN réinitialisé ! Choisis un nouveau code.', 'PIN reset! Choose a new code.');
-          ov.classList.remove('on');
-          Parent.gate(cb); // falls back to the maths gate, then the panel offers setting a new PIN
-        } else { ov.querySelector('#pg-fam').value = ''; ov.querySelector('#pg-fam').placeholder = '\u274C'; }
-      });
-    });
+    if (fg9 && FAM && FAM.email) fg9.addEventListener('click', () => { // recovery 1: the PIN is e-mailed from support@nateiva.com
+      fg9.textContent = '\u23F3 ' + T('Envoi en cours\u2026', 'Sending\u2026');
+      fetch('api/send-pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '' }) })
+        .then(r9 => r9.json().catch(() => ({})).then(j9 => ({ s: r9.status, j: j9 })))
+        .then(({ s, j }) => {
+          if (s === 200 && j.ok) {
+            const hid9 = FAM.email.replace(/^(..)[^@]*/, '$1\u2026');
+            fg9.textContent = '\u2705 ' + T('PIN envoyé à ' + hid9 + ' (de support@nateiva.com)', 'PIN sent to ' + hid9 + ' (from support@nateiva.com)');
+            say('Le code vient d\u2019\u00EAtre envoyé par e-mail au parent !', 'The code was just e-mailed to the parent!');
+          } else { Parent._forgotFallback(ov, cb); }
+        })
+        .catch(() => Parent._forgotFallback(ov, cb));
+    }, { once: true });
+    else if (fg9) fg9.addEventListener('click', () => Parent._forgotFallback(ov, cb));
     ov.querySelectorAll('[data-pg]').forEach(b9 => b9.addEventListener('click', () => {
       const k9 = b9.dataset.pg;
       if (k9 === 'OK') return submit();
@@ -865,7 +879,8 @@ const Parent = {
       '<h2>\uD83D\uDC6A ' + (addOnly ? T('Ajouter un enfant', 'Add a child') : T('Créer la famille', 'Create the family')) + '</h2>' +
       (addOnly ? '' :
         '<h3>1\uFE0F\u20E3 ' + T('Ton nom (parent)', 'Your name (parent)') + '</h3><input id="fs-name" placeholder="' + T('Ex : Papa Noah', 'E.g.: Dad Noah') + '" value="' + ((FAM && FAM.name) || '') + '">' +
-        '<h3>2\uFE0F\u20E3 ' + T('Code parent — 4 chiffres', 'Parent PIN — 4 digits') + '</h3><input id="fs-pin" inputmode="numeric" maxlength="4" placeholder="\u2022\u2022\u2022\u2022" value="' + ((FAM && FAM.pin) || '') + '">') +
+        '<h3>2\uFE0F\u20E3 ' + T('Code parent — 4 chiffres', 'Parent PIN — 4 digits') + '</h3><input id="fs-pin" inputmode="numeric" maxlength="4" placeholder="\u2022\u2022\u2022\u2022" value="' + ((FAM && FAM.pin) || '') + '">' +
+        '<h3>\uD83D\uDCE7 ' + T('Ton e-mail (pour recevoir le PIN si tu l\u2019oublies)', 'Your e-mail (to receive the PIN if you forget it)') + '</h3><input id="fs-mail" type="email" placeholder="parent@exemple.com" value="' + ((FAM && FAM.email) || '') + '">') +
       '<h3>' + (addOnly ? '' : '3\uFE0F\u20E3 ') + T('Les enfants (prénoms)', 'The children (first names)') + '</h3><div id="fs-kids">' +
       (kids0.length ? kids0.map(n9 => '<input class="fs-kid" value="' + n9 + '">').join('') : '<input class="fs-kid" placeholder="' + T('Prénom de l\u2019enfant', 'Child\u2019s first name') + '">') +
       '</div><button class="pp-day" id="fs-more" style="min-width:auto;padding:0 12px">\u2795 ' + T('Un autre enfant', 'Another child') + '</button>' +
@@ -883,7 +898,8 @@ const Parent = {
       if (!addOnly && !/^\d{4}$/.test(pin9)) { say('Le code parent doit avoir 4 chiffres !', 'The parent PIN needs 4 digits!'); return; }
       if (!kids9.length) { say('Ajoute au moins un prénom d\u2019enfant !', 'Add at least one child\u2019s name!'); return; }
       const hadFam = !!FAM;
-      FAM = { name: name9 || 'Parent', pin: pin9, kids: kids9.map(n9 => ({ n: n9 })) };
+      const mail9 = addOnly ? ((FAM && FAM.email) || '') : (ov.querySelector('#fs-mail').value || '').trim();
+      FAM = { name: name9 || 'Parent', pin: pin9, email: mail9, kids: kids9.map(n9 => ({ n: n9 })) };
       saveFam();
       try {
         const k1 = 'nateiva_world_v1_k_' + kidSlug(kids9[0]);
@@ -1183,7 +1199,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.59.0';
+const APP_VERSION = '1.59.1';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
