@@ -1,7 +1,7 @@
 {
   "name": "nateiva-school-game",
   "main": "expo-router/entry",
-  "version": "1.61.0",
+  "version": "1.62.0",
   "dependencies": {
     "@expo/metro-runtime": "^57.0.16",
     "@expo/ui": "~57.0.19",

@@ -1,0 +1,20 @@
+# ovh-sync/docker-compose.yml — isolated per SchoolGameSoul §2.3:
+# own project name, own network, own volume, loopback-only port. Caddy owns 80/443.
+name: nateiva-school-game
+services:
+  sync:
+    build: .
+    container_name: nateiva-school-game-sync
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:8092"   # loopback only — Caddy proxies /school-game-sync/* here
+    volumes:
+      - sync-data:/data
+    networks:
+      - nateiva-school-game-net
+volumes:
+  sync-data:
+    name: nateiva-school-game-sync-data
+networks:
+  nateiva-school-game-net:
+    name: nateiva-school-game-net

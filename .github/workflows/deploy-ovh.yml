@@ -101,8 +101,8 @@ jobs:
             chmod 600 "$ENV_FILE"
           fi
           cd "$OPS_DIR"
-          sudo docker compose --project-name nateiva-school-game --env-file .env.production -f compose.yaml pull
-          sudo docker compose --project-name nateiva-school-game --env-file .env.production -f compose.yaml up -d
+          sudo docker compose --project-name nateiva-school-game --env-file .env.production -f compose.yaml pull --ignore-buildable
+          sudo docker compose --project-name nateiva-school-game --env-file .env.production -f compose.yaml up -d --build
           sudo docker compose --project-name nateiva-school-game --env-file .env.production -f compose.yaml ps
 
           CADDY_ROUTE=/etc/caddy/nateiva-school-game.caddy

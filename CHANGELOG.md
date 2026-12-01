@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.62.0 — Cross-device family sync on YOUR OVH server (no third party)
+
+- **Family sync via OVH**: new `ops/ovh-school-game/sync/` service — Node 22 + built-in SQLite (zero dependencies), Docker-isolated in the existing nateiva-school-game compose project, loopback-only on port 8092 behind Caddy at `/school-game-sync/*`. Stores one blob per FAMILY CODE; no accounts, no passwords, no e-mails server-side. Figures: blob cap 200 KB (a full family save is ~30–60 KB); rate limit 120 requests / 10 min / IP (a device syncs at most every 25 s). Tested end-to-end locally: healthz, write, read, newer-write-wins, bad-code and bad-route rejections.
+- **In the game**: Parent Space → "🔄 Synchronisation entre appareils" — create the 10-character family code on one device, type it on another, and the children's progress follows. Per child, the save with the newest timestamp wins (`_ts` stamped on every persist); merges never interrupt a game in progress; sync runs on reconnect, every 90 s, and when the app goes to background. Dark-launched: until the OVH endpoint answers, nothing changes.
+- **Deploy path**: the gated OVH workflow now builds and starts the sync container (`up -d --build`) and installs the extended Caddy route — it all activates with the same `OVH_SSH_*` secrets. Manual one-time install documented in `ovh-sync/README.md`.
+- jsdom-verified merge rules: collect includes family+kids; remote-newer wins; remote-older ignored; new child adopted into the family; code format enforced. Four-config gate ALL CLEAR.
+
 ## v1.61.0 — Offline-first for Africa: play with no network, sync back on reconnect, one-port dev server
 
 - **Offline from the first visit**: the service worker now PRECACHES play.html at install (it previously cached the page only after a fetch), so a child who opened the game once can play fully offline. Neural voice lines already heard are replayed from cache offline; unheard lines fall back to the device voice.

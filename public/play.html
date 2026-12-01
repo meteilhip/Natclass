@@ -506,7 +506,7 @@ const SAVE_KEY = 'nateiva_world_v1' + (CUR_KID ? '_k_' + kidSlug(CUR_KID) : '');
 const kidSaveRaw = n9 => { try { return JSON.parse(localStorage.getItem('nateiva_world_v1_k_' + kidSlug(n9)) || 'null'); } catch (e) { return null; } };
 let save = { grade: 0, lang: 'fr', sound: true, stars: {}, done: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const persist = () => { try { save._ts = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 // anti-repetition: rotate through a bank without serving the same item twice until it is exhausted
 function pickFresh(key, arr, idOf) {
   idOf = idOf || (x => String(x && (x.id || x.w || x)).slice(0, 48));
@@ -853,6 +853,13 @@ const Parent = {
           '<div class="pp-row" style="max-height:190px;overflow:auto">' + QUIZ_TOPICS.filter(t9 => t9.lo <= (blob.grade || 0) && (blob.grade || 0) <= t9.hi).map(t9 => '<label class="pp-stat" style="cursor:pointer;display:flex;gap:6px;align-items:center"><input type="checkbox" data-tp="' + t9.id + '"' + ((save.pTopics || []).includes(t9.id) ? ' checked' : '') + '> ' + T(t9.f, t9.e) + '</label>').join('') + '</div>' +
           '<div class="pp-row"><button class="pp-day" id="pp-alltp" style="min-width:auto;padding:0 12px">\uD83D\uDC41 ' + T('Tout afficher', 'Show everything') + '</button></div>'
         : '<div class="pp-stat">' + T('Sélectionne cet enfant comme joueur pour choisir ses matières.', 'Switch to this child as the player to pick their topics.') + '</div>') +
+      '<h3>\uD83D\uDD04 ' + T('Synchronisation entre appareils (serveur NATEIVA/OVH)', 'Sync between devices (NATEIVA/OVH server)') + '</h3>' +
+      (SYNC.code()
+        ? '<div class="pp-stat" style="background:#F0FFF4">' + T('Code famille : ', 'Family code: ') + '<b style="font-size:1.15rem;letter-spacing:3px">' + SYNC.code() + '</b><br><span style="font-size:0.78rem">' + T('Tape ce code sur un autre appareil pour retrouver les mêmes progrès. Dernière synchro : ', 'Type this code on another device to share the same progress. Last sync: ') + (SYNC.lastOk ? new Date(SYNC.lastOk).toLocaleTimeString(isEN() ? 'en' : 'fr') : T('en attente du serveur', 'waiting for the server')) + '</span></div>' +
+          '<div class="pp-row"><button class="pp-day" id="pp-syncnow" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Synchroniser maintenant', 'Sync now') + '</button></div>'
+        : '<div class="pp-stat" style="font-size:0.8rem">' + T('Relie tes appareils : crée un code sur CE téléphone, puis tape-le sur l\u2019autre. Les progrès des enfants se suivent partout.', 'Link your devices: create a code on THIS phone, then type it on the other. Children\u2019s progress follows everywhere.') + '</div>' +
+          '<div class="pp-row"><button class="pp-day" id="pp-synccreate" style="min-width:auto;padding:0 12px">\u2728 ' + T('Créer le code famille', 'Create the family code') + '</button>' +
+          '<input id="pp-synccode" maxlength="12" placeholder="' + T('ou tape un code...', 'or type a code...') + '" style="width:130px;text-transform:uppercase;letter-spacing:2px"><button class="pp-day" id="pp-syncjoin" style="min-width:auto;padding:0 12px">\u2705</button></div>') +
       '<h3>\uD83D\uDC6A ' + T('Famille', 'Family') + '</h3>' +
       (FAM
         ? '<div class="pp-row">' + (FAM.kids || []).map(k9 => '<div class="pp-stat">\uD83E\uDDD2 ' + k9.n + '</div>').join('') + '<button class="pp-day" id="pp-addkid" style="min-width:auto;padding:0 12px">\u2795 ' + T('Enfant', 'Child') + '</button><button class="pp-day" id="pp-switch" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Changer de joueur', 'Switch player') + '</button></div>'
@@ -887,6 +894,17 @@ const Parent = {
     ov.querySelectorAll('[data-pk]').forEach(b9 => b9.addEventListener('click', () => this.panel(b9.dataset.pk)));
     const setupB = ov.querySelector('#pp-setup'); if (setupB) setupB.addEventListener('click', () => { ov.classList.remove('on'); this.setup(); });
     const addB = ov.querySelector('#pp-addkid'); if (addB) addB.addEventListener('click', () => { ov.classList.remove('on'); this.setup(true); });
+    const snB = ov.querySelector('#pp-syncnow'); if (snB) snB.addEventListener('click', async () => { snB.textContent = '\u23F3...'; SYNC.lastAt = 0; await SYNC.run(); snB.textContent = SYNC.lastOk ? '\u2705 ' + T('Synchronisé !', 'Synced!') : '\u26A0\uFE0F ' + T('Serveur injoignable', 'Server unreachable'); });
+    const scB = ov.querySelector('#pp-synccreate'); if (scB) scB.addEventListener('click', async () => {
+      SYNC.setCode(SYNC.mkCode()); SYNC.lastAt = 0; await SYNC.run(true);
+      ov.classList.remove('on'); this.panel(viewKid); // re-open showing the code
+    });
+    const sjB = ov.querySelector('#pp-syncjoin'); if (sjB) sjB.addEventListener('click', async () => {
+      const v9 = (ov.querySelector('#pp-synccode').value || '').trim().toUpperCase();
+      if (!/^[A-Z2-9]{8,12}$/.test(v9)) { ov.querySelector('#pp-synccode').value = ''; ov.querySelector('#pp-synccode').placeholder = '\u274C 10 lettres/chiffres'; return; }
+      SYNC.setCode(v9); SYNC.lastAt = 0; await SYNC.run();
+      ov.classList.remove('on'); this.panel(viewKid);
+    });
     const swB = ov.querySelector('#pp-switch'); if (swB) swB.addEventListener('click', () => { ov.classList.remove('on'); this.picker(true); });
     const atB = ov.querySelector('#pp-alltp'); if (atB) atB.addEventListener('click', () => { ov.querySelectorAll('[data-tp]').forEach(c9 => { c9.checked = false; }); });
   }
@@ -1220,7 +1238,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.61.0';
+const APP_VERSION = '1.62.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -10260,6 +10278,60 @@ if ('serviceWorker' in navigator) {
     });
   } catch (e) {}
 }
+/* ============ FAMILY SYNC VIA OVH (your own server, no third party) ============
+   A 10-character FAMILY CODE (created in the Parent Space) links devices. Each sync
+   pushes this device's saves and pulls the family blob; per child, the save with the
+   newest _ts wins — offline-first stays the truth and the OVH box is just the relay. */
+const SYNC = {
+  base: localStorage.getItem('nateiva_sync_url') || 'https://vps-6964d2a4.vps.ovh.us/school-game-sync',
+  code() { try { return localStorage.getItem('nateiva_sync_code') || ''; } catch (e) { return ''; } },
+  setCode(c9) { try { localStorage.setItem('nateiva_sync_code', c9); } catch (e) {} },
+  mkCode() { const A9 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c9 = ''; for (let i9 = 0; i9 < 10; i9++) c9 += A9[Math.floor(Math.random() * A9.length)]; return c9; },
+  lastAt: 0, lastOk: null,
+  collect() {
+    const kids9 = {};
+    ((FAM && FAM.kids) || []).forEach(k9 => {
+      try { const v9 = localStorage.getItem('nateiva_world_v1_k_' + kidSlug(k9.n)); if (v9) kids9[k9.n] = JSON.parse(v9); } catch (e) {}
+    });
+    try { if (CUR_KID && save) kids9[CUR_KID] = save; } catch (e) {}
+    return { v: 1, fam: FAM ? { name: FAM.name, pin: FAM.pin, email: FAM.email || '', kids: FAM.kids } : null, kids: kids9 };
+  },
+  merge(remote9) {
+    if (!remote9) return false;
+    let changed9 = false, curChanged9 = false;
+    if (remote9.fam && !FAM) { FAM = remote9.fam; saveFam(); changed9 = true; }
+    Object.entries(remote9.kids || {}).forEach(([n9, rs9]) => {
+      if (!rs9 || typeof rs9 !== 'object') return;
+      const key9 = 'nateiva_world_v1_k_' + kidSlug(n9);
+      let ls9 = null; try { ls9 = JSON.parse(localStorage.getItem(key9) || 'null'); } catch (e) {}
+      if (!ls9 || (rs9._ts || 0) > (ls9._ts || 0)) {
+        try {
+          localStorage.setItem(key9, JSON.stringify(rs9)); changed9 = true;
+          if (FAM && FAM.kids && !FAM.kids.find(k9 => k9.n === n9)) { FAM.kids.push({ n: n9 }); saveFam(); }
+          if (CUR_KID === n9 && (rs9._ts || 0) > ((save && save._ts) || 0)) curChanged9 = true;
+        } catch (e) {}
+      }
+    });
+    if (curChanged9 && !activeZone) setTimeout(() => { try { window.location.reload(); } catch (e) {} }, 1200); // adopt the newer device's progress, never mid-game
+    return changed9;
+  },
+  async run(quiet9) {
+    const c9 = this.code();
+    if (!c9 || !navigator.onLine) return;
+    if (Date.now() - this.lastAt < 25000) return; // at most one sync per 25 s
+    this.lastAt = Date.now();
+    try {
+      const r9 = await fetch(this.base + '/v1/blob/' + c9, { cache: 'no-store' });
+      if (r9.status === 200) { const j9 = await r9.json(); this.merge(j9.payload); }
+      const p9 = await fetch(this.base + '/v1/blob/' + c9, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payload: this.collect(), updatedAt: Date.now() }) });
+      this.lastOk = p9.ok ? Date.now() : this.lastOk;
+      if (p9.ok && !quiet9) netToast('\uD83D\uDD04 ' + T('Famille synchronisée !', 'Family synced!'), '#0CA678');
+    } catch (e) { /* offline or server down: next reconnect retries */ }
+  }
+};
+setInterval(() => SYNC.run(true), 90000);
+setTimeout(() => SYNC.run(true), 3500);
+document.addEventListener('visibilitychange', () => { if (document.hidden) SYNC.run(true); });
 /* ============ OFFLINE-FIRST & SYNC-BACK (built for African connectivity) ============
    All progress lives on the device (localStorage) and NEVER needs the network.
    The outbox queues anything that does (PIN e-mails); reconnecting flushes it,
@@ -10296,6 +10368,7 @@ const Outbox = {
 };
 addEventListener('online', async () => {
   try { const reg9 = await navigator.serviceWorker.getRegistration(); reg9 && reg9.update(); } catch (e) {}
+  SYNC.lastAt = 0; SYNC.run(true);
   const n9 = await Outbox.flush();
   netToast('\uD83D\uDCF6 ' + T('Connecté ! Progrès à jour sur l\u2019appareil', 'Connected! Progress up to date on this device') + (n9 ? ' \u2022 ' + n9 + ' ' + T('message(s) envoyé(s)', 'message(s) sent') : ''), '#0CA678');
 });
@@ -10306,7 +10379,7 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand };
+window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox };
 })();
 </script>
 </body>

@@ -20,6 +20,23 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  sync:
+    build: ./sync
+    container_name: nateiva-school-game-sync
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SYNC_PORT:-8092}:8092"
+    volumes:
+      - sync-data:/data
+    networks:
+      - nateiva-school-game-private
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  sync-data:
+    name: nateiva-school-game-sync-data
+
 networks:
   nateiva-school-game-private:
     name: nateiva-school-game-private
