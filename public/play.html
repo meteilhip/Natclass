@@ -369,7 +369,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-ic{ width:74px; height:74px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.3rem; color:#fff; box-shadow:inset 0 -5px 10px rgba(0,0,0,0.18); }
 .act-name{ margin-top:9px; font-weight:800; font-size:1.05rem; color:#2B2D42; }
 .act-done{ position:absolute; top:-10px; right:-6px; font-size:1.3rem; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
-#act-fab{ position:absolute; left:10px; bottom:10px; z-index:40; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.92); border:3px solid #FFD23F; box-shadow:var(--shadow); display:none; align-items:center; justify-content:center; font-size:1.5rem; cursor:pointer; }
+#act-fab{ position:absolute; left:10px; bottom:10px; z-index:40; min-width:52px; height:48px; padding:0 14px; border-radius:999px; background:rgba(255,255,255,0.96); border:3px solid #FFD23F; box-shadow:var(--shadow); display:none; align-items:center; justify-content:center; gap:6px; font-family:inherit; font-size:0.95rem; font-weight:900; color:#2B2D42; cursor:pointer; }
+@media(max-width:480px){ #act-fab{ padding:0 10px; height:42px; font-size:0.82rem; } }
 #act-fab.on{ display:flex; }
 #act-fab:active{ transform:scale(0.9); }
 @media(max-width:760px){ .act-grid{ grid-template-columns:repeat(2,1fr); gap:11px; } .act-ic{ width:64px; height:64px; font-size:2rem; } .act-name{ font-size:0.95rem; } .act-title{ font-size:1.3rem; } }
@@ -407,7 +408,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   <div id="grade-dock"></div>
   <div id="rotate-hint"></div>
   <div id="ver-tag"></div>
-  <div id="act-fab">🎮</div>
+  <div id="act-fab" title="Retour aux chapitres">📚 Chapitres</div>
   <div id="confetti-layer"></div>
   <div id="search-overlay">
     <div id="search-panel">
@@ -1432,7 +1433,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.63.0';
+const APP_VERSION = '1.64.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2671,7 +2672,17 @@ function showActMenu(host, z, acts) {
   };
   const nowChap = chapters.find(a => unlocked(a) && !Mastery.has(z.key, a.id));
   H('div', { class: 'act-sub', text: nd >= chapters.length ? '\uD83D\uDC51 ' + T('Aventure terminée ! Rejoue tes chapitres préférés !', 'Adventure complete! Replay your favorite chapters!') : T('Ton aventure : ' + nd + '/' + chapters.length + ' chapitres ⭐', 'Your adventure: ' + nd + '/' + chapters.length + ' chapters ⭐') }, wrap);
-  { const lvP = zLv(z, D()); const ob = H('div', { class: 'act-sub' }, wrap); ob.style.cssText = 'opacity:0.95;font-size:0.95rem;'; ob.textContent = '\uD83C\uDFAF ' + T('Objectif ' + GRADES[save.grade].code + ' : \u00AB ' + lvP[0] + ' \u00BB !', GRADES[save.grade].code + ' Goal: \u201C' + lvP[1] + '\u201D!'); }
+  {
+    const lvP = zLv(z, D());
+    const ob = H('div', { class: 'act-sub' }, wrap);
+    ob.style.cssText = 'opacity:0.95;font-size:0.95rem;';
+    ob.textContent = '\uD83C\uDFAF ' + T('Objectif ' + GRADES[save.grade].code + ' : \u00AB ' + lvP[0] + ' \u00BB !', GRADES[save.grade].code + ' Goal: \u201C' + lvP[1] + '\u201D!');
+    if (CH_DEMO[z.key]) {
+      const dmBtn = H('button', { class: 'qz-hintbtn', text: '🎬 ' + T('Voir la Démo 3D (optionnel)', 'Watch 3D Demo (optional)') }, wrap);
+      dmBtn.style.cssText = 'margin-top:2px;background:rgba(255,255,255,0.95);border:3px solid #FFD23F;color:#5E60CE;font-weight:900;';
+      dmBtn.addEventListener('click', () => { sfx.tap(); demoIntro(z, (acts && acts[0] && acts[0].id) || '', () => {}, true); });
+    }
+  }
   const grid = H('div', { class: 'act-grid' }, wrap);
   chapters.forEach((a, i) => {
     const isFinal = a.id === '_final';
@@ -3800,8 +3811,9 @@ function showIslandIntro(host, z, done) {
   S('rect', { x: -170, y: -42, width: 340, height: 84, rx: 42, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, skip);
   S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('C\u2019EST PARTI ! \u25B6', 'LET\u2019S GO! \u25B6') }, skip);
   mlPulse(skip, 6);
-  skip.addEventListener('pointerdown', () => { sfx.boing(); go(); });
-  const tt = setTimeout(() => { if (activeZone === z.key) go(); }, 9000);
+  skip.addEventListener('pointerdown', ev => { ev.stopPropagation(); sfx.boing(); go(); });
+  svg.addEventListener('pointerdown', () => { sfx.boing(); go(); });
+  const tt = setTimeout(() => { if (activeZone === z.key) go(); }, 2600);
   say('Bienvenue sur ' + z.fr + ' ! Objectif ' + GRADES[save.grade].code + ' : ' + lvP2[0] + ' ! Léo t\u2019accompagne. En route !',
     'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! Leo is with you. Let\u2019s go!');
 }
@@ -3861,7 +3873,7 @@ function enterZone2(key, act) {
   }
   else if (act === '_final') buildGrandDefi(host, z);
   else if (act === '_lesson') buildIslandLesson(host, z);
-  else demoIntro(z, act, () => { if (activeZone === z.key) ZONE_BUILDERS[key](host); });
+  else { if (activeZone === z.key) ZONE_BUILDERS[key](host); }
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
 }
 $('mission-trick').addEventListener('click', ev => {
@@ -5306,7 +5318,7 @@ ZONE_BUILDERS.safari = function (host) {
       k9++;
       if (k9 >= po.length) {
         po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke', '#fff'); e9.setAttribute('stroke-width', 0.38); } });
-        lbl.remove(); nextB.remove();
+        lbl.remove(); nextB.remove(); try { skipQuizB.remove(); } catch (e) {}
         flyTo(PARK_X, PARK_Y, () => {});
         say('Maintenant, à toi de jouer !', 'Now it is your turn to play!');
         setTimeout(() => { if (activeZone === 'safari') nextRound(); }, 900);
@@ -5334,6 +5346,16 @@ ZONE_BUILDERS.safari = function (host) {
       nbT.textContent = k9 + 1 >= po.length ? '🎮 ' + T('AU QUIZ !', 'TO THE QUIZ!') : '▶ ' + T('PAYS SUIVANT', 'NEXT COUNTRY');
     };
     nextB.addEventListener('pointerdown', () => { sfx.tap(); flyTo(); });
+    const skipQuizB = S('g', { transform: PT('translate(1270,695)', 'translate(425,1235)'), class: 'grab' }, svg);
+    S('rect', { x: -175, y: -38, width: 350, height: 76, rx: 38, fill: '#0CA678', stroke: '#fff', 'stroke-width': 5 }, skipQuizB);
+    S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '🎮 ' + T('Quiz direct ▶', 'Play Quiz now ▶') }, skipQuizB);
+    skipQuizB.addEventListener('pointerdown', () => {
+      sfx.boing();
+      po.forEach(o9 => { const e9 = els[o9.id]; if (e9) { e9.style.filter = ''; e9.setAttribute('stroke', '#fff'); e9.setAttribute('stroke-width', 0.38); } });
+      lbl.remove(); nextB.remove(); skipQuizB.remove();
+      flyTo(PARK_X, PARK_Y, () => {});
+      nextRound();
+    });
   }
   const tourK = 'v2_' + D() + '_' + (capMode() ? 'cap' : 'lands');
   if (!(save.safariTour && save.safariTour[tourK])) {
@@ -7750,12 +7772,12 @@ ZONE_BUILDERS.create = function (host) {
   const erBg = S('circle', { r: 33, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 4, 'data-pal': 'eraser' }, er);
   S('rect', { x: -16, y: -10, width: 32, height: 20, rx: 6, fill: '#FF9BC0', stroke: '#E5252A', 'stroke-width': 2.5, transform: 'rotate(-20)' }, er);
   er.addEventListener('pointerdown', () => { eraser = true; sfx.tap(); document.querySelectorAll('[data-pal]').forEach(b => b.setAttribute('stroke', '#C9D3EE')); erBg.setAttribute('stroke', '#E5252A'); say('Gomme magique !', 'Magic eraser!'); });
-  // done button
-  const doneBtn = S('g', { transform: PT('translate(1360,760)', 'translate(425,1165)'), class: 'grab', opacity: 0 }, svg);
-  S('circle', { r: 52, fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, doneBtn);
-  S('path', { d: 'M -22 2 L -6 18 L 26 -18', stroke: '#fff', 'stroke-width': 10, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, doneBtn);
+  // done button — clear labelled pill, active from the very first stamp!
+  const doneBtn = S('g', { transform: PT('translate(1320,730)', 'translate(425,1165)'), class: 'grab', opacity: 0 }, svg);
+  S('rect', { x: -118, y: -36, width: 236, height: 72, rx: 36, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 5 }, doneBtn);
+  S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '✅ ' + T('TERMINER', 'FINISH') }, doneBtn);
   doneBtn.addEventListener('pointerdown', () => {
-    if (totalPlaced < 4 || doneShown) return;
+    if (totalPlaced < 1 || doneShown) return;
     doneShown = true;
     const bits = STAMPS.filter(s => placedCount[s.k]).map(s => placedCount[s.k] + ' ' + (placedCount[s.k] > 1 ? T(s.fr[1], s.en[1]) : T(s.fr[0], s.en[0])));
     sfx.fanfare(); confetti(50);
@@ -7783,7 +7805,7 @@ ZONE_BUILDERS.create = function (host) {
       if (eraser) {
         inst.remove(); sfx.whoosh();
         placedCount[myKind]--; totalPlaced--;
-        if (totalPlaced < 4) doneBtn.setAttribute('opacity', 0);
+        if (totalPlaced < 1) doneBtn.setAttribute('opacity', 0);
         return;
       }
     });
@@ -7791,7 +7813,7 @@ ZONE_BUILDERS.create = function (host) {
       move: p2 => { if (!eraser) inst.setAttribute('transform', `translate(${p2.x},${p2.y})`); },
       end: () => {}
     });
-    if (totalPlaced >= 4 && !doneShown) { doneBtn.setAttribute('opacity', 1); fxPop(doneBtn); }
+    if (totalPlaced >= 1 && !doneShown) { doneBtn.setAttribute('opacity', 1); fxPop(doneBtn); }
   });
   const d = D();
   if (d <= 1) mission('Atelier des tout-petits : dépose les jolis animaux dans la savane !', 'Toddler studio: place the pretty animals in the savanna!', ZONE_ICONS.create);
@@ -11186,7 +11208,17 @@ $('search-close').addEventListener('click', () => $('search-overlay').classList.
 $('search-overlay').addEventListener('click', ev => { if (ev.target === $('search-overlay')) $('search-overlay').classList.remove('on'); });
 $('search-input').addEventListener('input', ev => renderSearch(ev.target.value));
 
-$('btn-home').addEventListener('click', () => { sfx.tap(); showMap(); });
+function closeAllModals() {
+  ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'search-overlay', 'cheer-card'].forEach(id9 => { const e9 = $(id9); if (e9) e9.classList.remove('on'); });
+  ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAllModals(); });
+document.addEventListener('click', ev => {
+  const id9 = ev.target && ev.target.id;
+  if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay'].includes(id9)) ev.target.classList.remove('on');
+  if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
+});
+$('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
 document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
@@ -11230,8 +11262,16 @@ $('btn-help').addEventListener('click', () => {
     '<h2 style="margin:2px 0 6px;">\uD83D\uDCA1 ' + T('Coup de pouce !', 'Helpful Tip!') + '</h2>' +
     '<div class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:0.98rem">' + mTxt + '</div>' +
     (tTxt ? '<div class="pp-weak" style="background:#F3F0FF;border-color:#D0BFFF">\u2728 ' + tTxt + '</div>' : '') +
-    '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="hc-say" style="margin-top:6px;">\uD83D\uDD0A ' + T('Écouter', 'Listen') + '</button><button class="pp-close" id="hc-x" style="background:#5E60CE;margin-top:6px;">' + T('Compris !', 'Got it!') + '</button></div></div>';
+    '<div class="pp-row" style="justify-content:center">' +
+    (activeZone && CH_DEMO[activeZone] ? '<button class="pp-close" id="hc-demo" style="background:linear-gradient(135deg,#06D6A0,#118AB2);margin-top:6px;">🎬 ' + T('Démo 3D', '3D Demo') + '</button>' : '') +
+    '<button class="pp-close" id="hc-say" style="margin-top:6px;">\uD83D\uDD0A ' + T('Écouter', 'Listen') + '</button><button class="pp-close" id="hc-x" style="background:#5E60CE;margin-top:6px;">' + T('Compris !', 'Got it!') + '</button></div></div>';
   document.body.appendChild(hv);
+  const hcDemo = hv.querySelector('#hc-demo');
+  if (hcDemo) hcDemo.addEventListener('click', () => {
+    hv.remove();
+    const zz9 = ZONES.find(x9 => x9.key === activeZone);
+    if (zz9) demoIntro(zz9, ZoneAct.cur || '', () => {}, true);
+  });
   hv.querySelector('#hc-say').addEventListener('click', () => { say(tTxt || mTxt, tTxt || mTxt, 0.76); });
   hv.querySelector('#hc-x').addEventListener('click', () => hv.remove());
   say(tTxt || mTxt, tTxt || mTxt, 0.76);

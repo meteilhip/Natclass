@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.64.0 — End-to-End Zero-Friction & Easy-to-Use Polish
+
+- **Play-first, zero modal walls**: tapping any chapter launches the game immediately; 🎬 Démo 3D is 1 tap away on the chapter menu and inside the Help button.
+- **Instant island entry**: showIslandIntro accepts a tap anywhere on screen and auto-advances in 2.6s.
+- **Safari Discovery 1-tap skip**: added 🎮 Quiz direct button alongside PAYS SUIVANT.
+- **Clear controls everywhere**: #act-fab is now labelled 📚 Chapitres; Painting canvas shows ✅ TERMINER from the very 1st stamp; pressing Escape or tapping any modal backdrop closes it cleanly; 🏠 Home closes all overlays.
+
 ## v1.63.0 — Full Live Re-test Report Fixes (Zero Pre-Seeded Scores, WebAudio Studio Neural Voice, 3D Simulators, Trimester Exams & 20-Q CM Official Exam)
 
 - **Zero pre-seeded scores & working one-click reset**: one-time nateiva_clean_v163 boot migration wipes legacy demo artefacts so every profile starts at 0. One-click Vider Cache (#ver-tag) and Parent Space Reset execute hardResetZero() without window.confirm(). Stars, passport, topicStats, and Mastery.has() are strictly isolated per grade. Fixed zoneComplete() Chapitres 0/4 bug (a9.id).
