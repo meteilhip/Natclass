@@ -302,8 +302,9 @@ const d = window.document;
     W.enterZone('orchard', '_final'); await sleep(120);
     let okGD = true;
     const PD = el => el.dispatchEvent(new d.defaultView.Event('pointerdown', { bubbles: true, cancelable: true }));
-    for (let k = 0; k < 5 && okGD; k++) {
+    for (let k = 0; k < 8 && okGD; k++) {
       await sleep(60);
+      if (d.getElementById('cheer-card').classList.contains('on')) break;
       const ans = [...d.querySelectorAll('#scene-game .qz-a')];
       if (ans.length) {
         (ans.find(b => b.getAttribute('data-k') === '1') || ans[0]).click(); await sleep(60);

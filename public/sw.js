@@ -1,7 +1,7 @@
 // public/sw.js - Nateiva School Game Offline Service Worker
 // v1.32.1 — NETWORK-FIRST for pages so every deploy reaches kids immediately;
 // cache-first only for immutable static assets (audio, images, fonts).
-const CACHE_NAME = 'nateiva-school-game-v1-62-0';
+const CACHE_NAME = 'nateiva-school-game-v1-63-0';
 const APP_ROOT = new URL('./', self.location.href).href;
 const PRECACHE_URLS = [
   APP_ROOT,
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const isPage = request.mode === 'navigate' || /\.html(?:\?|$)/i.test(request.url) || request.url === APP_ROOT;
-  const isStatic = STATIC_ASSET_RE.test(request.url);
+  const isStatic = STATIC_ASSET_RE.test(request.url) || /\/api\/tts\?/i.test(request.url);
 
   if (isPage || !isStatic) {
     // NETWORK-FIRST: pages, scripts and JSON always come fresh; cache is only the offline fallback.
