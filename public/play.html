@@ -396,7 +396,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   <div id="round-gems"></div>
   <div id="mission-bar"><div id="mission-subject"></div><div id="mission-icon"></div><div id="mission-text"></div><div id="mission-trick" title="Astuce / Trick">💡</div><div id="mission-speaker"></div></div>
   <div id="hud">
-    <button class="hbtn" id="btn-home" title="Île / Island"></button>
+    <button class="hbtn" id="btn-home" title="Île / Island" aria-label="Accueil / Home"></button>
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
     <button class="hbtn sun" id="btn-music" title="Musique / Music"></button>
@@ -11282,7 +11282,7 @@ document.addEventListener('click', ev => {
   if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay'].includes(id9)) ev.target.classList.remove('on');
   if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
 });
-$('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); showMap(); });
+$('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
 document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
