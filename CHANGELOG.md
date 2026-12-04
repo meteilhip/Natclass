@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.65.0 — Live Re-Test Line-by-Line Fixes (Bubbles Hit-Testing, Mastery Counters, 96kbps Neural Voice, Lesson Captions & Zero Overlaps)
+
+- **Bubbles game 100% playable (CM2, CP, Maternelle)**: replaced WAAPI CSS transform animation with rAF SVG transform updates + pointer-events:all + pointerdown/click fallback so every bubble tap/click registers reliably; fixed CP make-ten trick text.
+- **Chapter & Island Mastery Counters + Grand Défi Unlock**: passing Academy exams, winning 2 Code with Momo levels (3-level arc), completing 1 MathLab lesson, finishing Archimedes Lab (3 crisp rounds), or saving 1 Cartoon immediately records Mastery.mark() and Parent Space activity logs so island progress counters (1/4..4/4, 1/22..22/22) increment and unlock Grand Défi. Clicking a locked Grand Défi now displays a clear visible unlock banner (#act-lock-msg) and accurate 8Q (6/8) CM1/CM2 pass labels.
+- **Crystal-Clear 96kbps Neural Voice & Visible Lesson Captions**: upgraded /api/tts to AUDIO_24KHZ_96KBITRATE_MONO_MP3 with natural speed clamp (-16%..+10%, 0.86..0.96 in play.html) eliminating vocoder slurring. Added visible on-screen caption box (#ls-cap) on every step 1..N of buildIslandLesson so lessons are never audio-only.
+- **Archimedes Density Lab, Quiz Battle & Cartoon Studio**: added written density question banner (Densité = m ÷ V = ?), removed balance scale before FLOTTE!/COULE! (zero overlap), sank dense objects cleanly to the tank bottom with explicit verdict pill + Next button. Added immediate Question suivante button in Quiz Battle (no 5s dead wait). Upgraded Cartoon Studio playback to smooth tween animations preserving the selected hero.
+- **Demo 3D, Map, Parent Space & Content Polish**: removed Demo 3D "+10!" overlap with distinct visual states per step 1/2/3 and direct Chapter 1 launch on JOUER MAINTENANT; expanded desktop map row pitch to 240px with compact non-overlapping subtitles; fixed Parent Space "Tout afficher" button overlap with subject grid; completed money-change Astuce calculation (= 1200 F); aligned topic label to "Problèmes, Vitesse & Moyenne"; fixed #mission-subject grade-switch lag.
+
 ## v1.64.0 — End-to-End Zero-Friction & Easy-to-Use Polish
 
 - **Play-first, zero modal walls**: tapping any chapter launches the game immediately; 🎬 Démo 3D is 1 tap away on the chapter menu and inside the Help button.

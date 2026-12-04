@@ -957,8 +957,8 @@ const Parent = {
       '<h3>\uD83C\uDFAF ' + T('Choisir les matières et compétences', 'Pick subjects and skills') + '</h3>' +
       (isCur
         ? '<div class="pp-stat" style="background:#FFF8E1">' + T('Coché = visible sur la carte de l\u2019enfant. Tout décocher = tout afficher.', 'Checked = visible on the child\u2019s map. Uncheck all = show everything.') + '</div>' +
-          '<div class="pp-row" style="max-height:190px;overflow:auto">' + QUIZ_TOPICS.filter(t9 => t9.lo <= (blob.grade || 0) && (blob.grade || 0) <= t9.hi).map(t9 => '<label class="pp-stat" style="cursor:pointer;display:flex;gap:6px;align-items:center"><input type="checkbox" data-tp="' + t9.id + '"' + ((save.pTopics || []).includes(t9.id) ? ' checked' : '') + '> ' + T(t9.f, t9.e) + '</label>').join('') + '</div>' +
-          '<div class="pp-row"><button class="pp-day" id="pp-alltp" style="min-width:auto;padding:0 12px">\uD83D\uDC41 ' + T('Tout afficher', 'Show everything') + '</button></div>'
+          '<div class="pp-row" style="max-height:165px;overflow-y:auto;padding:6px;border:2px solid #E3E8F7;border-radius:14px;margin:6px 0 10px 0;">' + QUIZ_TOPICS.filter(t9 => t9.lo <= (blob.grade || 0) && (blob.grade || 0) <= t9.hi).map(t9 => '<label class="pp-stat" style="cursor:pointer;display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto;min-height:auto;margin:0;" data-tp="' + t9.id + '"' + ((save.pTopics || []).includes(t9.id) ? ' checked' : '') + '> ' + T(t9.f, t9.e) + '</label>').join('') + '</div>' +
+          '<div class="pp-row" style="margin-top:8px;"><button class="pp-day" id="pp-alltp" style="min-width:auto;padding:0 14px">\uD83D\uDC41 ' + T('Tout afficher', 'Show everything') + '</button></div>'
         : '<div class="pp-stat">' + T('Sélectionne cet enfant comme joueur pour choisir ses matières.', 'Switch to this child as the player to pick their topics.') + '</div>') +
       '<h3>\uD83D\uDD04 ' + T('Synchronisation entre appareils (serveur NATEIVA/OVH)', 'Sync between devices (NATEIVA/OVH server)') + '</h3>' +
       (SYNC.code()
@@ -1212,7 +1212,7 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
   }
   if (NTTS.state !== 'on') return false;
   if (mySeq !== window.__speakSeq || myTok !== window.__sceneTok) return true;
-  const rVal = String(Math.round(Math.max(0.62, Math.min(1.0, (rate || 0.84) * 0.92)) * 100) / 100);
+  const rVal = String(Math.round(Math.max(0.86, Math.min(0.96, rate || 0.88)) * 100) / 100);
   const textSlice = clean.slice(0, 560);
   const cacheKey = lang + '|' + rVal + '|' + textSlice;
   let ab = NTTS.cache.get(cacheKey);
@@ -1433,7 +1433,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.64.0';
+const APP_VERSION = '1.65.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1722,8 +1722,11 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     for (let c0 = 0; c0 < (stepIdx + 2); c0++) {
       isoCube(svg, 125 + c0 * 58, 118, 46, 22, 24, '#FF9F1C', '#F76707', '#D9480F');
     }
-    S('path', { d: 'M 85 198 Q 173 120 261 198', fill: 'none', stroke: '#5E60CE', 'stroke-width': 4.5, 'stroke-dasharray': '8 5' }, svg);
-    S('text', { x: 173, y: 146, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: '#5E60CE', 'font-family': 'inherit', text: '+10 !' }, svg);
+    const jumpEnd = stepIdx === 0 ? 173 : stepIdx === 1 ? 261 : 349;
+    const jumpLbl = stepIdx === 0 ? '+5' : stepIdx === 1 ? '+10' : '+15 = ' + T('Gagné !', 'Solved!');
+    S('path', { d: `M 85 198 Q ${(85 + jumpEnd) / 2} 145 ${jumpEnd} 198`, fill: 'none', stroke: '#5E60CE', 'stroke-width': 4.5, 'stroke-dasharray': '8 5' }, svg);
+    S('rect', { x: (85 + jumpEnd) / 2 - 48, y: 144, width: 96, height: 28, rx: 14, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 2.5 }, svg);
+    S('text', { x: (85 + jumpEnd) / 2, y: 164, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#5E60CE', 'font-family': 'inherit', text: jumpLbl }, svg);
     const leo = drawLeo(svg, 442, 162, 0.68); fxBob(leo, 7, 1800);
     return;
   }
@@ -2202,7 +2205,7 @@ function zLv(z, dVal) {
 }
 // Concept & trick coaching per zone — harder classes get real strategies (Astuces)
 const TRICKS = {
-  bubbles: d => d <= 2 ? ['Astuce : compte avec le doigt, un poisson à la fois : un, deux, trois !', 'Trick: count with your finger, one fish at a time: one, two, three!']
+  bubbles: d => d <= 1 ? ['Astuce : compte avec le doigt, un poisson à la fois : un, deux, trois !', 'Trick: count with your finger, one fish at a time: one, two, three!']
     : ['Astuce : cherche les compléments à dix ! Sept plus trois, six plus quatre... dix arrive plus vite !', 'Trick: look for number bonds to ten! Seven plus three, six plus four... ten comes faster!'],
   orchard: d => d <= 1 ? ['Astuce : pose les fruits un par un et compte à voix haute !', 'Trick: place the fruits one by one and count out loud!']
     : d <= 4 ? ['Astuce : trois paniers de quatre, c\u2019est quatre plus quatre plus quatre. La multiplication est une addition répétée !', 'Trick: three baskets of four is four plus four plus four. Multiplication is repeated addition!']
@@ -2423,7 +2426,7 @@ function buildMap() {
   const posMap = {};
   if (landscape && VZl.length > 0) {
     const nRows = VZl.length <= 8 ? 2 : 3;
-    const rowY = nRows === 2 ? [360, 610] : [265, 490, 715];
+    const rowY = nRows === 2 ? [360, 610] : [255, 495, 735];
     let idx0 = 0;
     for (let r0 = 0; r0 < nRows; r0++) {
       const rem = VZl.length - idx0;
@@ -2483,8 +2486,8 @@ function buildMap() {
     { // per-class differentiated subtitle below island name
       const lvP9 = zLv(z, D());
       const nmLines9 = (T(z.fr, z.en).length > 13 && T(z.fr, z.en).split(' ').length > 1) ? 2 : 1;
-      let lv9 = T(lvP9[0], lvP9[1]); if (lv9.length > 35) lv9 = lv9.slice(0, 34) + '\u2026';
-      S('text', { x: 0, y: 102 + nmLines9 * 16 + 4, 'text-anchor': 'middle', 'font-size': lv9.length > 23 ? 11 : 12.5, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 3.5, 'paint-order': 'stroke', 'font-family': 'inherit', text: lv9 }, st);
+      let lv9 = T(lvP9[0], lvP9[1]); if (lv9.length > 34) lv9 = lv9.slice(0, 33) + '\u2026';
+      S('text', { x: 0, y: 102 + nmLines9 * 16 + 4, 'text-anchor': 'middle', 'font-size': lv9.length > 26 ? 9.5 : lv9.length > 20 ? 10.5 : 11.5, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'font-family': 'inherit', text: lv9 }, st);
     }
     st.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
   });
@@ -2680,7 +2683,8 @@ function showActMenu(host, z, acts) {
     if (CH_DEMO[z.key]) {
       const dmBtn = H('button', { class: 'qz-hintbtn', text: '🎬 ' + T('Voir la Démo 3D (optionnel)', 'Watch 3D Demo (optional)') }, wrap);
       dmBtn.style.cssText = 'margin-top:2px;background:rgba(255,255,255,0.95);border:3px solid #FFD23F;color:#5E60CE;font-weight:900;';
-      dmBtn.addEventListener('click', () => { sfx.tap(); demoIntro(z, (acts && acts[0] && acts[0].id) || '', () => {}, true); });
+      const firstActId = (acts && acts[0] && acts[0].id) || '';
+      dmBtn.addEventListener('click', () => { sfx.tap(); demoIntro(z, firstActId, () => { if (firstActId) enterZone(z.key, firstActId); }, true); });
     }
   }
   const grid = H('div', { class: 'act-grid' }, wrap);
@@ -2694,15 +2698,22 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
-    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T('5 questions · 4/5 pour la 👑 · rejouable', '5 questions · 4/5 for the 👑 · replayable'); }
+    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
     if (a.id === '_lesson') { const rl2 = H('div', {}, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
         sfx.bad(); fxWobble(card);
-        const pn = regular.indexOf(a); // 0-based index of a = 1-based number of the previous chapter
-        say(isFinal ? 'Le Grand Défi s\u2019ouvre après la Leçon du défi !' : a.id === '_lesson' ? 'La Leçon s\u2019ouvre quand tous les chapitres sont réussis !' : 'Termine d\u2019abord le chapitre ' + pn + ' !',
-          isFinal ? 'The Grand Challenge opens once every chapter is mastered!' : 'Finish chapter ' + pn + ' first!');
+        const todo = regular.filter(r => !Mastery.has(z.key, r.id));
+        const namesFr = todo.map(r => T(r.fr, r.en)).join(', ');
+        let lockMsg = wrap.querySelector('#act-lock-msg');
+        if (!lockMsg) {
+          lockMsg = H('div', { id: 'act-lock-msg' }, wrap);
+          lockMsg.style.cssText = 'background:#FFF3BF;border:3px solid #F59F00;color:#7A4E00;font-weight:900;border-radius:16px;padding:10px 16px;max-width:min(640px,95%);text-align:center;font-size:0.95rem;box-shadow:0 6px 16px rgba(0,0,0,0.18);';
+          wrap.insertBefore(lockMsg, grid);
+        }
+        lockMsg.textContent = '🔒 ' + T('Pour débloquer le Grand Défi, réussis d’abord : ' + namesFr + ' (' + (regular.length - todo.length) + '/' + regular.length + ' faits) !', 'To unlock the Grand Challenge, first complete: ' + namesFr + ' (' + (regular.length - todo.length) + '/' + regular.length + ' done)!');
+        say('Pour débloquer le Grand Défi, réussis d’abord : ' + namesFr, 'To unlock the Grand Challenge, first complete: ' + namesFr);
         return;
       }
       sfx.boing();
@@ -3224,6 +3235,8 @@ function buildIslandLesson(host, z) {
     const vsv = lvSvg(p3d);
     vsv.style.transformStyle = 'preserve-3d';
     const vg = S('g', {}, vsv);
+    const stepCap = H('div', { id: 'ls-cap' }, p);
+    stepCap.style.cssText = 'background:#F8F9FA;border:3px solid #C9D3EE;border-radius:14px;padding:10px 14px;font-weight:800;color:#2B2D42;font-size:1.04rem;line-height:1.45;margin:8px 0;text-align:center;';
     const trickBox = H('div', {}, p);
     trickBox.style.cssText = 'display:none;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 12px;font-weight:800;color:#7A4E00;margin:8px 0;';
     const script = lessonActs(t.id, q);
@@ -3263,7 +3276,8 @@ function buildIslandLesson(host, z) {
         dotEls.forEach((d2, j) => d2.style.background = j < i ? '#57CC57' : j === i ? '#FFD23F' : '#C9D3EE');
         vg.innerHTML = '';
         try { a.draw(vg); } catch (e) {}
-        say(a.fr, a.en, 0.6);
+        stepCap.textContent = T(a.fr, a.en);
+        say(a.fr, a.en, 0.88);
         const dur = Math.max(4000, T(a.fr, a.en).length * 95);
         // NO auto-advance: the child taps Continuer. After the narration, the button pulses to invite the tap.
         stepTimer = setTimeout(() => { cont.style.animation = 'bob 1.1s ease-in-out infinite'; cont.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.55)'; }, dur);
@@ -3946,7 +3960,8 @@ ZONE_BUILDERS.bubbles = function (host) {
     let x = 0, tries3 = 0;
     do { x = PT(rnd(330, 1400), rnd(60, 790)); tries3++; } while (tries3 < 8 && alive.some(o2 => !o2.popped && Math.abs(o2.x - x) < r * 1.9));
     x = Math.max(r + 8, Math.min((sumMode || missMode ? SW : SW) - r - 8, x));
-    const g = S('g', { transform: `translate(${x},${SH + 60 + r})`, class: 'grab' }, layer);
+    const startY = SH - r - 18, endY = PT(r + 98, r + 150);
+    const g = S('g', { transform: `translate(${x},${startY})`, class: 'grab' }, layer);
     S('circle', { r: r, fill: 'url(#gBubble)', stroke: 'rgba(190,235,255,0.9)', 'stroke-width': 3 }, g);
     S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
     let kind2 = null, color2 = null;
@@ -3964,25 +3979,33 @@ ZONE_BUILDERS.bubbles = function (host) {
       else if (kind2 === 'jelly') drawJelly(art2, PT(1.05, 1.35), color2);
       else drawFish(art2, 0, 0, PT(0.7, 0.95), color2);
     }
-    const speed = rnd(48, 70) + D() * 4; // calm gentle rise: relaxed child pace
-    const ob = { g, x, y: SH + 60 + r, val, kind: kind2, color: color2, popped: false };
+    // Make the entire bubble circle reliably clickable (child text/glint never steals hit-testing)
+    g.style.pointerEvents = 'all';
+    [...g.children].forEach((ch, idx0) => { if (idx0 > 0) ch.style.pointerEvents = 'none'; });
+    const speed = rnd(46, 66) + D() * 3;
+    const drift = rnd(-24, 24);
+    const dur = ((startY - endY) / speed) * 1000;
+    const ob = { g, x, y: startY, startY, endY, drift, dur, t0: performance.now(), val, kind: kind2, color: color2, popped: false, raf: 0 };
     alive.push(ob);
-    const drift = rnd(-30, 30);
-    const dur = ((SH + 180) / speed) * 1000;
-    const anim = g.animate([
-      { transform: `translate(${x}px,${SH + 60 + r}px)` },
-      { transform: `translate(${x + drift}px,${-120}px)` }
-    ], { duration: dur, easing: 'linear' });
-    anim.onfinish = () => { ob.popped = true; g.remove(); };
-    g.addEventListener('pointerdown', ev => {
-      ev.preventDefault();
+    const stepAnim = now => {
+      if (ob.popped || !roundLive || activeZone !== 'bubbles' || !g.isConnected) return;
+      const k = Math.min(1, (now - ob.t0) / ob.dur);
+      ob.x = x + ob.drift * k;
+      ob.y = ob.startY + (ob.endY - ob.startY) * k;
+      g.setAttribute('transform', `translate(${ob.x.toFixed(1)},${ob.y.toFixed(1)})`);
+      if (k >= 1) { ob.popped = true; g.remove(); return; }
+      ob.raf = requestAnimationFrame(stepAnim);
+    };
+    ob.raf = requestAnimationFrame(stepAnim);
+    const onPop = ev => {
+      if (ev && ev.preventDefault) ev.preventDefault();
       if (ob.popped || !roundLive) return;
       ob.popped = true;
-      const m = new DOMMatrix(getComputedStyle(g).transform);
-      anim.cancel();
-      g.setAttribute('transform', `translate(${m.e},${m.f})`);
-      popAt(g, m.e, m.f, ob);
-    });
+      if (ob.raf) cancelAnimationFrame(ob.raf);
+      popAt(g, ob.x, ob.y, ob);
+    };
+    g.addEventListener('pointerdown', onPop);
+    g.addEventListener('click', onPop);
   }
   function popAt(g, x, y, ob) {
     sfx.pop();
@@ -6715,6 +6738,7 @@ function buildPixel(ST) {
 /* ---- CM1/CM2: Archimedes density lab (compute density = mass / volume, predict, verify) ---- */
 function buildArchi(ST) {
   const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  Rounds.start('splash', 3);
   S('rect', { width: SW, height: SH, fill: '#EAF3FB' }, svg);
   const ITEMS = [
     { fr: 'le bois', en: 'wood', pic: '\u{1FAB5}', m: 3, v: 6, ds: '0,5' },
@@ -6781,6 +6805,10 @@ function buildArchi(ST) {
     S('text', { y: -38, 'text-anchor': 'middle', 'font-size': 84, 'font-family': 'inherit', text: it.pic }, card);
     S('text', { y: 42, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T(it.fr, it.en) }, card);
     S('text', { y: 90, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: T('masse ' + it.m + ' g — volume ' + it.v + ' cm³', 'mass ' + it.m + ' g — volume ' + it.v + ' cm³') }, card);
+    // Written question banner so the challenge is NEVER audio-only!
+    const qBan = S('g', { transform: PT('translate(400,455)', 'translate(425,530)') }, lay);
+    S('rect', { x: -275, y: -32, width: 550, height: 64, rx: 32, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 4 }, qBan);
+    S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: '🧮 ' + T('Densité = ' + it.m + ' ÷ ' + it.v + ' = ?', 'Density = ' + it.m + ' ÷ ' + it.v + ' = ?') }, qBan);
     fxPop(card);
     const floats = parseFloat(it.ds.replace(',', '.')) < 1;
     const opts = shuffle([it.ds, String(it.m + it.v), String(Math.max(1, it.m - it.v) + 1)].filter((x, i, a) => a.indexOf(x) === i));
@@ -6797,9 +6825,11 @@ function buildArchi(ST) {
         setTimeout(() => {
           g.remove();
           balanceDemo(it, floats, () => {
-            btn(PT(270, 240), PT(760, 930), T('FLOTTE !', 'FLOATS!'), g2 => verdict(true), '#1C7ED6');
-            btn(PT(530, 610), PT(760, 930), T('COULE !', 'SINKS!'), g2 => verdict(false), '#30346B');
-            say('Alors, à ton avis... il FLOTTE ou il COULE ?', 'So, your call... does it FLOAT or SINK?', 0.8);
+            const oldBal = lay.querySelector('[data-bal]'); if (oldBal) oldBal.remove();
+            const askF = S('text', { x: PT(400, 425), y: PT(535, 815), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '🤔 ' + T('Densité = ' + it.ds + ' → FLOTTE ou COULE ?', 'Density = ' + it.ds + ' → FLOAT or SINK?') }, lay);
+            btn(PT(270, 240), PT(640, 930), T('FLOTTE !', 'FLOATS!'), g2 => { askF.remove(); verdict(true); }, '#1C7ED6');
+            btn(PT(530, 610), PT(640, 930), T('COULE !', 'SINKS!'), g2 => { askF.remove(); verdict(false); }, '#30346B');
+            say('Alors, à ton avis... il FLOTTE ou il COULE ?', 'So, your call... does it FLOAT or SINK?', 0.88);
           });
         }, 400);
       } else {
@@ -6812,14 +6842,22 @@ function buildArchi(ST) {
       lay.querySelectorAll('.grab').forEach(x => x.remove());
       const bal0 = lay.querySelector('[data-bal]'); if (bal0) bal0.remove();
       const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 64, 'font-family': 'inherit', text: it.pic }, lay);
-      const endY = floats ? TY0 + 70 : TY0 + TH2 - 40;
-      try { drop.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (endY - (TY0 - 20)) + 'px)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }); } catch (e) { drop.setAttribute('y', endY); }
+      const endY = floats ? TY0 + 54 : TY0 + TH2 - 8;
+      tween(900, k => drop.setAttribute('y', (TY0 - 20) + (endY - (TY0 - 20)) * k));
       const ok = saidFloat === floats;
       setTimeout(() => {
-        if (ok) { sfx.good(); confetti(16); say('Exact ! Densité ' + it.ds + (floats ? ', plus léger que l’eau : il FLOTTE, comme l’a découvert Archimède !' : ', plus lourd que l’eau : il COULE !'), 'Correct! Density ' + it.ds.replace(',', '.') + (floats ? ', lighter than water: it FLOATS, as Archimedes discovered!' : ', heavier than water: it SINKS!'), 0.8); }
-        else { Rounds.miss(); sfx.bad(); say('Regarde le bassin ! Densité plus petite que 1, ça flotte. Plus grande que 1, ça coule.', 'Watch the tank! Density below 1 floats. Above 1 sinks.', 0.78); }
-        setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2200);
-      }, 1200);
+        const vTxt = (ok ? '✅ ' : '💡 ') + (floats ? T('FLOTTE ! (densité ' + it.ds + ' < 1)', 'FLOATS! (density ' + it.ds + ' < 1)') : T('COULE AU FOND ! (densité ' + it.ds + ' > 1)', 'SINKS TO BOTTOM! (density ' + it.ds + ' > 1)'));
+        const vBox = S('g', { transform: PT('translate(400,560)', 'translate(425,740)') }, lay);
+        S('rect', { x: -260, y: -32, width: 520, height: 64, rx: 32, fill: ok ? '#D3F9D8' : '#FFF3BF', stroke: ok ? '#2E9E5B' : '#F59F00', 'stroke-width': 4 }, vBox);
+        S('text', { y: 9, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: vTxt }, vBox);
+        if (ok) { sfx.good(); confetti(16); say('Exact ! Densité ' + it.ds + (floats ? ', plus léger que l’eau : il FLOTTE !' : ', plus lourd que l’eau : il COULE au fond !'), 'Correct! Density ' + it.ds.replace(',', '.') + (floats ? ', lighter than water: it FLOATS!' : ', heavier than water: it SINKS to the bottom!'), 0.88); }
+        else { Rounds.miss(); sfx.bad(); say('Regarde le bassin ! Densité plus petite que 1, ça flotte. Plus grande que 1, ça coule.', 'Watch the tank! Density below 1 floats. Above 1 sinks.', 0.88); }
+        const finishedAll = Rounds.gem();
+        const nxtB = S('g', { transform: PT('translate(400,680)', 'translate(425,880)'), class: 'grab' }, lay);
+        S('rect', { x: -175, y: -38, width: 350, height: 76, rx: 38, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 5 }, nxtB);
+        S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: finishedAll ? '🏆 ' + T('Terminer le Labo !', 'Finish Lab!') : '▶ ' + T('Objet suivant', 'Next object') }, nxtB);
+        nxtB.addEventListener('pointerdown', () => { sfx.boing(); if (finishedAll) zoneComplete(); else nextRound(); });
+      }, 950);
     }
   }
   /* FREE EXPERIMENT: the child sets mass and volume THEMSELVES, plunges, and watches the water answer */
@@ -7342,6 +7380,7 @@ ZONE_BUILDERS.words = function (host) {
 /* ---- CODE AVEC MOMO: block coding — build a program, RUN it, Momo really moves (REA: ScratchJr / Lightbot) ---- */
 function buildCodeMomo(host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  Rounds.start('create', 3);
   gradDefs(svg);
   const d = D();
   S('rect', { width: SW, height: SH, fill: skyFill() }, svg);
@@ -7469,6 +7508,12 @@ function buildCodeMomo(host) {
           codeBanner('🎉 ' + T('BRAVO ! Momo a attrapé l’étoile !', 'BRAVO! Momo caught the star!'), '#2E9E5B');
           say('Programme réussi ! Momo a marché jusqu’à l’étoile !', 'Program complete! Momo reached the star!');
           const doneAll = Rounds.gem();
+          if (Rounds.idx >= 2 && !Mastery.has('create', 'code')) {
+            Mastery.mark('create', 'code');
+            save.pNews = save.pNews || [];
+            save.pNews.unshift({ t: Date.now(), z: T('Atelier Magique', 'Magic Workshop'), a: T('Code avec Momo (réussi)', 'Code with Momo (completed)'), s: 3 });
+            persist();
+          }
           const nb = S('g', { transform: PT('translate(750,455)', 'translate(425,685)'), class: 'grab', id: 'code-next' }, nextLvlG);
           S('rect', { x: -165, y: -38, width: 330, height: 76, rx: 38, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 5 }, nb);
           S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: doneAll ? '🏆 ' + T('TERMINER !', 'FINISH!') : '▶ ' + T('NIVEAU SUIVANT', 'NEXT LEVEL') }, nb);
@@ -7691,24 +7736,30 @@ function buildCartoonStudio(host) {
   playB.addEventListener('click', () => {
     sfx.boing(); paint();
     const hg = heroG._hg;
-    const x0 = PT(300, 130), x1 = PT(1200, 720), y = PT(330, 400);
-    const frames = cfg.act === 1
-      ? [{ transform: `translate(${x0}px,${y}px)` }, { transform: `translate(${(x0 + x1) / 2}px,${y - 150}px)` }, { transform: `translate(${x1}px,${y}px)` }]
-      : cfg.act === 2
-        ? [{ transform: `translate(${x0}px,${y}px) rotate(0deg)` }, { transform: `translate(${(x0 + x1) / 2}px,${y}px) rotate(14deg)` }, { transform: `translate(${(x0 + x1) / 2}px,${y - 60}px) rotate(-14deg)` }, { transform: `translate(${x1}px,${y}px) rotate(0deg)` }]
-        : [{ transform: `translate(${x0}px,${y}px)` }, { transform: `translate(${x1}px,${y}px)` }];
-    try { hg.animate(frames, { duration: 3800, easing: 'ease-in-out' }); } catch (e) {}
-    hg.setAttribute('transform', `translate(${x1},${y}) scale(${PT(1.25, 1.15)})`);
-    for (let i = 0; i < 6; i++) setTimeout(() => { if (activeZone !== 'create') return; const n = S('text', { x: rnd(x0, x1), y: y - rnd(90, 160), 'font-size': 34, 'font-family': 'inherit', text: ['🎵', '🎶', '✨'][i % 3] }, stage); try { n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400 }); } catch (e) {} setTimeout(() => n.remove(), 1400); }, 400 + i * 550);
-    say('Action ! Ton héros ' + ACTS[cfg.act][0] + ' ! C’est TON dessin animé !', 'Action! Your hero ' + ACTS[cfg.act][1] + '! It’s YOUR cartoon!');
+    const x0 = PT(300, 130), x1 = PT(1160, 700), y = PT(330, 400), sc = PT(1.25, 1.15);
+    tween(3200, k => {
+      if (!hg || !hg.isConnected) return;
+      const cx = x0 + (x1 - x0) * easeOut(k);
+      const cy = cfg.act === 1 ? y - Math.abs(Math.sin(k * Math.PI * 3)) * 110 : cfg.act === 2 ? y - Math.abs(Math.sin(k * Math.PI * 6)) * 45 : y - Math.abs(Math.sin(k * Math.PI * 5)) * 16;
+      const rot = cfg.act === 2 ? Math.sin(k * Math.PI * 8) * 18 : cfg.act === 3 ? Math.sin(k * Math.PI * 6) * 10 : Math.sin(k * Math.PI * 6) * 5;
+      hg.setAttribute('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sc})`);
+    }, () => { if (activeZone === 'create') paint(); });
+    for (let i = 0; i < 5; i++) setTimeout(() => { if (activeZone !== 'create') return; const n = S('text', { x: rnd(x0, x1), y: y - rnd(90, 150), 'font-size': 32, 'font-family': 'inherit', text: ['🎵', '🎶', '✨'][i % 3] }, stage); setTimeout(() => n.remove(), 1200); }, 350 + i * 500);
+    say('Action ! Ton héros ' + ACTS[cfg.act][0] + ' !', 'Action! Your hero ' + ACTS[cfg.act][1] + '!', 0.9);
     played = true;
-    setTimeout(() => { if (activeZone === 'create') paint(); }, 4300);
   });
   saveB.addEventListener('click', () => {
     if (!played) { say('Appuie d’abord sur JOUER pour voir ton dessin animé !', 'Press PLAY first to watch your cartoon!'); return; }
     save.cartoons = save.cartoons || [];
     save.cartoons.push({ ...cfg, when: Date.now() });
     if (save.cartoons.length > 10) save.cartoons.shift();
+    if (!Mastery.has('create', 'cartoon')) {
+      Mastery.mark('create', 'cartoon');
+      save.stars.create = Math.max(save.stars.create || 0, 2);
+      updateStarPill();
+    }
+    save.pNews = save.pNews || [];
+    save.pNews.unshift({ t: Date.now(), z: T('Atelier Magique', 'Magic Workshop'), a: T('Dessin animé créé (Film n°' + save.cartoons.length + ')', 'Cartoon created (Film #' + save.cartoons.length + ')'), s: 3 });
     persist();
     confetti(22); sfx.good();
     played = false;
@@ -8092,7 +8143,7 @@ const QUIZ_TOPICS = [
       ['1 litre = 100 cL (« centi » = 100).', `${L} × 100 = ${ans} cL.`, 'Ajoute deux zéros !'],
       ['1 liter = 100 cL (“centi” = 100).', `${L} × 100 = ${ans} cL.`, 'Add two zeros!']), { tpl: 'conv_vol' });
   } },
-  { id: 'moyenne_vitesse', f: 'Vitesse, Moyenne & Problèmes', e: 'Speed, Average & Word Problems', sub: 'm', lo: 5, hi: 6, kw: ['vitesse', 'moyenne', 'problème', 'speed', 'average', 'budget', 'distance'], gen() {
+  { id: 'moyenne_vitesse', f: 'Problèmes, Vitesse & Moyenne', e: 'Word Problems, Speed & Average', sub: 'm', lo: 5, hi: 6, kw: ['vitesse', 'moyenne', 'problème', 'speed', 'average', 'budget', 'distance'], gen() {
     const mode = ri(0, 2);
     if (mode === 0) {
       const v = [40, 50, 60, 80][ri(0, 3)], t = ri(2, 5), dist = v * t;
@@ -8108,8 +8159,8 @@ const QUIZ_TOPICS = [
     }
     const prix = ri(3, 7) * 200, qty = ri(2, 4), paid = Math.ceil((prix * qty + 500) / 1000) * 1000, change = paid - prix * qty;
     return Object.assign(nQ(`Kofi achète ${qty} livres à ${prix} F chacun et paie avec ${paid} F. Combien lui rend-on ?`, `Kofi buys ${qty} books at ${prix} F each and pays ${paid} F. How much change does he get?`, change,
-      [`Coût total : ${qty} × ${prix} = ${qty * prix} F.`, `Monnaie rendue : ${paid} − ${qty * prix}.`, `On lui rend ${change} F.`],
-      [`Total cost: ${qty} × ${prix} = ${qty * prix} F.`, `Change: ${paid} − ${qty * prix}.`, `He gets ${change} F back.`]), { tpl: 'prob_change' });
+      [`Coût total : ${qty} × ${prix} = ${qty * prix} F.`, `Monnaie rendue : ${paid} − ${qty * prix} = ${change} F.`, `Réponse : ${change} F.`],
+      [`Total cost: ${qty} × ${prix} = ${qty * prix} F.`, `Change: ${paid} − ${qty * prix} = ${change} F.`, `Answer: ${change} F.`]), { tpl: 'prob_change' });
   } },
   { id: 'geometrie', f: 'Géométrie & Angles', e: 'Geometry & Angles', sub: 'm', lo: 4, hi: 6, kw: ['angle', 'angles', 'triangle', 'cercle', 'rayon', 'diamètre', 'géométrie', 'geometry'], gen() {
     const mode = ri(0, 2);
@@ -9089,6 +9140,7 @@ ZONE_BUILDERS.academy = function (host) {
         const st9 = ratio >= 0.8 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.4 ? 1 : 0;
         const sk9 = 'exam' + sessKey;
         if (st9 > (save.stars[sk9] || 0)) { save.stars[sk9] = st9; }
+        if (score >= PASS_SCORE) Mastery.mark('academy', 'revision');
         save.pNews = save.pNews || [];
         save.pNews.unshift({ t: Date.now(), z: T('Académie', 'Academy') + ' (' + gradeName + ')', a: sessTitle + ' — ' + score + '/' + QN, s: st9 });
         save.pNews = save.pNews.slice(0, 25);
@@ -9483,7 +9535,12 @@ function buildDuel(host, cfg) {
           Rounds.miss(); sfx.bad();
           say('Le robot prend le point ! La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The robot takes the point! The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84);
         }
-        setTimeout(roundEnd, 2200);
+        const nRow = H('div', { class: 'qz-btnrow' }, p);
+        const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
+        let moved = false;
+        const goN = () => { if (moved) return; moved = true; roundEnd(); };
+        nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
+        setTimeout(goN, 2600);
       });
     });
     if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
@@ -9577,8 +9634,14 @@ ZONE_BUILDERS.mathlab = function (host) {
           const tid9 = ML_TEACHES[L.id];
           if (tid9) { save.taught = save.taught || {}; const tk9 = save.grade + ':mathlab'; save.taught[tk9] = [...new Set((save.taught[tk9] || []).concat([tid9]))]; persist(); }
         } catch (e) {}
+        Mastery.mark('mathlab', 'lessons');
+        save.pNews = save.pNews || [];
+        save.pNews.unshift({ t: Date.now(), z: T('Labo des Maths', 'Math Lab'), a: T(L.f, L.e), s: 3 });
+        persist();
         const complete = Rounds.gem();
-        if (complete || lessons.length < 2) setTimeout(zoneComplete, 900); else picker();
+        next.textContent = complete ? '🏆 ' + T('Chapitre réussi !', 'Chapter complete!') : '▶ ' + T('Autre leçon', 'Another lesson');
+        next.onclick = () => { sfx.boing(); if (complete || lessons.length < 2) zoneComplete(); else picker(); };
+        if (complete || lessons.length < 2) setTimeout(zoneComplete, 1200);
         return;
       }
       const st = steps[si];
@@ -11019,6 +11082,7 @@ function buildGradeDock() {
         enterZone(activeZone);
       } else {
         $('mission-text').textContent = '';
+        $('mission-subject').textContent = g.code;
         $('mission-bar').classList.remove('on');
         $('mission-bar').classList.remove('mini');
         buildMap();
