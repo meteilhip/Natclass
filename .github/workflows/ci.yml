@@ -31,7 +31,7 @@ jobs:
           npx --prefix e2e playwright install --with-deps chromium
       - name: Serve the web app (public/)
         run: |
-          python3 -m http.server 8080 --directory public &
+          node scripts/ci-server.mjs &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
       - name: End-to-end — every single button (stage 5)
         run: node e2e/every-button.spec.mjs

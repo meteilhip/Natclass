@@ -12,7 +12,7 @@ const CONFIG = {
   // Base URL of the locally served app. Override with env E2E_BASE_URL.
   BASE_URL: process.env.E2E_BASE_URL || 'http://127.0.0.1:8080',
   // Routes to start from; the rest are discovered by following links.
-  SEED_ROUTES: ["/", "/index.html", "/arcade.html", "/play.html"],
+  SEED_ROUTES: ["/", "/index.html", "/play.html"],
   MAX_ROUTES: 40,
   // Widths to test. 250 is the mandatory one; add 360 / 390 when the
   // project can afford the extra minutes.

@@ -16,7 +16,7 @@ const CONFIG = {
   BASE_URL: process.env.E2E_BASE_URL || 'http://127.0.0.1:8080',
   // Routes to start the crawl from. Add the app's main screens here; the
   // crawler discovers the rest by following same-origin links.
-  SEED_ROUTES: ["/", "/index.html", "/arcade.html", "/play.html"],
+  SEED_ROUTES: ["/", "/index.html", "/play.html"],
   // Safety bounds so the crawl always finishes.
   MAX_ROUTES: 40,
   MAX_CLICKS_PER_ROUTE: 150,
