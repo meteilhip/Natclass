@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.66.0 — Re-test 5 Full Fixes (Volcano Lab, Guaranteed-Solvable Bubbles, Grand Défi Unlock, Live Captions, Tap-to-Spell, Earned Stars & Plausible Distractors)
+
+- **Volcano Lab fixed**: prediction now immediately triggers an animated rAF lava eruption + persistent written verdict card (CO₂ explanation) + explicit Next/Finish button + mastery & Parent Space science logging.
+- **Bubble-Pair game & Grand Défi**: guaranteed solvable bubble values on screen, slower gentle rise, labelled "Reste : X" counter, visible oversized-bubble feedback, zero ghost bubbles, and fishing progress dots filled on every catch. Grand Défi now unlocks after completing any 1 chapter/lesson on the island.
+- **Accessibility & Live On-Screen Captions**: added persistent #live-caption bar displaying every spoken prompt in full (even when muted / deaf-accessible); cleared cleanly on navigation; eliminated mid-word clipping and duplicate blue+yellow astuce boxes in lessons.
+- **Unearned stars & Parent Space accuracy**: unearned island stars render with muted grey outlines instead of gold; Parent Space "Difficultés" surfaces any topic with wrong answers (<80%); labs and games log into per-subject Parent Space counters.
+- **Density Lab, Jardin de Nana, Mots Pièges, Sage Search & Cartoon Studio**: persistent written verdict on free PLONGE!, "Passer au défi" moved below tank (zero overlap), snappy balanceDemo (1.5s); labelled meters in Jardin de Nana; 1-tap letter placement + feedback in Mots Pièges; Sage Search no longer contradicts itself with "Aucun résultat"; Cartoon Studio action row clear of #act-fab with distinct timestamped film labels; Island Intro stops auto-advancing and moves Leo clear of the title.
+- **Question Generator quality**: fixed whole-number pupil counts in percentages (never "12,5 élèves") and scale-matched plausible distractors in numCh (no absurd 1447/1389).
+
 ## v1.65.0 — Live Re-Test Line-by-Line Fixes (Bubbles Hit-Testing, Mastery Counters, 96kbps Neural Voice, Lesson Captions & Zero Overlaps)
 
 - **Bubbles game 100% playable (CM2, CP, Maternelle)**: replaced WAAPI CSS transform animation with rAF SVG transform updates + pointer-events:all + pointerdown/click fallback so every bubble tap/click registers reliably; fixed CP make-ten trick text.

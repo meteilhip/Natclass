@@ -265,6 +265,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* rotate hint for big playground zones on portrait phones */
 #rotate-hint{ position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:45; background:rgba(43,45,66,0.9); color:#fff; font-weight:800; padding:10px 20px; border-radius:999px; font-size:0.92rem; display:none; align-items:center; gap:8px; box-shadow:var(--shadow); pointer-events:none; white-space:nowrap; }
 #rotate-hint.on{ display:flex; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+#live-caption{ position:fixed; left:50%; bottom:74px; transform:translateX(-50%); z-index:95; max-width:min(760px,92vw); background:rgba(27,31,75,0.92); color:#fff; font-weight:800; font-size:0.95rem; line-height:1.35; padding:8px 16px; border-radius:16px; border:2px solid #FFD23F; box-shadow:0 6px 20px rgba(0,0,0,0.28); text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s ease; white-space:normal; word-break:break-word; }
+#live-caption.on{ opacity:1; }
+@media(max-width:600px){ #live-caption{ bottom:64px; font-size:0.84rem; padding:6px 12px; } }
 #ver-tag{ position:absolute; right:8px; bottom:4px; z-index:45; font-size:0.65rem; font-weight:800; color:#2B2D42; background:rgba(255,255,255,0.88); padding:3px 9px; border-radius:999px; border:2px solid rgba(43,45,66,0.2); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
 #ver-tag:hover{ background:#FFF; border-color:#E5252A; color:#E5252A; }
 /* FLUID HUD LAW: the top bar is sized from the viewport itself, so all 7 buttons + the star
@@ -407,6 +410,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   </div>
   <div id="grade-dock"></div>
   <div id="rotate-hint"></div>
+  <div id="live-caption" role="status" aria-live="polite"></div>
   <div id="ver-tag"></div>
   <div id="act-fab" title="Retour aux chapitres">📚 Chapitres</div>
   <div id="confetti-layer"></div>
@@ -573,6 +577,14 @@ function syncGradeBuckets() {
   }
 }
 syncGradeBuckets();
+function recordTopicStat(tid, ok) {
+  const id = tid === 'density' ? 'flotte' : tid;
+  save.topicStats = save.topicStats || {};
+  save.topicStats[id] = save.topicStats[id] || [0, 0];
+  save.topicStats[id][1]++;
+  if (ok) save.topicStats[id][0]++;
+  persist();
+}
 const persist = () => {
   if (window.__RESETTING__) return;
   try {
@@ -903,7 +915,7 @@ const Parent = {
     let mWeek = 0; for (let k9 = 0; k9 < 7; k9++) mWeek += log2v[dayKey9(k9)] || 0;
     const L = blob.pLimits || {};
     const stats2 = blob.topicStats || {};
-    const weak = QUIZ_TOPICS.filter(t => (stats2[t.id] || [0, 0])[1] >= 3 && stats2[t.id][0] / stats2[t.id][1] < 0.7)
+    const weak = QUIZ_TOPICS.filter(t => (stats2[t.id] || [0, 0])[1] >= 1 && (stats2[t.id][1] - stats2[t.id][0]) >= 1 && stats2[t.id][0] / stats2[t.id][1] < 0.8)
       .sort((x, y) => (stats2[x.id][0] / stats2[x.id][1]) - (stats2[y.id][0] / stats2[y.id][1])).slice(0, 3);
     const bGrade = blob.grade || 0;
     const bD = GRADES[bGrade] ? GRADES[bGrade].d : 0;
@@ -1161,6 +1173,7 @@ function stopVoice() {
   try { if (NTTS.src) { NTTS.src.onended = null; NTTS.src.stop(0); NTTS.src.disconnect(); NTTS.src = null; } } catch (e) {}
   try { if (NTTS.audio) { NTTS.audio.onended = null; NTTS.audio.onerror = null; NTTS.audio.pause(); NTTS.audio = null; } } catch (e) {}
   try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) lc.classList.remove('on'); } catch (e) {}
 }
 function sceneBump() {
   window.__sceneTok++;
@@ -1270,11 +1283,22 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
 }
 
 function say(fr, en, rate, forceLang) {
-  if (!save.sound) return;
   const lang = forceLang || (isEN() ? 'en-US' : 'fr-FR');
-  const text = speakable(T(fr, en == null ? fr : en), lang);
+  const rawText = String(T(fr, en == null ? fr : en) || '').trim();
+  const text = speakable(rawText, lang);
   stopVoice();
-  if (!text) return;
+  if (rawText) {
+    try {
+      const lc = document.getElementById('live-caption');
+      if (lc) {
+        lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
+        lc.classList.add('on');
+        clearTimeout(say._capT);
+        say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
+      }
+    } catch (e) {}
+  }
+  if (!save.sound || !text) return;
   BGM.duck(Math.min(14000, text.length * 65));
   const tok0 = window.__sceneTok;
   const seq0 = window.__speakSeq;
@@ -1422,8 +1446,9 @@ function drawSun(parent, x, y, s = 1) {
   return g;
 }
 function drawStarIcon(parent, s = 1, fill = '#FFD23F') {
-  const g = S('g', { transform: `scale(${s})` }, parent);
-  S('path', { d: 'M 12 1 L 15.2 8.2 L 23 9 L 17.2 14.3 L 18.9 22 L 12 18 L 5.1 22 L 6.8 14.3 L 1 9 L 8.8 8.2 Z', fill, stroke: '#E58E09', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, g);
+  const earned = fill === '#FFD23F';
+  const g = S('g', { transform: `scale(${s})`, opacity: earned ? 1 : 0.42 }, parent);
+  S('path', { d: 'M 12 1 L 15.2 8.2 L 23 9 L 17.2 14.3 L 18.9 22 L 12 18 L 5.1 22 L 6.8 14.3 L 1 9 L 8.8 8.2 Z', fill: earned ? '#FFD23F' : '#EDF0F7', stroke: earned ? '#E58E09' : '#B0B8CE', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, g);
   return g;
 }
 function iconSvg(builder, vb = '0 0 24 24') {
@@ -1433,7 +1458,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.65.0';
+const APP_VERSION = '1.66.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2671,7 +2696,7 @@ function showActMenu(host, z, acts) {
     // ZERO-FRICTION PLAY-AND-LEARN: every game chapter & lesson is open from the start!
     // Only the crowning Grand Défi (_final) requires completing the island's chapters first.
     if (a.id !== '_final') return true;
-    return regular.every(r => Mastery.has(z.key, r.id));
+    return regular.some(r => Mastery.has(z.key, r.id)) || Mastery.has(z.key, '_lesson');
   };
   const nowChap = chapters.find(a => unlocked(a) && !Mastery.has(z.key, a.id));
   H('div', { class: 'act-sub', text: nd >= chapters.length ? '\uD83D\uDC51 ' + T('Aventure terminée ! Rejoue tes chapitres préférés !', 'Adventure complete! Replay your favorite chapters!') : T('Ton aventure : ' + nd + '/' + chapters.length + ' chapitres ⭐', 'Your adventure: ' + nd + '/' + chapters.length + ' chapters ⭐') }, wrap);
@@ -2712,7 +2737,7 @@ function showActMenu(host, z, acts) {
           lockMsg.style.cssText = 'background:#FFF3BF;border:3px solid #F59F00;color:#7A4E00;font-weight:900;border-radius:16px;padding:10px 16px;max-width:min(640px,95%);text-align:center;font-size:0.95rem;box-shadow:0 6px 16px rgba(0,0,0,0.18);';
           wrap.insertBefore(lockMsg, grid);
         }
-        lockMsg.textContent = '🔒 ' + T('Pour débloquer le Grand Défi, réussis d’abord : ' + namesFr + ' (' + (regular.length - todo.length) + '/' + regular.length + ' faits) !', 'To unlock the Grand Challenge, first complete: ' + namesFr + ' (' + (regular.length - todo.length) + '/' + regular.length + ' done)!');
+        lockMsg.textContent = '🔒 ' + T('Pour débloquer le Grand Défi, réussis 1 chapitre ou la leçon d’abord : ' + namesFr + ' !', 'To unlock the Grand Challenge, complete 1 chapter or the lesson first: ' + namesFr + '!');
         say('Pour débloquer le Grand Défi, réussis d’abord : ' + namesFr, 'To unlock the Grand Challenge, first complete: ' + namesFr);
         return;
       }
@@ -3236,12 +3261,13 @@ function buildIslandLesson(host, z) {
     vsv.style.transformStyle = 'preserve-3d';
     const vg = S('g', {}, vsv);
     const stepCap = H('div', { id: 'ls-cap' }, p);
-    stepCap.style.cssText = 'background:#F8F9FA;border:3px solid #C9D3EE;border-radius:14px;padding:10px 14px;font-weight:800;color:#2B2D42;font-size:1.04rem;line-height:1.45;margin:8px 0;text-align:center;';
+    stepCap.style.cssText = 'background:#F8F9FA;border:3px solid #C9D3EE;border-radius:14px;padding:10px 14px;font-weight:800;color:#2B2D42;font-size:1rem;line-height:1.48;margin:8px 0;text-align:center;white-space:normal;overflow:visible;word-break:break-word;';
     const trickBox = H('div', {}, p);
-    trickBox.style.cssText = 'display:none;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 12px;font-weight:800;color:#7A4E00;margin:8px 0;';
+    trickBox.style.cssText = 'display:none;background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 14px;font-weight:800;color:#7A4E00;margin:8px 0;white-space:normal;overflow:visible;line-height:1.45;';
     const script = lessonActs(t.id, q);
     function finishDemo(trickTxt) {
       lastTrick = trickTxt;
+      stepCap.style.display = 'none';
       trickBox.style.display = '';
       trickBox.textContent = '✨ ' + trickTxt;
       const row = H('div', { class: 'qz-btnrow' }, p);
@@ -3814,20 +3840,19 @@ function showIslandIntro(host, z, done) {
   const icg = S('g', { transform: 'scale(3.0)' }, ring);
   if (ZONE_ICONS[z.key]) ZONE_ICONS[z.key](icg);
   fxBob(ring, 12, 2200);
-  const leo = drawLeo(svg, W2 / 2 - 220, gy2, 1.2);
+  const leo = drawLeo(svg, W2 / 2 - (W2 > 1000 ? 360 : 270), gy2 - 18, 1.1);
   fxSquish(leo);
   const lvP2 = zLv(z, D());
-  S('text', { x: W2 / 2, y: gy2 + 74, 'text-anchor': 'middle', 'font-size': 48, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 10, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, svg);
-  S('text', { x: W2 / 2, y: gy2 + 126, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '\uD83C\uDFAF ' + T(lvP2[0], lvP2[1]) }, svg);
+  S('text', { x: W2 / 2, y: gy2 + 74, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 10, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, svg);
+  S('text', { x: W2 / 2, y: gy2 + 126, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '\uD83C\uDFAF ' + T(lvP2[0], lvP2[1]) }, svg);
   let doneOnce = false;
-  const go = () => { if (doneOnce) return; doneOnce = true; clearTimeout(tt); host.innerHTML = ''; done(); };
+  const go = () => { if (doneOnce) return; doneOnce = true; host.innerHTML = ''; done(); };
   const skip = S('g', { transform: `translate(${W2 / 2},${gy2 + 195})`, class: 'grab' }, svg);
   S('rect', { x: -170, y: -42, width: 340, height: 84, rx: 42, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, skip);
   S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('C\u2019EST PARTI ! \u25B6', 'LET\u2019S GO! \u25B6') }, skip);
   mlPulse(skip, 6);
   skip.addEventListener('pointerdown', ev => { ev.stopPropagation(); sfx.boing(); go(); });
-  svg.addEventListener('pointerdown', () => { sfx.boing(); go(); });
-  const tt = setTimeout(() => { if (activeZone === z.key) go(); }, 2600);
+  skip.addEventListener('click', ev => { ev.stopPropagation(); sfx.boing(); go(); });
   say('Bienvenue sur ' + z.fr + ' ! Objectif ' + GRADES[save.grade].code + ' : ' + lvP2[0] + ' ! Léo t\u2019accompagne. En route !',
     'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! Leo is with you. Let\u2019s go!');
 }
@@ -3954,7 +3979,11 @@ ZONE_BUILDERS.bubbles = function (host) {
     if (!roundLive || activeZone !== 'bubbles') return;
     alive = alive.filter(o2 => !o2.popped && o2.g.isConnected);
     if (alive.length >= PT(7, 6)) return; // hard cap: never a wall of bubbles
-    const val = missMode ? (Math.random() < 0.45 ? missAns : Math.max(1, missAns + [-3, -2, -1, 1, 2, 3][ri(0, 5)])) : sumMode ? ri(1, Math.max(3, Math.floor(target * 0.7))) : 1;
+    const remNow = Math.max(1, target - sum);
+    const hasValidSum = alive.some(o2 => !o2.popped && o2.val <= remNow);
+    const hasExactSum = alive.some(o2 => !o2.popped && o2.val === remNow);
+    const hasValidMiss = alive.some(o2 => !o2.popped && o2.val === missAns);
+    const val = missMode ? ((!hasValidMiss || Math.random() < 0.55) ? missAns : Math.max(1, missAns + [-3, -2, -1, 1, 2, 3][ri(0, 5)])) : sumMode ? ((!hasExactSum && (remNow <= 9 || Math.random() < 0.55)) ? remNow : (!hasValidSum ? ri(1, remNow) : ri(1, Math.max(2, Math.min(remNow, Math.floor(target * 0.7)))))) : 1;
     const r = PT(sumMode || missMode ? 62 : rnd(52, 72), sumMode || missMode ? 80 : rnd(72, 94));
     // spawn fully inside the play band, away from living bubbles (no overlap, no hidden numbers)
     let x = 0, tries3 = 0;
@@ -3968,7 +3997,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     if (missMode) S('text', { x: 0, y: PT(14, 18), 'text-anchor': 'middle', 'font-size': PT(44, 58), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', text: String(val) }, g);
     else if (sumMode) S('text', { x: 0, y: PT(14, 18), 'text-anchor': 'middle', 'font-size': PT(44, 58), 'font-weight': 800, fill: '#0B4F8A', 'font-family': 'inherit', text: String(val) }, g);
     else {
-      const match = Math.random() < 0.52;
+      const match = Math.random() < 0.70;
       if (match) { kind2 = wantKind; color2 = wantColor ? wantColor[0] : COLORS[ri(0, COLORS.length - 1)][0]; }
       else if (wantColor) {
         if (Math.random() < 0.55) { kind2 = wantKind; let c3; do { c3 = COLORS[ri(0, COLORS.length - 1)]; } while (c3 === wantColor); color2 = c3[0]; }
@@ -3982,8 +4011,8 @@ ZONE_BUILDERS.bubbles = function (host) {
     // Make the entire bubble circle reliably clickable (child text/glint never steals hit-testing)
     g.style.pointerEvents = 'all';
     [...g.children].forEach((ch, idx0) => { if (idx0 > 0) ch.style.pointerEvents = 'none'; });
-    const speed = rnd(46, 66) + D() * 3;
-    const drift = rnd(-24, 24);
+    const speed = rnd(24, 34) + D() * 1.5;
+    const drift = rnd(-18, 18);
     const dur = ((startY - endY) / speed) * 1000;
     const ob = { g, x, y: startY, startY, endY, drift, dur, t0: performance.now(), val, kind: kind2, color: color2, popped: false, raf: 0 };
     alive.push(ob);
@@ -3993,7 +4022,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       ob.x = x + ob.drift * k;
       ob.y = ob.startY + (ob.endY - ob.startY) * k;
       g.setAttribute('transform', `translate(${ob.x.toFixed(1)},${ob.y.toFixed(1)})`);
-      if (k >= 1) { ob.popped = true; g.remove(); return; }
+      if (k >= 1) { ob.popped = true; g.remove(); alive = alive.filter(o2 => o2 !== ob); return; }
       ob.raf = requestAnimationFrame(stepAnim);
     };
     ob.raf = requestAnimationFrame(stepAnim);
@@ -4031,17 +4060,28 @@ ZONE_BUILDERS.bubbles = function (host) {
       }
     } else if (sumMode) {
       sum += ob.val;
-      if (sum === target) { finishRound(); }
-      else if (sum > target) { sum -= ob.val; sfx.bad(); say('Trop grand ! ' + ob.val + ' ne rentre pas : il te faut encore ' + (target - sum) + ' !', 'Too big! ' + ob.val + ' does not fit: you still need ' + (target - sum) + '!', 0.86); }
-      else { bigNum.textContent = (target - sum); say(String(target - sum), String(target - sum)); }
+      if (sum === target) { recordTopicStat('addition', true); finishRound(); }
+      else if (sum > target) {
+        sum -= ob.val; sfx.bad();
+        const warn = S('text', { x: clamp(x, 220, SW - 220), y: Math.max(140, y - 20), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, 'font-family': 'inherit', fill: '#FFE066', stroke: '#C92A2A', 'stroke-width': 6, 'paint-order': 'stroke', text: T('Trop grand ! Il reste ' + (target - sum), 'Too big! Need ' + (target - sum)) }, svg);
+        setTimeout(() => warn.remove(), 1400);
+        say('Trop grand ! ' + ob.val + ' dépasse : il te reste ' + (target - sum) + ' à trouver !', 'Too big! ' + ob.val + ' goes over: you still need ' + (target - sum) + '!', 0.88);
+      } else {
+        bigNum.textContent = T('Reste : ', 'Left: ') + (target - sum);
+        say(T('Encore ' + (target - sum), (target - sum) + ' left'), null);
+      }
     } else {
       const okKind = ob.kind === wantKind;
       const okColor = !wantColor || ob.color === wantColor[0];
       if (okKind && okColor) {
         caught++;
         netShow();
-        say(String(caught), String(caught));
-        if (caught === need) finishRound();
+        const allDots = board.querySelectorAll('circle');
+        let filledN = 0;
+        allDots.forEach(c0 => { if (c0.getAttribute('r') === '9' && filledN < caught) { c0.setAttribute('fill', '#57CC57'); filledN++; } });
+        bigNum.textContent = caught + ' / ' + need;
+        say(String(caught) + ' / ' + String(need), String(caught) + ' / ' + String(need));
+        if (caught === need) { recordTopicStat('compter', true); finishRound(); }
       } else {
         Rounds.miss(); sfx.bad();
         const kn = KINDS[ob.kind] || KINDS.fish;
@@ -4077,7 +4117,7 @@ ZONE_BUILDERS.bubbles = function (host) {
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
     } else if (sumMode) {
       target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
-      bigNum.textContent = target; drawDots(0);
+      bigNum.textContent = T('Reste : ', 'Left: ') + target; drawDots(0);
       mission('Attrape des bulles pour faire ' + target + ' !', 'Pop bubbles to make ' + target + '!', g => { ZONE_ICONS.bubbles(g); });
     } else {
       need = (d === 0 ? ri(2, 3) : (d === 1 ? ri(3, 5) : ri(4, 6))) + Rounds.ramp();
@@ -5043,13 +5083,16 @@ ZONE_BUILDERS.garden = function (host) {
   const meterG = S('g', { transform: PT('translate(120,560)', 'translate(160,1300)') }, svg);
   function meter(y, color, icon) {
     const m = S('g', { transform: `translate(0,${y})` }, meterG);
-    S('rect', { x: 0, y: -16, width: 230, height: 32, rx: 16, fill: 'rgba(255,255,255,0.85)', stroke: '#C9D3EE', 'stroke-width': 3 }, m);
+    S('rect', { x: 0, y: -16, width: 230, height: 32, rx: 16, fill: 'rgba(255,255,255,0.92)', stroke: '#C9D3EE', 'stroke-width': 3 }, m);
     const fill = S('rect', { x: 4, y: -12, width: 0, height: 24, rx: 12, fill: color }, m);
+    const lbl = S('text', { x: 115, y: 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, m);
     const ic = S('g', { transform: 'translate(-30,0)' }, m); icon(ic);
+    fill._lbl = lbl;
     return fill;
   }
   const waterFill = meter(0, '#4CC9F0', g => S('path', { d: 'M 0 -14 Q 10 0 10 7 A 10 10 0 1 1 -10 7 Q -10 0 0 -14 Z', fill: '#4CC9F0' }, g));
   const sunFill = meter(54, '#FFD23F', g => { S('circle', { cx: 0, cy: 0, r: 9, fill: '#FFD23F' }, g); for (let i = 0; i < 8; i++) S('rect', { x: -1.6, y: -17, width: 3.2, height: 6, rx: 1.6, fill: '#FFD23F', transform: `rotate(${i * 45})` }, g); });
+  const stageLbl = S('text', { x: 115, y: 102, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: '#fff', stroke: '#2C6B2A', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, meterG);
   let water = 0, sun = 0, stage = 0, needW = 3, needS = 3, roundLive = false, plantKind = 0;
   const PLANTS = [
     { fr: 'le tournesol', dens: '1', en: 'the sunflower' }, { fr: 'le baobab', dens: '1', en: 'the baobab' }, { fr: "l'hibiscus", en: 'the hibiscus' }
@@ -5072,9 +5115,11 @@ ZONE_BUILDERS.garden = function (host) {
     }
   }
   function meters() {
-    waterFill.animate([{ width: waterFill.getAttribute('width') + 'px' }], {});
     waterFill.setAttribute('width', clamp(water / needW, 0, 1) * 222);
     sunFill.setAttribute('width', clamp(sun / needS, 0, 1) * 222);
+    if (waterFill._lbl) waterFill._lbl.textContent = T('💧 Eau : ', '💧 Water: ') + water + '/' + needW;
+    if (sunFill._lbl) sunFill._lbl.textContent = T('☀️ Soleil : ', '☀️ Sun: ') + sun + '/' + needS;
+    stageLbl.textContent = T('🌱 Croissance : étape ' + stage + '/3', '🌱 Growth: stage ' + stage + '/3');
   }
   function grow() {
     if (water >= needW && sun >= needS) {
@@ -6793,9 +6838,9 @@ function buildArchi(ST) {
           floats
           ? it.en + ' is LIGHTER than the same amount of water: the scale tips toward the water!'
           : it.en + ' is HEAVIER than the same amount of water: the scale tips its way!', 0.76);
-        setTimeout(cb, 4200);
-      }, 1500);
-    }, 900);
+        setTimeout(cb, 1500);
+      }, 900);
+    }, 500);
   }
   function nextRound() {
     lay.innerHTML = '';
@@ -6845,6 +6890,7 @@ function buildArchi(ST) {
       const endY = floats ? TY0 + 54 : TY0 + TH2 - 8;
       tween(900, k => drop.setAttribute('y', (TY0 - 20) + (endY - (TY0 - 20)) * k));
       const ok = saidFloat === floats;
+      recordTopicStat('density', ok);
       setTimeout(() => {
         const vTxt = (ok ? '✅ ' : '💡 ') + (floats ? T('FLOTTE ! (densité ' + it.ds + ' < 1)', 'FLOATS! (density ' + it.ds + ' < 1)') : T('COULE AU FOND ! (densité ' + it.ds + ' > 1)', 'SINKS TO BOTTOM! (density ' + it.ds + ' > 1)'));
         const vBox = S('g', { transform: PT('translate(400,560)', 'translate(425,740)') }, lay);
@@ -6897,22 +6943,21 @@ function buildArchi(ST) {
     const pb = S('g', { transform: PT('translate(400,700)', 'translate(425,790)'), class: 'grab' }, lay);
     S('rect', { x: -150, y: -46, width: 300, height: 92, rx: 26, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 6 }, pb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF0A ' + T('PLONGE !', 'PLUNGE!') }, pb);
+    const expResG = S('g', { transform: `translate(${TX0 + TW2 / 2},${TY0 - 62})` }, lay);
     pb.addEventListener('pointerdown', () => {
       sfx.whoosh();
-      const dd9 = m9 / v9, fl9 = dd9 < 1;
-      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: fl9 ? '\uD83D\uDFE8' : '\u2B1B' }, lay);
-      const endY = fl9 ? TY0 + 70 : TY0 + TH2 - 40;
-      try { drop.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (endY - (TY0 - 20)) + 'px)' }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }); } catch (e) { drop.setAttribute('y', endY); }
-      setTimeout(() => drop.remove(), 4200);
+      const oldDrop = lay.querySelector('[data-expdrop]'); if (oldDrop) oldDrop.remove();
+      const dd9 = Math.round((m9 / v9) * 100) / 100, fl9 = dd9 < 1;
+      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 10, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', 'data-expdrop': 1, text: fl9 ? '\uD83D\uDFE8' : '\u2B1B' }, lay);
+      const endY = fl9 ? TY0 + 56 : TY0 + TH2 - 12;
+      tween(850, k => drop.setAttribute('y', String((TY0 - 10) + (endY - (TY0 - 10)) * k)));
+      expResG.innerHTML = '';
+      S('rect', { x: -235, y: -26, width: 470, height: 52, rx: 26, fill: fl9 ? '#D3F9D8' : '#FFE3E3', stroke: fl9 ? '#2E9E5B' : '#C92A2A', 'stroke-width': 4 }, expResG);
+      S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: fl9 ? T('💧 Densité ' + dd9 + ' < 1 → ÇA FLOTTE !', '💧 Density ' + dd9 + ' < 1 → FLOATS!') : T('⚓ Densité ' + dd9 + ' ≥ 1 → ÇA COULE !', '⚓ Density ' + dd9 + ' ≥ 1 → SINKS!') }, expResG);
       plunges++;
-      say(fl9
-        ? 'Densité ' + (Math.round(dd9 * 100) / 100) + ', plus PETITE que 1 : il FLOTTE ! Change la masse ou le volume et re-plonge !'
-        : 'Densité ' + (Math.round(dd9 * 100) / 100) + ', plus GRANDE que 1 : il COULE ! Change la masse ou le volume et re-plonge !',
-        fl9
-        ? 'Density ' + (Math.round(dd9 * 100) / 100) + ', SMALLER than 1: it FLOATS! Change the mass or the volume and plunge again!'
-        : 'Density ' + (Math.round(dd9 * 100) / 100) + ', BIGGER than 1: it SINKS! Change the mass or the volume and plunge again!', 0.76);
+      say(fl9 ? 'Densité ' + dd9 + ', plus petite que 1 : il FLOTTE !' : 'Densité ' + dd9 + ', plus grande ou égale à 1 : il COULE !', fl9 ? 'Density ' + dd9 + ', smaller than 1: it FLOATS!' : 'Density ' + dd9 + ', at least 1: it SINKS!', 0.88);
     });
-    const nb = S('g', { transform: PT('translate(1180,700)', 'translate(425,950)'), class: 'grab' }, lay);
+    const nb = S('g', { transform: PT('translate(1130,380)', 'translate(425,950)'), class: 'grab' }, lay);
     S('rect', { x: -170, y: -46, width: 340, height: 92, rx: 26, fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, nb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u2694\uFE0F ' + T('Passer au défi ➡', 'On to the challenge ➡') }, nb);
     nb.addEventListener('pointerdown', () => { sfx.boing(); nextRound(); });
@@ -7103,28 +7148,47 @@ function buildVolcano(host, ST) {
     });
     say('Avant de verser : prédis ! Petite, moyenne, ou géante ?', 'Before you pour: predict! Small, medium, or giant?');
   }
+  Rounds.start('splash', 3);
   function erupt() {
+    lavaG.innerHTML = '';
     const size = spoons <= 1 ? 1 : spoons <= 3 ? 2 : 3;
-    const hgt = [180, 320, 520][size - 1], nblob = [8, 16, 30][size - 1];
+    const hgt = [140, 240, 340][size - 1], nblob = [10, 18, 28][size - 1];
+    S('path', { d: `M ${vx - 32} ${vy - 248} Q ${vx - 74} ${vy - 120} ${vx - 116} ${vy} L ${vx + 96} ${vy} Q ${vx + 54} ${vy - 130} ${vx + 28} ${vy - 248} Z`, fill: 'rgba(255,77,87,0.88)', class: 'lavaflow' }, lavaG);
+    const blobs = [];
     for (let i = 0; i < nblob; i++) {
-      const b = S('circle', { cx: vx + rnd(-40, 40), cy: vy - 250, r: rnd(10, 24), fill: i % 3 ? '#FF4D57' : '#FF9F1C' }, lavaG);
-      try {
-        b.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translate(${rnd(-90, 90)}px,${-hgt * rnd(0.6, 1)}px)`, opacity: 1, offset: 0.45 }, { transform: `translate(${rnd(-140, 140)}px,${rnd(40, 160)}px)`, opacity: 0 }], { duration: rnd(1200, 2000), easing: 'cubic-bezier(0.2,0.8,0.4,1)' });
-        setTimeout(() => b.remove(), 2100);
-      } catch (e) { b.remove(); }
+      const bx0 = vx + rnd(-34, 34), by0 = vy - 252;
+      const dx = rnd(-140, 140), dy = -hgt * rnd(0.55, 1.0);
+      const b = S('circle', { cx: bx0, cy: by0, r: rnd(10, 22), fill: i % 3 ? '#FF4D57' : '#FF9F1C', stroke: '#FFF3B0', 'stroke-width': 2 }, lavaG);
+      blobs.push({ b, bx0, by0, dx, dy });
     }
-    S('path', { d: `M ${vx - 30} ${vy - 248} Q ${vx - 70} ${vy - 120} ${vx - 110} ${vy} L ${vx + 90} ${vy} Q ${vx + 50} ${vy - 130} ${vx + 26} ${vy - 248} Z`, fill: 'rgba(255,77,87,0.8)', class: 'lavaflow' }, lavaG);
-    setTimeout(() => { [...lavaG.querySelectorAll('.lavaflow')].forEach(n => n.remove()); }, 2300);
+    tween(1400, k => {
+      blobs.forEach(o => {
+        const cx = o.bx0 + o.dx * k;
+        const cy = o.by0 + o.dy * Math.sin(k * Math.PI) + (k * k * 90);
+        o.b.setAttribute('cx', cx.toFixed(1));
+        o.b.setAttribute('cy', cy.toFixed(1));
+        o.b.setAttribute('opacity', String(Math.max(0.15, 1 - k * 0.75)));
+      });
+    });
     sfx.fanfare(); confetti(size * 10);
     const okPred = predicted === size;
-    const sizeName = [['petite', 'small'], ['moyenne', 'medium'], ['GÉANTE', 'GIANT']][size - 1];
-    say((okPred ? 'Bonne prédiction, scientifique ! ' : 'Surprise ! ') + 'Éruption ' + sizeName[0] + ' ! Le bicarbonate et le vinaigre fabriquent un gaz, et PFFFF, plus de poudre égale plus de gaz, donc plus grosse éruption !',
-      (okPred ? 'Great prediction, scientist! ' : 'Surprise! ') + sizeName[1] + ' eruption! Baking soda and vinegar make a gas, and PFFFF, more powder means more gas, so a bigger eruption!', 0.88);
+    recordTopicStat('density', okPred);
     if (!okPred) Rounds.miss();
-    setTimeout(() => {
-      if (Rounds.gem()) { say('Astuce à la maison : essaie-le dans l’évier avec un parent, une cuillère à la fois !', 'Home tip: try it in the sink with a parent, one spoon at a time!'); setTimeout(zoneComplete, 2200); }
-      else nextRound();
-    }, 2600);
+    const sizeName = [['petite', 'small'], ['moyenne', 'medium'], ['GÉANTE', 'GIANT']][size - 1];
+    const finishedAll = Rounds.gem();
+    if (finishedAll) {
+      Mastery.mark(activeZone || 'splash', ZoneAct.cur || 'volcan');
+      save.pNews = save.pNews || [];
+      save.pNews.unshift({ t: Date.now(), z: T('Lagon Plouf', 'Splash Lagoon'), a: T('Volcan du Labo terminé', 'Volcano Lab completed'), s: 3 });
+      persist();
+    }
+    const ov = H('div', {}, host);
+    ov.style.cssText = 'position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;width:min(620px,94vw);background:rgba(255,255,255,0.97);border:4px solid ' + (okPred ? '#2E9E5B' : '#F59F00') + ';border-radius:22px;padding:14px 18px;box-shadow:0 12px 32px rgba(0,0,0,0.28);text-align:center;';
+    H('div', { style: 'font-size:1.25rem;font-weight:900;color:#2B2D42;', text: '🌋 ' + T((okPred ? 'Bravo ! ' : 'Surprise ! ') + 'Éruption ' + sizeName[0].toUpperCase() + ' (' + spoons + ' cuillère' + (spoons > 1 ? 's' : '') + ')', (okPred ? 'Great job! ' : 'Surprise! ') + sizeName[1].toUpperCase() + ' eruption (' + spoons + ' spoon' + (spoons > 1 ? 's' : '') + ')') }, ov);
+    H('div', { style: 'font-size:0.95rem;font-weight:700;color:#495057;margin:6px 0 10px;', text: T('Bicarbonate + Vinaigre → Gaz CO₂ ! Plus de cuillères = plus de gaz = plus grosse éruption !', 'Baking soda + Vinegar → CO₂ gas! More spoons = more gas = bigger eruption!') }, ov);
+    const nxt = H('button', { class: 'qz-next on', text: finishedAll ? '🏆 ' + T('Terminer le Volcan !', 'Finish Volcano Lab!') : '▶ ' + T('Essai suivant (' + Rounds.idx + '/3)', 'Next trial (' + Rounds.idx + '/3)') }, ov);
+    nxt.addEventListener('click', () => { sfx.boing(); ov.remove(); lavaG.innerHTML = ''; if (finishedAll) zoneComplete(); else nextRound(); });
+    say((okPred ? 'Bonne prédiction ! ' : 'Surprise ! ') + 'Éruption ' + sizeName[0] + ' ! Plus de bicarbonate égale plus de gaz !', (okPred ? 'Great prediction! ' : 'Surprise! ') + sizeName[1] + ' eruption! More baking soda means more gas!', 0.88);
   }
   function nextRound() {
     spoons = 0; predicted = null; lblUpd();
@@ -7137,7 +7201,7 @@ function buildVolcano(host, ST) {
     if (!roundLive) return;
     if (spoons === 0) { say('Ajoute d’abord du bicarbonate avec la cuillère !', 'Add some baking soda with the spoon first!'); fxWobble(jug); return; }
     roundLive = false;
-    predictPanel(() => setTimeout(erupt, 500));
+    predictPanel(() => erupt());
   });
   nextRound();
   say('Bienvenue au labo ! Mets du bicarbonate dans le volcan, prédis, puis verse le vinaigre. Change la dose : l’éruption change !', 'Welcome to the lab! Put baking soda in the volcano, predict, then pour the vinegar. Change the amount: the eruption changes!');
@@ -7325,7 +7389,27 @@ ZONE_BUILDERS.words = function (host) {
       S('circle', { r: PT(48, 66), fill: 'rgba(0,0,0,0)' }, g);
       fxPop(g);
       let used = false;
+      const placeAt = (slotIdx) => {
+        used = true; filled[slotIdx] = true;
+        g.remove(); sfx.pop(); buildSlots();
+        if (filled.every(Boolean)) {
+          roundLive = false;
+          recordTopicStat('orthographe', true);
+          sfx.good(); confetti(18);
+          say(word + ' ! Bravo !', word + '! Well done!');
+          setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 1000);
+        }
+      };
       makeDraggable(g, svg, {
+        tap: () => {
+          if (!roundLive || used) return;
+          const nextIdx = word.split('').findIndex((ch2, idx2) => !filled[idx2] && ch2 === L.ch);
+          if (nextIdx >= 0) { placeAt(nextIdx); }
+          else {
+            Rounds.miss(); sfx.bad(); fxWobble(g);
+            say('La lettre ' + L.ch + ' ne va pas dans ce mot !', 'The letter ' + L.ch + ' is not needed here!', 0.88);
+          }
+        },
         start: () => { if (!roundLive || used) return; sfx.tap(); say(L.ch, L.ch); tileG.appendChild(g); },
         move: p => { if (!roundLive || used) return; g.setAttribute('transform', `translate(${p.x},${p.y}) scale(1.15)`); },
         end: p => {
@@ -7632,6 +7716,7 @@ function buildCartoonStudio(host) {
   const ra = rowOf(T('Action :', 'Action:'));
   ['🚶', '🦘', '💃', '👋'].forEach((e2, i) => { const b = H('button', { class: 'sage-chip', text: e2 + ' ' + T(ACTS[i][0], ACTS[i][1]) }, ra); b.addEventListener('click', () => { sfx.tap(); cfg.act = i; say(T(ACTS[i][0], ACTS[i][1]), null); }); });
   const rr = rowOf('');
+  rr.style.paddingLeft = innerWidth > 680 ? '148px' : '0px';
   const playB = H('button', { class: 'qz-next on', text: '▶ ' + T('JOUER', 'PLAY') }, rr);
   const spkB = H('button', { class: 'qz-next on', text: '💬 ' + T('PARLER', 'SPEAK') }, rr);
   spkB.style.background = 'linear-gradient(145deg,#9B5DE5,#5E60CE)';
@@ -7718,7 +7803,7 @@ function buildCartoonStudio(host) {
     ov9.id = 'cs-films';
     ov9.style.cssText = 'position:fixed;inset:0;z-index:125;background:rgba(27,31,75,0.6);display:flex;align-items:center;justify-content:center;padding:14px;';
     ov9.innerHTML = '<div class="pp-panel" style="max-width:440px;text-align:center;max-height:80vh;overflow:auto"><h2>\uD83C\uDF9E ' + T('Mes films (' + films9.length + ')', 'My films (' + films9.length + ')') + '</h2>' +
-      (films9.length ? films9.map((f9, i9) => '<div class="pp-weak" style="display:flex;align-items:center;gap:8px;justify-content:space-between"><span>' + (CHARS[f9.ch] || '').split(' ')[0] + ' ' + T(ACTS[f9.act][0], ACTS[f9.act][1]) + (f9.line ? ' — « ' + f9.line.slice(0, 24) + ' »' : '') + '</span><button class="pp-close" data-f="' + i9 + '" style="padding:6px 14px">\u25B6</button></div>').join('')
+      (films9.length ? films9.map((f9, i9) => '<div class="pp-weak" style="display:flex;align-items:center;gap:8px;justify-content:space-between"><span>#' + (i9 + 1) + ' ' + (CHARS[f9.ch] || '').split(' ')[0] + ' ' + (['🌾', '🏖', '🌌'][f9.bg] || '') + ' ' + T(ACTS[f9.act][0], ACTS[f9.act][1]) + (f9.when ? ' (' + new Date(f9.when).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')' : '') + (f9.line ? ' — « ' + f9.line.slice(0, 22) + ' »' : '') + '</span><button class="pp-close" data-f="' + i9 + '" style="padding:6px 14px">\u25B6</button></div>').join('')
         : '<div class="pp-weak">' + T('Aucun film gardé pour l\u2019instant — appuie sur GARDER après avoir joué ton dessin animé !', 'No films saved yet — press SAVE after playing your cartoon!') + '</div>') +
       '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cs-fk" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button></div></div>';
     document.body.appendChild(ov9);
@@ -7893,11 +7978,16 @@ const CURRICULUM = [
 
 /* ================= QUIZ ACADEMY — generators with step-by-step tricks ================= */
 function numCh(correct, min0) {
-  const set = new Set([correct]); let guard = 0;
-  while (set.size < 4 && guard++ < 80) {
-    const sp = Math.max(2, Math.round(Math.abs(correct) * 0.35));
-    const v = correct + ri(1, sp) * (Math.random() < 0.5 ? -1 : 1);
-    if (v !== correct && v >= (min0 == null ? 0 : min0)) set.add(v);
+  const lo = min0 == null ? 0 : min0;
+  const absC = Math.abs(correct);
+  const step = absC >= 200 && correct % 100 === 0 ? 100 : absC >= 100 && correct % 50 === 0 ? 50 : absC >= 20 && correct % 10 === 0 ? 10 : absC >= 10 && correct % 5 === 0 ? 5 : 1;
+  const cands = shuffle([1, -1, 2, -2, 3, -3, 5, -5, 10, -10]).map(k => correct + k * step).filter(v => v !== correct && v >= lo);
+  const set = new Set([correct]);
+  for (const v of cands) { if (set.size >= 4) break; set.add(v); }
+  let guard = 0;
+  while (set.size < 4 && guard++ < 40) {
+    const v = correct + ri(1, 6) * step * (Math.random() < 0.5 ? -1 : 1);
+    if (v !== correct && v >= lo) set.add(v);
   }
   const arr = shuffle([...set]);
   return { arr, ci: arr.indexOf(correct) };
@@ -8068,7 +8158,7 @@ const QUIZ_TOPICS = [
         [`Calcule la réduction : ${p} % de ${N} = ${N * p / 100} F.`, `Soustrais la réduction : ${N} − ${N * p / 100}.`, `Nouveau prix : ${finalP} F.`],
         [`Find the discount: ${p}% of ${N} = ${N * p / 100} F.`, `Subtract the discount: ${N} − ${N * p / 100}.`, `New price: ${finalP} F.`]), { tpl: 'pct_newprice' });
     }
-    const tot = [20, 25, 40, 50][ri(0, 3)], part = tot / [2, 4, 5][ri(0, 2)], pct = Math.round((part / tot) * 100);
+    const [tot, div] = [[20, 2], [20, 4], [20, 5], [25, 5], [40, 2], [40, 4], [40, 5], [50, 2], [50, 5]][ri(0, 8)], part = tot / div, pct = Math.round((part / tot) * 100);
     return Object.assign(nQ(`Dans une classe de ${tot} élèves, ${part} jouent au foot. Quel POURCENTAGE cela fait-il ?`, `In a class of ${tot} pupils, ${part} play football. What PERCENTAGE is that?`, pct,
       [`Écris la fraction : ${part} / ${tot}.`, `Transforme sur 100 : (${part} × 100) ÷ ${tot}.`, `Réponse : ${pct} %.`],
       [`Write the fraction: ${part} / ${tot}.`, `Scale to 100: (${part} × 100) ÷ ${tot}.`, `Answer: ${pct}%.`]), { tpl: 'pct_ratio' });
@@ -11252,7 +11342,7 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: T(z.fr, z.en) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); enterZone(z.key); });
   });
-  if (q && !hits.length && !qt.length && !tHits.length) {
+  if (q && !renderSearch._said && !hits.length && !qt.length && !tHits.length) {
     const empty = H('div', { class: 'pp-weak', style: 'grid-column:1/-1;text-align:center;' }, box);
     empty.textContent = '🔎 ' + T('Aucun résultat pour « ' + q + ' » — essaie : maths, fractions, homophones, sciences, Afrique, code…', 'No results for “' + q + '” — try: math, fractions, French, science, Africa, code…');
     say('Essaie un mot comme maths, fractions, conjugaison ou capitales !', 'Try a word like math, fractions, conjugation or capitals!');
