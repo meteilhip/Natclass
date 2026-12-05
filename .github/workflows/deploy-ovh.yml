@@ -118,6 +118,23 @@ jobs:
             fi
             exit 1
           fi
+          # Caddy is the front door for every site on this box: if it is stopped,
+          # every site answers 521 while deploys still report success. Make sure
+          # it is running, enabled on boot, restarts itself after a crash, and
+          # is watched every 5 minutes (same pattern as the NateivaNEMT fix;
+          # the watchdog lives here because this deploy user has the sudo
+          # scope to install it).
+          sudo systemctl enable caddy || true
+          sudo install -d /etc/systemd/system/caddy.service.d || true
+          printf '[Service]\nRestart=on-failure\nRestartSec=5s\n' | sudo tee /etc/systemd/system/caddy.service.d/restart-on-failure.conf > /dev/null || true
+          sudo systemctl daemon-reload || true
+          sudo systemctl start caddy || true
+          printf '%s\n' '#!/bin/bash' 'for i in 1 2; do' '  if curl --fail --silent --max-time 10 https://nateivanemt-15-204-82-200.sslip.io/healthz > /dev/null; then exit 0; fi' '  sleep 20' 'done' 'systemctl restart caddy' | sudo tee /usr/local/bin/caddy-watchdog.sh > /dev/null || true
+          sudo chmod +x /usr/local/bin/caddy-watchdog.sh || true
+          printf '[Unit]\nDescription=Caddy watchdog for the OVH front door\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/caddy-watchdog.sh\n' | sudo tee /etc/systemd/system/caddy-watchdog.service > /dev/null || true
+          printf '[Unit]\nDescription=Run the Caddy watchdog every 5 minutes\n\n[Timer]\nOnBootSec=2min\nOnUnitActiveSec=5min\nUnit=caddy-watchdog.service\n\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/caddy-watchdog.timer > /dev/null || true
+          sudo systemctl daemon-reload || true
+          sudo systemctl enable --now caddy-watchdog.timer || true
           sudo systemctl reload caddy
           curl --fail --silent --show-error http://127.0.0.1:8091/arcade.html >/dev/null
           curl --fail --silent --show-error https://vps-6964d2a4.vps.ovh.us/school-game/arcade.html >/dev/null
