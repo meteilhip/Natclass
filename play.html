@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NATEIVA WORLD • Île aux Découvertes</title>
+<title>Natclass • Île aux Découvertes</title>
 <!--
   NATEIVA WORLD v1.0 — Brand-new cutting-edge kids experience (built from zero).
   Only the LEARNING OBJECTIVES are shared with the classic arcade:
@@ -972,7 +972,7 @@ const Parent = {
           '<div class="pp-row" style="max-height:165px;overflow-y:auto;padding:6px;border:2px solid #E3E8F7;border-radius:14px;margin:6px 0 10px 0;">' + QUIZ_TOPICS.filter(t9 => t9.lo <= (blob.grade || 0) && (blob.grade || 0) <= t9.hi).map(t9 => '<label class="pp-stat" style="cursor:pointer;display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto;min-height:auto;margin:0;" data-tp="' + t9.id + '"' + ((save.pTopics || []).includes(t9.id) ? ' checked' : '') + '> ' + T(t9.f, t9.e) + '</label>').join('') + '</div>' +
           '<div class="pp-row" style="margin-top:8px;"><button class="pp-day" id="pp-alltp" style="min-width:auto;padding:0 14px">\uD83D\uDC41 ' + T('Tout afficher', 'Show everything') + '</button></div>'
         : '<div class="pp-stat">' + T('Sélectionne cet enfant comme joueur pour choisir ses matières.', 'Switch to this child as the player to pick their topics.') + '</div>') +
-      '<h3>\uD83D\uDD04 ' + T('Synchronisation entre appareils (serveur NATEIVA/OVH)', 'Sync between devices (NATEIVA/OVH server)') + '</h3>' +
+      '<h3>\uD83D\uDD04 ' + T('Synchronisation entre appareils (serveur Natclass/OVH)', 'Sync between devices (Natclass/OVH server)') + '</h3>' +
       (SYNC.code()
         ? '<div class="pp-stat" style="background:#F0FFF4">' + T('Code famille : ', 'Family code: ') + '<b style="font-size:1.15rem;letter-spacing:3px">' + SYNC.code() + '</b><br><span style="font-size:0.78rem">' + T('Tape ce code sur un autre appareil pour retrouver les mêmes progrès. Dernière synchro : ', 'Type this code on another device to share the same progress. Last sync: ') + (SYNC.lastOk ? new Date(SYNC.lastOk).toLocaleTimeString(isEN() ? 'en' : 'fr') : T('en attente du serveur', 'waiting for the server')) + '</span></div>' +
           '<div class="pp-row"><button class="pp-day" id="pp-syncnow" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Synchroniser maintenant', 'Sync now') + '</button></div>'
@@ -1458,7 +1458,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.66.0';
+const APP_VERSION = '1.67.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1550,7 +1550,7 @@ const CH_DEMO = {
   create: [['L’atelier des artistes : peindre, coder, faire ton dessin animé', 'The artists’ studio: paint, code, make your own cartoon', '\u{1F3AC}⚙'], ['TOI, tu choisis, tu crées, tu appuies sur JOUER pour voir ton œuvre', 'YOU choose, create, and press PLAY to watch your work', '\u{1F446}▶'], ['L’astuce : il n’y a pas de mauvaise idée — essaie, regarde, recommence !', 'The trick: there is no wrong idea — try, watch, try again!', '\u{1F4A1}']],
   themes: [['L’imagier magique : des mots en français ET en anglais, avec images', 'The magic picture book: words in French AND English, with pictures', '\u{1F4DA}\u{1F5BC}'], ['TOI, tu écoutes le mot, puis tu touches la BONNE image', 'YOU hear the word, then tap the RIGHT picture', '\u{1F442}\u{1F446}'], ['L’astuce : répète chaque mot à voix haute — ta bouche aussi apprend !', 'The trick: repeat each word out loud — your mouth learns too!', '\u{1F4A1}']],
   mathlab: [['Le labo des maths : des leçons animées et des défis', 'The maths lab: animated lessons and challenges', '\u{1F9EE}\u{1F52C}'], ['TOI, tu regardes la démonstration, puis tu essaies avec l’astuce', 'YOU watch the demonstration, then try with the trick', '\u{1F440}\u{1F446}'], ['L’astuce du labo : dessine le problème — des ronds, une droite, des parts !', 'The lab trick: draw the problem — circles, a line, shares!', '\u{1F4A1}']],
-  market: [['Le marché Nateiva : un plateau, un dé, des pièces et un robot rival', 'Nateiva market: a board, a die, coins and a robot rival', '\u{1F3B2}\u{1FA99}'], ['TOI, tu lances le dé, tu avances, tu achètes malin', 'YOU roll the die, move, and buy smart', '\u{1F446}\u{1F6D2}'], ['L’astuce : compte ta monnaie AVANT d’acheter — dépense moins que tu as !', 'The trick: count your money BEFORE buying — spend less than you have!', '\u{1F4A1}']],
+  market: [['Le marché Natclass : un plateau, un dé, des pièces et un robot rival', 'Natclass market: a board, a die, coins and a robot rival', '\u{1F3B2}\u{1FA99}'], ['TOI, tu lances le dé, tu avances, tu achètes malin', 'YOU roll the die, move, and buy smart', '\u{1F446}\u{1F6D2}'], ['L’astuce : compte ta monnaie AVANT d’acheter — dépense moins que tu as !', 'The trick: count your money BEFORE buying — spend less than you have!', '\u{1F4A1}']],
   academy: [['L’académie : réviser, s’entraîner, passer les examens', 'The academy: revise, train, take the exams', '\u{1F393}\u{1F4DD}'], ['TOI, tu réponds aux questions — il faut 8 sur 10 pour réussir', 'YOU answer the questions — you need 8 out of 10 to pass', '\u{1F446}✅'], ['L’astuce : si tu bloques, touche “Je suis perdu” — on dessine le chemin !', 'The trick: if stuck, tap “I’m lost” — we draw the way!', '\u{1F4A1}']],
   marche: [['Comment ça marche ? La pluie, le pain, l’électricité...', 'How does it work? Rain, bread, electricity...', '⚙\u{1F327}'], ['TOI, tu regardes l’histoire, tu la remets dans l’ordre, tu réponds', 'YOU watch the story, put it in order, then answer', '\u{1F440}\u{1F522}'], ['L’astuce : chaque étape pousse la suivante — cherche ce qui vient AVANT !', 'The trick: each step pushes the next — ask what comes BEFORE!', '\u{1F4A1}']]
 };
@@ -2069,7 +2069,7 @@ const ZONES = [
     lv: [['Compter en images', 'Counting in pictures'], ['Dizaine amie, tableaux', 'Make-ten, arrays'], ['Fractions, %, racines', 'Fractions, %, roots']],
     subject: { fr: 'MATHS • LEÇONS', en: 'MATH LESSONS', color: '#F77F00' },
     topics: ['leçon', 'leçons', 'lesson', 'lessons', 'maths', 'math', 'comprendre', 'understand', 'méthode', 'method', 'démonstration', 'demo', 'visuel', 'visual', 'addition', 'soustraction', 'multiplication', 'division', 'fractions', 'racine', 'square root', 'pourcentage', 'balance', 'dizaine', 'ten'] },
-  { key: 'market', lo: 1, fr: 'Marché Nateiva', en: 'Nateiva Market', color: '#FF9F1C', mx: 450, my: 949, px: 610, py: 1455,
+  { key: 'market', lo: 1, fr: 'Marché Natclass', en: 'Natclass Market', color: '#FF9F1C', mx: 450, my: 949, px: 610, py: 1455,
     lv: [['Achète avec tes pièces !', 'Buy with your coins!'], ['Gagne des étals au marché', 'Win market stalls'], ['Stratégie, loyers et calculs', 'Strategy, rents and sums']],
     subject: { fr: 'MATHS & MARCHÉ', en: 'MATH & MARKET', color: '#FF9F1C' },
     topics: ['marché', 'market', 'monnaie', 'money', 'pièces', 'coins', 'argent', 'acheter', 'buy', 'monopoly', 'jeu de plateau', 'board game', 'fcfa'] },
@@ -2339,7 +2339,7 @@ function buildTrailMap(host) {
   // title banner with gold trim + Léo greeting
   const tg = S('g', { transform: `translate(${W / 2},318)` }, svg);
   S('rect', { x: -325, y: -62, width: 650, height: 118, rx: 59, fill: '#fff', stroke: '#F3C14B', 'stroke-width': 7, filter: 'drop-shadow(0 10px 18px rgba(43,45,66,0.28))' }, tg);
-  S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'NATEIVA WORLD' }, tg);
+  S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
   S('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Suis le chemin, touche une île !", 'Follow the path, tap an island!') }, tg);
   leoMapAvatar = drawLeo(svg, 128, 180, 1.05);
   fxBob(leoMapAvatar, 14, 2400);
@@ -2476,7 +2476,7 @@ function buildMap() {
   const titleCy = topSafe + 48;
   const tg = S('g', { transform: `translate(${W / 2},${titleCy})` }, svg);
   S('rect', { x: -bw / 2, y: -44, width: bw, height: 84, rx: 42, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 6, filter: 'drop-shadow(0 8px 14px rgba(43,45,66,0.25))' }, tg);
-  S('text', { x: 0, y: 2, 'text-anchor': 'middle', 'font-size': landscape ? 38 : 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'NATEIVA WORLD' }, tg);
+  S('text', { x: 0, y: 2, 'text-anchor': 'middle', 'font-size': landscape ? 38 : 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
   S('text', { x: 0, y: 29, 'text-anchor': 'middle', 'font-size': landscape ? 17 : 15, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Touche une île d'aventure !", 'Tap an adventure spot!') }, tg);
   const mcL = Mastery.classCount();
   const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)` }, tg);
@@ -8589,7 +8589,7 @@ ZONE_BUILDERS.market = function (host) {
   S('rect', { x: BX + CS * 1.1, y: BY + CS * 1.1, width: CS * 2.8, height: CS * 2.8, rx: 20, fill: '#FFE9A8', stroke: '#E8A800', 'stroke-width': 4 }, svg);
   const midT = S('text', { x: BX + CS * 2.5, y: BY + CS * 2.3, 'text-anchor': 'middle', 'font-size': PT(30, 36), 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: '🏪' }, svg);
   midT.style.fontSize = PT(56, 68) + 'px';
-  S('text', { x: BX + CS * 2.5, y: BY + CS * 2.95, 'text-anchor': 'middle', 'font-size': PT(24, 28), 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: T('MARCHÉ NATEIVA', 'NATEIVA MARKET') }, svg);
+  S('text', { x: BX + CS * 2.5, y: BY + CS * 2.95, 'text-anchor': 'middle', 'font-size': PT(24, 28), 'font-weight': 800, fill: '#7A4E00', 'font-family': 'inherit', text: T('MARCHÉ NATCLASS', 'NATCLASS MARKET') }, svg);
   const ownDots = [];
   SQ.forEach((sq, i) => {
     const [x, y] = POS[i];
@@ -8802,10 +8802,10 @@ ZONE_BUILDERS.market = function (host) {
     rollAnim(v => move(0, v, () => resolve(0, () => { if (!over) robotTurn(); })));
   });
   tokUpd(0, true); tokUpd(1, true); hudUpd();
-  mission('MARCHÉ NATEIVA : lance le dé, réponds aux questions pour acheter des étals, et deviens le roi du marché ! 5 étals = victoire !',
-    'NATEIVA MARKET: roll the dice, answer questions to buy stalls, and become king of the market! 5 stalls = victory!', ZONE_ICONS.market);
-  say('Bienvenue au marché Nateiva ! Lance le dé. Pour acheter un étal, réponds à une question d’école. Attention au robot marchand, niveau ' + tier + ' !',
-    'Welcome to Nateiva Market! Roll the dice. To buy a stall, answer a school question. Watch out for the robot trader, level ' + tier + '!');
+  mission('MARCHÉ NATCLASS : lance le dé, réponds aux questions pour acheter des étals, et deviens le roi du marché ! 5 étals = victoire !',
+    'NATCLASS MARKET: roll the dice, answer questions to buy stalls, and become king of the market! 5 stalls = victory!', ZONE_ICONS.market);
+  say('Bienvenue au marché Natclass ! Lance le dé. Pour acheter un étal, réponds à une question d’école. Attention au robot marchand, niveau ' + tier + ' !',
+    'Welcome to Natclass Market! Roll the dice. To buy a stall, answer a school question. Watch out for the robot trader, level ' + tier + '!');
   handHint(svg, PT(1320, 620), PT(425, 1310));
 };
 

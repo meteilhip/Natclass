@@ -62,7 +62,7 @@ export default function ParentDashboardScreen() {
   };
 
   const handleTriggerSync = () => {
-    setSyncStatus('Synchronisation en cours avec Nateiva School...');
+    setSyncStatus('Synchronisation en cours avec Natclass...');
     setTimeout(() => {
       setSyncStatus('Dossier scolaire synchronisé avec succès ! (Mode Hybride)');
     }, 1500);
@@ -114,7 +114,7 @@ export default function ParentDashboardScreen() {
         {/* Sync Status Banner */}
         <View style={styles.syncCard}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.syncTitle}>Nateiva School LMS Sync</Text>
+            <Text style={styles.syncTitle}>Natclass LMS Sync</Text>
             <Text style={styles.syncSubtitle}>{syncStatus}</Text>
           </View>
           <TouchableOpacity style={styles.syncBtn} onPress={handleTriggerSync}>

@@ -72,7 +72,7 @@ export default function WorldScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Banner with signature red warmth */}
         <View style={styles.heroBanner}>
-          <Text style={styles.heroTitle}>Mondes d'Apprentissage Nateiva</Text>
+          <Text style={styles.heroTitle}>Mondes d'Apprentissage Natclass</Text>
           <Text style={styles.heroSubtitle}>
             15 jeux mathématiques distincts et univers complets par niveau scolaire !
           </Text>

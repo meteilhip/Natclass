@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.67.0 — Rename App to Natclass
+
+- **App rebrand to Natclass**: updated all user-facing app titles, headings, island map banners, PWA manifest (`public/manifest.json`), Expo config (`app.json`), synced HTML targets (`index.html`, `play.html`, `arcade.html`, and `public/*`), service worker (`sw.js`, `public/sw.js`), Expo screens/locales (`src/`), and Parent-Space PIN email copy (`api/send-pin.js`) to **Natclass** while preserving existing family save keys and backend endpoints.
+
 ## v1.66.0 — Re-test 5 Full Fixes (Volcano Lab, Guaranteed-Solvable Bubbles, Grand Défi Unlock, Live Captions, Tap-to-Spell, Earned Stars & Plausible Distractors)
 
 - **Volcano Lab fixed**: prediction now immediately triggers an animated rAF lava eruption + persistent written verdict card (CO₂ explanation) + explicit Next/Finish button + mastery & Parent Space science logging.
