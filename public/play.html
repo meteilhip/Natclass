@@ -143,8 +143,22 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .pp-close{ font-family:inherit; font-weight:800; min-height:48px; padding:10px 20px; border-radius:999px; border:none; background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-size:1rem; cursor:pointer; margin-top:12px; }
 #tg-overlay{ position:fixed; inset:0; background:linear-gradient(170deg,#1B1F4B,#30346B); z-index:119; display:none; align-items:center; justify-content:center; text-align:center; color:#fff; padding:20px; }
 #tg-overlay.on{ display:flex; }
-#pg-overlay, #fs-overlay, #kp-overlay{ position:fixed; inset:0; background:rgba(27,31,75,0.78); z-index:130; display:none; align-items:center; justify-content:center; overflow:auto; padding:14px; }
-#pg-overlay.on, #fs-overlay.on, #kp-overlay.on{ display:flex; }
+#pg-overlay, #fs-overlay, #kp-overlay, #cp-overlay{ position:fixed; inset:0; background:rgba(27,31,75,0.78); z-index:130; display:none; align-items:center; justify-content:center; overflow:auto; padding:14px; }
+#pg-overlay.on, #fs-overlay.on, #kp-overlay.on, #cp-overlay.on{ display:flex; }
+/* D1 cartoon companion chip: the buddy rides along in every game (transform/opacity only — no layout cost) */
+#companion-chip{ position:fixed; left:10px; bottom:10px; z-index:65; display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.94); border:2px solid rgba(17,24,39,0.24); border-radius:999px; padding:3px 12px 3px 3px; box-shadow:0 8px 20px rgba(27,31,75,0.25); font-weight:800; color:#2B2D42; cursor:pointer; }
+#companion-chip.on{ display:flex; }
+#companion-art{ display:block; line-height:0; }
+#companion-art svg{ width:44px; height:44px; display:block; }
+#companion-lvl{ font-style:normal; color:#5E60CE; font-size:0.82em; margin-left:6px; }
+#companion-edit{ border:none; background:#FFF3BF; border-radius:999px; width:30px; height:30px; cursor:pointer; font-size:14px; }
+@media (max-width:340px){ #companion-meta{ display:none; } }
+.cp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0; }
+.cp-card{ border:3px solid #C9D3EE; border-radius:18px; background:#fff; padding:8px 4px; cursor:pointer; text-align:center; font-weight:800; color:#2B2D42; font-family:inherit; }
+.cp-card.sel{ border-color:#FFD23F; background:#FFF8E1; box-shadow:0 0 0 3px #FFD23F; }
+.cp-card svg{ width:64px; height:64px; }
+.cp-names{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
+.cp-names button{ border:2px solid #C9D3EE; background:#fff; border-radius:999px; padding:4px 12px; font-weight:800; cursor:pointer; font-family:inherit; color:#2B2D42; }
 .kp-kid{ font-family:inherit; font-weight:800; font-size:1.3rem; min-height:72px; min-width:150px; border-radius:22px; border:5px solid #FFD23F; background:#fff; color:#2B2D42; cursor:pointer; }
 .pp-panel input{ width:100%; box-sizing:border-box; margin:4px 0; }
 .sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; }
@@ -408,6 +422,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
     <button class="hbtn search" id="btn-search" title="Chercher / Search"></button>
     <div id="star-pill"><span id="star-art"></span><span id="star-count">0</span></div>
   </div>
+  <div id="companion-chip"><span id="companion-art"></span><span id="companion-meta"><b id="companion-name"></b><i id="companion-lvl"></i></span><button id="companion-edit" title="Changer de copain / Change buddy">✏️</button></div>
   <div id="grade-dock"></div>
   <div id="rotate-hint"></div>
   <div id="live-caption" role="status" aria-live="polite"></div>
@@ -1460,7 +1475,78 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.68.0';
+/* ================= D1 — CARTOON COMPANION (v1.69) =================
+   At the very start the child CHOOSES a cartoon buddy (look + name, from the game's
+   own popular cartoon cast — no new assets). The buddy travels with the child: it
+   replaces Léo as the map avatar, rides in every game as the companion chip, and
+   gains a level each time an activity is passed (see zoneComplete). Stored as
+   save.companion {kind, name, level}; the field is added by the default-merge on
+   load, so every existing save migrates safely — nothing is ever wiped or lost. */
+const COMPANIONS = [
+  { kind: 'leo', fr: 'Léo le lion', en: 'Leo the lion', defFr: 'Léo', defEn: 'Leo', vb: '-78 -78 156 156', drawAt: (p, x, y, s) => drawLeo(p, x, y, s) },
+  { kind: 'momo', fr: 'Momo le singe', en: 'Momo the monkey', defFr: 'Momo', defEn: 'Momo', vb: '-82 -58 164 180', drawAt: (p, x, y, s) => drawMonkey(p, x, y, s) },
+  { kind: 'fela', fr: 'Fela la grenouille', en: 'Fela the frog', defFr: 'Fela', defEn: 'Fela', vb: '-56 -36 112 96', drawAt: (p, x, y, s) => drawFrog(p, x, y, s) },
+  { kind: 'coco', fr: 'Coco le perroquet', en: 'Coco the parrot', defFr: 'Coco', defEn: 'Coco', vb: '-78 -84 156 200', drawAt: (p, x, y, s) => drawCoco(p, x, y, s) },
+  { kind: 'gloup', fr: 'Gloup le monstre', en: 'Gloup the monster', defFr: 'Gloup', defEn: 'Gloup', vb: '-64 -70 128 140', drawAt: (p, x, y, s) => { const g9 = S('g', { transform: `translate(${x},${y}) scale(${s})` }, p); drawGloup(g9, 1); return g9; } },
+  { kind: 'sage', fr: 'Sage le hibou', en: 'Sage the owl', defFr: 'Sage', defEn: 'Sage', vb: '-44 -47 88 96', drawAt: (p, x, y, s) => { const g9 = S('g', { transform: `translate(${x},${y}) scale(${s})` }, p); drawOwl(g9, 1); return g9; } }
+];
+function companionDef() { const c = save.companion; if (!c || !c.kind) return null; return COMPANIONS.find(x9 => x9.kind === c.kind) || null; }
+function companionName() { const c = save.companion; const d9 = companionDef(); if (c && c.name) return c.name; return d9 ? T(d9.defFr, d9.defEn) : T('Léo', 'Leo'); }
+function companionLevel() { return (save.companion && save.companion.level) || 1; }
+function drawCompanionAt(parent, x, y, s) { const d9 = companionDef() || COMPANIONS[0]; return d9.drawAt(parent, x, y, s); }
+function companionIcon(scale) { const d9 = companionDef() || COMPANIONS[0]; return iconSvg(svg => { d9.drawAt(svg, 0, 0, scale || 1); }, d9.vb); }
+function paintCompanionChip() {
+  const chip = $('companion-chip'); if (!chip) return;
+  const d9 = companionDef();
+  chip.classList.toggle('on', !!d9);
+  if (!d9) return;
+  const art = $('companion-art'); art.innerHTML = '';
+  art.appendChild(companionIcon(1));
+  try { fxBob(art, 3, 2200); } catch (e) {}
+  $('companion-name').textContent = companionName();
+  $('companion-lvl').textContent = T('Niv. ', 'Lv. ') + companionLevel() + (companionLevel() >= 5 ? ' \uD83D\uDC51' : '');
+}
+function showCompanionPicker() {
+  let ov = $('cp-overlay');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'cp-overlay'; document.body.appendChild(ov); }
+  ov.classList.add('on');
+  const cur = companionDef();
+  let sel = cur ? cur.kind : null;
+  const nameOf = k9 => { const d9 = COMPANIONS.find(x9 => x9.kind === k9); return d9 ? T(d9.defFr, d9.defEn) : ''; };
+  ov.innerHTML = '<div class="pp-panel" style="max-width:460px;text-align:center">' +
+    '<h2>\uD83C\uDF88 ' + T('Choisis ton copain cartoon !', 'Choose your cartoon buddy!') + '</h2>' +
+    '<p style="font-weight:700;color:#5E60CE;margin:4px 0 2px">' + T('Il joue avec toi partout — et il grandit à chaque jeu réussi !', 'He plays with you everywhere — and grows with every game you pass!') + '</p>' +
+    '<div class="cp-grid">' + COMPANIONS.map(c9 => '<button class="cp-card' + (sel === c9.kind ? ' sel' : '') + '" data-cp="' + c9.kind + '"><span class="cp-art" data-art="' + c9.kind + '"></span><br>' + T(c9.fr, c9.en) + '</button>').join('') + '</div>' +
+    '<h3>\u270F\uFE0F ' + T('Comment s\u2019appelle-t-il ?', 'What is his name?') + '</h3>' +
+    '<input id="cp-name" maxlength="14" value="' + (cur ? companionName().replace(/"/g, '&quot;') : '') + '" placeholder="' + T('Son prénom', 'His name') + '">' +
+    '<div class="cp-names">' + COMPANIONS.map(c9 => '<button data-nm="' + T(c9.defFr, c9.defEn) + '">' + T(c9.defFr, c9.defEn) + '</button>').join('') + '</div>' +
+    '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cp-ok">\u2705 ' + T('C\u2019est parti !', 'Let\u2019s go!') + '</button>' +
+    (cur ? '<button class="pp-close" id="cp-x" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button>' : '') + '</div></div>';
+  COMPANIONS.forEach(c9 => { const host9 = ov.querySelector('[data-art="' + c9.kind + '"]'); if (host9) host9.appendChild(iconSvg(svg => { c9.drawAt(svg, 0, 0, 1); }, c9.vb)); });
+  ov.querySelectorAll('[data-cp]').forEach(b9 => b9.addEventListener('click', () => {
+    sel = b9.dataset.cp; sfx.tap();
+    ov.querySelectorAll('[data-cp]').forEach(x9 => x9.classList.toggle('sel', x9.dataset.cp === sel));
+    const inp = ov.querySelector('#cp-name');
+    if (!inp.value.trim() || COMPANIONS.some(c9 => T(c9.defFr, c9.defEn) === inp.value.trim())) inp.value = nameOf(sel);
+    try { const d9 = COMPANIONS.find(x9 => x9.kind === sel); say(T(d9.fr, d9.en) + ' !', T(d9.fr, d9.en) + '!'); } catch (e) {}
+  }));
+  ov.querySelectorAll('[data-nm]').forEach(b9 => b9.addEventListener('click', () => { ov.querySelector('#cp-name').value = b9.dataset.nm; sfx.tap(); }));
+  const xB = ov.querySelector('#cp-x'); if (xB) xB.addEventListener('click', () => ov.classList.remove('on'));
+  ov.querySelector('#cp-ok').addEventListener('click', () => {
+    if (!sel) { say('Choisis d\u2019abord un copain !', 'Pick a buddy first!'); return; }
+    const nm = (ov.querySelector('#cp-name').value || '').trim() || nameOf(sel);
+    const prev = save.companion || {};
+    save.companion = { kind: sel, name: nm, level: prev.level || 1 }; // re-picking a look NEVER resets the level
+    persist();
+    ov.classList.remove('on');
+    paintCompanionChip();
+    try { if (activeZone == null) showMap(); } catch (e) {} // refresh the map avatar right away
+    sfx.fanfare(); confetti(30);
+    say('Super ! ' + nm + T(' est ton copain ! Il t\u2019accompagne partout !', ' is your buddy! He goes everywhere with you!'));
+  });
+}
+
+const APP_VERSION = '1.69.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1925,6 +2011,9 @@ function zoneComplete() {
   Mastery.mark(z, ZoneAct.gd ? '_final' : ZoneAct.cur);
   ZoneAct.gd = false;
   const newCrown = !wasZoneDone && Mastery.zoneDone(z);
+  // D1: passing an activity moves the cartoon buddy to the next level
+  let compUp = 0;
+  if (save.companion && save.companion.kind) { save.companion.level = (save.companion.level || 1) + 1; compUp = save.companion.level; }
   // PARENT JOURNAL: every finished activity is logged with its time, shown in the Parent Space
   try {
     const zz9 = ZONES.find(x9 => x9.key === z);
@@ -1940,9 +2029,10 @@ function zoneComplete() {
   const classNow = Mastery.classDone();
   persist();
   updateStarPill();
+  try { paintCompanionChip(); } catch (e) {}
   sfx.fanfare(); confetti(70);
   const art = $('cheer-art'); art.innerHTML = '';
-  art.appendChild(iconSvg(svg => { drawLeo(svg, 0, 6, 0.95); }, '-75 -75 150 150'));
+  art.appendChild(companionIcon(0.95));
   $('cheer-title').textContent = T('BRAVO ! Zone réussie !', 'AMAZING! Zone complete!');
   const zObj = ZONES.find(x => x.key === z);
   let sub2 = document.getElementById('cheer-lesson');
@@ -1955,6 +2045,9 @@ function zoneComplete() {
     const done9 = chaps9.filter(a9 => Mastery.has(z, a9.id)).length;
     sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('îles', 'islands');
   } catch (e) { sub3.textContent = ''; }
+  let sub4 = document.getElementById('cheer-companion');
+  if (!sub4) { sub4 = document.createElement('div'); sub4.id = 'cheer-companion'; sub4.style.cssText = 'margin-top:4px;font-weight:800;color:#E58E09;font-size:0.98rem;'; sub3.after(sub4); }
+  sub4.textContent = compUp ? '\uD83C\uDF89 ' + companionName() + T(' passe au niveau ', ' reaches level ') + compUp + ' !' : '';
   if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé toutes les îles de ta classe ! Une surprise t\u2019attend sur la carte...', 'You mastered every island of your class! A surprise awaits on the map...'); }
   else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ')'; }
   const cs = $('cheer-stars'); cs.innerHTML = '';
@@ -2343,7 +2436,7 @@ function buildTrailMap(host) {
   S('rect', { x: -325, y: -62, width: 650, height: 118, rx: 59, fill: '#fff', stroke: '#F3C14B', 'stroke-width': 7, filter: 'drop-shadow(0 10px 18px rgba(43,45,66,0.28))' }, tg);
   S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
   S('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Suis le chemin, touche une île !", 'Follow the path, tap an island!') }, tg);
-  leoMapAvatar = drawLeo(svg, 128, 180, 1.05);
+  leoMapAvatar = drawCompanionAt(svg, 128, 180, 1.05);
   fxBob(leoMapAvatar, 14, 2400);
   // class mastery progress pill
   const mc = Mastery.classCount();
@@ -2519,7 +2612,7 @@ function buildMap() {
     st.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
   });
   const firstZ = VZl[0] || ZONES[0];
-  leoMapAvatar = drawLeo(world, ZX(firstZ), ZY(firstZ) - 86, 0.58);
+  leoMapAvatar = drawCompanionAt(world, ZX(firstZ), ZY(firstZ) - 86, 0.58);
   fxBob(leoMapAvatar, 12, 2200);
   // fit the island + stations + labels into the band that is actually on screen
   let mnY = 1e9, mxY = -1e9, mnX = 1e9, mxX = -1e9;
@@ -2580,7 +2673,8 @@ const ZONE_MENUS = {
   bubbles: d => [
     d <= 3 && { id: 'catch', fr: d <= 0 ? 'Attrape les poissons' : d <= 2 ? 'Pêche aux couleurs' : 'Chasse sous-marine', en: d <= 0 ? 'Catch the fish' : d <= 2 ? 'Color fishing' : 'Deep-sea hunt', ic: '🐠' },
     d >= 2 && { id: 'sum', fr: d <= 3 ? 'Bulles à sommes' : 'Sommes géantes', en: d <= 3 ? 'Sum bubbles' : 'Giant sums', ic: '∑' },
-    d >= 4 && { id: 'missing', fr: 'Plongée du nombre mystère', en: 'Mystery-number dive', ic: '❓' }
+    d >= 4 && { id: 'missing', fr: 'Plongée du nombre mystère', en: 'Mystery-number dive', ic: '❓' },
+    d >= 5 && { id: 'tanks', fr: 'Le tri des bulles', en: 'Bubble sorting', ic: '\uD83E\uDEE7' }
   ].filter(Boolean),
   paint: d => [
     { id: 'zebra', fr: 'Le zèbre', en: 'The zebra', ic: '🦓' },
@@ -3855,8 +3949,8 @@ function showIslandIntro(host, z, done) {
   mlPulse(skip, 6);
   skip.addEventListener('pointerdown', ev => { ev.stopPropagation(); sfx.boing(); go(); });
   skip.addEventListener('click', ev => { ev.stopPropagation(); sfx.boing(); go(); });
-  say('Bienvenue sur ' + z.fr + ' ! Objectif ' + GRADES[save.grade].code + ' : ' + lvP2[0] + ' ! Léo t\u2019accompagne. En route !',
-    'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! Leo is with you. Let\u2019s go!');
+  say('Bienvenue sur ' + z.fr + ' ! Objectif ' + GRADES[save.grade].code + ' : ' + lvP2[0] + ' ! ' + companionName() + ' t\u2019accompagne. En route !',
+    'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! ' + companionName() + ' is with you. Let\u2019s go!');
 }
 function enterZone(key, act) {
   syncGradeBuckets();
@@ -3927,6 +4021,7 @@ $('mission-trick').addEventListener('click', ev => {
 ZONE_BUILDERS.bubbles = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
+  if (ZoneAct.cur === 'tanks') { buildBubbleTanks(host, ST); return; } // D2: CM1/CM2 get a genuinely different game (drag-sort, not popping)
   S('rect', { width: SW, height: SH, fill: 'url(#gDeepSea)' }, svg);
   for (let i = 0; i < PT(5, 3); i++) {
     const x = PT(150 + i * 300, 120 + i * 280);
@@ -4105,6 +4200,17 @@ ZONE_BUILDERS.bubbles = function (host) {
     const d = D();
     sumMode = ZoneAct.cur ? ZoneAct.cur === 'sum' : d >= 3;
     missMode = ZoneAct.cur === 'missing';
+    // D3 ROUND PLAN (v1.69): the 5 rounds of ONE activity rotate their mechanic —
+    // never 5× the identical mini-game. Catch: round 1 pure counting (no colour
+    // trap), rounds 2/3/5 colour hunts, round 4 (CP+) flips to composing a SUM.
+    // Sum: round 3 (CE1+) flips to its INVERSE, the mystery number. The plan is
+    // per-zone by design; see docs/D2-D3-DESIGN.md for every zone's plan.
+    const act9 = ZoneAct.cur || (d >= 3 ? 'sum' : 'catch');
+    let planPlain = false;
+    if (act9 === 'catch') {
+      if (Rounds.idx === 0) planPlain = true;
+      if (Rounds.idx === 3 && d >= 2) { sumMode = true; missMode = false; }
+    } else if (act9 === 'sum' && d >= 3 && Rounds.idx === 2) { missMode = true; sumMode = false; }
     if (missMode) {
       // "12 + ? = 20" (CM1) / "6 × ? = 42" (CM2): pop ONLY the bubbles holding the mystery number
       need = 3 + Rounds.ramp();
@@ -4115,6 +4221,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
       bigNum.textContent = '?'; drawDots(0);
       let eq = board.querySelector('.eqline'); if (eq) eq.remove();
+      let pvx = board.querySelector('.pv'); if (pvx) pvx.remove(); // D3: a flipped round never inherits the previous round's badge
       S('text', { x: 0, y: PT(-58, -66), 'text-anchor': 'middle', 'font-size': PT(40, 46), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', class: 'eqline', text: eqTxt[0] }, board);
       mission('PLONGÉE DU NOMBRE MYSTÈRE : ' + eqTxt[0] + ' — attrape ' + need + ' bulles qui portent le nombre caché, et SEULEMENT elles !',
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
@@ -4122,11 +4229,14 @@ ZONE_BUILDERS.bubbles = function (host) {
       target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
       bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
       bigNum.textContent = T('Reste : ', 'Left: ') + target; drawDots(0);
+      let pvx2 = board.querySelector('.pv'); if (pvx2) pvx2.remove();
+      let eqx2 = board.querySelector('.eqline'); if (eqx2) eqx2.remove();
       mission('Attrape des bulles pour faire ' + target + ' !', 'Pop bubbles to make ' + target + '!', g => { ZONE_ICONS.bubbles(g); });
     } else {
       need = (d === 0 ? ri(2, 3) : (d === 1 ? ri(3, 5) : ri(4, 6))) + Rounds.ramp();
       wantKind = (d >= 3 && Math.random() < 0.35) ? 'star' : 'fish';
-      wantColor = d >= 1 ? COLORS[ri(0, COLORS.length - 1)] : null;
+      wantColor = (d >= 1 && !planPlain) ? COLORS[ri(0, COLORS.length - 1)] : null; // D3 round 1: pure counting, no colour trap
+      let eqx3 = board.querySelector('.eqline'); if (eqx3) eqx3.remove();
       bigNum.setAttribute('font-size', 56); bigNum.setAttribute('x', -18);
       bigNum.textContent = need; drawDots(need);
       let pv = board.querySelector('.pv'); if (pv) pv.remove();
@@ -4147,6 +4257,145 @@ ZONE_BUILDERS.bubbles = function (host) {
   }
   nextRound();
 };
+
+/* ---- D2 TRANCHE 1 — LE TRI DES BULLES / BUBBLE SORTING (CM1/CM2): a DRAG-SORT game,
+   genuinely different from popping. Numbered bubbles rise; the child DRAGS each one
+   into the right tank (even/odd at CM1; at CM2 odd rounds switch to multiples of 3).
+   ONE shared time-based rAF loop moves every bubble (transform-only updates), so the
+   game stays fluid on low-end phones at 390px. ---- */
+function buildBubbleTanks(host, ST) {
+  const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  const d = D();
+  S('rect', { width: SW, height: SH, fill: 'url(#gDeepSea)' }, svg);
+  S('ellipse', { cx: SW / 2, cy: SH + 12, rx: SW * 0.56, ry: 60, fill: '#C9A36A' }, svg);
+  for (let i = 0; i < 5; i++) {
+    const x = PT(90 + i * 330, 70 + i * 170), h = rnd(110, 200);
+    S('path', { d: `M ${x} ${SH} Q ${x - 24} ${SH - h / 2} ${x} ${SH - h}`, stroke: '#2E8B57', 'stroke-width': 13, fill: 'none', 'stroke-linecap': 'round', style: 'transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite;' }, svg);
+  }
+  const layer = S('g', {}, svg);
+  const tankY = SH - PT(168, 210), tankW = PT(430, 330), tankH = PT(190, 220);
+  const tanks = [
+    { cx: PT(375, 212), yes: true, fill: '#2E9E5B' },
+    { cx: PT(1125, 638), yes: false, fill: '#5E60CE' }
+  ];
+  let rule = null, sorted = 0, need = 6, alive = [], roundLive = false, spawnTimer = null, raf = 0, drag = null, lastT = 0;
+  function ruleFor(idx) {
+    if (d >= 6 && idx % 2 === 1) return { test: v => v % 3 === 0, gen: () => ri(3, 60),
+      yesFr: 'MULTIPLES DE 3', yesEn: 'MULTIPLES OF 3', noFr: 'PAS × 3', noEn: 'NOT × 3', exYes: '3 · 6 · 9…', exNo: '4 · 5 · 7…',
+      mFr: 'Glisse chaque bulle : MULTIPLES DE 3 (3, 6, 9, 12…) à gauche, les autres à droite !', mEn: 'Drag each bubble: MULTIPLES OF 3 (3, 6, 9, 12…) on the left, the others on the right!' };
+    return { test: v => v % 2 === 0, gen: () => d >= 6 ? ri(11, 99) : ri(2, 40),
+      yesFr: 'PAIRS', yesEn: 'EVEN', noFr: 'IMPAIRS', noEn: 'ODD', exYes: '2 · 4 · 6…', exNo: '1 · 3 · 5…',
+      mFr: 'Glisse chaque bulle : les nombres PAIRS (2, 4, 6…) à gauche, les IMPAIRS (1, 3, 5…) à droite !', mEn: 'Drag each bubble: EVEN numbers (2, 4, 6…) on the left, ODD numbers (1, 3, 5…) on the right!' };
+  }
+  const tankEls = tanks.map(tk => {
+    const g = S('g', { transform: `translate(${tk.cx},${tankY})` }, svg);
+    S('rect', { x: -tankW / 2, y: -tankH / 2, width: tankW, height: tankH, rx: 30, fill: tk.fill, opacity: 0.88, stroke: '#fff', 'stroke-width': 5 }, g);
+    const lbl = S('text', { x: 0, y: -tankH / 2 + PT(52, 58), 'text-anchor': 'middle', 'font-size': PT(37, 34), 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '' }, g);
+    const ex = S('text', { x: 0, y: -tankH / 2 + PT(92, 96), 'text-anchor': 'middle', 'font-size': PT(27, 25), 'font-weight': 800, fill: 'rgba(255,255,255,0.85)', 'font-family': 'inherit', text: '' }, g);
+    const cnt = S('text', { x: 0, y: tankH / 2 - PT(26, 30), 'text-anchor': 'middle', 'font-size': PT(34, 32), 'font-weight': 900, fill: '#FFE066', 'font-family': 'inherit', text: '0 ✓' }, g);
+    return { cx: tk.cx, yes: tk.yes, g, lbl, ex, cnt, got: 0 };
+  });
+  function paintTanks() {
+    tankEls.forEach(tk => {
+      tk.lbl.textContent = tk.yes ? T(rule.yesFr, rule.yesEn) : T(rule.noFr, rule.noEn);
+      tk.ex.textContent = tk.yes ? rule.exYes : rule.exNo;
+      tk.cnt.textContent = tk.got + ' ✓';
+    });
+  }
+  function svgPt(ev) { const r = svg.getBoundingClientRect(); return { x: (ev.clientX - r.left) / Math.max(1, r.width) * SW, y: (ev.clientY - r.top) / Math.max(1, r.height) * SH }; }
+  function spawn() {
+    if (!roundLive || activeZone !== 'bubbles') return;
+    alive = alive.filter(o => !o.dead && o.g.isConnected);
+    if (alive.length >= 4) return; // hard cap: never a wall of bubbles
+    const v = rule.gen();
+    const r = PT(56, 68);
+    let x = rnd(r + 30, SW - r - 30), tries = 0;
+    while (tries < 8 && alive.some(o => Math.abs(o.x - x) < r * 2.1)) { x = rnd(r + 30, SW - r - 30); tries++; }
+    const g = S('g', { transform: `translate(${x},${SH - tankH - r - 6})`, class: 'grab' }, layer);
+    S('circle', { r, fill: 'url(#gBubble)', stroke: 'rgba(190,235,255,0.9)', 'stroke-width': 3 }, g);
+    S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
+    S('text', { x: 0, y: PT(15, 19), 'text-anchor': 'middle', 'font-size': PT(46, 56), 'font-weight': 900, fill: '#0B4F8A', 'font-family': 'inherit', text: String(v) }, g);
+    g.style.pointerEvents = 'all';
+    [...g.children].forEach((ch, i2) => { if (i2 > 0) ch.style.pointerEvents = 'none'; });
+    const ob = { g, x, y: SH - tankH - r - 6, v, r, dead: false, held: false };
+    alive.push(ob);
+    g.addEventListener('pointerdown', ev => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (!roundLive || ob.dead) return;
+      const p = svgPt(ev);
+      drag = { ob, dx: ob.x - p.x, dy: ob.y - p.y };
+      ob.held = true;
+      layer.appendChild(g); // bring the held bubble to the front
+      sfx.tap();
+    });
+  }
+  svg.addEventListener('pointermove', ev => {
+    if (!drag || !roundLive) return;
+    const p = svgPt(ev);
+    drag.ob.x = Math.max(drag.ob.r, Math.min(SW - drag.ob.r, p.x + drag.dx));
+    drag.ob.y = Math.max(drag.ob.r, Math.min(SH - drag.ob.r, p.y + drag.dy));
+    drag.ob.g.setAttribute('transform', `translate(${drag.ob.x.toFixed(1)},${drag.ob.y.toFixed(1)})`);
+  });
+  function endDrag() {
+    if (!drag) return;
+    const ob = drag.ob; drag = null; ob.held = false;
+    if (!roundLive || ob.dead) return;
+    const tk = tankEls.find(t2 => Math.abs(ob.x - t2.cx) < tankW / 2 + 10 && Math.abs(ob.y - tankY) < tankH / 2 + 26);
+    if (!tk) return; // dropped in open water: the bubble keeps floating
+    const belongs = rule.test(ob.v) ? T(rule.yesFr, rule.yesEn) : T(rule.noFr, rule.noEn);
+    if (rule.test(ob.v) === tk.yes) {
+      ob.dead = true; sorted++; tk.got++;
+      sfx.good(); paintTanks();
+      const fb = S('text', { x: ob.x, y: ob.y, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 900, 'font-family': 'inherit', fill: '#57CC57', text: '✓' }, svg);
+      try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-70px)' }], { duration: 700 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 700); }
+      ob.g.remove();
+      say(ob.v + ' : ' + belongs + ' !', ob.v + ': ' + belongs + '!');
+      if (sorted >= need) finishRound();
+    } else {
+      Rounds.miss(); sfx.bad(); fxWobble(ob.g);
+      say('Non ! ' + ob.v + ' : ' + belongs + ' — glisse-le dans l\u2019autre réservoir !', 'No! ' + ob.v + ' is ' + belongs + ' — drag it to the other tank!');
+    }
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  function tick(now) {
+    if (!roundLive || activeZone !== 'bubbles') return;
+    const dt = Math.min(50, lastT ? now - lastT : 16); lastT = now;
+    const dy = PT(85, 105) * dt / 1000;
+    alive.forEach(o => {
+      if (o.dead || o.held) return;
+      o.y -= dy;
+      if (o.y < o.r + 4) { o.dead = true; o.g.remove(); return; } // floated away — a fresh bubble comes
+      o.g.setAttribute('transform', `translate(${o.x.toFixed(1)},${o.y.toFixed(1)})`);
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  function finishRound() {
+    roundLive = false;
+    clearInterval(spawnTimer);
+    if (raf) cancelAnimationFrame(raf);
+    layer.innerHTML = ''; alive = [];
+    recordTopicStat(d >= 6 && Rounds.idx % 2 === 1 ? 'multiples' : 'parite', true);
+    say('Super !', 'Great job!');
+    if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1100);
+  }
+  function nextRound() {
+    layer.innerHTML = ''; alive = []; sorted = 0;
+    tankEls.forEach(tk => { tk.got = 0; });
+    rule = ruleFor(Rounds.idx);
+    need = 6 + Rounds.ramp();
+    paintTanks();
+    mission(rule.mFr, rule.mEn, g => { ZONE_ICONS.bubbles(g); });
+    roundLive = true;
+    for (let k = 0; k < 3; k++) setTimeout(spawn, 80 + k * 300);
+    clearInterval(spawnTimer);
+    spawnTimer = setInterval(spawn, 1200);
+    if (raf) cancelAnimationFrame(raf);
+    lastT = 0;
+    raf = requestAnimationFrame(tick);
+  }
+  nextRound();
+}
 
 /* ---- Verger: NUMBER-LINE FROG — jump +10s and +1s, carry tens, land exactly ---- */
 function buildLigne(ST) {
@@ -4437,7 +4686,7 @@ ZONE_BUILDERS.orchard = function (host) {
     { name: ['papaye', 'papaya'], draw: (g) => { S('ellipse', { cx: 0, cy: 0, rx: 16, ry: 22, fill: '#FFAE33', stroke: '#C87800', 'stroke-width': 3 }, g); S('circle', { cx: 0, cy: -22, r: 3, fill: '#3FA34D' }, g); } },
     { name: ['noix de coco', 'coconut'], draw: (g) => { S('circle', { cx: 0, cy: 0, r: 18, fill: '#6B421D', stroke: '#4A2A0C', 'stroke-width': 3 }, g); } }
   ];
-  let baskets = [], fruits = [], needPer = [], mode = 'count', roundLive = false, fruitDef = FRUITS[0];
+  let baskets = [], fruits = [], needPer = [], mode = 'count', roundLive = false, fruitDef = FRUITS[0], addA = 0, addB = 0;
   function activeBasket() {
     if (mode === 'share') { const total = baskets.reduce((s2, b) => s2 + b.got, 0); return baskets.every(b => b.got >= b.slots) ? null : baskets[total % baskets.length]; }
     for (let i = 0; i < baskets.length; i++) if (baskets[i].got < needPer[i]) return baskets[i];
@@ -4524,8 +4773,8 @@ ZONE_BUILDERS.orchard = function (host) {
     if (mode === 'count') {
       winMsgFr = 'Bravo ! Tu as bien cueilli ' + needPer[0] + ' fruits !';
       winMsgEn = 'Great! You picked ' + needPer[0] + ' fruits!';
-    } else if (mode === 'add') {
-      const a = needPer[0], b = needPer[1];
+    } else if (mode === 'add' || mode === 'addTotal') {
+      const a = addA, b = addB;
       winMsgFr = 'Astuce : ' + a + ' + ' + b + ' = ' + (a + b) + ' fruits !';
       winMsgEn = 'Trick: ' + a + ' + ' + b + ' = ' + (a + b) + ' fruits!';
     } else if (mode === 'mult') {
@@ -4548,12 +4797,18 @@ ZONE_BUILDERS.orchard = function (host) {
     if (am === 'count' || (!am && d <= 1)) { mode = 'count'; needPer = [Math.min(9, ri(2, d === 0 ? 4 : 6) + Rounds.ramp())]; baskets = [drawBasket(PT(750, 425), PT(640, 1250), needPer[0], needPer[0])];
       if (d === 0) mission('Verger des tout-petits : cueille ' + needPer[0] + ' fruits pour Momo !', 'Toddler orchard: pick ' + needPer[0] + ' fruits for Momo!', ZONE_ICONS.orchard);
       else mission('Verger SIL : compte et donne ' + needPer[0] + ' fruits mûrs à Momo !', 'SIL orchard: count and give Momo ' + needPer[0] + ' ripe fruits!', ZONE_ICONS.orchard);
-    } else if (am === 'add' || (!am && d <= 3)) { mode = 'add'; const a = ri(2, 4 + Rounds.ramp(2)), b = ri(2, 4 + Rounds.ramp(2)); needPer = [a, b];
+    } else if (am === 'add' && Rounds.idx === 2) { // D3: round 3 flips — ONE basket, the child must compute the total first
+      mode = 'addTotal'; addA = ri(2, 4 + Rounds.ramp(2)); addB = ri(2, 4 + Rounds.ramp(2)); needPer = [addA + addB];
+      baskets = [drawBasket(PT(750, 425), PT(640, 1250), addA + addB, addA + ' + ' + addB)];
+      mission(`${addA} + ${addB} = ? Un seul panier : calcule le total, puis remplis-le de ${addA + addB} fruits !`, `${addA} + ${addB} = ? One single basket: work out the total, then fill it with ${addA + addB} fruits!`, ZONE_ICONS.orchard);
+    } else if (am === 'add' || (!am && d <= 3)) { mode = 'add'; const a = ri(2, 4 + Rounds.ramp(2)), b = ri(2, 4 + Rounds.ramp(2)); addA = a; addB = b; needPer = [a, b];
       baskets = [drawBasket(PT(620, 240), PT(640, 1250), a, a), drawBasket(PT(900, 610), PT(640, 1250), b, b)];
       mission(`${a} + ${b} = ? Remplis les paniers : ${a} et ${b} fruits !`, `${a} + ${b} = ? Fill the baskets: ${a} and ${b} fruits!`, ZONE_ICONS.orchard);
     } else if (am === 'mult' || (!am && d <= 5)) { mode = 'mult'; const n = ri(2, 2 + (Rounds.idx >= 2 ? 1 : 0)), k = ri(3, 4 + Rounds.ramp()); needPer = Array(n).fill(k);
-      baskets = needPer.map((kk, i) => drawBasket(PT(600 + i * 240, 425 + (i - (needPer.length - 1) / 2) * 250), PT(640, 1250), kk, kk));
-      mission(`${n} × ${k} = ? Remplis ${n} paniers de ${k} fruits !`, `${n} × ${k} = ? Fill ${n} baskets of ${k} fruits!`, ZONE_ICONS.orchard);
+      const hideK = am === 'mult' && Rounds.idx === 3; // D3: round 4 hides the per-basket number — find the missing factor from the total
+      baskets = needPer.map((kk, i) => drawBasket(PT(600 + i * 240, 425 + (i - (needPer.length - 1) / 2) * 250), PT(640, 1250), kk, hideK ? null : kk));
+      if (hideK) mission(`${n} paniers, ${n * k} fruits en tout — combien dans CHAQUE panier ? Partage pareil !`, `${n} baskets, ${n * k} fruits in all — how many in EACH basket? Share them equally!`, ZONE_ICONS.orchard);
+      else mission(`${n} × ${k} = ? Remplis ${n} paniers de ${k} fruits !`, `${n} × ${k} = ? Fill ${n} baskets of ${k} fruits!`, ZONE_ICONS.orchard);
     } else { mode = 'share'; const n = ri(2, 3), per = ri(3, 4); needPer = Array(n).fill(per);
       baskets = needPer.map((kk, i) => drawBasket(PT(600 + i * 240, 425 + (i - (needPer.length - 1) / 2) * 250), PT(640, 1250), kk, null));
       mission(`${n * per} ÷ ${n} = ? Partage ${n * per} fruits entre les ${n} paniers, pareil partout !`, `${n * per} ÷ ${n} = ? Share ${n * per} fruits equally between the ${n} baskets!`, ZONE_ICONS.orchard);
@@ -11451,13 +11706,13 @@ $('search-overlay').addEventListener('click', ev => { if (ev.target === $('searc
 $('search-input').addEventListener('input', ev => renderSearch(ev.target.value));
 
 function closeAllModals() {
-  ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'search-overlay', 'cheer-card'].forEach(id9 => { const e9 = $(id9); if (e9) e9.classList.remove('on'); });
+  ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay', 'search-overlay', 'cheer-card'].forEach(id9 => { const e9 = $(id9); if (e9) e9.classList.remove('on'); });
   ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
 }
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAllModals(); });
 document.addEventListener('click', ev => {
   const id9 = ev.target && ev.target.id;
-  if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay'].includes(id9)) ev.target.classList.remove('on');
+  if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay'].includes(id9)) ev.target.classList.remove('on');
   if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
 });
 $('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
@@ -11468,6 +11723,27 @@ $('btn-parent').addEventListener('click', () => { try { Parent.gate(() => Parent
 // ZERO-FRICTION RELOAD: only ask "Qui joue ?" if 2+ children exist AND none was picked this session
 if (FAM && FAM.kids && FAM.kids.length >= 2 && !sessionStorage.getItem('nateiva_kid_picked')) {
   _rawST(() => { try { Parent.picker(false); } catch (e) {} }, 400);
+}
+// D1: paint the buddy chip, and a child who has none yet chooses one at the very start
+// (existing saves keep everything — the picker only ADDS save.companion). The ✏️ re-opens
+// the picker any time; tapping the chip makes the buddy cheer the child on.
+try { paintCompanionChip(); } catch (e) {}
+{ const chip9 = $('companion-chip');
+  if (chip9) chip9.addEventListener('click', ev => {
+    if (ev.target && ev.target.id === 'companion-edit') return;
+    sfx.tap();
+    say(companionName() + ' ! ' + T('Niveau ', 'Level ') + companionLevel() + ' ! ' + T('On continue, champion !', 'Let\u2019s keep going, champion!'), companionName() + '! ' + 'Level ' + companionLevel() + '! Let\u2019s keep going, champion!');
+  });
+  const ed9 = $('companion-edit');
+  if (ed9) ed9.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); try { showCompanionPicker(); } catch (e) {} });
+}
+if (!companionDef() && (CUR_KID || (FAM && FAM.kids && FAM.kids.length))) {
+  const tryPicker9 = n9 => {
+    const kp9 = $('kp-overlay');
+    if (kp9 && kp9.classList.contains('on') && n9 > 0) { _rawST(() => tryPicker9(n9 - 1), 800); return; } // never stack over "Qui joue ?"
+    try { showCompanionPicker(); } catch (e) {}
+  };
+  _rawST(() => tryPicker9(6), 900);
 }
 $('btn-help').addEventListener('click', () => {
   sfx.tap();

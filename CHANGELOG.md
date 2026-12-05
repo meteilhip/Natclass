@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.69.0 — D1 Cartoon Companion + D2/D3 first tranche (owner-approved Dec 5, 2026)
+
+- **D1 — Cartoon companion**: at the very start the child chooses a cartoon buddy — look (6 types from the game's own cast: Léo the lion, Momo the monkey, Fela the frog, Coco the parrot, Gloup the monster, Sage the owl) and a name (typed or picked from suggestions). The buddy replaces Léo as the map avatar, rides in every game as a chip (bottom-left, with its name and level; ✏️ re-opens the picker), is named in the island welcome narration, and **gains a level every time an activity is passed**, announced on the celebration card. Stored as `save.companion {kind, name, level}` — added by the default-merge on load, so every existing save migrates safely and is never lost; changing the look later never resets the level.
+- **D2 — Unique mechanics per class, tranche 1**: new CM1/CM2 chapter in Bubble Lagoon — **Le tri des bulles / Bubble Sorting**: a drag-sort game (drag rising numbered bubbles into EVEN/ODD tanks; CM2 alternates rounds to multiples of 3), genuinely different from the popping games of the younger classes. Full island-by-island, class-by-class spec in `docs/D2-D3-DESIGN.md` (benchmarked against Khan Academy Kids, Duolingo ABC, Lingokids, Toca Boca, Endless Numbers).
+- **D3 — Varied rounds inside an activity, tranche 1**: Bubble Lagoon's catch activity now rotates its mechanic across its 5 rounds (pure counting → colour hunt → counting → a sum-composing round → colour hunt), and the sum activity flips round 3 to its inverse (mystery number); the Orchard's addition activity flips round 3 to a single compute-the-total basket, and multiplication round 4 hides the per-basket number (missing factor from the total). Stale board badges are cleaned when a round flips mechanic. Per-zone round plans for all 23 zones are specified in `docs/D2-D3-DESIGN.md`.
+- **Fluidity**: the new drag-sort game runs on ONE shared time-based rAF loop with transform-only updates and a hard cap of 4 live bubbles; the companion chip is a single small DOM node with a transform animation — no new timers, no layout work per frame.
+
 ## v1.68.0 — Correction Pass (Retest 8 fixes + Maternelle question pools + uniqueness)
 
 - **Star counter fixed**: the header total now sums the best stars of every ACTIVITY (new per-activity record, with a one-time seed for old saves) plus exam slots — it matches the Parent Space journal exactly. The map still shows each island's best (max 3). Cartoon Studio's save path now records the same 3 stars its journal entry claims.
