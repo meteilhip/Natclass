@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.69.2 — "Reste" board layout, measured (Dec 5, 2026)
+
+- Follow-up to v1.69.1, caught by the finish run's own live play-through at desktop size: the Bubble Lagoon target board sat at landscape x=135, where the stage's cropped band cuts its left half off-screen on desktop — the actual mechanism behind the owner's "counter clipped" report. The board moves to x=235 (portrait position unchanged), and the sum counter is set to font-size 38: measured in a real browser, "Reste : 8" was 211px wide at size 50 against the 190px board; at 38 the two-digit worst case ("Reste : 14") fits inside with margin.
+
+## v1.69.1 — Owner play-test fix pass on the D1–D3 tranche (Dec 5, 2026)
+
+Fixes from the owner's hands-on play-test of v1.69.0 (full report: natclass-d1-d2-d3-tranche-review-2026-12-05):
+
+- **Bubble Lagoon soft-lock killed**: both bubble games are now self-healing — spawns are exception-guarded, the popping game runs a watchdog that refills an empty sea and restarts a dead spawner, and Bubble Sorting's float loop reschedules itself even if a frame faults (plus a spawner watchdog that restarts a stalled loop). A live round can never sit on an empty/frozen sea; recovery never requires leaving and re-entering.
+- **Teach-first in Bubble Lagoon**: round 1 of every bubble game now opens with an in-game worked example (a demo bubble is named and popped / two demo bubbles glide into their tanks with the rule spoken) before the child plays. The chapter "Démo 3D" now draws the actual sea, rising bubbles and — for Bubble Sorting — the PAIRS/IMPAIRS tanks with a worked example, instead of the generic number line; new demo scripts teach sorting (last-digit rule), sums (the RESTE counter) and the mystery number (work backwards). The 💡 trick for the sorting chapter is now the sorting trick, not complements to ten.
+- **Orchard LEÇON teaches fractions at CM**: 'fractions' joins the orchard lesson pool and is guaranteed a slot at CM1/CM2 (it previously fell back to unrelated topics such as time conversion).
+- **The chosen companion appears everywhere**: island intros, chapter-demo scenes and the boss-battle hero now draw the child's own companion instead of the default lion (story-cast Léo in tales is unchanged).
+- **Celebration card has a ✕ close button** (dismisses the card only).
+- **"Reste : 14" no longer clipped**: the sum counter fits the target board (font 50 instead of 86).
+- **Orchard fractions title no longer hidden**: the round title/equation paint above the fruit layer.
+- **Journal + mastery fixed for single-chapter zones**: entering a one-chapter zone records that chapter's real id, so the Parent journal shows the activity's name (was blank) and the island counts toward "îles maîtrisées" (was stuck at 0); the journal also falls back to the island name rather than ever printing a blank.
+- **Fresh-start companion flow**: the companion picker now fires on a truly fresh start too (it previously required an existing child profile, so new families got the unnamed fallback lion); it still never stacks over "Qui joue ?" or the family setup.
+
 ## v1.69.0 — D1 Cartoon Companion + D2/D3 first tranche (owner-approved Dec 5, 2026)
 
 - **D1 — Cartoon companion**: at the very start the child chooses a cartoon buddy — look (6 types from the game's own cast: Léo the lion, Momo the monkey, Fela the frog, Coco the parrot, Gloup the monster, Sage the owl) and a name (typed or picked from suggestions). The buddy replaces Léo as the map avatar, rides in every game as a chip (bottom-left, with its name and level; ✏️ re-opens the picker), is named in the island welcome narration, and **gains a level every time an activity is passed**, announced on the celebration card. Stored as `save.companion {kind, name, level}` — added by the default-merge on load, so every existing save migrates safely and is never lost; changing the look later never resets the level.
