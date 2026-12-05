@@ -83,7 +83,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .conf{ position:absolute; width:14px; height:14px; border-radius:3px; will-change:transform; }
 #cheer-card{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:55; background:rgba(43,45,66,0.35); backdrop-filter:blur(4px); }
 #cheer-card.on{ display:flex; }
-#cheer-inner{ background:linear-gradient(160deg,#FFF8EC,#FFE8C2); border:5px solid var(--yellow); border-radius:34px; padding:30px 44px; text-align:center; box-shadow:0 30px 70px rgba(0,0,0,0.4); animation:cheerPop 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width:88%; }
+#cheer-inner{ position:relative; background:linear-gradient(160deg,#FFF8EC,#FFE8C2); border:5px solid var(--yellow); border-radius:34px; padding:30px 44px; text-align:center; box-shadow:0 30px 70px rgba(0,0,0,0.4); animation:cheerPop 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width:88%; }
+#cheer-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; border-radius:50%; border:3px solid rgba(17,24,39,0.24); background:#fff; color:#2B2D42; font-size:20px; font-weight:900; cursor:pointer; line-height:1; z-index:2; }
 #cheer-art{ width:150px; height:150px; margin:0 auto; }
 #cheer-title{ font-size:1.7rem; font-weight:800; color:var(--ink); margin-top:6px; }
 #cheer-stars{ display:flex; justify-content:center; gap:8px; margin-top:8px; }
@@ -437,7 +438,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
       <div id="search-results"></div>
     </div>
   </div>
-  <div id="cheer-card"><div id="cheer-inner"><div id="cheer-art"></div><div id="cheer-title"></div><div id="cheer-stars"></div><button id="cheer-btn"></button></div></div>
+  <div id="cheer-card"><div id="cheer-inner"><button id="cheer-x" title="Fermer / Close">✕</button><div id="cheer-art"></div><div id="cheer-title"></div><div id="cheer-stars"></div><button id="cheer-btn"></button></div></div>
 </div>
 <script src="africa-data.js?v=127"></script>
 <script>
@@ -1592,7 +1593,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.70.0';
+const APP_VERSION = '1.70.2';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1739,6 +1740,21 @@ function getChapterDemoSteps(z, actId) {
       ['L’astuce : retiens la chaîne — ' + ch9.map(c9 => c9[0]).join(' → ') + ' — ' + la9[1], 'The trick: remember the chain — ' + ch9.map(c9 => c9[0]).join(' → ') + ' — ' + la9[2], la9[0]]
     ];
   }
+  if (z.key === 'bubbles' && actId === 'tanks') return [
+    ['Des bulles numérotées montent dans la mer. En bas, DEUX réservoirs t\u2019attendent : PAIRS et IMPAIRS. Glisse chaque bulle dans le bon réservoir !', 'Numbered bubbles rise in the sea. At the bottom, TWO tanks wait for you: EVEN and ODD. Slide each bubble into the right tank!', '🫧'],
+    ['PAIR = on peut le partager en 2 parts ÉGALES, sans reste : 6 = 3 + 3. IMPAIR = il reste toujours 1 : 5 = 2 + 2 + 1.', 'EVEN = it splits into 2 EQUAL parts, nothing left: 6 = 3 + 3. ODD = 1 is always left over: 5 = 2 + 2 + 1.', '⚖️'],
+    ['ASTUCE : regarde le DERNIER chiffre ! 0, 2, 4, 6, 8 → PAIR. 1, 3, 5, 7, 9 → IMPAIR. Regarde : 6 glisse dans PAIRS ✓ et 5 dans IMPAIRS ✓. À TOI !' + (D() >= 6 ? ' Certains tours trient les MULTIPLES DE 3 : 3, 6, 9, 12…' : ''), 'TRICK: look at the LAST digit! 0, 2, 4, 6, 8 → EVEN. 1, 3, 5, 7, 9 → ODD. Watch: 6 slides into EVEN ✓ and 5 into ODD ✓. YOUR TURN!' + (D() >= 6 ? ' Some rounds sort MULTIPLES OF 3: 3, 6, 9, 12…' : ''), '💡']
+  ];
+  if (z.key === 'bubbles' && actId === 'sum') return [
+    ['Des bulles numérotées montent. Ton but : atteindre le nombre du panneau — ni plus, ni moins !', 'Numbered bubbles rise. Your goal: reach the number on the board — no more, no less!', '🎯'],
+    ['Touche une bulle pour l\u2019ajouter. Le compteur RESTE descend à chaque bulle. Exemple : but 10, bulle 4 → RESTE : 6.', 'Tap a bubble to add it. The LEFT counter goes down with each bubble. Example: goal 10, bubble 4 → LEFT: 6.', '🫧'],
+    ['ASTUCE : cherche les COMPLÉMENTS À DIX (4 + 6, 3 + 7…). Si tu dépasses le but, la bulle te le dit gentiment — réessaie !', 'TRICK: hunt for BONDS TO TEN (4 + 6, 3 + 7…). If you go over the goal, the bubble tells you kindly — try again!', '💡']
+  ];
+  if (z.key === 'bubbles' && actId === 'missing') return [
+    ['Une équation avec un NOMBRE CACHÉ : ? + 4 = 9. Quelle bulle complète l\u2019égalité ?', 'An equation with a HIDDEN NUMBER: ? + 4 = 9. Which bubble completes it?', '❓'],
+    ['Pour trouver le nombre caché, fais le calcul à l\u2019envers : 9 − 4 = 5. Le nombre caché est 5 !', 'To find the hidden number, work backwards: 9 − 4 = 5. The hidden number is 5!', '🔍'],
+    ['Vérifie toujours : 5 + 4 = 9 ✓. Touche la bulle 5… POP ! À TOI de trouver les autres !', 'Always check: 5 + 4 = 9 ✓. Tap the 5 bubble… POP! YOUR TURN to find the others!', '💡']
+  ];
   return CH_DEMO[z.key] || null;
 }
 function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
@@ -1791,7 +1807,7 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     S('path', { d: 'M 0 0 L 72 0 Q 95 110 48 235 L 0 235 Z', fill: '#E5252A' }, svg);
     S('path', { d: 'M 520 0 L 448 0 Q 425 110 472 235 L 520 235 Z', fill: '#E5252A' }, svg);
     const actor = S('g', { transform: 'translate(260,185)' }, svg);
-    drawLeo(actor, 0, 0, 0.88);
+    drawCompanionAt(actor, 0, 0, 0.88);
     try {
       actor.animate(stepIdx === 0
         ? [{ transform: 'translate(260px,185px) scale(0.9)' }, { transform: 'translate(260px,178px) scale(1)' }, { transform: 'translate(260px,185px) scale(0.9)' }]
@@ -1867,8 +1883,68 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     });
     return;
   }
-  // 5) 3D MANIPULATIVE MATH LAB (orchard, bubbles, mathlab, market, academy)
-  if (zKey === 'orchard' || zKey === 'bubbles' || zKey === 'mathlab' || zKey === 'market' || zKey === 'academy') {
+  // 4b) BUBBLE LAGOON SIMULATOR — the demo must look like THE game: a sea, rising
+  // numbered bubbles, and (for the sorting chapter) the two PAIRS/IMPAIRS tanks
+  // with a worked example — never the generic number line.
+  if (zKey === 'bubbles') {
+    S('rect', { width: 520, height: 290, fill: '#74C0FC' }, svg);
+    S('rect', { y: 190, width: 520, height: 100, fill: '#1C7ED6' }, svg);
+    S('polygon', { points: '0,262 520,244 520,290 0,290', fill: '#FFE8A3' }, svg);
+    [60, 460].forEach(wx => {
+      S('path', { d: `M ${wx} 268 q -10 -34 2 -58 q 12 24 2 58`, fill: '#2F9E44' }, svg);
+      S('path', { d: `M ${wx + 16} 270 q -8 -26 0 -44 q 10 20 2 44`, fill: '#37B24D' }, svg);
+    });
+    const bub9 = (bx, by, br, txt, col) => {
+      const g9 = S('g', { transform: `translate(${bx},${by})` }, svg);
+      S('circle', { r: br, fill: col || 'rgba(224,242,255,0.85)', stroke: '#E7F5FF', 'stroke-width': 3 }, g9);
+      S('circle', { cx: -br * 0.34, cy: -br * 0.36, r: br * 0.22, fill: 'rgba(255,255,255,0.85)' }, g9);
+      if (txt != null) S('text', { y: br * 0.36, 'text-anchor': 'middle', 'font-size': br * 0.95, 'font-weight': 900, fill: '#1864AB', 'font-family': 'inherit', text: String(txt) }, g9);
+      try { g9.animate([{ transform: `translate(${bx}px,${by}px)` }, { transform: `translate(${bx}px,${by - 12}px)` }, { transform: `translate(${bx}px,${by}px)` }], { duration: 1700, iterations: Infinity, easing: 'ease-in-out' }); } catch (e) {}
+      return g9;
+    };
+    const buddy = drawCompanionAt(svg, 66, 208, 0.6); fxBob(buddy, 6, 1900);
+    if (actId === 'tanks') {
+      const tank9 = (tx, lbl, col) => {
+        S('rect', { x: tx, y: 208, width: 150, height: 62, rx: 14, fill: 'rgba(231,245,255,0.35)', stroke: col, 'stroke-width': 4 }, svg);
+        S('rect', { x: tx, y: 208, width: 150, height: 24, rx: 12, fill: col }, svg);
+        S('text', { x: tx + 75, y: 226, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: lbl }, svg);
+      };
+      tank9(150, T('PAIRS', 'EVEN'), '#2F9E44');
+      tank9(330, T('IMPAIRS', 'ODD'), '#E8590C');
+      if (stepIdx === 0) { bub9(225, 120, 30, 6); bub9(330, 92, 26, 5); bub9(415, 140, 24, 8); }
+      if (stepIdx === 1) {
+        bub9(225, 96, 30, 6);
+        S('text', { x: 225, y: 156, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '6 = 3 + 3 ✓' }, svg);
+        bub9(405, 110, 26, 5);
+        S('text', { x: 405, y: 164, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '5 = 2 + 2 + 1' }, svg);
+      }
+      if (stepIdx === 2) {
+        bub9(225, 246, 24, 6, 'rgba(178,242,187,0.9)');
+        S('text', { x: 262, y: 254, 'font-size': 24, text: '✅' }, svg);
+        bub9(405, 246, 24, 5, 'rgba(255,216,168,0.9)');
+        S('text', { x: 442, y: 254, 'font-size': 24, text: '✅' }, svg);
+        S('text', { x: 320, y: 60, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: T('Dernier chiffre : 0 2 4 6 8 → PAIR !', 'Last digit: 0 2 4 6 8 → EVEN!') }, svg);
+      }
+    } else {
+      if (stepIdx === 0) { bub9(190, 120, 30, 3); bub9(300, 88, 26, 5); bub9(400, 140, 24, 2); drawFish(svg, 120, 210, 1, '#FF922B'); }
+      if (stepIdx === 1) {
+        S('rect', { x: 330, y: 18, width: 168, height: 46, rx: 14, fill: '#FFF3BF', stroke: '#E58E09', 'stroke-width': 3 }, svg);
+        S('text', { x: 414, y: 48, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: actId === 'missing' ? '? + 4 = 9' : actId === 'sum' ? T('BUT : 10', 'GOAL: 10') : T('MISSION 🎯', 'MISSION 🎯') }, svg);
+        bub9(250, 130, 32, actId === 'missing' ? 5 : actId === 'sum' ? 4 : 3, 'rgba(255,243,191,0.95)');
+        S('circle', { cx: 250, cy: 130, r: 44, fill: 'none', stroke: '#FFD23F', 'stroke-width': 4, 'stroke-dasharray': '8 6' }, svg);
+      }
+      if (stepIdx === 2) {
+        S('text', { x: 250, y: 118, 'text-anchor': 'middle', 'font-size': 44, text: '💥' }, svg);
+        S('text', { x: 250, y: 168, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#FFD23F', 'font-family': 'inherit', text: '+1 ⭐' }, svg);
+        bub9(360, 120, 26, 7); bub9(150, 96, 24, 2);
+        if (actId === 'sum') S('text', { x: 414, y: 48, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#2F9E44', 'font-family': 'inherit', text: T('RESTE : 6', 'LEFT: 6') }, svg);
+        if (actId === 'missing') S('text', { x: 414, y: 48, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#2F9E44', 'font-family': 'inherit', text: '5 + 4 = 9 ✓' }, svg);
+      }
+    }
+    return;
+  }
+  // 5) 3D MANIPULATIVE MATH LAB (orchard, mathlab, market, academy)
+  if (zKey === 'orchard' || zKey === 'mathlab' || zKey === 'market' || zKey === 'academy') {
     S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
     S('polygon', { points: '20,215 500,215 520,285 0,285', fill: '#D8F5A2', stroke: '#82C91E', 'stroke-width': 2.5 }, svg);
     // 3D number-line & isometric cubes
@@ -1886,14 +1962,14 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     S('path', { d: `M 85 198 Q ${(85 + jumpEnd) / 2} 145 ${jumpEnd} 198`, fill: 'none', stroke: '#5E60CE', 'stroke-width': 4.5, 'stroke-dasharray': '8 5' }, svg);
     S('rect', { x: (85 + jumpEnd) / 2 - 48, y: 144, width: 96, height: 28, rx: 14, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 2.5 }, svg);
     S('text', { x: (85 + jumpEnd) / 2, y: 164, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#5E60CE', 'font-family': 'inherit', text: jumpLbl }, svg);
-    const leo = drawLeo(svg, 442, 162, 0.68); fxBob(leo, 7, 1800);
+    const leo = drawCompanionAt(svg, 442, 162, 0.68); fxBob(leo, 7, 1800);
     return;
   }
   // 6) 3D GLOBE, NATURE & ENGINEERING SIMULATOR (safari, garden, marche, builder, griot, theatre, chess, puzzle, seek, pets)
   S('rect', { width: 520, height: 290, fill: '#D0EBFF' }, svg);
   S('polygon', { points: '0,210 520,210 520,290 0,290', fill: '#74C0FC' }, svg);
   isoCube(svg, 260, 165, 210, 86, 36, '#8CE99A', '#51CF66', '#2B8A3E');
-  const hero = drawLeo(svg, 118, 178, 0.72); fxBob(hero, 7, 1800);
+  const hero = drawCompanionAt(svg, 118, 178, 0.72); fxBob(hero, 7, 1800);
   const seq9 = DEMO_SEQ[zKey] || ['⭐', '🎯', '🏆'];
   seq9.slice(0, 3).forEach((ic9, i9) => {
     const gx = 205 + i9 * 62, gy = 132 - (i9 % 2) * 14;
@@ -2065,7 +2141,7 @@ function zoneComplete() {
     const zz9 = ZONES.find(x9 => x9.key === z);
     const aId9 = ZoneAct.cur || '';
     const men9 = (ZONE_MENUS[z] ? ZONE_MENUS[z](D()) : []).find(m9 => m9.id === aId9);
-    const aLbl9 = aId9 === '_final' ? T('Grand Défi', 'Grand Challenge') : aId9 === '_lesson' ? T('Leçon', 'Lesson') : (men9 ? T(men9.fr, men9.en) : aId9);
+    const aLbl9 = aId9 === '_final' ? T('Grand Défi', 'Grand Challenge') : aId9 === '_lesson' ? T('Leçon', 'Lesson') : (men9 ? T(men9.fr, men9.en) : (aId9 || (zz9 ? T(zz9.fr, zz9.en) : T('Activité', 'Activity'))));
     save.pNews = save.pNews || [];
     save.pNews.unshift({ t: Date.now(), z: zz9 ? T(zz9.fr, zz9.en) : z, a: aLbl9, s: stars });
     save.pNews = save.pNews.slice(0, 25);
@@ -2117,6 +2193,11 @@ function zoneComplete() {
   else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + visibleZones().length + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + visibleZones().length + '!');
   else say('Bravo ! Tu as gagné ' + stars + ' étoiles !' + (lvTxt ? ' Leçon maîtrisée : ' + lvTxt + ' !' : ''), 'Amazing! You earned ' + stars + ' stars!' + (lvTxt ? ' Lesson mastered: ' + lvTxt + '!' : ''));
 }
+$('cheer-x').addEventListener('click', ev => {
+  ev.stopPropagation();
+  sfx.tap();
+  $('cheer-card').classList.remove('on'); // dismiss only — the child stays on the finished island screen
+});
 $('cheer-btn').addEventListener('click', () => {
   $('cheer-card').classList.remove('on');
   const nx = zoneComplete._next;
@@ -2371,7 +2452,11 @@ function zLv(z, dVal) {
 }
 // Concept & trick coaching per zone — harder classes get real strategies (Astuces)
 const TRICKS = {
-  bubbles: d => d <= 1 ? ['Astuce : compte avec le doigt, un poisson à la fois : un, deux, trois !', 'Trick: count with your finger, one fish at a time: one, two, three!']
+  bubbles: d => (typeof ZoneAct !== 'undefined' && ZoneAct.cur === 'tanks')
+    ? ['Astuce : regarde le DERNIER chiffre de la bulle ! 0, 2, 4, 6, 8 → PAIR. 1, 3, 5, 7, 9 → IMPAIR. Pour les multiples de 3, additionne les chiffres : 12 → 1 + 2 = 3 ✓ !', 'Trick: look at the bubble\u2019s LAST digit! 0, 2, 4, 6, 8 → EVEN. 1, 3, 5, 7, 9 → ODD. For multiples of 3, add the digits: 12 → 1 + 2 = 3 ✓!']
+    : (typeof ZoneAct !== 'undefined' && ZoneAct.cur === 'missing')
+    ? ['Astuce : pour trouver le nombre caché, fais le calcul à l\u2019envers : ? + 4 = 9 → 9 − 4 = 5. Vérifie : 5 + 4 = 9 ✓ !', 'Trick: to find the hidden number, work backwards: ? + 4 = 9 → 9 − 4 = 5. Check: 5 + 4 = 9 ✓!']
+    : d <= 1 ? ['Astuce : compte avec le doigt, un poisson à la fois : un, deux, trois !', 'Trick: count with your finger, one fish at a time: one, two, three!']
     : ['Astuce : cherche les compléments à dix ! Sept plus trois, six plus quatre... dix arrive plus vite !', 'Trick: look for number bonds to ten! Seven plus three, six plus four... ten comes faster!'],
   orchard: d => d <= 1 ? ['Astuce : pose les fruits un par un et compte à voix haute !', 'Trick: place the fruits one by one and count out loud!']
     : d <= 4 ? ['Astuce : trois paniers de quatre, c\u2019est quatre plus quatre plus quatre. La multiplication est une addition répétée !', 'Trick: three baskets of four is four plus four plus four. Multiplication is repeated addition!']
@@ -2895,7 +2980,7 @@ function showActMenu(host, z, acts) {
 // Grand Défi both draw from this same pool, so the final never asks something never shown.
 const GD_POOL = {
   bubbles: ['compter', 'addition'],
-  orchard: ['compter', 'addition', 'tables', 'division'],
+  orchard: ['compter', 'addition', 'tables', 'division', 'fractions'],
   river: ['syllabes', 'phrases'],
   parrot: ['syllabes', 'vocab'],
   words: ['syllabes', 'vocab', 'phrases'],
@@ -3367,6 +3452,14 @@ function buildIslandLesson(host, z) {
   const pool = zoneQuizPool(z, d);
   let topics = shuffle(pool.slice()).slice(0, 3);
   while (topics.length < 3) topics.push(pool[ri(0, pool.length - 1)]);
+  // ORCHARD LAW (owner play-test fix): at CM the orchard IS the fractions island —
+  // its LEÇON must always teach fractions (it once taught time conversion instead,
+  // because 'fractions' was missing from the orchard pool and the band fallback
+  // widened to every maths topic).
+  if (z.key === 'orchard' && d >= 5) {
+    const fr9 = pool.find(t => t.id === 'fractions');
+    if (fr9 && !topics.some(t => t.id === 'fractions')) topics[topics.length - 1] = fr9;
+  }
   // PREREQUISITE LAW: teach foundations first, WITHOUT demoting upper-primary pupils (CE2/CM1/CM2) to Maternelle counting!
   const swapped = [];
   topics = topics.map(t => {
@@ -3880,7 +3973,7 @@ function buildGrandDefi(host, z) {
     p.style.cssText = 'border-color:' + z.color + ';background:linear-gradient(170deg,#FFF8E1 0%,#fff 35%);box-shadow:0 0 0 6px ' + z.color + '44, 0 20px 45px rgba(43,45,66,0.3);';
     const hero = H('div', {}, p);
     hero.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4px;';
-    const lsv = iconSvg(g2 => drawLeo(g2, 0, 8, 0.72), '-55 -55 110 110'); lsv.style.width = lsv.style.height = '64px';
+    const lsv = companionIcon(0.72); lsv.style.width = lsv.style.height = '64px';
     hero.appendChild(lsv);
     const hs = H('div', { text: streak >= 2 ? '\uD83D\uDD25 ' + T('Série de ' + streak + ' !', 'Streak of ' + streak + '!') : '\u2694\uFE0F ' + T('COMBAT DU BOSS', 'BOSS BATTLE') }, hero);
     hs.style.cssText = 'font-weight:800;font-size:1.25rem;color:' + (streak >= 2 ? '#E5252A' : '#2B2D42') + ';';
@@ -3982,7 +4075,7 @@ function showIslandIntro(host, z, done) {
   const icg = S('g', { transform: 'scale(3.0)' }, ring);
   if (ZONE_ICONS[z.key]) ZONE_ICONS[z.key](icg);
   fxBob(ring, 12, 2200);
-  const leo = drawLeo(svg, W2 / 2 - (W2 > 1000 ? 360 : 270), gy2 - 18, 1.1);
+  const leo = drawCompanionAt(svg, W2 / 2 - (W2 > 1000 ? 360 : 270), gy2 - 18, 1.1);
   fxSquish(leo);
   const lvP2 = zLv(z, D());
   S('text', { x: W2 / 2, y: gy2 + 74, 'text-anchor': 'middle', 'font-size': 46, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 10, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, svg);
@@ -4041,7 +4134,11 @@ function enterZone2(key, act) {
     $('rotate-hint').classList.remove('on');
     return;
   }
-  ZoneAct.cur = act || null;
+  // A zone with exactly ONE chapter at this grade IS that chapter: record its real
+  // id (not null) so completion marks the right act — the journal gets its name and
+  // the island counts as mastered (a null act marked a phantom 'main' key instead,
+  // leaving the journal name blank and "îles maîtrisées" stuck at 0).
+  ZoneAct.cur = act || (menu && menu.length === 1 ? menu[0].id : null);
   fab.classList.toggle('on', !!(menu && menu.length > 1));
   ZoneAct.gd = false;
   if (act === '_final' && GD_SKILL.hasOwnProperty(key)) {
@@ -4082,7 +4179,7 @@ ZONE_BUILDERS.bubbles = function (host) {
   [[SW * 0.22, SH - 38], [SW * 0.6, SH - 30], [SW * 0.84, SH - 42]].forEach(([x, y]) => { S('path', { d: `M ${x} ${y} q 9 -16 18 0 q 9 16 18 0`, stroke: '#FF9BC0', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, svg); });
   const layer = S('g', {}, svg);
   // target board (numeral + dots — picture-first)
-  const board = S('g', { transform: PT('translate(135,330)', 'translate(425,420)') }, svg);
+  const board = S('g', { transform: PT('translate(235,330)', 'translate(425,420)') }, svg); // landscape x=235: at 135 the board's left half fell in the stage's cropped band on desktop (the real cause of the owner's "counter clipped" report)
   S('rect', { x: -95, y: -85, width: 190, height: 200, rx: 26, fill: 'rgba(255,255,255,0.92)', stroke: '#4CC9F0', 'stroke-width': 6 }, board);
   const bigNum = S('text', { x: 0, y: -8, 'text-anchor': 'middle', 'font-size': 86, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '3' }, board);
   const dotsG = S('g', {}, board);
@@ -4103,7 +4200,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     return w2;
   }
   const KINDS = { fish: ['le poisson', 'the fish'], star: ["l'étoile de mer", 'the starfish'], jelly: ['la méduse', 'the jellyfish'] };
-  let need = 0, caught = 0, sumMode = false, missMode = false, missAns = 0, eqTxt = ['', ''], target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false;
+  let need = 0, caught = 0, sumMode = false, missMode = false, missAns = 0, eqTxt = ['', ''], target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false, watchTimer = null, demoDone = false;
   let wantKind = 'fish', wantColor = null;
 
   function drawDots(n) {
@@ -4234,9 +4331,65 @@ ZONE_BUILDERS.bubbles = function (host) {
       }
     }
   }
+  function safeSpawn() { try { spawnBubble(); } catch (e) {} }
+  function watchdog() {
+    // ANTI SOFT-LOCK (owner play-test: the sea emptied and never refilled, twice):
+    // while a round is live the sea may NEVER stay empty — refill at once, and if
+    // the spawner itself died, restart it. Recovery never needs leaving the game.
+    if (!roundLive || activeZone !== 'bubbles') return;
+    alive = alive.filter(o2 => !o2.popped && o2.g.isConnected);
+    if (!alive.length) { for (let k3 = 0; k3 < 3; k3++) setTimeout(safeSpawn, 40 + k3 * 260); }
+    if (!spawnTimer) spawnTimer = setInterval(safeSpawn, Math.max(1400, 1800 - D() * 60));
+  }
+  function beginPlay() {
+    if (activeZone !== 'bubbles') return;
+    if (sumMode) bigNum.textContent = T('Reste : ', 'Left: ') + target; // the demo bubble was an example, not a score
+    roundLive = true;
+    clearInterval(spawnTimer);
+    for (let k2 = 0; k2 < 3; k2++) setTimeout(safeSpawn, 60 + k2 * 320); // instant action — no empty sea
+    spawnTimer = setInterval(safeSpawn, Math.max(1400, 1800 - D() * 60 - Rounds.idx * 40));
+    clearInterval(watchTimer);
+    watchTimer = setInterval(watchdog, 2500);
+  }
+  function demoBubble(val, kind2, color2) {
+    const r = PT(62, 80);
+    const g = S('g', { transform: `translate(${SW / 2},${SH * 0.52})`, class: 'grab' }, layer);
+    S('circle', { r, fill: 'url(#gBubble)', stroke: '#FFD23F', 'stroke-width': 5 }, g);
+    S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
+    if (missMode || sumMode) S('text', { x: 0, y: PT(16, 20), 'text-anchor': 'middle', 'font-size': PT(48, 60), 'font-weight': 800, fill: missMode ? '#5E2CA5' : '#0B4F8A', 'font-family': 'inherit', text: String(val) }, g);
+    else {
+      const art2 = S('g', {}, g);
+      if (kind2 === 'star') drawStarfish(art2, PT(1.05, 1.35), color2);
+      else if (kind2 === 'jelly') drawJelly(art2, PT(1.05, 1.35), color2);
+      else drawFish(art2, 0, 0, PT(0.7, 0.95), color2);
+    }
+    const ring = S('circle', { r: r + 14, fill: 'none', stroke: '#FFD23F', 'stroke-width': 5, 'stroke-dasharray': '10 8' }, g);
+    try { ring.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 800, iterations: Infinity }); } catch (e) {}
+    return g;
+  }
+  function playDemo() {
+    // TEACH FIRST, inside the game (the orchard standard): round 1 opens with a
+    // worked example — one demo bubble, named and popped — before the child plays.
+    // Non-interactive; the round only goes live afterwards.
+    let g, val;
+    if (missMode) { val = missAns; g = demoBubble(val); say('Regarde d\u2019abord : ' + eqTxt[0] + ' — le nombre caché est ' + missAns + ' ! Je touche SA bulle…', 'Watch first: ' + eqTxt[1] + ' — the hidden number is ' + missAns + '! I tap ITS bubble…', 0.8); }
+    else if (sumMode) { val = Math.max(1, Math.min(4, target - 1)); g = demoBubble(val); say('Regarde d\u2019abord : but ' + target + ' ! Je touche la bulle ' + val + ' et le compteur RESTE descend…', 'Watch first: goal ' + target + '! I tap the ' + val + ' bubble and the LEFT counter goes down…', 0.8); }
+    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '! I tap THE RIGHT bubble…', 0.8); }
+    _rawST(() => {
+      if (activeZone !== 'bubbles' || !g.isConnected) return;
+      sfx.pop();
+      const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', text: missMode || sumMode ? String(val) : '+1' }, svg);
+      try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-90px)' }], { duration: 900 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 900); }
+      g.remove();
+      if (sumMode) bigNum.textContent = T('Reste : ', 'Left: ') + (target - val);
+      say('POP ! À TOI maintenant !', 'POP! YOUR TURN now!', 0.85);
+      _rawST(() => { if (activeZone === 'bubbles') beginPlay(); }, 1100);
+    }, 3400);
+  }
   function finishRound() {
     roundLive = false;
-    clearInterval(spawnTimer);
+    clearInterval(spawnTimer); spawnTimer = null;
+    clearInterval(watchTimer); watchTimer = null;
     layer.innerHTML = '';
     say('Super !', 'Great job!');
     if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1100);
@@ -4273,7 +4426,7 @@ ZONE_BUILDERS.bubbles = function (host) {
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
     } else if (sumMode) {
       target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
-      bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
+      bigNum.setAttribute('font-size', 38); bigNum.setAttribute('x', 0); // "Reste : 14" must fit INSIDE the 190-wide board — measured 211px wide at 50 (and ~360 at the original 86), 38 fits with margin
       bigNum.textContent = T('Reste : ', 'Left: ') + target; drawDots(0);
       let pvx2 = board.querySelector('.pv'); if (pvx2) pvx2.remove();
       let eqx2 = board.querySelector('.eqline'); if (eqx2) eqx2.remove();
@@ -4296,10 +4449,9 @@ ZONE_BUILDERS.bubbles = function (host) {
       const whatE = (wantColor ? wantColor[2] + ' ' : '') + (wantKind === 'star' ? 'starfish' : 'fish');
       mission('Attrape ' + need + ' ' + whatF + ' \u2014 et SEULEMENT ceux-là !', 'Catch ' + need + ' ' + whatE + ' \u2014 and ONLY those!', g => { ZONE_ICONS.bubbles(g); });
     }
-    roundLive = true;
-    clearInterval(spawnTimer);
-    for (let k2 = 0; k2 < 3; k2++) setTimeout(spawnBubble, 60 + k2 * 320); // instant action — no empty sea
-    spawnTimer = setInterval(spawnBubble, Math.max(1400, 1800 - D() * 60 - Rounds.idx * 40));
+    clearInterval(spawnTimer); spawnTimer = null;
+    if (!demoDone) { demoDone = true; playDemo(); return; } // teach first, then play
+    beginPlay();
   }
   nextRound();
 };
@@ -4324,7 +4476,7 @@ function buildBubbleTanks(host, ST) {
     { cx: PT(375, 212), yes: true, fill: '#2E9E5B' },
     { cx: PT(1125, 638), yes: false, fill: '#5E60CE' }
   ];
-  let rule = null, sorted = 0, need = 6, alive = [], roundLive = false, spawnTimer = null, raf = 0, drag = null, lastT = 0;
+  let rule = null, sorted = 0, need = 6, alive = [], roundLive = false, spawnTimer = null, raf = 0, drag = null, lastT = 0, demoDone = false, tickStamp = 0;
   function ruleFor(idx) {
     if (d >= 6 && idx % 2 === 1) return { test: v => v % 3 === 0, gen: () => ri(3, 60),
       yesFr: 'MULTIPLES DE 3', yesEn: 'MULTIPLES OF 3', noFr: 'PAS × 3', noEn: 'NOT × 3', exYes: '3 · 6 · 9…', exNo: '4 · 5 · 7…',
@@ -4375,6 +4527,17 @@ function buildBubbleTanks(host, ST) {
       sfx.tap();
     });
   }
+  function safeSpawn() { try { spawn(); } catch (e) {} }
+  function spawner() {
+    safeSpawn();
+    // ANTI SOFT-LOCK: if the float loop died (or never started), restart it —
+    // bubbles must keep rising and the sea must never freeze or empty for good.
+    if (roundLive && activeZone === 'bubbles' && performance.now() - tickStamp > 1500) {
+      if (raf) cancelAnimationFrame(raf);
+      lastT = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  }
   svg.addEventListener('pointermove', ev => {
     if (!drag || !roundLive) return;
     const p = svgPt(ev);
@@ -4406,15 +4569,18 @@ function buildBubbleTanks(host, ST) {
   svg.addEventListener('pointercancel', endDrag);
   function tick(now) {
     if (!roundLive || activeZone !== 'bubbles') return;
-    const dt = Math.min(50, lastT ? now - lastT : 16); lastT = now;
-    const dy = PT(85, 105) * dt / 1000;
-    alive.forEach(o => {
-      if (o.dead || o.held) return;
-      o.y -= dy;
-      if (o.y < o.r + 4) { o.dead = true; o.g.remove(); return; } // floated away — a fresh bubble comes
-      o.g.setAttribute('transform', `translate(${o.x.toFixed(1)},${o.y.toFixed(1)})`);
-    });
-    raf = requestAnimationFrame(tick);
+    try {
+      tickStamp = now || performance.now();
+      const dt = Math.min(50, lastT ? now - lastT : 16); lastT = now;
+      const dy = PT(85, 105) * dt / 1000;
+      alive.forEach(o => {
+        if (o.dead || o.held) return;
+        o.y -= dy;
+        if (o.y < o.r + 4) { o.dead = true; o.g.remove(); return; } // floated away — a fresh bubble comes
+        o.g.setAttribute('transform', `translate(${o.x.toFixed(1)},${o.y.toFixed(1)})`);
+      });
+    } catch (e) {}
+    raf = requestAnimationFrame(tick); // rescheduled even if one frame faulted — the loop can never die silently
   }
   function finishRound() {
     roundLive = false;
@@ -4432,13 +4598,52 @@ function buildBubbleTanks(host, ST) {
     need = 6 + Rounds.ramp();
     paintTanks();
     mission(rule.mFr, rule.mEn, g => { ZONE_ICONS.bubbles(g); });
+    if (!demoDone) { demoDone = true; playDemo(); return; } // teach first, then play
+    beginPlay();
+  }
+  function beginPlay() {
+    if (activeZone !== 'bubbles') return;
     roundLive = true;
-    for (let k = 0; k < 3; k++) setTimeout(spawn, 80 + k * 300);
+    tickStamp = performance.now();
+    for (let k = 0; k < 3; k++) setTimeout(safeSpawn, 80 + k * 300);
     clearInterval(spawnTimer);
-    spawnTimer = setInterval(spawn, 1200);
+    spawnTimer = setInterval(spawner, 1200);
     if (raf) cancelAnimationFrame(raf);
     lastT = 0;
     raf = requestAnimationFrame(tick);
+  }
+  function demoBubble(v, bx) {
+    const r = PT(56, 68);
+    const g = S('g', { transform: `translate(${bx},${SH - tankH - r - 190})`, class: 'grab' }, layer);
+    S('circle', { r, fill: 'url(#gBubble)', stroke: '#FFD23F', 'stroke-width': 4 }, g);
+    S('ellipse', { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.22, ry: r * 0.13, fill: 'rgba(255,255,255,0.9)', transform: 'rotate(-25)' }, g);
+    S('text', { x: 0, y: PT(15, 19), 'text-anchor': 'middle', 'font-size': PT(46, 56), 'font-weight': 900, fill: '#0B4F8A', 'font-family': 'inherit', text: String(v) }, g);
+    return { g, y0: SH - tankH - r - 190 };
+  }
+  function playDemo() {
+    // TEACH FIRST, inside the game (the orchard standard): two demo bubbles glide
+    // into their tanks — 6 is PAIR and a multiple of 3, 5 is neither — with the
+    // rule spoken, THEN the child plays. Non-interactive; the round is not live yet.
+    const yesTk = tankEls[0], noTk = tankEls[1];
+    say('Regarde d\u2019abord : 6 → ' + T(rule.yesFr, rule.yesEn) + ' ! Il glisse dans le réservoir ' + T(rule.yesFr, rule.yesEn) + '…',
+        'Watch first: 6 → ' + T(rule.yesFr, rule.yesEn) + '! It glides into the ' + T(rule.yesFr, rule.yesEn) + ' tank…', 0.8);
+    const d1 = demoBubble(6, yesTk.cx);
+    tween(1100, k => { d1.g.setAttribute('transform', `translate(${yesTk.cx},${d1.y0 + (tankY - d1.y0) * k})`); }, () => {
+      if (activeZone !== 'bubbles') return;
+      sfx.good();
+      const fb = S('text', { x: yesTk.cx, y: tankY - tankH / 2 - 14, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 900, 'font-family': 'inherit', fill: '#57CC57', text: '✓' }, svg);
+      setTimeout(() => fb.remove(), 900);
+      d1.g.remove();
+      say('Et 5 → ' + T(rule.noFr, rule.noEn) + ' ! À TOI de trier les autres !',
+          'And 5 → ' + T(rule.noFr, rule.noEn) + '! YOUR TURN to sort the rest!', 0.82);
+      const d2 = demoBubble(5, noTk.cx);
+      tween(1100, k => { d2.g.setAttribute('transform', `translate(${noTk.cx},${d2.y0 + (tankY - d2.y0) * k})`); }, () => {
+        if (activeZone !== 'bubbles') return;
+        sfx.good();
+        d2.g.remove();
+        _rawST(() => { if (activeZone === 'bubbles') beginPlay(); }, 500);
+      });
+    });
   }
   nextRound();
 }
@@ -4542,9 +4747,12 @@ function buildFracHarvest(ST) {
   const basket = S('g', { transform: PT('translate(1150,620)', 'translate(425,1240)') }, svg);
   S('path', { d: 'M -120 0 L 120 0 L 92 86 Q 0 102 -92 86 Z', fill: 'url(#gWood)', stroke: '#6B421D', 'stroke-width': 5 }, basket);
   const bCnt = S('text', { y: 62, 'text-anchor': 'middle', 'font-size': 42, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '0' }, basket);
+  const lay = S('g', {}, svg);
+  // Title + equation are created AFTER the fruit layer on purpose: the top-right
+  // mango hangs into the title band and used to paint OVER the round title
+  // (owner play-test: "orchard round-2 title partly hidden"). Text now sits on top.
   const qT = S('text', { x: PT(750, 425), y: PT(126, 180), 'text-anchor': 'middle', 'font-size': PT(37, 31), 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
   const subT = S('text', { x: PT(750, 425), y: PT(176, 224), 'text-anchor': 'middle', 'font-size': PT(26, 22), 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit' }, svg);
-  const lay = S('g', {}, svg);
   const SETS = [[3, 4, 12], [1, 2, 10], [2, 3, 12], [1, 4, 12], [3, 5, 10], [2, 5, 10], [1, 3, 12], [5, 6, 12]];
   let round = 0, picked = 0, target = 0, live = false;
   const monkey = drawMonkey(svg, PT(180, 92), PT(560, 1180), PT(1, 0.85));
@@ -11783,13 +11991,22 @@ try { paintCompanionChip(); } catch (e) {}
   const ed9 = $('companion-edit');
   if (ed9) ed9.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); try { showCompanionPicker(); } catch (e) {} });
 }
-if (!companionDef() && (CUR_KID || (FAM && FAM.kids && FAM.kids.length))) {
+if (!companionDef()) {
+  // FRESH-START LAW: the picker must fire even when NO child profile exists yet —
+  // otherwise a brand-new family lands on the map with the fallback lion silently
+  // pre-assigned and unnamed. It waits politely while "Qui joue ?" or the family
+  // setup is open (never stacks over them) and stops the moment a buddy exists.
   const tryPicker9 = n9 => {
+    if (companionDef()) return;
     const kp9 = $('kp-overlay');
-    if (kp9 && kp9.classList.contains('on') && n9 > 0) { _rawST(() => tryPicker9(n9 - 1), 800); return; } // never stack over "Qui joue ?"
+    const fs9 = $('fs-overlay');
+    if ((kp9 && kp9.classList.contains('on')) || (fs9 && fs9.classList.contains('on'))) {
+      if (n9 > 0) _rawST(() => tryPicker9(n9 - 1), 1200);
+      return;
+    }
     try { showCompanionPicker(); } catch (e) {}
   };
-  _rawST(() => tryPicker9(6), 900);
+  _rawST(() => tryPicker9(40), 900);
 }
 $('btn-help').addEventListener('click', () => {
   sfx.tap();
