@@ -19,7 +19,7 @@
           "value": "nateiva-school-game.vercel.app"
         }
       ],
-      "destination": "https://natclass.pages.dev/",
+      "destination": "https://nateiva-dashboard.pages.dev/moved.html?host=natclass.pages.dev&path=/",
       "permanent": true
     },
     {
@@ -30,7 +30,7 @@
           "value": "nateiva-school-game.vercel.app"
         }
       ],
-      "destination": "https://natclass.pages.dev/:path*",
+      "destination": "https://nateiva-dashboard.pages.dev/moved.html?host=natclass.pages.dev&path=/:path*",
       "permanent": true
     }
   ]
