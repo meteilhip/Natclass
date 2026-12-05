@@ -12,6 +12,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nateiva-school-game.vercel.app"
+        }
+      ],
+      "destination": "https://natclass.pages.dev/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
