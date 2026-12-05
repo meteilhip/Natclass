@@ -128,7 +128,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .sage-chip:active{ transform:scale(0.94); }
 #pp-overlay{ position:fixed; inset:0; background:rgba(27,31,75,0.72); z-index:120; display:none; align-items:flex-start; justify-content:center; overflow:auto; padding:14px; }
 #pp-overlay.on{ display:flex; }
-.pp-panel{ background:#fff; border-radius:24px; border:5px solid #5E60CE; width:min(640px,96vw); padding:16px; margin:auto; box-sizing:border-box; }
+.pp-panel{ background:#fff; border-radius:24px; border:5px solid #5E60CE; width:min(640px,96vw); padding:16px; margin:auto; box-sizing:border-box; max-height:calc(100vh - 28px); overflow-y:auto; }
 .pp-panel h2{ margin:4px 0 10px; color:#2B2D42; font-size:1.25rem; }
 .pp-panel h3{ margin:14px 0 6px; color:#5E60CE; font-size:1rem; }
 .pp-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -148,7 +148,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .kp-kid{ font-family:inherit; font-weight:800; font-size:1.3rem; min-height:72px; min-width:150px; border-radius:22px; border:5px solid #FFD23F; background:#fff; color:#2B2D42; cursor:pointer; }
 .pp-panel input{ width:100%; box-sizing:border-box; margin:4px 0; }
 .sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; }
-.sage-card .sage-a{ flex:1 1 200px; min-width:200px; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.4; white-space:normal; }
+.sage-card .sage-a{ flex:1 1 200px; min-width:0; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.4; white-space:normal; overflow-wrap:break-word; word-break:break-word; }
 .sage-card{ width:100%; box-sizing:border-box; align-items:flex-start; }
 .sage-card button{ font-family:inherit; font-weight:800; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); border:3px solid #fff; border-radius:999px; padding:10px 14px; cursor:pointer; box-shadow:0 6px 14px rgba(229,37,42,0.35); }
 @media (max-width:700px){ .sage-card{ flex-wrap:wrap; } .sage-card button{ width:100%; } }
@@ -239,7 +239,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #mission-icon{ width:34px; height:34px; }
   #mission-trick,#mission-speaker{ width:36px; height:36px; font-size:1.15rem; }
   #round-gems{ top:11px; gap:6px; } .gem{ width:17px; height:17px; }
-  .quiz-wrap{ padding:112px 8px 16px; }
+  .quiz-wrap{ padding:112px 8px 56px; scroll-padding-bottom:56px; }
   .qz-panel{ padding:13px 12px; border-radius:20px; border-width:4px; }
   .qz-title{ font-size:1.18rem; } .qz-q{ font-size:1.12rem; }
   .qz-a{ font-size:clamp(0.9rem,3.6vw,1.02rem); padding:12px 8px; min-height:48px; border-radius:16px; border-width:3px; }
@@ -337,7 +337,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #mission-text{ font-size:0.78rem; line-height:1.15; }
   #mission-subject{ font-size:0.54rem; padding:3px 5px; max-width:30%; }
   #mission-trick,#mission-speaker{ width:30px; height:30px; font-size:0.95rem; }
-  .quiz-wrap{ padding:104px 4px 10px; }
+  .quiz-wrap{ padding:104px 4px 48px; scroll-padding-bottom:48px; }
   .qz-panel{ padding:9px 7px; border-radius:14px; border-width:3px; max-width:100%; }
   .qz-title{ font-size:1rem; } .qz-q{ font-size:0.96rem; }
   .qz-answers{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
@@ -617,16 +617,19 @@ function freshQ(topicId, d, gen, avoidTpls) {
   const rec = save.recent['q_' + topicId] = save.recent['q_' + topicId] || [];
   const tplRec = save.recent['tpl_' + topicId] = save.recent['tpl_' + topicId] || [];
   let q = null, fallback = null;
+  // a question's identity = its wording + its correct answer: template generators reuse the
+  // same wording with different numbers/objects, and those are DIFFERENT questions.
+  const sigOf = c9 => c9.qf + '|' + (c9.ch && c9.ci != null && c9.ch[c9.ci] ? c9.ch[c9.ci][0] : '');
   for (let g2 = 0; g2 < 24; g2++) {
     const cand = gen(d);
     if (!fallback) fallback = cand;
-    const dupQ = rec.includes(cand.qf);
+    const dupQ = rec.includes(sigOf(cand));
     const dupTpl = !!(cand.tpl && (tplRec.includes(cand.tpl) || (avoidTpls && avoidTpls.has(cand.tpl))));
     if (!dupQ && !dupTpl) { q = cand; break; }
     if (!dupQ && g2 >= 14) { q = cand; break; }
   }
   q = q || fallback;
-  rec.push(q.qf);
+  rec.push(sigOf(q));
   if (rec.length > 14) rec.shift();
   if (q.tpl) {
     tplRec.push(q.tpl);
@@ -828,16 +831,15 @@ const Parent = {
     ov.classList.add('on');
     const usePin = !!(FAM && FAM.pin);
     if (!usePin) {
-      // Zero-friction adult access when no PIN is configured yet: enter directly OR set a 4-digit PIN
+      // No direct access: the Parent Space holds settings and progress, so an adult first
+      // creates the 4-digit PIN — creating it is what opens the space the first time.
       ov.innerHTML = '<div class="pp-panel" style="max-width:410px;text-align:center;">' +
         '<h2 style="font-size:1.1rem">\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 ' + T('Accès Espace Parents', 'Parent Space Access') + '</h2>' +
-        '<div class="pp-stat" style="margin-bottom:8px;font-size:0.86rem">' + T('Aucun code PIN actif sur cet appareil. Entre directement ou crée un code PIN à 4 chiffres pour verrouiller les réglages.', 'No active PIN on this device. Enter directly or set a 4-digit PIN to lock settings.') + '</div>' +
-        '<button class="pp-close" id="pg-demo" style="width:100%;background:linear-gradient(135deg,#06D6A0,#118AB2);margin-top:4px;">\uD83D\uDC41\uFE0F ' + T('Ouvrir l\u2019Espace Parents (Accès direct)', 'Open Parent Space (Direct access)') + '</button>' +
-        '<div style="margin-top:12px;padding-top:10px;border-top:2px dashed #E3E8F7;">' +
-        '<div style="font-weight:800;font-size:0.84rem;color:#5E60CE;margin-bottom:4px;">\uD83D\uDD10 ' + T('Optionnel : créer un code PIN (4 chiffres)', 'Optional: create a 4-digit PIN') + '</div>' +
+        '<div class="pp-stat" style="margin-bottom:8px;font-size:0.86rem">' + T('Aucun code PIN actif sur cet appareil. Crée un code PIN à 4 chiffres : il ouvre l’Espace Parents et verrouille les réglages.', 'No active PIN on this device. Create a 4-digit PIN: it opens the Parent Space and locks the settings.') + '</div>' +
+        '<div style="margin-top:12px;padding-top:10px;">' +
+        '<div style="font-weight:800;font-size:0.84rem;color:#5E60CE;margin-bottom:4px;">\uD83D\uDD10 ' + T('Créer un code PIN (4 chiffres)', 'Create a 4-digit PIN') + '</div>' +
         '<input id="pg-new" inputmode="numeric" maxlength="4" placeholder="\u2022\u2022\u2022\u2022" style="width:65%;font-size:1.4rem;padding:8px;border-radius:12px;border:3px solid #C9D3EE;text-align:center;letter-spacing:8px;">' +
         '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="pg-nok">\u2705 ' + T('Enregistrer le PIN', 'Save PIN') + '</button><button class="pp-close" id="pg-nx" style="background:#5E60CE">' + T('Fermer', 'Close') + '</button></div></div></div>';
-      ov.querySelector('#pg-demo').addEventListener('click', () => { sfx.tap(); ov.classList.remove('on'); cb && cb(); });
       ov.querySelector('#pg-nx').addEventListener('click', () => ov.classList.remove('on'));
       ov.querySelector('#pg-nok').addEventListener('click', () => {
         const v9 = (ov.querySelector('#pg-new').value || '').trim();
@@ -1458,7 +1460,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.67.0';
+const APP_VERSION = '1.68.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1829,7 +1831,7 @@ function zonePicked(z9) {
   } catch (e) { return true; }
 }
 function mission(fr, en, iconBuilder) {
-  if (activeZone && Rounds.zone === activeZone && Rounds.isFinal()) {
+  if (activeZone && Rounds.zone === activeZone && ZoneAct.gd) {
     fr = '\u2B50 DÉFI FINAL : ' + fr;
     en = '\u2B50 FINAL CHALLENGE: ' + en;
   }
@@ -4078,7 +4080,7 @@ ZONE_BUILDERS.bubbles = function (host) {
         netShow();
         const allDots = board.querySelectorAll('circle');
         let filledN = 0;
-        allDots.forEach(c0 => { if (c0.getAttribute('r') === '9' && filledN < caught) { c0.setAttribute('fill', '#57CC57'); filledN++; } });
+        allDots.forEach(c0 => { if (c0.getAttribute('r') === '10' && filledN < caught) { c0.setAttribute('fill', '#57CC57'); filledN++; } });
         bigNum.textContent = caught + ' / ' + need;
         say(String(caught) + ' / ' + String(need), String(caught) + ' / ' + String(need));
         if (caught === need) { recordTopicStat('compter', true); finishRound(); }
@@ -4110,6 +4112,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       const useMult = d >= 5 && Math.random() < 0.5;
       if (useMult) { const a2 = ri(3, 9); missAns = ri(3, 9); eqTxt = [a2 + ' × ? = ' + (a2 * missAns), a2 + ' × ? = ' + (a2 * missAns)]; }
       else { const a2 = ri(5, 30); missAns = ri(2, 9); eqTxt = [a2 + ' + ? = ' + (a2 + missAns), a2 + ' + ? = ' + (a2 + missAns)]; }
+      bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
       bigNum.textContent = '?'; drawDots(0);
       let eq = board.querySelector('.eqline'); if (eq) eq.remove();
       S('text', { x: 0, y: PT(-58, -66), 'text-anchor': 'middle', 'font-size': PT(40, 46), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', class: 'eqline', text: eqTxt[0] }, board);
@@ -4117,15 +4120,17 @@ ZONE_BUILDERS.bubbles = function (host) {
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
     } else if (sumMode) {
       target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
+      bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
       bigNum.textContent = T('Reste : ', 'Left: ') + target; drawDots(0);
       mission('Attrape des bulles pour faire ' + target + ' !', 'Pop bubbles to make ' + target + '!', g => { ZONE_ICONS.bubbles(g); });
     } else {
       need = (d === 0 ? ri(2, 3) : (d === 1 ? ri(3, 5) : ri(4, 6))) + Rounds.ramp();
       wantKind = (d >= 3 && Math.random() < 0.35) ? 'star' : 'fish';
       wantColor = d >= 1 ? COLORS[ri(0, COLORS.length - 1)] : null;
+      bigNum.setAttribute('font-size', 56); bigNum.setAttribute('x', -18);
       bigNum.textContent = need; drawDots(need);
       let pv = board.querySelector('.pv'); if (pv) pv.remove();
-      pv = S('g', { class: 'pv', transform: 'translate(55,-50)' }, board);
+      pv = S('g', { class: 'pv', transform: 'translate(132,-52)' }, board); // preview badge floats beside the board, never over the counter
       S('circle', { r: 31, fill: '#fff', stroke: wantColor ? wantColor[0] : '#4CC9F0', 'stroke-width': 5 }, pv);
       const pa = S('g', {}, pv);
       if (wantKind === 'star') drawStarfish(pa, 0.72, wantColor ? wantColor[0] : '#FF9BC0');
@@ -5828,6 +5833,7 @@ ZONE_BUILDERS.seek = function (host) {
   };
   let found = 0, need = 0, roundLive = false;
   function decor() {
+    sceneG.style.pointerEvents = 'none'; // decor never blocks a tap; targets re-enable it below
     for (let i = 0; i < 16; i++) {
       const x = PT(rnd(60, 1240), rnd(70, 780)), y = PT(rnd(430, 800), rnd(560, 1400));
       const kind = i % 3;
@@ -5846,24 +5852,25 @@ ZONE_BUILDERS.seek = function (host) {
     }
   }
   let curKind = 'butterfly';
+  const kindSeq = shuffle(Object.keys(TARGETS)); // each activity hunts every kind once, in a new order
   function nextRound() {
     sceneG.innerHTML = '';
     decor();
-    const keys = Object.keys(TARGETS);
-    save.seekIdx = (save.seekIdx || 0) + 1; persist();
-    curKind = keys[save.seekIdx % keys.length];
+    curKind = kindSeq[Rounds.idx % kindSeq.length];
     const d = D();
-    need = 3 + Math.min(3, Math.floor(d / 2));
+    need = 3 + Math.min(3, Math.floor(d / 2)) + (Rounds.idx >= 4 ? 1 : 0);
     found = 0;
     const sSize = PT(1, 1.35) * (d <= 1 ? 1.5 : (d <= 3 ? 1.15 : 0.9));
     for (let i = 0; i < need; i++) {
       const x = PT(rnd(90, 1200), rnd(90, 560)), y = PT(rnd(440, 760), rnd(480, 1400));
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, sceneG);
-      S('circle', { r: PT(34, 52), fill: 'rgba(255,255,255,0.001)' }, g);
+      g.style.pointerEvents = 'all';
+      S('circle', { r: PT(46, 62), fill: 'rgba(255,255,255,0.001)' }, g);
       TARGETS[curKind].draw(g, sSize);
       g.addEventListener('pointerdown', () => {
         if (!roundLive || g.dataset.got) return;
         g.dataset.got = '1';
+        g.style.pointerEvents = 'none';
         found++;
         sfx.pop(); fxPop(g);
         g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
@@ -5876,10 +5883,11 @@ ZONE_BUILDERS.seek = function (host) {
         }
       });
     }
-    if (d >= 3) for (let i = 0; i < 4 + d; i++) {
+    if (d >= 3 || Rounds.idx >= 4) for (let i = 0; i < (d >= 3 ? 4 + d : 3); i++) {
       const x = PT(rnd(90, 1200), rnd(90, 560)), y = PT(rnd(440, 760), rnd(480, 1400));
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, sceneG);
-      S('circle', { r: PT(30, 46), fill: 'rgba(255,255,255,0.001)' }, g);
+      g.style.pointerEvents = 'all';
+      S('circle', { r: PT(40, 56), fill: 'rgba(255,255,255,0.001)' }, g);
       DECOYS[curKind](g, sSize * 0.95);
       g.addEventListener('pointerdown', () => { if (!roundLive) return; Rounds.miss(); sfx.bad(); fxWobble(g); say('Presque ! Regarde mieux les couleurs !', 'Almost! Look at the colors more closely!'); });
     }
@@ -8004,11 +8012,91 @@ const GEO_EASY = ['ma', 'eg', 'ng', 'cm', 'za', 'cd', 'ke', 'sn', 'dz', 'mg', 'g
 const REGION_FR = { 'North Africa': 'Afrique du Nord', 'West Africa': "Afrique de l'Ouest", 'Central Africa': 'Afrique centrale', 'East Africa': "Afrique de l'Est", 'Southern Africa': 'Afrique australe', 'Central/Southern Africa': 'Afrique centrale et australe' };
 const QUIZ_TOPICS = [
   { id: 'compter', f: 'Compter', e: 'Counting', sub: 'm', lo: 0, hi: 1, kw: ['compter', 'count', 'nombres', 'numbers'], gen(d) {
-    const n = d <= 0 ? ri(2, 6) : ri(5, 12);
-    return nQ('Compte les billes !', 'Count the marbles!', n,
-      ['Pose ton doigt sur chaque bille, une par une.', 'Compte à voix haute : un, deux, trois…', 'Le dernier nombre dit, c’est la réponse : ' + n + ' !'],
-      ['Put your finger on each marble, one by one.', 'Count out loud: one, two, three…', 'The last number you say is the answer: ' + n + '!'],
-      '● '.repeat(n).trim());
+    // the counted object changes every time (marbles, apples, stars, fish, flowers, bananas):
+    // a new object + a new count = a genuinely new question, never the same one twice in a row.
+    const OBJS = [
+      ['les billes', 'the marbles', '●', 'bille', 'marble'],
+      ['les pommes', 'the apples', '🍎', 'pomme', 'apple'],
+      ['les étoiles', 'the stars', '⭐', 'étoile', 'star'],
+      ['les poissons', 'the fish', '🐠', 'poisson', 'fish'],
+      ['les fleurs', 'the flowers', '🌸', 'fleur', 'flower'],
+      ['les bananes', 'the bananas', '🍌', 'banane', 'banana']
+    ];
+    const o = OBJS[ri(0, OBJS.length - 1)];
+    const n = d <= 0 ? ri(2, 8) : ri(5, 12);
+    return nQ('Compte ' + o[0] + ' !', 'Count ' + o[1] + '!', n,
+      ['Pose ton doigt sur chaque ' + o[3] + ', une par une.', 'Compte à voix haute : un, deux, trois…', 'Le dernier nombre dit, c’est la réponse : ' + n + ' !'],
+      ['Put your finger on each ' + o[4] + ', one by one.', 'Count out loud: one, two, three…', 'The last number you say is the answer: ' + n + '!'],
+      (o[2] + ' ').repeat(n).trim());
+  } },
+  { id: 'comparer', f: 'Comparer les quantités', e: 'Comparing quantities', sub: 'm', lo: 0, hi: 1, kw: ['comparer', 'plus', 'moins', 'compare', 'more', 'fewer'], gen() {
+    let a = ri(2, 9), b = ri(2, 9); if (b === a) b = a + 1;
+    const leftWins = a > b;
+    return { qf: 'Regarde les deux groupes. Où y a-t-il le PLUS de billes ?', qe: 'Look at the two groups. Where are there MORE marbles?',
+      dots: '● '.repeat(a).trim() + '      |      ' + '● '.repeat(b).trim(),
+      ch: [['⬅ à gauche', '⬅ on the left'], ['à droite ➡', 'on the right ➡']], ci: leftWins ? 0 : 1,
+      sf: ['Compte le groupe de gauche : ' + a + ' billes.', 'Compte le groupe de droite : ' + b + ' billes.', 'Le plus grand nombre gagne : ' + Math.max(a, b) + ' !'],
+      se: ['Count the left group: ' + a + ' marbles.', 'Count the right group: ' + b + ' marbles.', 'The bigger number wins: ' + Math.max(a, b) + '!'] };
+  } },
+  { id: 'formes_q', f: 'Formes', e: 'Shapes', sub: 'm', lo: 0, hi: 2, kw: ['formes', 'shapes', 'triangle', 'carré', 'rond', 'géométrie'], gen() {
+    const BANK = [
+      { qf: 'Combien de côtés a un TRIANGLE ?', qe: 'How many sides does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']], ci: 0, sf: ['TRI-angle : « tri » veut dire TROIS !', 'Compte les côtés du triangle : 1, 2, 3.', 'Un triangle a 3 côtés.'], se: ['TRI-angle: “tri” means THREE!', 'Count the triangle’s sides: 1, 2, 3.', 'A triangle has 3 sides.'] },
+      { qf: 'Quelle forme est toute RONDE, sans aucun coin ?', qe: 'Which shape is all ROUND, with no corners?', opts: [['🔴 le cercle', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle'], ['🟥 le rectangle', '🟥 the rectangle']], ci: 0, sf: ['Le cercle roule comme une roue !', 'Il n’a ni coin ni côté droit.', 'C’est le cercle.'], se: ['The circle rolls like a wheel!', 'It has no corners and no straight sides.', 'It is the circle.'] },
+      { qf: 'Combien de coins a un CARRÉ ?', qe: 'How many corners does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Compte les coins du carré : 1, 2, 3, 4.', 'Un carré a 4 coins et 4 côtés égaux.', 'Réponse : 4.'], se: ['Count the square’s corners: 1, 2, 3, 4.', 'A square has 4 corners and 4 equal sides.', 'Answer: 4.'] },
+      { qf: 'Quelle forme a 4 côtés égaux ?', qe: 'Which shape has 4 equal sides?', opts: [['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['4 côtés tous pareils…', 'Et 4 coins bien droits.', 'C’est le carré !'], se: ['4 sides all the same…', 'And 4 nice straight corners.', 'It is the square!'] }
+    ];
+    const b = BANK[ri(0, BANK.length - 1)];
+    return listQ(b.qf, b.qe, b.opts, b.ci, b.sf, b.se);
+  } },
+  { id: 'sons_mat', f: 'Premiers sons', e: 'First sounds', sub: 'l', lo: 0, hi: 1, kw: ['sons', 'sounds', 'première lettre', 'first sound', 'phonics'], gen() {
+    const BANK = [
+      { L: 'B', good: ['🍌 BANANE', '🍌 BANANA'], bad: [['🐟 POISSON', '🐟 FISH'], ['🌙 LUNE', '🌙 MOON'], ['🍎 POMME', '🍎 APPLE']] },
+      { L: 'M', good: ['🏠 MAISON', '🏠 HOUSE'], bad: [['☀️ SOLEIL', '☀️ SUN'], ['🦁 LION', '🦁 LION'], ['🚗 VOITURE', '🚗 CAR']] },
+      { L: 'P', good: ['🍎 POMME', '🍎 APPLE'], bad: [['🍌 BANANE', '🍌 BANANA'], ['🌳 ARBRE', '🌳 TREE'], ['🐶 CHIEN', '🐶 DOG']] },
+      { L: 'L', good: ['🦁 LION', '🦁 LION'], bad: [['🐱 CHAT', '🐱 CAT'], ['🍌 BANANE', '🍌 BANANA'], ['☀️ SOLEIL', '☀️ SUN']] },
+      { L: 'S', good: ['☀️ SOLEIL', '☀️ SUN'], bad: [['🌙 LUNE', '🌙 MOON'], ['🏠 MAISON', '🏠 HOUSE'], ['🐟 POISSON', '🐟 FISH']] }
+    ];
+    const b = BANK[ri(0, BANK.length - 1)];
+    return listQ('Quel mot commence par le son « ' + b.L + ' » ?', 'Which word starts with the “' + b.L + '” sound?',
+      [b.good].concat(b.bad), 0,
+      ['Écoute le début du mot : ' + b.L + '…', 'Le bon mot commence par « ' + b.L + ' » !', 'Répète-le à voix haute : ' + b.good[0].split(' ')[1] + ' !'],
+      ['Listen to the start of the word: ' + b.L + '…', 'The right word starts with “' + b.L + '”!', 'Say it out loud: ' + b.good[1].split(' ')[1] + '!']);
+  } },
+  { id: 'sens_mat', f: 'Les 5 sens', e: 'The 5 senses', sub: 's', lo: 0, hi: 1, kw: ['sens', 'senses', 'yeux', 'oreilles', 'corps', 'body'], gen() {
+    const BANK = [
+      { qf: 'Avec quoi VOIS-tu les couleurs ?', qe: 'What do you SEE colours with?', good: ['👀 les yeux', '👀 the eyes'], bad: [['👂 les oreilles', '👂 the ears'], ['👃 le nez', '👃 the nose'], ['🖐 les mains', '🖐 the hands']] },
+      { qf: 'Avec quoi ÉCOUTES-tu la musique ?', qe: 'What do you LISTEN to music with?', good: ['👂 les oreilles', '👂 the ears'], bad: [['👀 les yeux', '👀 the eyes'], ['👃 le nez', '👃 the nose'], ['🦶 les pieds', '🦶 the feet']] },
+      { qf: 'Avec quoi SENS-tu une fleur ?', qe: 'What do you SMELL a flower with?', good: ['👃 le nez', '👃 the nose'], bad: [['👄 la bouche', '👄 the mouth'], ['👂 les oreilles', '👂 the ears'], ['🖐 les mains', '🖐 the hands']] },
+      { qf: 'Avec quoi GOÛTES-tu une mangue ?', qe: 'What do you TASTE a mango with?', good: ['👅 la langue', '👅 the tongue'], bad: [['👃 le nez', '👃 the nose'], ['👀 les yeux', '👀 the eyes'], ['🦶 les pieds', '🦶 the feet']] },
+      { qf: 'Avec quoi TOUCHES-tu un chaton tout doux ?', qe: 'What do you TOUCH a soft kitten with?', good: ['🖐 les mains', '🖐 the hands'], bad: [['👂 les oreilles', '👂 the ears'], ['👅 la langue', '👅 the tongue'], ['👃 le nez', '👃 the nose']] }
+    ];
+    const b = BANK[ri(0, BANK.length - 1)];
+    return listQ(b.qf, b.qe, [b.good].concat(b.bad), 0,
+      ['Pense à ton corps…', 'La réponse fait partie des 5 sens !', 'C’est : ' + b.good[0].split(' ').slice(1).join(' ') + ' !'],
+      ['Think about your body…', 'The answer is one of the 5 senses!', 'It is: ' + b.good[1].split(' ').slice(1).join(' ') + '!']);
+  } },
+  { id: 'maison_mat', f: 'Ma maison, mon village', e: 'My home, my village', sub: 'g', lo: 0, hi: 1, kw: ['maison', 'home', 'village', 'chambre', 'cuisine'], gen() {
+    const BANK = [
+      { qf: 'Où DORS-tu à la maison ?', qe: 'Where do you SLEEP at home?', good: ['🛏 dans la chambre', '🛏 in the bedroom'], bad: [['🍳 dans la cuisine', '🍳 in the kitchen'], ['🚿 dans la douche', '🚿 in the shower'], ['🌳 dans le jardin', '🌳 in the garden']] },
+      { qf: 'Où fait-on la CUISINE ?', qe: 'Where do we COOK?', good: ['🍳 dans la cuisine', '🍳 in the kitchen'], bad: [['🛏 dans la chambre', '🛏 in the bedroom'], ['🏫 à l’école', '🏫 at school'], ['🌊 dans la rivière', '🌊 in the river']] },
+      { qf: 'Où vas-tu APPRENDRE avec le maître ?', qe: 'Where do you go to LEARN with the teacher?', good: ['🏫 à l’école', '🏫 at school'], bad: [['🛒 au marché', '🛒 at the market'], ['🛏 dans la chambre', '🛏 in the bedroom'], ['🌳 sous l’arbre', '🌳 under the tree']] },
+      { qf: 'Où achète-t-on les mangues ?', qe: 'Where do we buy mangoes?', good: ['🛒 au marché', '🛒 at the market'], bad: [['🏫 à l’école', '🏫 at school'], ['🛏 dans la chambre', '🛏 in the bedroom'], ['🚿 dans la douche', '🚿 in the shower']] }
+    ];
+    const b = BANK[ri(0, BANK.length - 1)];
+    return listQ(b.qf, b.qe, [b.good].concat(b.bad), 0,
+      ['Pense à ta maison et à ton village…', 'Chaque endroit sert à quelque chose !', 'C’est : ' + b.good[0].split(' ').slice(1).join(' ') + ' !'],
+      ['Think about your home and your village…', 'Every place is for something!', 'It is: ' + b.good[1].split(' ').slice(1).join(' ') + '!']);
+  } },
+  { id: 'pays_sil', f: 'Mon pays', e: 'My country', sub: 'g', lo: 1, hi: 2, kw: ['pays', 'country', 'cameroun', 'cameroon', 'afrique', 'africa', 'capitale'], gen() {
+    const BANK = [
+      { qf: 'Le Cameroun est un pays de quel continent ?', qe: 'Cameroon is a country on which continent?', good: ['🌍 l’Afrique', '🌍 Africa'], bad: [['🌎 l’Amérique', '🌎 America'], ['🌏 l’Asie', '🌏 Asia'], ['🌐 l’Europe', '🌐 Europe']] },
+      { qf: 'Quelle est la CAPITALE du Cameroun ?', qe: 'What is the CAPITAL of Cameroon?', good: ['Yaoundé', 'Yaoundé'], bad: [['Douala', 'Douala'], ['Paris', 'Paris'], ['Lagos', 'Lagos']] },
+      { qf: 'Le Sahara est un très grand…', qe: 'The Sahara is a very big…', good: ['🏜 désert', '🏜 desert'], bad: [['🌊 océan', '🌊 ocean'], ['🌳 forêt', '🌳 forest'], ['🏔 volcan', '🏔 volcano']] }
+    ];
+    const b = BANK[ri(0, BANK.length - 1)];
+    return listQ(b.qf, b.qe, [b.good].concat(b.bad), 0,
+      ['Pense à la carte de l’Afrique…', 'Le Cameroun est en Afrique centrale.', 'C’est : ' + b.good[0] + ' !'],
+      ['Think about the map of Africa…', 'Cameroon is in Central Africa.', 'It is: ' + b.good[1] + '!']);
   } },
   { id: 'addition', f: 'Addition', e: 'Addition', sub: 'm', lo: 1, hi: 2, kw: ['addition', 'ajouter', 'plus', 'somme', 'add', 'sum', 'calcul mental', 'mental math'], gen(d) {
     if (d <= 1) { const a = ri(2, 9), b = ri(1, 9); return nQ(`${a} + ${b} = ?`, `${a} + ${b} = ?`, a + b,
@@ -8366,7 +8454,7 @@ const QUIZ_TOPICS = [
     const q = QS[ri(0, QS.length - 1)];
     return Object.assign(listQ(q[0], q[1], q[2], q[3], [q[4], 'Astuce : SYNonyme = S’entendent (même sens) ; ANTonyme = Anti (contraire) !'], [q[4], 'Trick: SYNonym = Same meaning; ANTonym = Anti (opposite)!']), { tpl: q[5] });
   } },
-  { id: 'vocab', f: 'Vocabulaire anglais', e: 'English words', sub: 'e', lo: 1, hi: 6, kw: ['anglais', 'english', 'vocabulaire', 'vocabulary', 'traduire', 'translate', 'mots', 'words'], gen(d) {
+  { id: 'vocab', f: 'Vocabulaire anglais', e: 'English words', sub: 'e', lo: 0, hi: 6, kw: ['anglais', 'english', 'vocabulaire', 'vocabulary', 'traduire', 'translate', 'mots', 'words'], gen(d) {
     const LOW = [['le chat', 'cat'], ['le chien', 'dog'], ['le soleil', 'sun'], ["l'eau", 'water'], ['rouge', 'red'], ['bleu', 'blue'], ['la maison', 'house'], ['le lion', 'lion'], ['la banane', 'banana'], ['le bébé', 'baby'], ["l'arbre", 'tree'], ['la lune', 'moon']];
     const MIDP = [['le livre', 'book'], ['la chaise', 'chair'], ["l'école", 'school'], ['la porte', 'door'], ['le maître', 'teacher'], ['le cahier', 'notebook'], ['le crayon', 'pencil'], ['le sac', 'bag'], ['la fenêtre', 'window'], ['la cour', 'playground']];
     const HIGH = [['manger', 'to eat'], ['courir', 'to run'], ['écrire', 'to write'], ['penser', 'to think'], ['apprendre', 'to learn'], ['réussir', 'to succeed'], ['chanter', 'to sing'], ['dormir', 'to sleep'], ['aider', 'to help'], ['trouver', 'to find']];
@@ -8453,7 +8541,7 @@ const QUIZ_TOPICS = [
       ['La plante fabrique du sucre pour elle…', '…et rejette de l’OXYGÈNE pour nous !', 'C’est pour ça que les forêts sont les poumons de la planète.'],
       ['The plant makes sugar for itself…', '…and releases OXYGEN for us!', 'That’s why forests are the lungs of the planet.']);
   } },
-  { id: 'phrases', f: 'Comprendre les phrases', e: 'Sentence understanding', sub: 'l', lo: 1, hi: 6, kw: ['compréhension', 'comprehension', 'phrase', 'phrases', 'sentence', 'sentences', 'lire', 'read', 'écouter', 'listen', 'consigne', 'instructions', 'école', 'school'], gen(d) {
+  { id: 'phrases', f: 'Comprendre les phrases', e: 'Sentence understanding', sub: 'l', lo: 0, hi: 6, kw: ['compréhension', 'comprehension', 'phrase', 'phrases', 'sentence', 'sentences', 'lire', 'read', 'écouter', 'listen', 'consigne', 'instructions', 'école', 'school'], gen(d) {
     const LOW = [
       { qf: 'Écoute : « Amina met son cahier dans son sac. » Où est le cahier ?', qe: 'Listen: “Amina puts her notebook in her bag.” Where is the notebook?',
         ch: [['dans le sac', 'in the bag'], ['sous la table', 'under the table'], ['dans la rivière', 'in the river'], ['sur le toit', 'on the roof']], ci: 0,

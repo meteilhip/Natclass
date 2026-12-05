@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.68.0 — Correction Pass (Retest 8 fixes + Maternelle question pools + uniqueness)
+
+- **Star counter fixed**: the header total now sums the best stars of every ACTIVITY (new per-activity record, with a one-time seed for old saves) plus exam slots — it matches the Parent Space journal exactly. The map still shows each island's best (max 3). Cartoon Studio's save path now records the same 3 stars its journal entry claims.
+- **Parent journal accuracy**: a finished Grand Défi is now logged as "Grand Défi" (it was logged under chapter 1's name), and the celebration modal only says "island mastered" when the island is actually complete — a finished chapter now reads "Chapitre terminé : X/Y activités".
+- **"DÉFI FINAL" banner** now appears only during a real Grand Défi, not on the last round of every activity.
+- **Maternelle exams fixed**: question identity is now wording + correct answer (template questions with different numbers/objects are different questions); counting questions rotate the counted object (marbles, apples, stars, fish, flowers, bananas) over a wider range; new Maternelle-band topics — comparer les quantités, formes, premiers sons, les 5 sens, ma maison/mon village — plus "mon pays" for SIL, and sentence/vocabulary banks widened to Maternelle. A French test can no longer draw counting questions, and no question repeats inside a test.
+- **Cherche & Trouve**: found targets stop intercepting taps immediately, decor never blocks a tap, hit circles are bigger, and the hunted kind rotates without repetition inside an activity (the 5th round is a harder variant: one more target + decoys at every level).
+- **Parent Space**: no more one-tap direct access when no PIN exists — creating the 4-digit PIN is the way in; the panel is capped to the viewport height and scrolls inside.
+- **Layout**: Memory Match cards no longer slide under the header (smaller cards + a safe top line); Sage answer text wraps instead of clipping mid-word; Académie option chips keep clear bottom room on small screens; the Bubbles fishing counter ("caught / need") no longer hides under the target-preview badge, and the catch progress dots fill again (r=10 check).
+
 ## v1.67.0 — Rename App to Natclass
 
 - **App rebrand to Natclass**: updated all user-facing app titles, headings, island map banners, PWA manifest (`public/manifest.json`), Expo config (`app.json`), synced HTML targets (`index.html`, `play.html`, `arcade.html`, and `public/*`), service worker (`sw.js`, `public/sw.js`), Expo screens/locales (`src/`), and Parent-Space PIN email copy (`api/send-pin.js`) to **Natclass** while preserving existing family save keys and backend endpoints.
