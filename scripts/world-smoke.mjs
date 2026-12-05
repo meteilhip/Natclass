@@ -409,6 +409,47 @@ const d = window.document;
     if (P.allowed().ok) errs.push('parent: disallowed day should block');
     W.save.pLimits = {}; W.save.playLog = {}; W.save.pBonus = {};
     try { P.panel(); if (!d.getElementById('pp-overlay').classList.contains('on')) errs.push('parent: panel did not open'); d.getElementById('pp-exit').click(); } catch (e) { errs.push('parent: panel CRASH ' + e.message); }
+    // ---- PLAYTIME CONTROL (v1.70): spec presets, 5-min warning, companion break screen, once-a-day PIN extension ----
+    W.save.companion = { kind: 'momo', name: 'Banjo', level: 2 };
+    W.save.pLimits = { daily: 30 }; W.save.playLog = {}; W.save.pBonus = {}; delete W.save.pExtDay;
+    try { P.panel(); } catch (e) { errs.push('playtime: panel CRASH ' + e.message); }
+    const dvals = [...d.querySelectorAll('#pp-daily option')].map(o => o.value);
+    if (JSON.stringify(dvals) !== JSON.stringify(['0', '15', '30', '45', '60', '90', '120'])) errs.push('playtime: daily presets wrong: ' + dvals.join(','));
+    if (d.getElementById('pp-exit')) d.getElementById('pp-exit').click();
+    W.save.playLog[P.todayKey()] = 24; P._warnKey = null;
+    P.tick(); // -> 25 played, exactly 5 left: the gentle warning must fire (toast shown + spoken)
+    if (!d.getElementById('net-toast')) errs.push('playtime: 5-minute warning toast missing');
+    const wk9 = P._warnKey;
+    if (!wk9) errs.push('playtime: warning key not armed');
+    P.tick(); // -> 26 played, 4 left: no second warning
+    if (P._warnKey !== wk9) errs.push('playtime: warning fired twice');
+    W.save.playLog[P.todayKey()] = 30;
+    P.timeUp(P.allowed().why || 'test');
+    const tg = d.getElementById('tg-overlay');
+    if (!tg.classList.contains('on')) errs.push('playtime: break screen did not open');
+    if (!tg.querySelector('#tg-buddy svg')) errs.push('playtime: break screen has no companion art');
+    if (!/Banjo/.test(tg.textContent)) errs.push('playtime: break screen does not name the companion');
+    if (!/demain|tomorrow/.test(tg.textContent)) errs.push('playtime: break screen missing when-play-returns line');
+    tg.querySelector('#tg-parent').click(); // no PIN yet in this fresh world: gate offers PIN creation, then the callback
+    const pinIn = d.getElementById('pg-new');
+    if (pinIn) { pinIn.value = '1234'; d.getElementById('pg-nok').click(); }
+    const b15 = [...tg.querySelectorAll('button')].find(b => /\+15/.test(b.textContent));
+    if (!b15) errs.push('playtime: +15 extension not offered after the parent gate');
+    else {
+      b15.click();
+      if (W.save.pExtDay !== P.todayKey()) errs.push('playtime: extension day not recorded');
+      if ((W.save.pBonus[P.todayKey()] || 0) !== 15) errs.push('playtime: extension minutes not added');
+      if (tg.classList.contains('on')) errs.push('playtime: break screen did not close after extension');
+      W.save.playLog[P.todayKey()] = 45; // extended limit reached again the same day
+      P.timeUp('test');
+      tg.querySelector('#tg-parent').click(); // PIN now exists: keypad path — type 1-2-3-4
+      for (const k9 of ['1', '2', '3', '4']) { const kb = d.querySelector('[data-pg="' + k9 + '"]'); if (kb) kb.click(); }
+      const b15b = [...tg.querySelectorAll('button')].find(b => /\+15/.test(b.textContent));
+      if (b15b) errs.push('playtime: +15 offered a second time the same day');
+      if (!/déjà utilisée|already used/.test(tg.textContent)) errs.push('playtime: extension-used note missing');
+      tg.classList.remove('on');
+    }
+    W.save.pLimits = {}; W.save.playLog = {}; W.save.pBonus = {}; delete W.save.pExtDay;
   }
   // ---- SAGE Q&A: every sample question + country lookups must answer ----
   {

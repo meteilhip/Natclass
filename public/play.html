@@ -144,6 +144,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .pp-close{ font-family:inherit; font-weight:800; min-height:48px; padding:10px 20px; border-radius:999px; border:none; background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-size:1rem; cursor:pointer; margin-top:12px; }
 #tg-overlay{ position:fixed; inset:0; background:linear-gradient(170deg,#1B1F4B,#30346B); z-index:119; display:none; align-items:center; justify-content:center; text-align:center; color:#fff; padding:20px; }
 #tg-overlay.on{ display:flex; }
+#tg-buddy{ line-height:0; }
+#tg-buddy svg{ width:118px; height:118px; }
 #pg-overlay, #fs-overlay, #kp-overlay, #cp-overlay{ position:fixed; inset:0; background:rgba(27,31,75,0.78); z-index:130; display:none; align-items:center; justify-content:center; overflow:auto; padding:14px; }
 #pg-overlay.on, #fs-overlay.on, #kp-overlay.on, #cp-overlay.on{ display:flex; }
 /* D1 cartoon companion chip: the buddy rides along in every game (transform/opacity only — no layout cost) */
@@ -787,7 +789,20 @@ const Parent = {
     while (keys2.length > 40) delete save.playLog[keys2.shift()];
     persist();
     const a = this.allowed();
-    if (!a.ok) this.timeUp(a.why);
+    if (!a.ok) { this.timeUp(a.why); return; }
+    // gentle 5-minute warning before the DAILY limit: spoken + shown, once per limit per day,
+    // so the break never lands on the child without notice (checked once a minute — no per-frame work)
+    const L = save.pLimits || {};
+    if (L.daily) {
+      const eff = L.daily + ((save.pBonus || {})[this.todayKey()] || 0);
+      const wk = this.todayKey() + ':' + eff;
+      if (eff - this.minutesToday() === 5 && this._warnKey !== wk) { this._warnKey = wk; this.warnSoon(); }
+    }
+  },
+  warnSoon() {
+    const nm = companionName();
+    try { netToast(T('⏰ ' + nm + ' : encore 5 minutes de jeu, puis repos !', '⏰ ' + nm + ': 5 more minutes of play, then rest!'), '#E8860C'); } catch (e) {}
+    say('Encore 5 minutes de jeu, puis ' + nm + ' va se reposer !', 'Five more minutes of play, then ' + nm + ' goes to rest!');
   },
   allowed() {
     const L = save.pLimits || {};
@@ -809,19 +824,46 @@ const Parent = {
     ov.classList.add('on');
     BGM.stop();
     try { speechSynthesis.cancel(); } catch (e) {}
-    ov.innerHTML = '<div><div style="font-size:4.5rem">🦁💤</div><h2 style="margin:8px 0">' + T('Léo va dormir !', 'Léo is off to sleep!') + '</h2>' +
+    const nm = companionName();
+    // when does play come back? derived from the very limits allowed() just enforced
+    const L = save.pLimits || {};
+    const bonus = ((save.pBonus || {})[this.todayKey()] || 0);
+    const now = new Date();
+    let resume = '';
+    if (L.days && L.days.length && !L.days.includes(now.getDay())) resume = T('Le jeu revient un jour de jeu !', 'Play comes back on a play day!');
+    else if (L.from != null && L.to != null && L.from !== L.to) {
+      const h = now.getHours();
+      const inWin = L.from < L.to ? (h >= L.from && h < L.to) : (h >= L.from || h < L.to);
+      if (!inWin) resume = T('Le jeu revient à ' + L.from + 'h !', 'Play comes back at ' + L.from + ':00!');
+    }
+    if (!resume && L.daily && this.minutesToday() >= L.daily + bonus) resume = T('Le jeu revient demain !', 'Play comes back tomorrow!');
+    if (!resume && L.weekly && this.minutesWeek() >= L.weekly) resume = T('Le jeu revient la semaine prochaine !', 'Play comes back next week!');
+    ov.innerHTML = '<div><div id="tg-buddy"></div><h2 style="margin:8px 0">' + nm + T(' va se reposer !', ' is going to rest!') + ' 💤</h2>' +
       '<p style="font-weight:700;max-width:420px;margin:8px auto">' + why + ' ' + T('Repose tes yeux, joue dehors, et reviens bientôt !', 'Rest your eyes, play outside, and come back soon!') + '</p>' +
+      (resume ? '<p style="font-weight:800;max-width:420px;margin:8px auto;color:#FFD43B">🕐 ' + resume + '</p>' : '') +
       '<button class="pp-close" id="tg-parent">🔒 ' + T('Je suis un parent', 'I am a parent') + '</button></div>';
+    const buddy9 = ov.querySelector('#tg-buddy');
+    if (buddy9) { try { buddy9.appendChild(companionIcon(1.5)); fxBob(buddy9, 4, 2600); } catch (e) {} }
     $('tg-parent').addEventListener('click', () => Parent.gate(() => {
       const box = document.createElement('div');
-      box.style.cssText = 'margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;';
-      const b15 = document.createElement('button'); b15.className = 'pp-close'; b15.textContent = '\u23F1 +15 min';
+      box.style.cssText = 'margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;';
       const bset = document.createElement('button'); bset.className = 'pp-close'; bset.style.background = '#5E60CE'; bset.textContent = T('\u2699\uFE0F Réglages', '\u2699\uFE0F Settings');
-      b15.addEventListener('click', () => { save.pBonus = save.pBonus || {}; save.pBonus[Parent.todayKey()] = (save.pBonus[Parent.todayKey()] || 0) + 15; persist(); ov.classList.remove('on'); BGM.start(); });
       bset.addEventListener('click', () => { ov.classList.remove('on'); Parent.panel(); });
-      const host9 = ov.querySelector('div'); host9.appendChild(box); box.appendChild(b15); box.appendChild(bset);
+      const host9 = ov.querySelector('div'); host9.appendChild(box);
+      if (save.pExtDay === Parent.todayKey()) {
+        // the +15 extension is a once-a-day parent decision, not a repeatable unlock
+        const note = document.createElement('span');
+        note.style.cssText = 'font-weight:800;font-size:0.85rem;max-width:230px;';
+        note.textContent = T('\u23F1 Prolongation de 15 min déjà utilisée aujourd’hui', '\u23F1 The 15-min extension was already used today');
+        box.appendChild(note);
+      } else {
+        const b15 = document.createElement('button'); b15.className = 'pp-close'; b15.textContent = '\u23F1 +15 min';
+        b15.addEventListener('click', () => { save.pBonus = save.pBonus || {}; save.pBonus[Parent.todayKey()] = (save.pBonus[Parent.todayKey()] || 0) + 15; save.pExtDay = Parent.todayKey(); persist(); ov.classList.remove('on'); BGM.start(); });
+        box.appendChild(b15);
+      }
+      box.appendChild(bset);
     }));
-    say('C’est l’heure de se reposer ! Reviens bientôt, champion !', 'Time to rest! Come back soon, champion!');
+    say(nm + ' va se reposer ! C’est l’heure de faire une pause !', nm + ' is going to rest! Time for a break!');
   },
   _forgotFallback(ov, cb) { // offline recovery: type the FAMILY NAME to reset the PIN
     ov.innerHTML = '<div class="pp-panel" style="max-width:380px;text-align:center;">' +
@@ -961,6 +1003,10 @@ const Parent = {
       ? '<div class="pp-row" style="margin-bottom:6px">' + FAM.kids.map(k9 => '<button class="pp-day' + (k9.n === (vk || CUR_KID) ? ' on' : '') + '" style="min-width:auto;padding:0 14px" data-pk="' + k9.n + '">\uD83E\uDDD2 ' + k9.n + (k9.n === CUR_KID ? ' \u25B6' : '') + '</button>').join('') + '</div>'
       : '';
     const DAYN = [[1, 'L'], [2, 'M'], [3, 'M'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']];
+    const DPRE = [15, 30, 45, 60, 90, 120];
+    // a legacy saved value outside the presets (e.g. 20) stays visible + selected — never silently dropped
+    const dOpts = DPRE.map(v => '<option value="' + v + '"' + (L.daily === v ? ' selected' : '') + '>' + v + ' min</option>').join('') +
+      (L.daily && !DPRE.includes(L.daily) ? '<option value="' + L.daily + '" selected>' + L.daily + ' min</option>' : '');
     ov.innerHTML = '<div class="pp-panel">' +
       '<h2>👨‍👩‍👧 ' + T('Espace Parents', 'Parent Space') + (vk ? ' — ' + vk : '') + '</h2>' + tabs9 +
       '<h3>⏱ ' + T('Temps de jeu', 'Play time') + '</h3>' +
@@ -976,7 +1022,7 @@ const Parent = {
       (weak.length ? weak.map(t => '<div class="pp-weak"><b>' + T(t.f, t.e) + '</b> — ' + Math.round(stats2[t.id][0] / stats2[t.id][1] * 100) + '% ' + T('de réussite', 'success') + '.<br>🏠 ' + T('À la maison (5 min) : ', 'At home (5 min): ') + this.homeTip(t) + '</div>').join('') : '<div class="pp-stat">' + T('Rien à signaler pour l’instant — le jeu surveille et adaptera.', 'Nothing to report yet — the game watches and adapts.') + '</div>') +
       '<h3>\uD83D\uDCDA ' + T('Apprentissage par matière', 'Learning by subject') + '</h3><div class="pp-row">' + subjHtml + '</div>' +
       '<h3>⏳ ' + T('Limites de temps d’écran', 'Screen-time limits') + ' (' + (vk || T('cet enfant', 'this child')) + ')</h3>' +
-      '<div class="pp-row">' + T('Par jour :', 'Per day:') + ' <select id="pp-daily"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + [20, 30, 45, 60, 90].map(v => '<option value="' + v + '"' + (L.daily === v ? ' selected' : '') + '>' + v + ' min</option>').join('') + '</select>' +
+      '<div class="pp-row">' + T('Par jour :', 'Per day:') + ' <select id="pp-daily"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + dOpts + '</select>' +
       ' ' + T('Par semaine :', 'Per week:') + ' <select id="pp-weekly"><option value="0">' + T('Sans limite', 'No limit') + '</option>' + [120, 240, 420, 600].map(v => '<option value="' + v + '"' + (L.weekly === v ? ' selected' : '') + '>' + (v / 60) + ' h</option>').join('') + '</select></div>' +
       '<div class="pp-row" style="margin-top:8px">' + T('Heures autorisées :', 'Allowed hours:') + ' <select id="pp-from">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + (L.from === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> → <select id="pp-to">' + Array.from({ length: 24 }, (x, h) => '<option value="' + h + '"' + ((L.to == null ? 0 : L.to) === h ? ' selected' : '') + '>' + h + 'h</option>').join('') + '</select> <small style="font-weight:700;color:#5C6784">' + T('(même heure = pas de restriction)', '(same hour = no restriction)') + '</small></div>' +
       '<div class="pp-row" style="margin-top:8px">' + T('Jours autorisés :', 'Allowed days:') + ' ' + DAYN.map(([v, n2]) => '<button class="pp-day' + ((L.days || [0, 1, 2, 3, 4, 5, 6]).includes(v) ? ' on' : '') + '" data-d="' + v + '">' + n2 + '</button>').join('') + '</div>' +
@@ -1547,7 +1593,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.69.2';
+const APP_VERSION = '1.70.2';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;

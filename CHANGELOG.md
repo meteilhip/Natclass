@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.70.2 — Finish stack updated: tranche v1.69.2 board fix merged under Playtime Control (Dec 5, 2026)
+
+- The v1.69.2 "Reste" board layout fix (below) merged in stack order under the playtime build; the stack version is now v1.70.2. All v1.70.1 verification re-run on this exact build before merge to main.
+
+## v1.70.1 — Finish stack: play-test fixes (v1.69.1) merged under Playtime Control (v1.70.0) (Dec 5, 2026)
+
+- The full v1.69.1 owner play-test fix pass (below) merged in stack order under the v1.70.0 Parent Playtime Control build (below): bubbles soft-lock + teach-first demos, orchard fractions lesson, companion art everywhere, celebration ✕, journal/mastery and fresh-start picker fixes — with the playtime presets, 5-minute warning, companion break screen and once-a-day +15 extension intact.
+- Verified as one stack: lint, smoke 154/154, release gate, world test in all four configurations (landscape, 412×915, 390×844, 250×540), plus a live-browser play-through of the fixed bubble games.
+
+## v1.70.0 — Parent Playtime Control completed (owner-approved Dec 5, 2026)
+
+- **Daily-limit presets aligned to the owner's spec**: the Parent Space daily limit now offers Sans limite / 15 / 30 / 45 / 60 / 90 / 120 min (was 20/30/45/60/90). A legacy saved value outside the presets (e.g. 20) stays visible and selected in the panel — never silently dropped — and keeps being enforced until the parent changes it.
+- **5-minute warning**: when 5 minutes of the daily limit remain, the child gets a gentle warning — spoken ("Encore 5 minutes de jeu, puis {copain} va se reposer !") and shown as a toast — once per limit per day, so the break never lands without notice. It re-arms if the parent extends the limit.
+- **Break screen wears the child's own companion**: the time-up screen now shows the child's chosen cartoon buddy (its art and its name — "{name} va se reposer !") instead of a generic lion, plus a clear line saying when play comes back (tomorrow / next week / at the start of the allowed-hours window / on a play day), derived from the very limits that were enforced.
+- **+15-minute extension is now once a day**: the PIN-gated extension on the break screen records its use (`save.pExtDay`); a second time-up the same day shows "already used today" instead of a fresh +15 button. Settings access stays available.
+- **Migration safety**: existing saves are untouched — `playLog`, `pLimits`, `pBonus` and `companion` keep their exact meaning; `pExtDay` is a new optional field read defensively. The minute tick remains the only timer (one check per minute, no per-frame work).
+- **Audit package**: `docs/AUDIT-PACKAGE.md` gains the full parent checklist (progression view, weak-skill visibility, pedagogical recommendation, playtime display, limit setting, allowed-hours window, break-screen enforcement, PIN extension) in the same change, per the owner's keep-current rule.
+
 ## v1.69.2 — "Reste" board layout, measured (Dec 5, 2026)
 
 - Follow-up to v1.69.1, caught by the finish run's own live play-through at desktop size: the Bubble Lagoon target board sat at landscape x=135, where the stage's cropped band cuts its left half off-screen on desktop — the actual mechanism behind the owner's "counter clipped" report. The board moves to x=235 (portrait position unchanged), and the sum counter is set to font-size 38: measured in a real browser, "Reste : 8" was 211px wide at size 50 against the 190px board; at 38 the two-digit worst case ("Reste : 14") fits inside with margin.
