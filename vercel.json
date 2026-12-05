@@ -9,5 +9,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "nateiva-school-game.vercel.app"
+        }
+      ],
+      "destination": "https://natclass.pages.dev/:path*",
+      "permanent": true
+    }
   ]
 }
