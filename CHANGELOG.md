@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.70.2 — Finish stack updated: tranche v1.69.2 board fix merged under Playtime Control (Dec 5, 2026)
+
+- The v1.69.2 "Reste" board layout fix (below) merged in stack order under the playtime build; the stack version is now v1.70.2. All v1.70.1 verification re-run on this exact build before merge to main.
+
+## v1.70.1 — Finish stack: play-test fixes (v1.69.1) merged under Playtime Control (v1.70.0) (Dec 5, 2026)
+
+- The full v1.69.1 owner play-test fix pass (below) merged in stack order under the v1.70.0 Parent Playtime Control build (below): bubbles soft-lock + teach-first demos, orchard fractions lesson, companion art everywhere, celebration ✕, journal/mastery and fresh-start picker fixes — with the playtime presets, 5-minute warning, companion break screen and once-a-day +15 extension intact.
+- Verified as one stack: lint, smoke 154/154, release gate, world test in all four configurations (landscape, 412×915, 390×844, 250×540), plus a live-browser play-through of the fixed bubble games.
+
 ## v1.70.0 — Parent Playtime Control completed (owner-approved Dec 5, 2026)
 
 - **Daily-limit presets aligned to the owner's spec**: the Parent Space daily limit now offers Sans limite / 15 / 30 / 45 / 60 / 90 / 120 min (was 20/30/45/60/90). A legacy saved value outside the presets (e.g. 20) stays visible and selected in the panel — never silently dropped — and keeps being enforced until the parent changes it.
@@ -8,6 +17,24 @@
 - **+15-minute extension is now once a day**: the PIN-gated extension on the break screen records its use (`save.pExtDay`); a second time-up the same day shows "already used today" instead of a fresh +15 button. Settings access stays available.
 - **Migration safety**: existing saves are untouched — `playLog`, `pLimits`, `pBonus` and `companion` keep their exact meaning; `pExtDay` is a new optional field read defensively. The minute tick remains the only timer (one check per minute, no per-frame work).
 - **Audit package**: `docs/AUDIT-PACKAGE.md` gains the full parent checklist (progression view, weak-skill visibility, pedagogical recommendation, playtime display, limit setting, allowed-hours window, break-screen enforcement, PIN extension) in the same change, per the owner's keep-current rule.
+
+## v1.69.2 — "Reste" board layout, measured (Dec 5, 2026)
+
+- Follow-up to v1.69.1, caught by the finish run's own live play-through at desktop size: the Bubble Lagoon target board sat at landscape x=135, where the stage's cropped band cuts its left half off-screen on desktop — the actual mechanism behind the owner's "counter clipped" report. The board moves to x=235 (portrait position unchanged), and the sum counter is set to font-size 38: measured in a real browser, "Reste : 8" was 211px wide at size 50 against the 190px board; at 38 the two-digit worst case ("Reste : 14") fits inside with margin.
+
+## v1.69.1 — Owner play-test fix pass on the D1–D3 tranche (Dec 5, 2026)
+
+Fixes from the owner's hands-on play-test of v1.69.0 (full report: natclass-d1-d2-d3-tranche-review-2026-12-05):
+
+- **Bubble Lagoon soft-lock killed**: both bubble games are now self-healing — spawns are exception-guarded, the popping game runs a watchdog that refills an empty sea and restarts a dead spawner, and Bubble Sorting's float loop reschedules itself even if a frame faults (plus a spawner watchdog that restarts a stalled loop). A live round can never sit on an empty/frozen sea; recovery never requires leaving and re-entering.
+- **Teach-first in Bubble Lagoon**: round 1 of every bubble game now opens with an in-game worked example (a demo bubble is named and popped / two demo bubbles glide into their tanks with the rule spoken) before the child plays. The chapter "Démo 3D" now draws the actual sea, rising bubbles and — for Bubble Sorting — the PAIRS/IMPAIRS tanks with a worked example, instead of the generic number line; new demo scripts teach sorting (last-digit rule), sums (the RESTE counter) and the mystery number (work backwards). The 💡 trick for the sorting chapter is now the sorting trick, not complements to ten.
+- **Orchard LEÇON teaches fractions at CM**: 'fractions' joins the orchard lesson pool and is guaranteed a slot at CM1/CM2 (it previously fell back to unrelated topics such as time conversion).
+- **The chosen companion appears everywhere**: island intros, chapter-demo scenes and the boss-battle hero now draw the child's own companion instead of the default lion (story-cast Léo in tales is unchanged).
+- **Celebration card has a ✕ close button** (dismisses the card only).
+- **"Reste : 14" no longer clipped**: the sum counter fits the target board (font 50 instead of 86).
+- **Orchard fractions title no longer hidden**: the round title/equation paint above the fruit layer.
+- **Journal + mastery fixed for single-chapter zones**: entering a one-chapter zone records that chapter's real id, so the Parent journal shows the activity's name (was blank) and the island counts toward "îles maîtrisées" (was stuck at 0); the journal also falls back to the island name rather than ever printing a blank.
+- **Fresh-start companion flow**: the companion picker now fires on a truly fresh start too (it previously required an existing child profile, so new families got the unnamed fallback lion); it still never stacks over "Qui joue ?" or the family setup.
 
 ## v1.69.0 — D1 Cartoon Companion + D2/D3 first tranche (owner-approved Dec 5, 2026)
 
