@@ -52,7 +52,7 @@ An auditor with no prior knowledge of this app executes these steps in order, re
 5. For each activity, verify the learning design: it TEACHES first (step-by-step demo with arrows/highlights, slow simulation), then exercises until pass; content is unique to that class (no repeated questions inside a test, no repeated mechanic in a new look — check test question pools across two plays).
 6. Sum-ups: each island's final activity must sum up that island; each class's final game must sum up the class; each class's final exam must cover the class's curriculum with distinct questions.
 7. Star accounting: stars earned in play must equal the header count AND the Parent Space journal count, per class (cross-check all three — source rule).
-8. Parent Space: PIN gate behaviour (with PIN and without), journal entries under the correct activity names, panel fits the viewport.
+8. Parent Space: PIN gate behaviour (with PIN and without), journal entries under the correct activity names, panel fits the viewport. Then the parent controls, one by one: progression view (today's minutes, 7-day chart, islands mastered, exams, completed-activities journal), weak-skill list with its at-home tip, per-subject percentages, the daily-limit presets, the allowed-hours window and allowed days, and — by setting a low limit and playing past it — the 5-minute warning and the break screen (companion shown, when-play-returns line, PIN extension offered once only).
 9. Robot/AI opponents (e.g. Mémoire vs Robot, Quiz Battle): the robot visibly plays and scores; matches measure the child's level.
 10. Offline: load once, go offline, and confirm the game still plays (PWA/offline design); progress persists across reloads and restarts.
 
@@ -77,6 +77,14 @@ Every feature of this app, to be verified one by one (section 2b). Tick an item 
 - [ ] **Class final game + final exam** — working means: each class ends with a final game over all its islands and a final exam with distinct questions per subject.
 - [ ] **Star counter consistency** — working means: header stars = Parent Space journal stars = stars actually earned, per class.
 - [ ] **Parent Space gate** — working means: no one-tap direct access without a PIN; with no PIN it explains and offers PIN creation.
+- [ ] **Parent progression view** — working means: the Parent Space shows, per child, today's minutes played, the 7-day play chart, islands mastered (crowns) for the child's class, exam results, countries visited, cartoons made, and the completed-activities journal with correct activity names, stars and times.
+- [ ] **Weak-skill / difficulty visibility** — working means: topics where the child scores under 80% (with at least one wrong answer) are listed by name with the success percentage, worst first, up to 3.
+- [ ] **Pedagogical recommendation** — working means: every listed weak topic carries a concrete 5-minute at-home activity a parent can do with the child (counting with real objects, reading a page together, a sink/float experiment, a map game — matched to the topic's subject).
+- [ ] **Playtime display** — working means: "Aujourd'hui : X min" equals the child's actual minutes played today and the 7-day total and bars equal the play log — cross-checked against the source record (section 2a).
+- [ ] **Playtime limit setting** — working means: in the PIN-gated Parent Space, per child, the daily limit offers exactly: no limit / 15 / 30 / 45 / 60 / 90 / 120 minutes (a legacy saved value outside the presets stays visible and selected, never silently dropped); a weekly limit and allowed days can also be set; saving applies the limits to that child only and persists across reloads.
+- [ ] **Allowed-hours window** — working means: with a window set (start hour different from end hour), opening or playing outside the window is blocked with the allowed hours named; equal start/end hours means no restriction; overnight windows (start after end) work.
+- [ ] **Break-screen enforcement** — working means: when the daily/weekly limit is reached, a day is not allowed, or the window is closed, a full-screen break screen appears (also on app open, within seconds): it shows the child's OWN companion (art + name), a resting message, and a line stating when play returns (tomorrow / next week / at the window's start / on a play day); the child cannot start a new activity from it; 5 minutes before the daily limit, a gentle warning is spoken AND shown, once per limit per day.
+- [ ] **PIN extension (+15 min)** — working means: from the break screen, a parent who passes the PIN gate can add +15 minutes ONCE per day — the break screen closes and play resumes; reaching the limit again the same day shows "extension already used today" instead of a new +15 button, while Settings access remains available.
 - [ ] **Robot opponents** — working means: the robot visibly plays and scores in versus games.
 - [ ] **Phone fit 250px & 390px** — working means: no overflow, overlap, clipped text or off-screen tappable at either width, on every screen.
 - [ ] **Offline play** — working means: the game plays offline after first load; progress persists.
@@ -85,6 +93,10 @@ Every feature of this app, to be verified one by one (section 2b). Tick an item 
 ## 5. Keeping this package current (standing rule)
 
 **Any change that adds, removes or alters a feature of this app updates this file in the same commit or pull request** — the checklist in section 4 and the procedure in section 3 must describe the app as it now is, not as it was. An audit that finds this checklist stale (features missing, renamed, or no longer present) must say so in its verdict, and updating the package then becomes part of that audit's findings.
+
+### Change notes
+
+- **2026-12-05 — Parent playtime control completed (v1.70.0, branch `feat/natclass-playtime`, stacked on the D1–D3 tranche):** the Parent Space playtime piece was finished to the owner's spec — daily-limit presets aligned to no limit / 15 / 30 / 45 / 60 / 90 / 120 min (legacy values preserved), a spoken + shown 5-minute warning before the daily limit, the break screen now showing the child's own companion with a when-play-returns line, and the PIN +15-minute extension limited to once per day. Section 3 step 8 and the eight parent checklist items in section 4 (progression view, weak-skill visibility, pedagogical recommendation, playtime display, playtime limit setting, allowed-hours window, break-screen enforcement, PIN extension) were added by this change. (Note: per-child play-time tracking, the limit settings UI, the allowed-hours/days controls and the basic break screen already existed in the web game; this change completed them to spec.)
 
 ## 6. Audit results log
 

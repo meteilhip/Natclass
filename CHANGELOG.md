@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.70.0 — Parent Playtime Control completed (owner-approved Dec 5, 2026)
+
+- **Daily-limit presets aligned to the owner's spec**: the Parent Space daily limit now offers Sans limite / 15 / 30 / 45 / 60 / 90 / 120 min (was 20/30/45/60/90). A legacy saved value outside the presets (e.g. 20) stays visible and selected in the panel — never silently dropped — and keeps being enforced until the parent changes it.
+- **5-minute warning**: when 5 minutes of the daily limit remain, the child gets a gentle warning — spoken ("Encore 5 minutes de jeu, puis {copain} va se reposer !") and shown as a toast — once per limit per day, so the break never lands without notice. It re-arms if the parent extends the limit.
+- **Break screen wears the child's own companion**: the time-up screen now shows the child's chosen cartoon buddy (its art and its name — "{name} va se reposer !") instead of a generic lion, plus a clear line saying when play comes back (tomorrow / next week / at the start of the allowed-hours window / on a play day), derived from the very limits that were enforced.
+- **+15-minute extension is now once a day**: the PIN-gated extension on the break screen records its use (`save.pExtDay`); a second time-up the same day shows "already used today" instead of a fresh +15 button. Settings access stays available.
+- **Migration safety**: existing saves are untouched — `playLog`, `pLimits`, `pBonus` and `companion` keep their exact meaning; `pExtDay` is a new optional field read defensively. The minute tick remains the only timer (one check per minute, no per-frame work).
+- **Audit package**: `docs/AUDIT-PACKAGE.md` gains the full parent checklist (progression view, weak-skill visibility, pedagogical recommendation, playtime display, limit setting, allowed-hours window, break-screen enforcement, PIN extension) in the same change, per the owner's keep-current rule.
+
 ## v1.69.0 — D1 Cartoon Companion + D2/D3 first tranche (owner-approved Dec 5, 2026)
 
 - **D1 — Cartoon companion**: at the very start the child chooses a cartoon buddy — look (6 types from the game's own cast: Léo the lion, Momo the monkey, Fela the frog, Coco the parrot, Gloup the monster, Sage the owl) and a name (typed or picked from suggestions). The buddy replaces Léo as the map avatar, rides in every game as a chip (bottom-left, with its name and level; ✏️ re-opens the picker), is named in the island welcome narration, and **gains a level every time an activity is passed**, announced on the celebration card. Stored as `save.companion {kind, name, level}` — added by the default-merge on load, so every existing save migrates safely and is never lost; changing the look later never resets the level.
