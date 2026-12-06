@@ -1432,10 +1432,26 @@ function say(fr, en, rate, forceLang) {
     try {
       const lc = document.getElementById('live-caption');
       if (lc) {
-        lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
-        lc.classList.add('on');
-        clearTimeout(say._capT);
-        say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
+        // V1.80 (round-10 A2): while a miss panel is open showing THIS exact
+        // text — the SVG miss bar's note (#mb-note) or a quiz miss row's
+        // note (.qm-note) — the caption bar must not repeat it underneath:
+        // the panel sits partly over the caption, so the child saw the same
+        // line twice, half-covered. The voice still speaks; only the
+        // duplicated caption is suppressed.
+        const mbN = document.getElementById('mb-note');
+        const inBar = mbN && document.getElementById('miss-bar') && document.getElementById('miss-bar').classList.contains('on') && mbN.style.display !== 'none' ? mbN.textContent.trim() : '';
+        const qmN = document.querySelector('.qm-note');
+        const inRow = qmN ? qmN.textContent.trim() : '';
+        if (rawText === inBar || rawText === inRow) {
+          clearTimeout(say._capT);
+          lc.classList.remove('on');
+          lc.textContent = '';
+        } else {
+          lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
+          lc.classList.add('on');
+          clearTimeout(say._capT);
+          say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
+        }
       }
     } catch (e) {}
   }
@@ -1686,7 +1702,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.79.0';
+const APP_VERSION = '1.80.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1873,6 +1889,14 @@ function getChapterDemoSteps(z, actId) {
     ['Vérifie toujours : 5 + 4 = 9 ✓. Touche la bulle 5… POP ! À TOI de trouver les autres !', 'Always check: 5 + 4 = 9 ✓. Tap the 5 bubble… POP! YOUR TURN to find the others!', '💡']
   ];
   if (z.key === 'puzzle') {
+    // V1.80 (round-10 B): the missing-piece chapter has its OWN demo steps —
+    // without this branch it would fall through to the formes steps and
+    // teach the wrong game.
+    if (actId === 'manque') return [
+      ['EXEMPLE : regarde le LION… il lui manque une OREILLE ! En bas, trois pièces : je touche la bonne — l’oreille — et elle VOLE à sa place !', 'EXAMPLE: look at the LION… it is missing an EAR! Below, three pieces: I tap the right one — the ear — and it FLIES into place!', '🧩🦁'],
+      ['TOI, tu regardes bien l’image : QUELLE pièce manque ? Puis tu touches la bonne pièce, en bas !', 'YOU look closely at the picture: WHICH piece is missing? Then tap the right piece, below!', '👆🔍'],
+      ['L’astuce : l’espace vide te montre la FORME de la pièce qui manque — cherche la pièce qui a la même forme !', 'The trick: the empty space shows you the SHAPE of the missing piece — find the piece with the same shape!', '💡']
+    ];
     // V1.75: the demo must match the game that FOLLOWS it. The builder's own
     // rule resolves the mode — 'images' only from SIL (d >= 1); everywhere
     // else (and for the 'formes' chapter at any level) the shapes sorter
@@ -1977,8 +2001,13 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     } else {
       isoCube(wood, 205, 114, 56, 26, 24, '#E8B567', '#C58F5A', '#8A5A33');
     }
-    S('text', { x: 205, y: 88, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2E9E5B', 'font-family': 'inherit', text: D() >= 5 ? 'd = 0,6 (<1) ⬆️' : '⬆️ FLOTTE !' }, wood); // V1.72: no density formula for the little ones — shown, not formula'd
     try { wood.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 1700, iterations: Infinity, easing: 'ease-in-out' }); } catch (e) {}
+    // V1.80 (round-10 A1): the FLOTTE label used to sit INSIDE the bobbing
+    // group at y=88 — the tank's rim band (y 72–96) cut its glyphs in half.
+    // It is now a fixed sibling INSIDE the tank (baseline 110: glyph tops
+    // ≈99, clear of the rim, above the waterline at 118), with the white
+    // halo the game's other labels use so it reads over the leaf.
+    S('text', { x: 205, y: 110, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? 'd = 0,6 (<1) ⬆️' : '⬆️ FLOTTE !' }, svg); // V1.72: no density formula for the little ones — shown, not formula'd
     {
       // V1.75: the sinking object is on stage from step 0 too — the step-0
       // text already names BOTH objects ("la feuille FLOTTE… la pierre
@@ -1991,8 +2020,12 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
         S('circle', { cx: 325, cy: 218, r: 22, fill: '#868E96', stroke: '#343A40', 'stroke-width': 3 }, ball);
         S('circle', { cx: 318, cy: 210, r: 6, fill: '#DEE2E6' }, ball);
       }
-      S('text', { x: 325, y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C92A2A', 'font-family': 'inherit', text: D() >= 5 ? 'd = 2,5 (>1) ⬇️' : '⬇️ COULE !' }, ball); // V1.72: same age rule as the wood label
       try { ball.animate([{ transform: 'translateY(-95px)' }, { transform: 'translateY(0)' }], { duration: 1300, easing: 'ease-in' }); } catch (e) {}
+      // V1.80 (round-10 A1): the COULE label rode the dropping group, so it
+      // STARTED inside the rim band (y≈89) and was cut by the tank's top
+      // edge. Fixed sibling at rest position (325,184) — always fully
+      // visible; the stone still drops on its own.
+      S('text', { x: 325, y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C92A2A', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? 'd = 2,5 (>1) ⬇️' : '⬇️ COULE !' }, svg); // V1.72: same age rule as the wood label
     }
     if (stepIdx === 2) {
       S('rect', { x: 115, y: 14, width: 290, height: 42, rx: 21, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, svg);
@@ -2242,6 +2275,35 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
   // the lion belongs to the picture jigsaw only — the formes chapter gets
   // a shapes scene (pieces + their silhouettes), never the lion.
   if (zKey === 'puzzle') {
+    if (actId === 'manque') {
+      // V1.80 (round-10 B): the missing-piece demo scene — a house with NO
+      // roof: the empty place shows as a dashed ghost; step 1 lights the
+      // ghost and the right piece below; step 2 the roof sits in place.
+      S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
+      S('polygon', { points: '20,238 500,238 520,290 0,290', fill: '#FFE8A3' }, svg);
+      S('circle', { cx: 452, cy: 50, r: 23, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, svg);
+      S('rect', { x: 185, y: 130, width: 150, height: 105, fill: '#FFE3B3', stroke: '#B87718', 'stroke-width': 4 }, svg);
+      S('rect', { x: 240, y: 175, width: 40, height: 60, fill: '#B4654A', stroke: '#8A4B2A', 'stroke-width': 3 }, svg);
+      S('rect', { x: 200, y: 148, width: 30, height: 30, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, svg);
+      S('rect', { x: 292, y: 148, width: 30, height: 30, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, svg);
+      const gh9 = S('path', { d: 'M 168 132 L 260 64 L 352 132 Z', fill: 'rgba(43,45,66,0.10)', stroke: '#2B2D42', 'stroke-width': 3.5, 'stroke-dasharray': '8 6' }, svg);
+      // the three candidate pieces on the ground: roof, wheel, flower
+      const chip9 = (x9, draw9) => { const g9 = S('g', { transform: `translate(${x9},262)` }, svg); S('circle', { r: 25, fill: '#fff', stroke: '#C9D3EE', 'stroke-width': 3.5 }, g9); draw9(g9); return g9; };
+      chip9(110, g9 => S('path', { d: 'M -17 10 L 0 -13 L 17 10 Z', fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 2.5 }, g9));
+      chip9(260, g9 => { S('circle', { r: 13, fill: '#343A40', stroke: '#14161A', 'stroke-width': 2.5 }, g9); S('circle', { r: 5, fill: '#DEE2E6' }, g9); });
+      chip9(410, g9 => { [0, 72, 144, 216, 288].forEach(a9 => S('ellipse', { cx: 0, cy: -8, rx: 5.5, ry: 9, fill: '#F25CA2', transform: `rotate(${a9} 0 0)` }, g9)); S('circle', { r: 4.5, fill: '#FFD23F' }, g9); });
+      if (stepIdx >= 1) {
+        S('path', { d: 'M 168 132 L 260 64 L 352 132 Z', fill: 'rgba(255,210,63,0.30)', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
+        S('circle', { cx: 110, cy: 262, r: 31, fill: 'none', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
+      }
+      if (stepIdx >= 2) {
+        gh9.remove();
+        S('path', { d: 'M 168 132 L 260 64 L 352 132 Z', fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 3.5 }, svg);
+        S('text', { x: 260, y: 40, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#B87718', 'font-family': 'inherit', text: T('🧩 le toit → EN HAUT !', '🧩 the roof → ON TOP!') }, svg);
+      }
+      const heroM = drawCompanionAt(svg, 66, 200, 0.62); fxBob(heroM, 6, 1900);
+      return;
+    }
     const lionDemo9 = (actId === 'images' && D() >= 1) || (actId !== 'formes' && actId !== 'images' && D() >= 2);
     if (!lionDemo9) {
       S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
@@ -2554,6 +2616,10 @@ function missChoices(o) {
   // a miss explanation must be readable in the panel, not speech-only
   // (retest item 9c: the Rivière panel showed only 🤔 and the 3 buttons).
   try { const nt9 = $('mb-note'); if (nt9) { if (o.note) { nt9.textContent = T(o.note[0], o.note[1]); nt9.style.display = 'block'; } else { nt9.textContent = ''; nt9.style.display = 'none'; } } } catch (e) {}
+  // V1.80 (round-10 A2): games often speak the note JUST BEFORE opening this
+  // panel (painting does), so the caption already shows the same line — clear
+  // it as the panel opens; the panel now carries the text, uncovered.
+  try { if (o.note) { const lc9 = document.getElementById('live-caption'); const nt9b = String(T(o.note[0], o.note[1]) || '').trim(); if (lc9 && nt9b && lc9.textContent.trim().endsWith(nt9b)) clearCaption(); } } catch (e) {}
   bar.classList.add('on');
   // V1.72: the question stays VISIBLE next to the choices — the mission bar
   // unfolds while the child decides (it folds again when the bar hides).
@@ -2593,7 +2659,12 @@ function quizMissRow(panel, o) {
   // miss row itself (o.note, [fr, en]) — the same law as the SVG miss bar's
   // #mb-note: the short explanation belongs IN the panel, not only inside
   // see-how. Callers that pass no note render exactly as before.
-  if (o && o.note && (o.note[0] || o.note[1])) H('div', { class: 'qm-note', text: T(o.note[0] || o.note[1], o.note[1] || o.note[0]) }, row);
+  if (o && o.note && (o.note[0] || o.note[1])) {
+    const qn9 = H('div', { class: 'qm-note', text: T(o.note[0] || o.note[1], o.note[1] || o.note[0]) }, row);
+    // V1.80 (round-10 A2): same law as the SVG miss bar — if the caption is
+    // already showing this note, clear it; the row carries the text now.
+    try { const lc9 = document.getElementById('live-caption'); if (lc9 && lc9.textContent.trim().endsWith(qn9.textContent.trim())) clearCaption(); } catch (e) {}
+  }
   const bSee = H('button', { class: 'qm-see', text: '👀 ' + T('Voir comment faire', 'See how to do it') }, row);
   const bSkip = H('button', { class: 'qm-skip', text: '⏭ ' + T('Passer', 'Skip') }, row);
   const bRetry = H('button', { class: 'qm-retry', text: '🔁 ' + T('Réessayer', 'Try again') }, row);
@@ -3016,7 +3087,7 @@ const ZONE_LV_7 = {
     ['Morphologie, synonymes & orthographe CEP', 'Morphology, synonyms & CEP spelling']
   ],
   puzzle: [
-    ['Encastre 3 formes simples', 'Fit 3 simple shapes'], ['Formes tournées & couleurs', 'Rotated shapes & colours'],
+    ['Formes & images à compléter', 'Shapes & pictures to complete'], ['Formes tournées & couleurs', 'Rotated shapes & colours'],
     ['Puzzle 3 pièces & mini mots croisés', '3-piece jigsaw & mini crossword'], ['Puzzle 3 pièces & vocabulaire', '3-piece jigsaw & vocabulary'],
     ['Logique spatiale & périmètres', 'Spatial logic & perimeters'], ['Mots croisés bilingues CM1', 'CM1 bilingual crosswords'],
     ['Défis spatiaux, aires & mots croisés CM2', 'CM2 spatial, area & crossword challenges']
@@ -3124,6 +3195,7 @@ const ACT_TRICKS = {
   'paint:shapes': () => ['Astuce : un triangle a 3 c\u00f4t\u00e9s pointus, un carr\u00e9 a 4 c\u00f4t\u00e9s \u00e9gaux, un cercle est tout rond !', 'Trick: a triangle has 3 pointy sides, a square has 4 equal sides, a circle is perfectly round!'],
   'paint:fraction': () => ['Astuce : compte TOUTES les planches, puis peins le nombre de parts demand\u00e9 : pour 2/3, peins 2 planches sur 3 !', 'Trick: count ALL the planks, then paint the number of parts asked: for 2/3, paint 2 planks out of 3!'],
   'paint:mix': () => ['Astuce du labo : BLEU + JAUNE = VERT, ROUGE + JAUNE = ORANGE, ROUGE + BLEU = VIOLET !', 'Lab trick: BLUE + YELLOW = GREEN, RED + YELLOW = ORANGE, RED + BLUE = PURPLE!'],
+  'puzzle:manque': () => ['Astuce : regarde l\u2019espace vide dans l\u2019image \u2014 sa FORME te dit quelle pi\u00e8ce manque !', 'Trick: look at the empty space in the picture \u2014 its SHAPE tells you which piece is missing!'],
   'splash:volcan': () => ['Astuce du volcan : plus tu mets de cuill\u00e8res de bicarbonate, plus il y a de gaz... et plus l\u2019\u00e9ruption est GRANDE !', 'Volcano trick: the more spoons of baking soda, the more gas... and the BIGGER the eruption!'],
   'splash:archi': () => ['Astuce d\u2019Archim\u00e8de : densit\u00e9 plus petite que 1 \u2192 FLOTTE ; plus grande que 1 \u2192 COULE !', 'Archimedes\u2019 trick: density below 1 \u2192 FLOATS; above 1 \u2192 SINKS!']
 };
@@ -3185,7 +3257,13 @@ function nextClass() {
 }
 function buildTrailMap(host) {
   host.classList.add('scroll');
-  const W = 850, rowH = 408, topPad = 640;
+  const W = 850, rowH = 408;
+  // V1.80 (round-10 A3): when the next-class banner shows (centred y=540,
+  // spanning 494–586), the first station (ring top ≈ topPad−107, crown ≈
+  // topPad−118) used to render BEHIND it. The trail starts 118 lower when
+  // the banner is up; TH below grows by the same amount.
+  const bannerT = (Mastery.classCount() >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1;
+  const topPad = bannerT ? 758 : 640;
   const VZ = visibleZones().filter(zonePicked);
   const TH = topPad + (VZ.length - 1) * rowH + 430;
   const svg = S('svg', { class: 'stage trail', viewBox: `0 0 ${W} ${TH}` }, host);
@@ -3231,7 +3309,7 @@ function buildTrailMap(host) {
   // explanation (same behaviour as the landscape pill) — no dead tap.
   pg.setAttribute('class', 'grab');
   pg.addEventListener('click', () => { sfx.tap(); say('Une couronne par île terminée en entier — Grand Défi inclus ! Tu as ' + mc + ' couronnes sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + '.', 'One crown per island finished completely — Grand Challenge included! You have ' + mc + ' crowns out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class.'); });
-  if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
+  if (bannerT) {
     const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
     S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
@@ -3419,7 +3497,11 @@ function buildMap() {
   let mnY = 1e9, mxY = -1e9, mnX = 1e9, mxX = -1e9;
   VZl.forEach(z => { const x = ZX(z), y = ZY(z); mnY = Math.min(mnY, y); mxY = Math.max(mxY, y); mnX = Math.min(mnX, x); mxX = Math.max(mxX, x); });
   const dTop = mnY - 115, dBot = mxY + 136, dL = mnX - 112, dR = mxX + 112;
-  const aTop = titleCy + 56, aBot = dockSafe - 4, aL = cropX + 6, aR = W - cropX - 6;
+  // V1.80 (round-10 A3): when the next-class banner shows (centred at
+  // titleCy+92, spanning titleCy+58…126), the fitted world's top row used
+  // to start at titleCy+56 — the frog and parrot islands rendered BEHIND
+  // the banner. The world now starts below the banner (titleCy+134).
+  const aTop = titleCy + (((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) ? 134 : 56), aBot = dockSafe - 4, aL = cropX + 6, aR = W - cropX - 6;
   const fit = Math.min(1, (aBot - aTop) / (dBot - dTop), (aR - aL) / (dR - dL));
   const dcx = (dL + dR) / 2, dcy = (dTop + dBot) / 2;
   world.setAttribute('transform', `translate(${(aL + aR) / 2},${(aTop + aBot) / 2}) scale(${fit}) translate(${-dcx},${-dcy})`);
@@ -3600,6 +3682,13 @@ const ZONE_MENUS = {
   ].filter(Boolean),
   puzzle: d => [
     d <= 2 && { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
+    // V1.80 (round-10 B, owner decision Dec 6): a DISTINCT Maternelle
+    // chapter 2 — a picture with ONE piece missing: the child spots what
+    // is gone and taps the right piece to complete the scene. A different
+    // task from Ch1's shape sorter (no holes to match — a scene to
+    // complete), gated to Maternelle only so every other grade's locked
+    // chapter list stays exactly as it was.
+    d <= 0 && { id: 'manque', fr: 'La pièce manquante', en: 'The missing piece', ic: '🧩' },
     // V1.76 (retest item 8): the images chapter is gated to d >= 1 — the
     // builder's own mode rule (and its demo rule) already resolve MAT
     // 'images' to the formes sorter, so the MAT card promised a picture
@@ -13737,7 +13826,7 @@ ZONE_BUILDERS.puzzle = function (host) {
   for (let i = 0; i < 8; i++) S('circle', { cx: rnd(30, SW - 30), cy: rnd(30, SH - 30), r: rnd(16, 40), fill: ['#D8E6FF', '#CFE0FF', '#E2ECFF'][i % 3] }, svg);
   const boardG = S('g', {}, svg);
   const pieceG = S('g', {}, svg);
-  const mode = ZoneAct.cur === 'images' && d >= 1 ? 'images' : 'formes';
+  const mode = ZoneAct.cur === 'images' && d >= 1 ? 'images' : ZoneAct.cur === 'manque' && d <= 0 ? 'manque' : 'formes';
   const SHAPES = {
     circle: { fr: 'le rond', en: 'the circle', c: '#FF4D57', draw: (g, s2) => S('circle', { r: 44 * s2, fill: 'inherit' }, g) },
     square: { fr: 'le carré', en: 'the square', c: '#4CC9F0', draw: (g, s2) => S('rect', { x: -40 * s2, y: -40 * s2, width: 80 * s2, height: 80 * s2, rx: 10 * s2, fill: 'inherit' }, g) },
@@ -14123,7 +14212,181 @@ ZONE_BUILDERS.puzzle = function (host) {
     mission('VRAI puzzle : attrape chaque morceau avec ton doigt et GLISSE-le à sa place dans le cadre !', 'REAL jigsaw: grab each piece with your finger and DRAG it into its place in the frame!', ZONE_ICONS.puzzle);
     handHint(svg, PT(260, 140), PT(700, 1230));
   }
-  if (mode === 'images') imagesRound(); else formesRound();
+  /* ===== V1.80 (round-10 B): LA PIÈCE MANQUANTE — Maternelle chapter 2 =====
+     A drawn scene with ONE part missing. The missing part shows in place
+     as a faint ghost with a pulsing ring; below, three candidate parts
+     (the missing one + two from other scenes). The child taps the right
+     candidate and it FLIES into place. A wrong tap runs the full miss
+     law: the panel NAMES the error — the piece chosen, the piece that is
+     missing, and WHERE the empty space is (FR + EN). A different task
+     from Ch1 (match a shape to its hole): here the child must first
+     NOTICE what is absent from a whole scene. */
+  const MANQUE_SCENES = [
+    {
+      id: 'lion', fr: 'le lion', en: 'the lion', frDe: 'du lion',
+      base: g => {
+        S('circle', { cx: 105, cy: -45, r: 84, fill: '#E8890C', stroke: '#C96A06', 'stroke-width': 4 }, g);
+        S('ellipse', { cx: 0, cy: 30, rx: 120, ry: 78, fill: '#F2A93B', stroke: '#B87718', 'stroke-width': 4 }, g);
+        S('rect', { x: -84, y: 92, width: 34, height: 52, rx: 12, fill: '#E08E2B', stroke: '#B87718', 'stroke-width': 3 }, g);
+        S('rect', { x: 42, y: 92, width: 34, height: 52, rx: 12, fill: '#E08E2B', stroke: '#B87718', 'stroke-width': 3 }, g);
+        S('circle', { cx: 105, cy: -45, r: 68, fill: '#F6C453', stroke: '#B87718', 'stroke-width': 4 }, g);
+        S('circle', { cx: 140, cy: -100, r: 16, fill: '#F6C453', stroke: '#B87718', 'stroke-width': 3 }, g);
+        S('circle', { cx: 140, cy: -100, r: 7, fill: '#E8A0A0' }, g);
+        S('circle', { cx: 88, cy: -52, r: 6, fill: '#2B2D42' }, g);
+        S('circle', { cx: 124, cy: -52, r: 6, fill: '#2B2D42' }, g);
+        S('ellipse', { cx: 106, cy: -30, rx: 11, ry: 8, fill: '#C92A2A' }, g);
+        S('path', { d: 'M 96 -16 Q 106 -8 116 -16', stroke: '#8A5A33', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round' }, g);
+      },
+      parts: [
+        { id: 'ear', fr: 'l’oreille', en: 'the ear', its: 'its ear', where: ['sur sa tête', 'on its head'], at: [70, -104], r: 32, chipS: 1.7, draw: g => { S('circle', { r: 16, fill: '#F6C453', stroke: '#B87718', 'stroke-width': 3 }, g); S('circle', { r: 7, fill: '#E8A0A0' }, g); } },
+        { id: 'tail', fr: 'la queue', en: 'the tail', its: 'its tail', where: ['derrière lui', 'behind it'], at: [-138, -14], r: 44, chipS: 1.25, draw: g => { S('path', { d: 'M 26 24 Q -16 20 -27 -20', stroke: '#B87718', 'stroke-width': 10, fill: 'none', 'stroke-linecap': 'round' }, g); S('circle', { cx: -29, cy: -27, r: 13, fill: '#B87718' }, g); } }
+      ]
+    },
+    {
+      id: 'car', fr: 'la voiture', en: 'the car', frDe: 'de la voiture', fem: 1,
+      base: g => {
+        S('path', { d: 'M -72 14 L -46 -40 L 56 -40 L 88 14 Z', fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 4 }, g);
+        S('line', { x1: 4, y1: -40, x2: 4, y2: 14, stroke: '#1971C2', 'stroke-width': 4 }, g);
+        S('rect', { x: -132, y: 8, width: 264, height: 64, rx: 26, fill: '#4CC9F0', stroke: '#1971C2', 'stroke-width': 4 }, g);
+        S('circle', { cx: -78, cy: 74, r: 27, fill: '#343A40', stroke: '#14161A', 'stroke-width': 4 }, g);
+        S('circle', { cx: -78, cy: 74, r: 10, fill: '#DEE2E6' }, g);
+        S('circle', { cx: 122, cy: 34, r: 9, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2.5 }, g);
+        S('rect', { x: -30, y: 22, width: 52, height: 10, rx: 5, fill: '#1971C2' }, g);
+      },
+      parts: [
+        { id: 'wheel', fr: 'la roue', en: 'the wheel', its: 'its wheel', where: ['en bas de la voiture', 'at the bottom of the car'], at: [78, 74], r: 42, chipS: 1.45, draw: g => { S('circle', { r: 27, fill: '#343A40', stroke: '#14161A', 'stroke-width': 4 }, g); S('circle', { r: 10, fill: '#DEE2E6' }, g); } }
+      ]
+    },
+    {
+      id: 'house', fr: 'la maison', en: 'the house', frDe: 'de la maison', fem: 1,
+      base: g => {
+        S('rect', { x: 52, y: -80, width: 26, height: 46, fill: '#B4654A', stroke: '#8A4B2A', 'stroke-width': 3 }, g);
+        S('rect', { x: -95, y: -10, width: 190, height: 130, fill: '#FFE3B3', stroke: '#B87718', 'stroke-width': 4 }, g);
+        S('rect', { x: -74, y: 18, width: 34, height: 34, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, g);
+        S('rect', { x: 40, y: 18, width: 34, height: 34, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, g);
+      },
+      parts: [
+        { id: 'roof', fr: 'le toit', en: 'the roof', its: 'its roof', where: ['tout en haut de la maison', 'right on top of the house'], at: [0, -52], r: 96, chipS: 0.58, draw: g => { S('path', { d: 'M -122 44 L 0 -44 L 122 44 Z', fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g); } },
+        { id: 'door', fr: 'la porte', en: 'the door', its: 'its door', where: ['au milieu de la maison', 'in the middle of the house'], at: [0, 82], r: 48, chipS: 1.05, draw: g => { S('rect', { x: -22, y: -38, width: 44, height: 76, rx: 6, fill: '#B4654A', stroke: '#8A4B2A', 'stroke-width': 3 }, g); S('circle', { cx: 12, cy: 0, r: 4.5, fill: '#FFD23F' }, g); } }
+      ]
+    },
+    {
+      id: 'flower', fr: 'la fleur', en: 'the flower', frDe: 'de la fleur', fem: 1,
+      base: g => {
+        S('ellipse', { cx: 0, cy: 128, rx: 125, ry: 15, fill: '#8CE99A' }, g);
+        S('path', { d: 'M 0 122 C -7 60 7 20 0 -18', stroke: '#3FA34D', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }, g);
+        S('ellipse', { cx: 27, cy: 86, rx: 24, ry: 11, fill: '#57CC57', stroke: '#2C7A3F', 'stroke-width': 3, transform: 'rotate(28 27 86)' }, g);
+        [[0, -84], [-30, -66], [30, -40], [0, -24], [-30, -40]].forEach(([px9, py9], i9) => S('ellipse', { cx: px9, cy: py9, rx: 15, ry: 23, fill: '#F25CA2', stroke: '#D6336C', 'stroke-width': 3, transform: `rotate(${-90 + i9 * 72 + 90} ${px9} ${py9})` }, g));
+        S('circle', { cx: 0, cy: -52, r: 17, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, g);
+      },
+      parts: [
+        { id: 'petal', fr: 'un pétale', en: 'a petal', its: 'a petal', where: ['sur la fleur', 'on the flower'], at: [27, -73], r: 34, chipS: 1.6, draw: g => { S('ellipse', { rx: 15, ry: 23, fill: '#F25CA2', stroke: '#D6336C', 'stroke-width': 3, transform: 'rotate(38)' }, g); } },
+        { id: 'leaf', fr: 'la feuille', en: 'the leaf', its: 'its leaf', where: ['sur la tige', 'on its stem'], at: [-27, 58], r: 36, chipS: 1.4, draw: g => { S('ellipse', { rx: 24, ry: 11, fill: '#57CC57', stroke: '#2C7A3F', 'stroke-width': 3, transform: 'rotate(-28)' }, g); } }
+      ]
+    },
+    {
+      id: 'boat', fr: 'le bateau', en: 'the boat', frDe: 'du bateau',
+      base: g => {
+        S('rect', { x: -5, y: -95, width: 10, height: 138, fill: '#8A5A33' }, g);
+        S('path', { d: 'M -122 40 L 122 40 L 90 94 L -90 94 Z', fill: '#B4654A', stroke: '#8A4B2A', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+        S('circle', { cx: -48, cy: 62, r: 10, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, g);
+        S('circle', { cx: 0, cy: 62, r: 10, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, g);
+        S('circle', { cx: 48, cy: 62, r: 10, fill: '#A5D8FF', stroke: '#1971C2', 'stroke-width': 3 }, g);
+        S('path', { d: 'M -130 112 q 16 -12 32 0 q 16 12 32 0 q 16 -12 32 0 q 16 12 32 0 q 16 -12 32 0 q 16 12 32 0', stroke: '#4CC9F0', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, g);
+      },
+      parts: [
+        { id: 'sail', fr: 'la voile', en: 'the sail', its: 'its sail', where: ['sur le mât', 'on its mast'], at: [43, -47], r: 58, chipS: 0.95, draw: g => { S('path', { d: 'M -35 -45 L -35 45 L 35 45 Z', fill: '#FFFFFF', stroke: '#94A3C8', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g); } },
+        { id: 'flag', fr: 'le drapeau', en: 'the flag', its: 'its flag', where: ['tout en haut du mât', 'right at the top of the mast'], at: [21, -86], r: 28, chipS: 1.7, draw: g => { S('path', { d: 'M -16 -9 L 17 0 L -16 9 Z', fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 3, 'stroke-linejoin': 'round' }, g); } }
+      ]
+    },
+    {
+      id: 'clown', fr: 'le clown', en: 'the clown', frDe: 'du clown',
+      base: g => {
+        S('circle', { cx: -96, cy: -28, r: 17, fill: '#FF9F1C', stroke: '#E58E09', 'stroke-width': 3 }, g);
+        S('circle', { cx: 96, cy: -28, r: 17, fill: '#FF9F1C', stroke: '#E58E09', 'stroke-width': 3 }, g);
+        S('circle', { cx: 0, cy: 0, r: 95, fill: '#FFE8CC', stroke: '#E8A87C', 'stroke-width': 4 }, g);
+        S('circle', { cx: -95, cy: 6, r: 13, fill: '#FFE8CC', stroke: '#E8A87C', 'stroke-width': 3 }, g);
+        S('circle', { cx: 95, cy: 6, r: 13, fill: '#FFE8CC', stroke: '#E8A87C', 'stroke-width': 3 }, g);
+        S('circle', { cx: -34, cy: -18, r: 8, fill: '#2B2D42' }, g);
+        S('circle', { cx: 34, cy: -18, r: 8, fill: '#2B2D42' }, g);
+        S('path', { d: 'M -38 42 Q 0 74 38 42', stroke: '#C92A2A', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, g);
+        S('circle', { cx: -52, cy: 22, r: 11, fill: 'rgba(242,92,162,0.45)' }, g);
+        S('circle', { cx: 52, cy: 22, r: 11, fill: 'rgba(242,92,162,0.45)' }, g);
+      },
+      parts: [
+        { id: 'nose', fr: 'le nez', en: 'the nose', its: 'its nose', where: ['au milieu de son visage', 'in the middle of its face'], at: [0, 8], r: 32, chipS: 1.7, draw: g => { S('circle', { r: 17, fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 3 }, g); S('circle', { cx: -5, cy: -5, r: 5, fill: 'rgba(255,255,255,0.55)' }, g); } },
+        { id: 'hat', fr: 'le chapeau', en: 'the hat', its: 'its hat', where: ['sur sa tête', 'on its head'], at: [0, -112], r: 74, chipS: 0.8, draw: g => { S('path', { d: 'M -58 32 L 0 -40 L 58 32 Z', fill: '#9B5DE5', stroke: '#7048B6', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g); S('rect', { x: -70, y: 26, width: 140, height: 15, rx: 7, fill: '#7048B6' }, g); S('circle', { cy: -40, r: 9, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2.5 }, g); } }
+      ]
+    }
+  ];
+  const MANQUE_COMBOS = [];
+  MANQUE_SCENES.forEach(s9 => s9.parts.forEach(p9 => MANQUE_COMBOS.push({ s: s9, p: p9 })));
+  const MANQUE_ALL_PARTS = MANQUE_COMBOS.map(c9 => c9.p);
+  function manqueRound() {
+    boardG.innerHTML = ''; pieceG.innerHTML = '';
+    const combo = pickFresh('puzzle_manque', MANQUE_COMBOS, c9 => c9.s.id + ':' + c9.p.id);
+    const sc = combo.s, part = combo.p;
+    const ax = PT(750, 425), ay = PT(395, 545), as = PT(1.35, 1.02);
+    const sceneG = S('g', { transform: `translate(${ax},${ay}) scale(${as})` }, boardG);
+    sc.base(sceneG);
+    sc.parts.forEach(p9 => { if (p9 !== part) { const pg9 = S('g', { transform: `translate(${p9.at[0]},${p9.at[1]})` }, sceneG); p9.draw(pg9); } });
+    // the missing part: a faint ghost in its place + a pulsing ring
+    const ghostG = S('g', { transform: `translate(${part.at[0]},${part.at[1]})`, opacity: 0.22 }, sceneG);
+    part.draw(ghostG);
+    const ring = S('circle', { r: part.r, fill: 'none', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '10 8' }, S('g', { transform: `translate(${part.at[0]},${part.at[1]})` }, sceneG));
+    try { ring.animate([{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], { duration: 850, iterations: Infinity }); } catch (e) {}
+    // candidates: the missing part + two parts borrowed from other scenes
+    const others = shuffle(MANQUE_ALL_PARTS.filter(p9 => p9 !== part)).slice(0, 2);
+    const cands = shuffle([part].concat(others));
+    const visB9 = SH - (ST.cropY || 0) - ST.u(110);
+    const candY = Math.min(SH - PT(118, 128), visB9 - PT(94, 106));
+    const chipXs = [PT(450, 172), PT(750, 425), PT(1050, 678)];
+    const chipR = PT(76, 88);
+    let done9 = false;
+    cands.forEach((cp9, i9) => {
+      const cx9 = chipXs[i9];
+      const chip = S('g', { transform: `translate(${cx9},${candY})`, class: 'grab' }, pieceG);
+      S('circle', { r: chipR, fill: '#FFFFFF', stroke: '#C9D3EE', 'stroke-width': 6 }, chip);
+      const art = S('g', { transform: `scale(${cp9.chipS * PT(1, 1.05)})` }, chip);
+      cp9.draw(art);
+      chip.addEventListener('pointerdown', () => {
+        if (done9) return;
+        if (cp9 !== part) {
+          // WRONG PIECE — the miss law, naming the error in FR + EN.
+          Rounds.miss(); sfx.bad(); fxWobble(chip);
+          missChoices({
+            note: ['Tu as choisi ' + cp9.fr + ' — mais il manque ' + part.fr + ' ' + sc.frDe + ' ! Regarde l’espace vide ' + part.where[0] + ' !', 'You picked ' + cp9.en + ' — but ' + sc.en + ' is missing ' + part.its + '! Look at the empty space ' + part.where[1] + '!'],
+            steps: [
+              ['Regarde bien ' + sc.fr + ' : il lui manque ' + part.fr + ', ' + part.where[0] + ' !', 'Look closely at ' + sc.en + ': it is missing ' + part.its + ', ' + part.where[1] + '!'],
+              ['L’espace vide a la FORME de la pièce qui manque : ' + part.fr + ' !', 'The empty space has the SHAPE of the missing piece: ' + part.en + '!'],
+              ['Touche ' + part.fr + ' en bas — la pièce volera à sa place !', 'Tap ' + part.en + ' below — the piece will fly into place!']
+            ],
+            skip: () => manqueRound()
+          });
+          return;
+        }
+        // RIGHT PIECE — it flies from the tray into the ghost's place.
+        done9 = true;
+        sfx.good();
+        chip.style.pointerEvents = 'none';
+        const gx9 = ax + part.at[0] * as, gy9 = ay + part.at[1] * as;
+        const fly = S('g', { transform: `translate(${cx9},${candY}) scale(${cp9.chipS * PT(1, 1.05)})` }, pieceG);
+        part.draw(fly);
+        chip.remove();
+        tween(560, kk => { const e = easeOut(kk); const fx9 = cx9 + (gx9 - cx9) * e, fy9 = candY + (gy9 - candY) * e - Math.sin(kk * Math.PI) * 120; const fs9 = cp9.chipS * PT(1, 1.05) + (as - cp9.chipS * PT(1, 1.05)) * e; fly.setAttribute('transform', `translate(${fx9},${fy9}) scale(${fs9})`); }, () => {
+          fly.remove(); ghostG.remove(); ring.remove();
+          const placedG = S('g', { transform: `translate(${part.at[0]},${part.at[1]})` }, sceneG);
+          part.draw(placedG);
+          fxPop(placedG); sfx.pop(); confetti(18);
+          say('Bravo ! Tu as trouvé ' + part.fr + ' — ' + sc.fr + ' est ' + (sc.fem ? 'complète' : 'complet') + ' !', 'Well done! You found ' + part.en + ' — ' + sc.en + ' is complete!');
+          setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else manqueRound(); }, 1250);
+        });
+      });
+    });
+    mission('Il manque une pièce ! Regarde bien l’image… QUELLE pièce manque ? Touche la bonne pièce, en bas !', 'A piece is missing! Look closely at the picture… WHICH piece is gone? Tap the right piece, below!', ZONE_ICONS.puzzle);
+    handHint(svg, chipXs[0], candY);
+  }
+  if (mode === 'images') imagesRound(); else if (mode === 'manque') manqueRound(); else formesRound();
 };
 
 /* ================= BOOT ================= */
@@ -14266,6 +14529,22 @@ function sageAnswer(q) {
   }
   return best;
 }
+/* V1.80 (round-10 A4): keyword matching for search. The old test
+   (k.includes(q) || q.includes(k)) let a ONE-LETTER keyword match almost
+   any query — the Homophones topic carries kw 'a', so "Académie Maths"
+   (which contains 'a') returned "French Homophones". A keyword now hits
+   only on: exact equality, the query (≥2 chars) inside the keyword, or
+   the keyword appearing in the query as a WHOLE WORD (letter/digit
+   boundaries, so 'a' inside "académie" never counts). */
+function kwHit9(k, q) {
+  k = String(k || '').toLowerCase(); q = String(q || '').toLowerCase();
+  if (!k || !q) return false;
+  if (k === q) return true;
+  if (k.length >= 3 && (q === k + 's' || k === q + 's')) return true; // plural: 'leçons' finds kw 'leçon'
+  if (q.length >= 2 && k.includes(q)) return true;
+  const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '([^\\p{L}\\p{N}]|$)', 'u').test(q);
+}
 function renderSearch(q) {
   q = (q || '').trim().toLowerCase();
   const box = $('search-results'); box.innerHTML = '';
@@ -14296,11 +14575,11 @@ function renderSearch(q) {
     } else renderSearch._said = null;
   }
   const hits = ZONES.filter(z => !q ||
-    z.topics.some(t => t.includes(q) || q.includes(t)) ||
+    z.topics.some(t => kwHit9(t, q)) ||
     T(z.fr, z.en).toLowerCase().includes(q) ||
     T(z.subject.fr, z.subject.en).toLowerCase().includes(q));
   const d = D();
-  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => k.includes(q) || q.includes(k)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
+  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => kwHit9(k, q)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
   (q ? tHits : THEMES_DATA).forEach(th => { // V1.73: the default catalogue shows EVERY theme — v1.72 sliced it to 4, so themes a child had found via search "vanished" from the catalogue on the next visit (retest item 10)
     const card = H('div', { class: 'sr-card' }, box);
     const sv2 = document.createElementNS(NS, 'svg');
@@ -14315,7 +14594,7 @@ function renderSearch(q) {
   // QUIZ topics (the Academy tests) as their own entries — before, only the
   // island card matched and the tests stayed hidden inside the Academy
   // (retest item 7e).
-  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q) || (t.sub === 'm' && /math/i.test(q))));
+  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => kwHit9(k, q)) || T(t.f, t.e).toLowerCase().includes(q) || (t.sub === 'm' && /math/i.test(q))));
   qt.forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');

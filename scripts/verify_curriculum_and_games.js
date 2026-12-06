@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 
-console.log('🧪 Starting 60-Game Verification Suite for Nateiva EduKids...\n');
+console.log('🧪 Starting 60-Game Verification Suite for Natclass...\n');
 
 // 1. Verify Curriculum Data File
 const curriculumPath = path.join(__dirname, '../src/curriculum/cameroon/data.ts');
