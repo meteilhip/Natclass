@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.71.0 — The 9/10 pass: teach-first demos, the miss law, no repeats (Dec 5, 2026)
+
+Built on branch `feat/natclass-nine` at the owner's order ("Fix it so we get to a 9 out of 10") — not merged; the merge gate is the owner's.
+
+- **Teach-first (item 1):** chapter demos for all 23 zones rewritten as concrete worked examples; the lesson fallback visual now draws the question's own numbers as countable dots — the generic "Suis l'astuce, étape par étape !" filler is gone.
+- **Skip everywhere (item 2):** every demo/simulation has a working "🎮 Jouer direct ▶" — chapter-demo overlay, in-game demo simulations (floating chip), and the island-lesson demo.
+- **The miss law (item 3):** after ANY wrong answer the child chooses 👀 Voir comment faire (narrated step-by-step worked solution of that exact question) / ⏭ Passer / 🔁 Réessayer (same question). Wired into lessons, the Grand Défi boss, Academy exams (MCQ + written), duels, Griot, and ~30 stage games. The world-smoke exam driver now takes Passer after a miss (assertions unchanged).
+- **No repetition (item 4):** Academy tests dedupe by question and by wording, rotate topics least-used-first, borrow same-subject topics one band away, and switch topics when a pool can only repeat. De-cloned mechanics: Fabrique is slot-first (tap the slot, then the letter), Chantier delivers pieces by crane tap-tap (no drag), Clinique feeding is a falling-food catch game with a sliding bowl.
+- **Rivière ABC (item 5):** example image matches the current round; wrong taps are real misses with the 3 choices.
+- **Lagon (item 6):** FLOTTE/COULE buttons raised above the shelf hit-circles; first wrong answer opens the miss law.
+- **Chapitres (item 7):** the button sits above the companion chip (bottom 68px, z-96) and is always tappable.
+- **Sage (item 8):** the answer card spans the full search-results width.
+- **Captions (item 9):** stale subtitles are cleared on every scene change.
+- **Marché (item 10):** the money HUD moved out of the stage's cropped band.
+- **Clinique (item 11):** the catch-game rewrite removes the cut-off bottom food row.
+- **Progress (item 12):** in-progress chapter state (round + mistakes) is saved and resumed on re-entry, with a spoken welcome-back.
+- **Companion (item 13):** the chosen companion is visibly present during play in every game (in-game buddy with name + level, reacts to gems and misses).
+- **Lessons (item 14):** "Leçon suivante" appears only after all 3 practice questions of a topic ("Exercice suivant" before that).
+- **Language (item 15):** switching FR/EN mid-game re-enters the same chapter and act with progress intact.
+- Also: fixed a steps-panel race on fast taps. Version bumped to 1.71.0 (APP_VERSION, package.json, service-worker cache v1-71-0 in both sw.js copies; play.html and public/play.html byte-identical).
+- Verification: lint OK · smoke 154/154 · release gate PASSED (22 games ≥4/5) · world test ALL CLEAR in landscape, 412×915, 390×844, 250×540 · phone-250 e2e PASS · 40-check real-browser self-play ALL PASSED.
+
 ## v1.70.2 — Finish stack updated: tranche v1.69.2 board fix merged under Playtime Control (Dec 5, 2026)
 
 - The v1.69.2 "Reste" board layout fix (below) merged in stack order under the playtime build; the stack version is now v1.70.2. All v1.70.1 verification re-run on this exact build before merge to main.

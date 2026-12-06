@@ -164,7 +164,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .cp-names button{ border:2px solid #C9D3EE; background:#fff; border-radius:999px; padding:4px 12px; font-weight:800; cursor:pointer; font-family:inherit; color:#2B2D42; }
 .kp-kid{ font-family:inherit; font-weight:800; font-size:1.3rem; min-height:72px; min-width:150px; border-radius:22px; border:5px solid #FFD23F; background:#fff; color:#2B2D42; cursor:pointer; }
 .pp-panel input{ width:100%; box-sizing:border-box; margin:4px 0; }
-.sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; }
+.sage-card{ display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#FFF8E1,#FFEFF4); border:4px solid #FFD23F; border-radius:24px; padding:14px; margin:10px 0; grid-column:1/-1; }
+.sage-chips{ grid-column:1/-1; }
 .sage-card .sage-a{ flex:1 1 200px; min-width:0; font-weight:800; font-size:1.08rem; color:#2B2D42; line-height:1.4; white-space:normal; overflow-wrap:break-word; word-break:break-word; }
 .sage-card{ width:100%; box-sizing:border-box; align-items:flex-start; }
 .sage-card button{ font-family:inherit; font-weight:800; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); border:3px solid #fff; border-radius:999px; padding:10px 14px; cursor:pointer; box-shadow:0 6px 14px rgba(229,37,42,0.35); }
@@ -389,7 +390,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-ic{ width:74px; height:74px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.3rem; color:#fff; box-shadow:inset 0 -5px 10px rgba(0,0,0,0.18); }
 .act-name{ margin-top:9px; font-weight:800; font-size:1.05rem; color:#2B2D42; }
 .act-done{ position:absolute; top:-10px; right:-6px; font-size:1.3rem; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
-#act-fab{ position:absolute; left:10px; bottom:10px; z-index:40; min-width:52px; height:48px; padding:0 14px; border-radius:999px; background:rgba(255,255,255,0.96); border:3px solid #FFD23F; box-shadow:var(--shadow); display:none; align-items:center; justify-content:center; gap:6px; font-family:inherit; font-size:0.95rem; font-weight:900; color:#2B2D42; cursor:pointer; }
+#act-fab{ position:absolute; left:10px; bottom:68px; z-index:96; min-width:52px; height:48px; padding:0 14px; border-radius:999px; background:rgba(255,255,255,0.96); border:3px solid #FFD23F; box-shadow:var(--shadow); display:none; align-items:center; justify-content:center; gap:6px; font-family:inherit; font-size:0.95rem; font-weight:900; color:#2B2D42; cursor:pointer; }
 @media(max-width:480px){ #act-fab{ padding:0 10px; height:42px; font-size:0.82rem; } }
 #act-fab.on{ display:flex; }
 #act-fab:active{ transform:scale(0.9); }
@@ -406,6 +407,45 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   overflow-wrap: break-word !important;
   hyphens: auto;
 }
+
+/* V1.71.0 — MISS LAW (owner rule): after a wrong answer the child always gets
+   THREE choices — see how it is done / skip / retry — in one friendly bar. */
+#miss-bar{ position:fixed; left:50%; bottom:118px; transform:translateX(-50%) translateY(24px); z-index:97; display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.97); border:3px solid #FFD23F; border-radius:999px; padding:8px 10px; box-shadow:0 12px 30px rgba(27,31,75,0.35); max-width:96vw; }
+#miss-bar.on{ display:flex; animation:missBarIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes missBarIn{ to{ transform:translateX(-50%) translateY(0); } }
+#miss-bar .mb-face{ font-size:1.5rem; line-height:1; }
+#miss-bar button{ font-family:inherit; font-weight:900; font-size:0.92rem; border-radius:999px; padding:10px 14px; cursor:pointer; border:3px solid #fff; color:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.18); white-space:nowrap; }
+#miss-bar button:active{ transform:scale(0.93); }
+#mb-see{ background:linear-gradient(135deg,#5E60CE,#4A3AA8); }
+#mb-skip{ background:linear-gradient(135deg,#F08C00,#E8590C); }
+#mb-retry{ background:linear-gradient(135deg,#06D6A0,#0CA678); }
+@media(max-width:480px){ #miss-bar{ bottom:112px; gap:5px; padding:6px 7px; } #miss-bar button{ font-size:0.78rem; padding:9px 9px; } #miss-bar .mb-face{ display:none; } }
+/* worked-solution step viewer (Voir comment faire) */
+#steps-panel{ position:fixed; inset:0; z-index:117; background:rgba(27,31,75,0.82); display:flex; align-items:center; justify-content:center; padding:12px; }
+#steps-panel .sp-card{ background:#fff; border:4px solid #FFD23F; border-radius:26px; padding:16px; width:min(520px,96vw); text-align:center; box-shadow:0 18px 40px rgba(0,0,0,0.35); }
+#steps-panel .sp-head{ font-weight:900; color:#5E60CE; font-size:0.95rem; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+#steps-panel .sp-x{ border:none; background:#FFE3E3; color:#C92A2A; font-weight:900; font-size:1rem; width:38px; height:38px; border-radius:50%; cursor:pointer; flex:0 0 auto; }
+#steps-panel .sp-body{ display:flex; gap:12px; align-items:center; margin-top:10px; }
+#steps-panel .sp-art{ flex:0 0 84px; line-height:0; }
+#steps-panel .sp-txt{ flex:1 1 auto; min-width:0; background:#FFF8E1; border:3px solid #FFE9A8; border-radius:16px; padding:12px 14px; font-weight:800; font-size:1.05rem; line-height:1.45; color:#2B2D42; text-align:left; white-space:normal; overflow-wrap:break-word; }
+#steps-panel .sp-next{ margin-top:12px; font-family:inherit; font-weight:900; font-size:1rem; color:#fff; background:linear-gradient(135deg,#06D6A0,#0CA678); border:3px solid #fff; border-radius:999px; padding:11px 22px; cursor:pointer; box-shadow:0 6px 14px rgba(12,166,120,0.35); }
+#steps-panel .sp-next:active{ transform:scale(0.94); }
+/* the chosen companion, visibly present inside every game (owner design) */
+#game-buddy{ position:fixed; right:8px; bottom:64px; z-index:60; display:none; flex-direction:column; align-items:center; pointer-events:none; filter:drop-shadow(0 6px 10px rgba(27,31,75,0.3)); }
+#game-buddy.on{ display:flex; }
+#game-buddy .gb-name{ font-weight:900; font-size:0.72rem; color:#fff; background:rgba(27,31,75,0.78); border-radius:999px; padding:2px 9px; margin-top:-8px; }
+@media(max-width:480px){ #game-buddy{ bottom:58px; right:4px; } }
+/* floating skip for in-game demos/simulations */
+#demo-skip{ position:fixed; right:10px; bottom:118px; z-index:97; display:none; font-family:inherit; font-weight:900; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#06D6A0,#0CA678); border:3px solid #fff; border-radius:999px; padding:11px 18px; cursor:pointer; box-shadow:0 8px 20px rgba(12,166,120,0.4); }
+#demo-skip.on{ display:block; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards; }
+#demo-skip:active{ transform:scale(0.93); }
+/* the 3 miss choices inside DOM quiz panels */
+.qz-missrow{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+.qz-missrow button{ font-family:inherit; font-weight:900; font-size:0.98rem; border-radius:999px; padding:12px 18px; cursor:pointer; border:3px solid #fff; color:#fff; box-shadow:0 5px 12px rgba(0,0,0,0.2); }
+.qz-missrow button:active{ transform:scale(0.94); }
+.qz-missrow .qm-see{ background:linear-gradient(135deg,#5E60CE,#4A3AA8); }
+.qz-missrow .qm-skip{ background:linear-gradient(135deg,#F08C00,#E8590C); }
+.qz-missrow .qm-retry{ background:linear-gradient(135deg,#06D6A0,#0CA678); }
 
 </style>
 </head>
@@ -431,6 +471,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   <div id="live-caption" role="status" aria-live="polite"></div>
   <div id="ver-tag"></div>
   <div id="act-fab" title="Retour aux chapitres">📚 Chapitres</div>
+  <div id="game-buddy"><span id="game-buddy-art"></span><span class="gb-name" id="game-buddy-name"></span></div>
+  <div id="miss-bar"><span class="mb-face">🤔</span><button id="mb-see">👀 Voir comment faire</button><button id="mb-skip">⏭ Passer</button><button id="mb-retry">🔁 Réessayer</button></div>
+  <button id="demo-skip">🎮 Jouer direct ▶</button>
   <div id="confetti-layer"></div>
   <div id="search-overlay">
     <div id="search-panel">
@@ -1593,7 +1636,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.70.2';
+const APP_VERSION = '1.71.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1665,29 +1708,29 @@ function showGdCorrections(list9) {
 }
 /* CH_DEMO: 3-step acted intro per island — what you'll see, what YOU do, the named trick */
 const CH_DEMO = {
-  bubbles: [['Des bulles montent dans la mer, avec des nombres dedans', 'Bubbles rise in the sea, with numbers inside', '\u{1FAE7}\u{1F522}'], ['TOI, tu touches la bonne bulle avec ton doigt — POP !', 'YOU tap the right bubble with your finger — POP!', '\u{1F446}\u{1FAE7}'], ['L’astuce : lis la mission en haut, PUIS vise la bulle qui répond !', 'The trick: read the mission first, THEN pop the bubble that answers it!', '\u{1F4A1}']],
-  orchard: [['Momo le singe a besoin d’aide avec ses fruits et ses nombres', 'Momo the monkey needs help with his fruit and numbers', '\u{1F435}\u{1F96D}'], ['TOI, tu comptes, tu sautes ou tu déplaces pour trouver le résultat', 'YOU count, jump or move to find the result', '\u{1F438}➡'], ['L’astuce : les GRANDS sauts de 10 d’abord, les petits sauts de 1 ensuite !', 'The trick: BIG jumps of 10 first, little jumps of 1 after!', '\u{1F4A1}']],
-  river: [['Des syllabes et des sons arrivent sur la rivière', 'Syllables and sounds float down the river', '\u{1F30A}\u{1F524}'], ['TOI, tu touches les pierres dans l’ordre pour construire le mot', 'YOU tap the stones in order to build the word', '\u{1F446}\u{1FAA8}'], ['L’astuce : dis chaque syllabe à voix haute, puis colle-les : BA + NANE !', 'The trick: say each syllable out loud, then glue them: BA + NANA!', '\u{1F4A1}']],
-  parrot: [['Coco le perroquet dit des mots en français et en anglais', 'Coco the parrot says words in French and English', '\u{1F99C}\u{1F5E3}'], ['TOI, tu écoutes bien, puis tu parles au micro ou tu touches le bon mot', 'YOU listen closely, then speak into the mic or tap the right word', '\u{1F3A4}\u{1F446}'], ['L’astuce : regarde l’IMAGE du mot — elle te dit ce que tu prononces !', 'The trick: look at the word’s PICTURE — it shows what you are saying!', '\u{1F4A1}']],
-  music: [['Les lames du xylophone chantent : DO en bas, SI en haut', 'The xylophone bars sing: DO low, SI high', '\u{1F3B5}\u{1F3BC}'], ['TOI, tu touches les lames pour jouer et écrire des notes', 'YOU tap the bars to play and write notes', '\u{1F446}\u{1F3B6}'], ['L’astuce : plus la note est HAUTE sur la partition, plus le son est AIGU !', 'The trick: the HIGHER the note on the score, the HIGHER the sound!', '\u{1F4A1}']],
-  chess: [['Un échiquier avec des pièces qui bougent chacune à sa façon', 'A chessboard where each piece moves its own way', '♞\u{1F3C1}'], ['TOI, tu touches une case pour déplacer ta pièce', 'YOU tap a square to move your piece', '\u{1F446}♟'], ['L’astuce : regarde les cases ALLUMÉES — ce sont les coups permis !', 'The trick: look at the LIT squares — those are the legal moves!', '\u{1F4A1}']],
-  paint: [['Zara l’artiste a des dessins et des formes à colorier', 'Zara the artist has drawings and shapes to colour', '\u{1F3A8}\u{1F993}'], ['TOI, tu choisis la couleur, puis tu touches la bonne zone', 'YOU pick the colour, then tap the right area', '\u{1F446}\u{1F58C}'], ['L’astuce : écoute la consigne — elle dit QUOI colorier et COMBIEN !', 'The trick: listen to the instruction — it says WHAT to colour and HOW MUCH!', '\u{1F4A1}']],
-  splash: [['Le lagon est un vrai laboratoire : des objets flottent ou coulent', 'The lagoon is a real lab: things float or sink', '\u{1F9EA}\u{1F30A}'], ['TOI, tu observes, tu calcules, tu prédis, PUIS tu vérifies dans l’eau', 'YOU observe, compute, predict, THEN check in the water', '\u{1F446}⚖'], ['L’astuce : densité = masse ÷ volume. Moins de 1 → ça FLOTTE !', 'The trick: density = mass ÷ volume. Below 1 → it FLOATS!', '\u{1F4A1}']],
-  garden: [['Nana jardine : une graine veut devenir une plante avec un fruit', 'Nana gardens: a seed wants to become a plant with a fruit', '\u{1F331}☀'], ['TOI, tu règles l’EAU et le SOLEIL, puis tu passes la nuit et tu observes', 'YOU set the WATER and the SUN, then pass the night and watch', '\u{1F446}\u{1F4A7}'], ['L’astuce : juste ce qu’il faut ! Trop ou pas assez... la plante fane !', 'The trick: just enough! Too much or too little... it wilts!', '\u{1F4A1}']],
-  safari: [['L’Afrique en montgolfière : 49 pays, leurs formes, leurs capitales', 'Africa by balloon: 49 countries, their shapes, their capitals', '\u{1F388}\u{1F30D}'], ['TOI, tu voles et tu touches le bon pays sur la carte', 'YOU fly and tap the right country on the map', '\u{1F446}\u{1F5FA}'], ['L’astuce : la FORME du pays est un indice — compare-la à la carte !', 'The trick: the country’s SHAPE is a clue — match it on the map!', '\u{1F4A1}']],
-  pets: [['Un petit animal a besoin de toi : il a faim, soif, ou bobo', 'A little pet needs you: hungry, thirsty, or hurt', '\u{1F436}❤'], ['TOI, tu choisis le bon soin et tu réponds aux petites questions', 'YOU choose the right care and answer the little questions', '\u{1F446}\u{1F9FC}'], ['L’astuce : regarde ses yeux et sa bulle — ils montrent ce qu’il veut !', 'The trick: watch its eyes and its bubble — they show what it needs!', '\u{1F4A1}']],
-  theatre: [['Le théâtre de Kalulu joue une histoire avec des personnages', 'Kalulu’s theatre plays a story with characters', '\u{1F3AD}\u{1F981}'], ['TOI, tu écoutes l’histoire, puis tu réponds aux questions', 'YOU listen to the story, then answer the questions', '\u{1F442}\u{1F446}'], ['L’astuce : écoute QUI fait QUOI — c’est toujours ça la question !', 'The trick: listen for WHO does WHAT — that is always the question!', '\u{1F4A1}']],
-  builder: [['Le chantier a des plans : maison, pont, robot... et des circuits !', 'The site has plans: house, bridge, robot... and circuits!', '\u{1F3D7}\u{1F4A1}'], ['TOI, tu glisses les pièces à leur place, dans le bon ordre', 'YOU drag the pieces into place, in the right order', '\u{1F446}\u{1F9F1}'], ['L’astuce : regarde la FORME du trou — elle appelle sa pièce !', 'The trick: look at the SHAPE of the gap — it calls its piece!', '\u{1F4A1}']],
-  seek: [['Des objets se cachent, des cartes se retournent, des suites se dessinent', 'Objects hide, cards flip, patterns line up', '\u{1F50E}\u{1F0CF}'], ['TOI, tu cherches, tu retiens, tu trouves la règle', 'YOU search, remember, and find the rule', '\u{1F446}\u{1F9E0}'], ['L’astuce : prends ton temps — regarde TOUT avant de toucher !', 'The trick: take your time — look at EVERYTHING before tapping!', '\u{1F4A1}']],
-  griot: [['Le griot raconte une histoire sous le baobab, image par image', 'The griot tells a story under the baobab, picture by picture', '\u{1F333}\u{1F4D6}'], ['TOI, tu écoutes, tu regardes les images, puis tu réponds', 'YOU listen, watch the pictures, then answer', '\u{1F442}\u{1F5BC}'], ['L’astuce : les réponses sont DANS l’histoire — réécoute si tu hésites !', 'The trick: the answers are IN the story — listen again if unsure!', '\u{1F4A1}']],
-  words: [['La fabrique des mots : des lettres, des sons, des mots à bâtir', 'The word factory: letters, sounds, words to build', '\u{1F524}\u{1F3ED}'], ['TOI, tu touches les lettres dans l’ordre pour fabriquer le mot', 'YOU tap the letters in order to build the word', '\u{1F446}\u{1F520}'], ['L’astuce : dis le mot TOUT DOUCEMENT — chaque son te donne sa lettre !', 'The trick: say the word SLOWLY — each sound gives you its letter!', '\u{1F4A1}']],
-  puzzle: [['Des puzzles : des formes et des images découpées en morceaux', 'Puzzles: shapes and pictures cut into pieces', '\u{1F9E9}\u{1F5BC}'], ['TOI, tu attrapes chaque morceau et tu le GLISSES à sa place', 'YOU grab each piece and DRAG it into its place', '\u{1F446}\u{1F9E9}'], ['L’astuce : commence par les morceaux dont tu es SÛR !', 'The trick: start with the pieces you are SURE about!', '\u{1F4A1}']],
-  create: [['L’atelier des artistes : peindre, coder, faire ton dessin animé', 'The artists’ studio: paint, code, make your own cartoon', '\u{1F3AC}⚙'], ['TOI, tu choisis, tu crées, tu appuies sur JOUER pour voir ton œuvre', 'YOU choose, create, and press PLAY to watch your work', '\u{1F446}▶'], ['L’astuce : il n’y a pas de mauvaise idée — essaie, regarde, recommence !', 'The trick: there is no wrong idea — try, watch, try again!', '\u{1F4A1}']],
-  themes: [['L’imagier magique : des mots en français ET en anglais, avec images', 'The magic picture book: words in French AND English, with pictures', '\u{1F4DA}\u{1F5BC}'], ['TOI, tu écoutes le mot, puis tu touches la BONNE image', 'YOU hear the word, then tap the RIGHT picture', '\u{1F442}\u{1F446}'], ['L’astuce : répète chaque mot à voix haute — ta bouche aussi apprend !', 'The trick: repeat each word out loud — your mouth learns too!', '\u{1F4A1}']],
-  mathlab: [['Le labo des maths : des leçons animées et des défis', 'The maths lab: animated lessons and challenges', '\u{1F9EE}\u{1F52C}'], ['TOI, tu regardes la démonstration, puis tu essaies avec l’astuce', 'YOU watch the demonstration, then try with the trick', '\u{1F440}\u{1F446}'], ['L’astuce du labo : dessine le problème — des ronds, une droite, des parts !', 'The lab trick: draw the problem — circles, a line, shares!', '\u{1F4A1}']],
-  market: [['Le marché Natclass : un plateau, un dé, des pièces et un robot rival', 'Natclass market: a board, a die, coins and a robot rival', '\u{1F3B2}\u{1FA99}'], ['TOI, tu lances le dé, tu avances, tu achètes malin', 'YOU roll the die, move, and buy smart', '\u{1F446}\u{1F6D2}'], ['L’astuce : compte ta monnaie AVANT d’acheter — dépense moins que tu as !', 'The trick: count your money BEFORE buying — spend less than you have!', '\u{1F4A1}']],
-  academy: [['L’académie : réviser, s’entraîner, passer les examens', 'The academy: revise, train, take the exams', '\u{1F393}\u{1F4DD}'], ['TOI, tu réponds aux questions — il faut 8 sur 10 pour réussir', 'YOU answer the questions — you need 8 out of 10 to pass', '\u{1F446}✅'], ['L’astuce : si tu bloques, touche “Je suis perdu” — on dessine le chemin !', 'The trick: if stuck, tap “I’m lost” — we draw the way!', '\u{1F4A1}']],
-  marche: [['Comment ça marche ? La pluie, le pain, l’électricité...', 'How does it work? Rain, bread, electricity...', '⚙\u{1F327}'], ['TOI, tu regardes l’histoire, tu la remets dans l’ordre, tu réponds', 'YOU watch the story, put it in order, then answer', '\u{1F440}\u{1F522}'], ['L’astuce : chaque étape pousse la suivante — cherche ce qui vient AVANT !', 'The trick: each step pushes the next — ask what comes BEFORE!', '\u{1F4A1}']]
+  bubbles: [['EXEMPLE : la mission dit « Attrape 3 poissons ». Compte les poissons attrapés en bas : 0... 1... 2... 3 !', 'EXAMPLE: the mission says "Catch 3 fish". Count the caught fish at the bottom: 0... 1... 2... 3!', '🐟🔢'], ['TOI, tu touches UN poisson à la fois et tu COMPTES à voix haute jusqu’au nombre de la mission !', 'YOU tap ONE fish at a time and COUNT out loud up to the mission number!', '👆🐟'], ['L’astuce : si la mission montre un calcul, comme 4 + 2, compte 4 bulles, puis 2 de plus : 5, 6 ! La bulle « 6 » est la bonne !', 'The trick: if the mission shows a sum like 4 + 2, count 4 bubbles, then 2 more: 5, 6! The "6" bubble is the one!', '💡']],
+  orchard: [['EXEMPLE : Momo veut 4 bananes. On les met dans le panier une par une : 1, 2, 3, 4 — STOP, le panier a son nombre !', 'EXAMPLE: Momo wants 4 bananas. We put them in the basket one by one: 1, 2, 3, 4 — STOP, the basket has its number!', '🍌🧺'], ['TOI, tu touches un fruit : il VOLE dans le panier qui brille. Compte après chaque fruit !', 'YOU tap a fruit: it FLIES into the glowing basket. Count after each fruit!', '👆🍎'], ['L’astuce : le nombre du panier est écrit dessus. Quand ton compte arrive à ce nombre, le panier est PLEIN !', 'The trick: the basket’s number is written on it. When your count reaches it, the basket is FULL!', '💡']],
+  river: [['EXEMPLE : le mot BANANE se construit son par son : BA... puis NA... puis NE. Écoute : BA-NA-NE !', 'EXAMPLE: the word BANANE is built sound by sound: BA... then NA... then NE. Listen: BA-NA-NE!', '🌊🔤'], ['TOI, tu touches le nénuphar qui porte le son qu’on cherche — il devient VERT dans le mot !', 'YOU tap the lily pad with the sound we need — it turns GREEN in the word!', '👆🪷'], ['L’astuce : les sons DÉJÀ trouvés sont en vert en haut. Écoute le son qui MANQUE !', 'The trick: the sounds ALREADY found are green at the top. Listen for the MISSING sound!', '💡']],
+  parrot: [['EXEMPLE : Coco dit « BA » (bouche presque fermée), puis « NA »... colle-les : BA-NA... BANANE !', 'EXAMPLE: Coco says "BA" (mouth nearly closed), then "NA"... glue them: BA-NA... BANANA!', '🦜🗣'], ['TOI, tu écoutes, tu regardes la BOUCHE de Coco, puis tu répètes au micro — ou tu touches le bon mot !', 'YOU listen, watch Coco’s MOUTH, then repeat into the mic — or tap the right word!', '🎤👆'], ['L’astuce : l’IMAGE du mot te dit ce que tu prononces. Dis-le lentement d’abord, puis normalement !', 'The trick: the word’s PICTURE tells you what you are saying. Say it slowly first, then normally!', '💡']],
+  music: [['EXEMPLE : la mélodie fait DO... RÉ... MI. Regarde la partition : les points MONTENT, les sons montent aussi !', 'EXAMPLE: the melody goes DO... RE... MI. Look at the score: the dots go UP, the sounds go up too!', '🎵🎼'], ['TOI, tu retouches les mêmes lames, dans le même ordre : DO, RÉ, MI !', 'YOU tap the same bars again, in the same order: DO, RE, MI!', '👆🎶'], ['L’astuce : plus la lame est COURTE, plus le son est AIGU. DO grave est la plus longue, à gauche !', 'The trick: the SHORTER the bar, the HIGHER the sound. Low DO is the longest, on the left!', '💡']],
+  chess: [['EXEMPLE : la TOUR glisse tout droit. Depuis sa case, elle peut monter, descendre, aller à gauche ou à droite — jamais en biais !', 'EXAMPLE: the ROOK slides straight. From its square it can go up, down, left or right — never diagonally!', '♜🏁'], ['TOI, tu touches la case de l’ÉTOILE ⭐ — mais seulement si ta pièce peut y aller en UN coup !', 'YOU tap the STAR’s square ⭐ — but only if your piece can reach it in ONE move!', '👆⭐'], ['L’astuce : suis la direction de la pièce avec ton doigt, case par case, jusqu’à l’étoile !', 'The trick: follow the piece’s direction with your finger, square by square, up to the star!', '💡']],
+  paint: [['EXEMPLE : ROUGE + JAUNE... mélange... ça fait ORANGE ! Comme un coucher de soleil !', 'EXAMPLE: RED + YELLOW... mix... makes ORANGE! Like a sunset!', '🎨🟠'], ['TOI, tu touches les deux couleurs de la consigne, puis le pot de MÉLANGE !', 'YOU tap the two colours in the instruction, then the MIXING pot!', '👆🎨'], ['L’astuce : BLEU + JAUNE = VERT, ROUGE + BLEU = VIOLET, ROUGE + JAUNE = ORANGE !', 'The trick: BLUE + YELLOW = GREEN, RED + BLUE = PURPLE, RED + YELLOW = ORANGE!', '💡']],
+  splash: [['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE en haut : elle FLOTTE ! La PIERRE tombe AU FOND : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS on top: it FLOATS! The STONE falls to the BOTTOM: it SINKS!', '🧪🍃'], ['TOI, tu jettes l’objet dans l’eau, tu REGARDES où il s’arrête, puis tu touches FLOTTE ou COULE !', 'YOU toss the object in the water, WATCH where it stops, then tap FLOATS or SINKS!', '👆🌊'], ['L’astuce : léger et plein d’air → ça flotte. Lourd et compact → ça coule. Densité moins de 1 : FLOTTE !', 'The trick: light and full of air → floats. Heavy and solid → sinks. Density below 1: FLOATS!', '💡']],
+  garden: [['EXEMPLE : la plante a SOIF : sa bulle montre 💧. On touche le NUAGE 3 fois : 1, 2, 3 — la jauge d’eau est pleine !', 'EXAMPLE: the plant is THIRSTY: its bubble shows 💧. Tap the CLOUD 3 times: 1, 2, 3 — the water meter is full!', '🌱💧'], ['TOI, tu regardes la BULLE de la plante, puis tu touches le NUAGE (eau) ou le SOLEIL (lumière), juste ce qu’il faut !', 'YOU look at the plant’s BUBBLE, then tap the CLOUD (water) or the SUN (light), just enough!', '👆☀️'], ['L’astuce : les jauges montrent combien il faut : EAU pleine et SOLEIL plein = la plante GRANDIT !', 'The trick: the meters show how much is needed: WATER full and SUN full = the plant GROWS!', '💡']],
+  safari: [['EXEMPLE : on cherche le CAMEROUN. Sa forme est dessinée sur la petite carte. Sur la grande carte, il est au centre, au bord de la mer !', 'EXAMPLE: we are looking for CAMEROON. Its shape is drawn on the little card. On the big map it sits in the middle, by the sea!', '🎈🗺'], ['TOI, tu touches le pays sur la carte : Léo vole jusqu’à lui avec son ballon !', 'YOU tap the country on the map: Leo flies to it in his balloon!', '👆🎈'], ['L’astuce : compare la FORME du pays sur la carte-indice avec les formes de la grande carte !', 'The trick: compare the country’s SHAPE on the clue card with the shapes on the big map!', '💡']],
+  pets: [['EXEMPLE : Biscuit a 3 taches de boue. On touche chaque tache : 1... 2... 3... propre !', 'EXAMPLE: Biscuit has 3 mud spots. Tap each spot: 1... 2... 3... clean!', '🐶🫧'], ['TOI, tu donnes le soin que l’animal demande : laver, soigner le bobo... et attraper sa nourriture dans le bol !', 'YOU give the care the pet asks for: wash, bandage the ouchie... and catch its food in the bowl!', '👆❤️'], ['L’astuce : pour nourrir, GLISSE le bol sous la nourriture qui tombe — jamais sous les pierres grises !', 'The trick: to feed, SLIDE the bowl under the falling food — never under the grey stones!', '💡']],
+  theatre: [['EXEMPLE : Léo trouve 3 mangues. Momo a faim. Alors Léo PARTAGE ses mangues. La question : « Qu’a fait Léo ? » — il a partagé !', 'EXAMPLE: Leo finds 3 mangoes. Momo is hungry. So Leo SHARES his mangoes. The question: "What did Leo do?" — he shared!', '🎭🦁'], ['TOI, tu écoutes toute l’histoire, puis tu touches l’image qui répond à la question !', 'YOU listen to the whole story, then tap the picture that answers the question!', '👂👆'], ['L’astuce : écoute QUI fait QUOI — c’est toujours ça, la question !', 'The trick: listen for WHO does WHAT — that is always the question!', '💡']],
+  builder: [['EXEMPLE : le plan de la maison montre un TRIANGLE en pointillés en haut : c’est le TOIT !', 'EXAMPLE: the house blueprint shows a dashed TRIANGLE at the top: that is the ROOF!', '🏗️📐'], ['TOI, tu touches une pièce pour l’accrocher à la GRUE, puis tu touches SON contour sur le plan !', 'YOU tap a piece to hook it to the CRANE, then tap ITS outline on the blueprint!', '👆🏗️'], ['L’astuce : la pièce et le contour doivent avoir EXACTEMENT la même forme !', 'The trick: the piece and the outline must have EXACTLY the same shape!', '💡']],
+  seek: [['EXEMPLE : on cherche 3 papillons. Regarde PARTOUT : un sur la fleur... un derrière l’arbre... un sur le rocher ! 1, 2, 3 !', 'EXAMPLE: we are looking for 3 butterflies. Look EVERYWHERE: one on the flower... one behind the tree... one on the rock! 1, 2, 3!', '🔎🦋'], ['TOI, tu touches seulement les objets de la mission — les autres sont des PIÈGES qui se ressemblent !', 'YOU tap only the mission’s objects — the others are look-alike TRAPS!', '👆🔎'], ['L’astuce : balaye la scène doucement, coin par coin, comme un détective !', 'The trick: scan the scene slowly, corner by corner, like a detective!', '💡']],
+  griot: [['EXEMPLE : le griot raconte : « Soundjata a uni les peuples du Mali. » La question demande QUI a uni le Mali → Soundjata !', 'EXAMPLE: the griot tells: "Sundiata united the peoples of Mali." The question asks WHO united Mali → Sundiata!', '🌳📖'], ['TOI, tu écoutes chaque page, tu regardes les images, puis tu réponds aux questions !', 'YOU listen to each page, look at the pictures, then answer the questions!', '👂👆'], ['L’astuce : les réponses sont ÉCRITES dans l’histoire — « Relis avec moi » te montre la phrase !', 'The trick: the answers are WRITTEN in the story — "Reread with me" shows you the sentence!', '💡']],
+  words: [['EXEMPLE : l’image montre un LION. Le mot s’écrit L-I-O-N. La première case veut le L !', 'EXAMPLE: the picture shows a LION. The word is spelled L-I-O-N. The first slot wants the L!', '🔤🦁'], ['TOI, tu touches une CASE vide — elle devient dorée — puis tu touches LA lettre qui va dedans !', 'YOU tap an empty SLOT — it turns gold — then tap THE letter that goes in it!', '👆🔡'], ['L’astuce : dis le mot TOUT DOUCEMENT, lettre par lettre : L... I... O... N !', 'The trick: say the word VERY SLOWLY, letter by letter: L... I... O... N!', '💡']],
+  puzzle: [['EXEMPLE : le morceau avec l’oreille du lion va EN HAUT, là où la tête commence !', 'EXAMPLE: the piece with the lion’s ear goes AT THE TOP, where the head starts!', '🧩🦁'], ['TOI, tu attrapes chaque morceau avec ton doigt et tu le GLISSES jusqu’à sa place dans le cadre !', 'YOU grab each piece with your finger and DRAG it to its place in the frame!', '👆🧩'], ['L’astuce : commence par les morceaux dont tu es SÛR, et regarde l’image fantôme du cadre !', 'The trick: start with the pieces you are SURE about, and look at the frame’s ghost picture!', '💡']],
+  create: [['EXEMPLE : pour coder, on met les blocs en file : AVANCE, AVANCE, SAUTE — Momo marche, marche, et saute par-dessus le rocher !', 'EXAMPLE: to code, line up the blocks: WALK, WALK, JUMP — Momo walks, walks, and jumps over the rock!', '🎨🐵'], ['TOI, tu choisis tes blocs, tu appuies sur JOUER ▶, et Momo exécute ton programme !', 'YOU choose your blocks, press PLAY ▶, and Momo runs your program!', '👆▶️'], ['L’astuce : AVANCE = 1 case, SAUTE = 2 cases. Compte les cases jusqu’à l’étoile ⭐ !', 'The trick: WALK = 1 square, JUMP = 2 squares. Count the squares to the star ⭐!', '💡']],
+  themes: [['EXEMPLE : l’image montre un CHAT. En français : « le chat ». En anglais : « the cat » ! Deux langues, une image !', 'EXAMPLE: the picture shows a CAT. In French: "le chat". In English: "the cat"! Two languages, one picture!', '📚🐱'], ['TOI, tu écoutes le mot dans les deux langues, puis tu touches la BONNE image !', 'YOU hear the word in both languages, then tap the RIGHT picture!', '👂👆'], ['L’astuce : répète chaque mot à voix haute, en français PUIS en anglais — ta bouche apprend aussi !', 'The trick: repeat each word out loud, in French THEN in English — your mouth learns too!', '💡']],
+  mathlab: [['EXEMPLE : 7 + 5. On dessine 7 ronds, puis 5 ronds, et on continue de compter : 8, 9, 10, 11, 12 ! Réponse : 12 !', 'EXAMPLE: 7 + 5. Draw 7 circles, then 5 circles, and keep counting: 8, 9, 10, 11, 12! Answer: 12!', '🧮⭕'], ['TOI, tu regardes la démonstration du labo, puis tu réponds avant le robot dans les duels !', 'YOU watch the lab demonstration, then answer before the robot in the duels!', '👀👆'], ['L’astuce du labo : DESSINE le problème — des ronds, une droite de nombres, des parts égales !', 'The lab trick: DRAW the problem — circles, a number line, equal shares!', '💡']],
+  market: [['EXEMPLE : tu as 60 pièces. Un étal coûte 20 pièces. 60 − 20 = 40 : il te reste 40 pièces après l’achat !', 'EXAMPLE: you have 60 coins. A stall costs 20 coins. 60 − 20 = 40: you keep 40 coins after buying!', '🏪🪙'], ['TOI, tu lances le DÉ 🎲, tu avances ton pion, et quand tu tombes sur un étal, tu réponds à la question pour l’acheter !', 'YOU roll the DICE 🎲, move your token, and when you land on a stall, answer the question to buy it!', '👆🎲'], ['L’astuce : compte ta monnaie AVANT d’acheter — ne dépense jamais plus que tu as !', 'The trick: count your money BEFORE buying — never spend more than you have!', '💡']],
+  academy: [['EXEMPLE : question « 8 + 7 = ? ». Astuce : 8 + 2 = 10, puis 10 + 5 = 15 ! Réponse : 15 !', 'EXAMPLE: question "8 + 7 = ?". Trick: 8 + 2 = 10, then 10 + 5 = 15! Answer: 15!', '🎓📝'], ['TOI, tu réponds aux 10 questions de l’examen — il faut 8 bonnes réponses pour réussir !', 'YOU answer the exam’s 10 questions — you need 8 right to pass!', '👆✅'], ['L’astuce : si tu bloques, touche « Je suis perdu » — on te dessine le chemin, étape par étape !', 'The trick: if stuck, tap "I’m lost" — we draw the way, step by step!', '💡']],
+  marche: [['EXEMPLE : la PLUIE : 1) le soleil chauffe la mer, 2) l’eau monte en vapeur, 3) la vapeur fait un nuage, 4) le nuage pleut !', 'EXAMPLE: RAIN: 1) the sun heats the sea, 2) water rises as vapour, 3) the vapour makes a cloud, 4) the cloud rains!', '⚙️🌧️'], ['TOI, tu REGARDES la chaîne étape par étape, puis tu la REMETS dans l’ordre, puis tu réponds au quiz !', 'YOU WATCH the chain step by step, then PUT IT BACK in order, then answer the quiz!', '👀🔢'], ['L’astuce : chaque étape POUSSE la suivante — demande-toi toujours : qu’est-ce qui vient AVANT ?', 'The trick: each step PUSHES the next — always ask: what comes BEFORE?', '💡']]
 };
 /* every chapter opens with this 3-step acted intro: numbered, tap-to-advance, pointer, trick named */
 /* what each island's demo ACTS OUT: the items enter one by one, counted and tapped */
@@ -2086,20 +2129,140 @@ const Rounds = {
     this.zone = zoneKey; this.total = total; this.idx = 0; this.mistakes = 0; this._subjectSaid = false;
     const g = $('round-gems'); g.innerHTML = '';
     for (let i = 0; i < total; i++) H('div', { class: 'gem' }, g);
+    // V1.71 RESUME LAW (owner): a chapter left half-done RESUMES where the child
+    // stopped — gems and mistakes are restored, never silently restarted.
+    this._resumed = false;
+    try {
+      const pr = (save.progress || {})[this._pk || ''];
+      if (pr && pr.i > 0 && pr.i < total) {
+        this.idx = pr.i; this.mistakes = pr.m || 0; this._resumed = true;
+        const gems = g.querySelectorAll('.gem');
+        for (let i = 0; i < this.idx && i < gems.length; i++) gems[i].classList.add('done');
+      }
+    } catch (e) {}
   },
-  miss() { this.mistakes++; },
+  _saveProg() {
+    try {
+      if (!this.zone || !this._pk) return;
+      save.progress = save.progress || {};
+      if (this.idx > 0 || this.mistakes > 0) save.progress[this._pk] = { i: this.idx, m: this.mistakes };
+      persist();
+    } catch (e) {}
+  },
+  miss() { this.mistakes++; this._saveProg(); try { buddyReact(false); } catch (e) {} },
   gem() {
     const gems = document.querySelectorAll('#round-gems .gem');
     if (gems[this.idx]) gems[this.idx].classList.add('done');
     this.idx++;
     sfx.good();
     confetti(14);
+    this._saveProg();
+    try { buddyReact(true); } catch (e) {}
     return this.idx >= this.total;
   },
   stars() { return this.mistakes <= 1 ? 3 : (this.mistakes <= 3 ? 2 : 1); },
   isFinal() { return this.idx === this.total - 1; },
   ramp(step = 1) { return Math.floor(this.idx * step / 2); } // 0,0,1,1,2 across the 5 exercises
 };
+/* ================= V1.71 — MISS LAW + COMPANION PRESENCE + DEMO SKIP =================
+   Owner's rules, one shared implementation for every game:
+   (1) after ANY miss the child chooses: 👀 Voir comment faire (a worked,
+       step-by-step solution of THAT question) / ⏭ Passer / 🔁 Réessayer;
+   (2) every demo/simulation can be skipped straight to play;
+   (3) the chosen companion is visibly present inside every game. */
+function clearCaption() {
+  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) { lc.classList.remove('on'); lc.textContent = ''; } } catch (e) {}
+}
+function hideMissBar() { const b = $('miss-bar'); if (b) b.classList.remove('on'); clearTimeout(missChoices._t); }
+/* The worked-solution viewer: steps are [fr, en] pairs, shown one at a time,
+   narrated slowly, with the companion on screen. onDone fires at the end. */
+function showStepsPanel(steps, onDone) {
+  hideMissBar();
+  const list = (steps || []).filter(s9 => s9 && (s9[0] || s9[1]));
+  if (!list.length) { if (onDone) onDone(); return; }
+  let ov = document.getElementById('steps-panel');
+  if (ov) ov.remove();
+  ov = document.createElement('div');
+  ov.id = 'steps-panel';
+  document.body.appendChild(ov);
+  let k = 0, finished = false;
+  const finish = () => { if (finished) return; finished = true; ov.remove(); if (onDone) onDone(); };
+  ov.innerHTML = '<div class="sp-card">' +
+    '<div class="sp-head"><span>👀 ' + T('REGARDE COMMENT FAIRE', 'WATCH HOW IT IS DONE') + '</span><button class="sp-x" title="' + T('Fermer', 'Close') + '">✕</button></div>' +
+    '<div class="sp-body"><div class="sp-art"></div><div class="sp-txt"></div></div>' +
+    '<div class="sp-dots" style="font-weight:900;color:#5E60CE;margin-top:8px;"></div>' +
+    '<button class="sp-next"></button></div>';
+  ov.querySelector('.sp-art').appendChild(companionIcon(1.15));
+  const txt = ov.querySelector('.sp-txt'), dots = ov.querySelector('.sp-dots'), nx = ov.querySelector('.sp-next');
+  const show = () => {
+    if (finished || !document.body.contains(ov)) return; // panel already closed (fast taps) — the delayed first show must not run
+    const s9 = list[k];
+    if (!s9) return;
+    txt.textContent = T(s9[0], s9[1]);
+    dots.textContent = T('Étape ', 'Step ') + (k + 1) + ' / ' + list.length;
+    nx.textContent = k < list.length - 1 ? T('Étape suivante ▶', 'Next step ▶') : '💪 ' + T('À MOI D’ESSAYER !', 'MY TURN TO TRY!');
+    say(s9[0], s9[1], 0.8);
+  };
+  nx.addEventListener('click', () => { sfx.tap(); k++; if (k < list.length) show(); else finish(); });
+  ov.querySelector('.sp-x').addEventListener('click', () => { sfx.tap(); finish(); });
+  say('Pas de panique ! On regarde ensemble, étape par étape.', 'No worries! Let’s look together, step by step.', 0.85);
+  setTimeout(show, 900);
+}
+/* The 3-choice bar for stage (SVG) games. opts: {steps, explain, skip, retry}.
+   Non-blocking: play continues underneath; the bar re-arms on the next miss. */
+function missChoices(o) {
+  o = o || {};
+  const bar = $('miss-bar'); if (!bar) return;
+  $('mb-see').textContent = '👀 ' + T('Voir comment faire', 'See how to do it');
+  $('mb-skip').textContent = '⏭ ' + T('Passer', 'Skip');
+  $('mb-retry').textContent = '🔁 ' + T('Réessayer', 'Try again');
+  bar.classList.add('on');
+  clearTimeout(missChoices._t);
+  missChoices._t = setTimeout(hideMissBar, 12000);
+  missChoices._o = o;
+}
+$('mb-see').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.explain) o.explain(); else showStepsPanel(o.steps, o.retry); });
+$('mb-skip').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.skip) o.skip(); });
+$('mb-retry').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.retry) o.retry(); });
+/* The same 3 choices inside a DOM quiz panel. Returns the row element; the
+   engine wires: explain → worked steps of THIS question, skip → next question,
+   retry → the same question again. */
+function quizMissRow(panel, o) {
+  const row = H('div', { class: 'qz-missrow' }, panel);
+  const bSee = H('button', { class: 'qm-see', text: '👀 ' + T('Voir comment faire', 'See how to do it') }, row);
+  const bSkip = H('button', { class: 'qm-skip', text: '⏭ ' + T('Passer', 'Skip') }, row);
+  const bRetry = H('button', { class: 'qm-retry', text: '🔁 ' + T('Réessayer', 'Try again') }, row);
+  bSee.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.explain) o.explain(); else showStepsPanel(o.steps, o.retry); });
+  bSkip.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.skip) o.skip(); });
+  bRetry.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.retry) o.retry(); });
+  return row;
+}
+/* A floating, always-visible skip for in-game demos/simulations. */
+function showDemoSkip(fn) {
+  const b = $('demo-skip'); if (!b) return;
+  b.textContent = '🎮 ' + T('Jouer direct ▶', 'Play now ▶');
+  b.classList.add('on');
+  b.onclick = () => { sfx.boing(); hideDemoSkip(); fn && fn(); };
+}
+function hideDemoSkip() { const b = $('demo-skip'); if (b) { b.classList.remove('on'); b.onclick = null; } }
+/* The companion inside the game: a real character at the corner of the screen,
+   cheering on gems and comforting on misses — never just a name pill. */
+function paintGameBuddy() {
+  const el = $('game-buddy'); if (!el) return;
+  const d9 = companionDef();
+  const show = !!d9 && !!activeZone;
+  el.classList.toggle('on', show);
+  if (!show) return;
+  const art = $('game-buddy-art'); art.innerHTML = '';
+  const ic = companionIcon(1.05); ic.style.width = '74px'; ic.style.height = '74px';
+  art.appendChild(ic);
+  try { fxBob(art, 4, 2400); } catch (e) {}
+  $('game-buddy-name').textContent = companionName() + ' • ' + T('Niv. ', 'Lv. ') + companionLevel();
+}
+function buddyReact(happy) {
+  const art = $('game-buddy-art'); if (!art || !$('game-buddy').classList.contains('on')) return;
+  try { art.animate([{ transform: 'translateY(0) scale(1)' }, { transform: happy ? 'translateY(-16px) scale(1.12)' : 'translateY(3px) scale(0.94)' }, { transform: 'translateY(0) scale(1)' }], { duration: 550, easing: 'ease-out' }); } catch (e) {}
+}
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
@@ -2127,6 +2290,7 @@ const Mastery = {
 function zoneComplete() {
   const stars = Rounds.stars();
   const z = Rounds.zone;
+  try { if (save.progress && Rounds._pk) delete save.progress[Rounds._pk]; } catch (e) {} // chapter finished: its resume point is spent
   save.stars[z] = Math.max(save.stars[z] || 0, stars);
   save.done[z] = (save.done[z] || 0) + 1;
   const wasZoneDone = Mastery.zoneDone(z);
@@ -2773,7 +2937,9 @@ function showMap() {
   sceneBump();
   syncGradeBuckets();
   updateStarPill();
-  ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
+  hideMissBar(); hideDemoSkip(); clearCaption(); // nothing from a game lingers over the map
+  const gb0 = $('game-buddy'); if (gb0) gb0.classList.remove('on');
+  ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'steps-panel'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
   try { $('scene-game').innerHTML = ''; } catch (e) {} // no ghost HUD from the previous game, ever
   activeZone = null;
   ZoneAct.cur = null;
@@ -3214,7 +3380,17 @@ function lessonViz(tid, q) {
     });
     default: return mk(3, (g, st) => {
       if (q.dots) { const parts = [...String(q.dots)].filter(ch => ch.trim()); parts.slice(0, Math.ceil(parts.length * (st + 1) / 3)).forEach((ch, i) => { const t2 = S('text', { x: 70 + (i % 10) * 50, y: 100 + Math.floor(i / 10) * 60, 'font-size': 38, 'font-family': 'inherit', text: ch }, g); }); lvTxt(g, 300, 240, T('Compte avec moi !', 'Count with me!'), 26, '#5E60CE'); }
-      else { const e2 = lvTxt(g, 300, 150, st >= 2 ? '💡' : '🤔', 90); mlPulse(e2, 2); lvTxt(g, 300, 240, st >= 2 ? T('Suis l’astuce, étape par étape !', 'Follow the trick, step by step!') : T('Écoute bien...', 'Listen closely...'), 24, '#5E60CE'); }
+      else {
+        // V1.71: never a bare lightbulb with filler text again — the scene draws
+        // THIS question's own numbers as countable objects, stage by stage,
+        // and lands on the worked answer (the demo question is an example).
+        const n1 = Math.min(nums[0] || 0, 12), n2 = Math.min(nums[1] || 0, 12);
+        const ans = (q.ch && q.ch[q.ci]) ? String(isEN() ? q.ch[q.ci][1] : q.ch[q.ci][0]) : '';
+        if (n1) lvPopDots(g, n1, 80, 80, 6, 46, '#FF9F1C', 80);
+        if (st >= 1 && n2) lvPopDots(g, n2, 80, 180, 6, 46, '#4CC9F0', 80);
+        if (st >= 2 && ans) { const bd = S('g', {}, g); S('rect', { x: 320, y: 88, width: 240, height: 64, rx: 32, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, bd); lvTxt(bd, 440, 130, '= ' + ans, 27, '#7A4E00'); mlPulse(bd, 2); }
+        if (!n1 && !n2) { const e2 = lvTxt(g, 300, 140, '👀', 84); mlPulse(e2, 2); lvTxt(g, 300, 235, T('Regarde bien l’exemple, puis écoute l’étape !', 'Watch the example closely, then hear the step!'), 24, '#5E60CE'); }
+      }
     });
   }
 }
@@ -3507,7 +3683,7 @@ function buildIslandLesson(host, z) {
       trickBox.textContent = '✨ ' + trickTxt;
       const row = H('div', { class: 'qz-btnrow' }, p);
       const go = H('button', { class: 'qz-next on', text: '💪 ' + T('À MOI D’ESSAYER AVEC L’ASTUCE !', 'MY TURN — WITH THE TRICK!') }, row);
-      go.addEventListener('click', () => { sfx.boing(); tryIt(t, 1); });
+      go.addEventListener('click', () => { sfx.boing(); tryIt(t, 0); });
     }
     {
       // acted-out scenes: auto-advances, but a visible CONTINUER control and step dots mean it NEVER looks stuck
@@ -3521,6 +3697,10 @@ function buildIslandLesson(host, z) {
       lost.addEventListener('click', () => { sfx.tap(); remedial(t, q, () => demo()); });
       const cont = H('button', { class: 'qz-next on', text: T('Continuer \u25B6', 'Continue \u25B6') }, nav);
       cont.style.cssText += ';min-height:48px;';
+      // SKIP LAW (owner): every demo/simulation can be skipped straight to play
+      const skipD = H('button', { class: 'qz-next on', text: '🎮 ' + T('Jouer direct ▶', 'Play now ▶') }, nav);
+      skipD.style.cssText += ';min-height:48px;background:linear-gradient(135deg,#F08C00,#E8590C);';
+      skipD.addEventListener('click', () => { sfx.boing(); clearTimeout(stepTimer); tryIt(t, 0); });
       const dotEls = script.map((x2, k) => { const d2 = H('span', {}, dots); d2.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#C9D3EE;display:inline-block;'; return d2; });
       const stepLbl = H('span', {}, dots);
       stepLbl.style.cssText = 'font-weight:800;color:#5E60CE;font-size:0.95rem;margin-left:8px;white-space:nowrap;';
@@ -3631,16 +3811,23 @@ function buildIslandLesson(host, z) {
       }
     });
   }
-  function tryIt(t, attempt) {
-    const q = freshQ(t.id, d, t.gen);
+  function tryIt(t, qn, misses, qFixed) {
+    // V1.71 PRACTICE LAW (owner): a topic is finished only after ALL 3 practice
+    // questions are done — "Leçon suivante" never appears after 1 of 3.
+    // MISS LAW (owner): a wrong answer never just reveals + locks — the child
+    // chooses Voir comment faire (worked steps of THIS question) / Passer /
+    // Réessayer (the SAME question again).
+    const q = qFixed || freshQ(t.id, d, t.gen, usedTpls);
+    if (!qFixed && q.tpl) usedTpls.add(q.tpl); // no repeated question templates inside one lesson
+    qn = qn || 0; misses = misses || 0;
     const qSteps = (isEN() ? q.se : q.sf) || [];
     window.__activeQuizHint = { steps: qSteps, answered: false };
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
-    H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI (' + (ti + 1) + '/3) — applique la méthode !', 'YOUR TURN (' + (ti + 1) + '/3) — apply the method!') }, p);
+    H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI — LEÇON ' + (ti + 1) + '/3 • EXERCICE ' + (qn + 1) + '/3', 'YOUR TURN — LESSON ' + (ti + 1) + '/3 • PRACTICE ' + (qn + 1) + '/3') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
-    // CRITICAL FIX: show THIS question's own method rule (qSteps[0]), NEVER lastTrick's stale number from demo()!
+    // show THIS question's own method rule (qSteps[0]), never a stale trick
     const methodHint = qSteps[0] || T('Applique la méthode vue dans la démonstration !', 'Apply the method from the demonstration!');
     const trickBox = H('div', {}, p);
     trickBox.style.cssText = 'background:linear-gradient(135deg,#FFF3B0,#FFE9A8);border:3px solid #FFD23F;border-radius:14px;padding:10px 12px;font-weight:800;color:#7A4E00;margin:8px 0;';
@@ -3648,8 +3835,18 @@ function buildIslandLesson(host, z) {
     const grid = H('div', { class: 'qz-answers' }, p);
     const navRow = H('div', { class: 'qz-btnrow' }, p);
     const nextBtn = H('button', { class: 'qz-next', text: T('Continuer ➡', 'Continue ➡') }, navRow);
-    say(T(q.qf, q.qe) + '. ' + methodHint, T(q.qf, q.qe) + '. ' + methodHint, 0.78);
-    let done2 = false, advDone = false;
+    if (!qFixed) say(T(q.qf, q.qe) + '. ' + methodHint, T(q.qf, q.qe) + '. ' + methodHint, 0.78);
+    else say(T(q.qf, q.qe), T(q.qf, q.qe), 0.8);
+    let done2 = false, advDone = false, statDone = false;
+    const stepPairs = (q.sf || []).map((f9, i9) => [f9, (q.se || [])[i9] || f9]);
+    function advance() {
+      if (advDone) return; advDone = true;
+      const qnDone = qn + 1;
+      if (qnDone < 3) { tryIt(t, qnDone, 0); return; }
+      Rounds.gem();
+      ti++;
+      if (ti < 3) demo(); else zoneComplete();
+    }
     const btns = [];
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
@@ -3659,42 +3856,31 @@ function buildIslandLesson(host, z) {
         if (done2) return; done2 = true;
         window.__activeQuizHint = { steps: qSteps, answered: true };
         stopVoice();
-        btns.forEach(x => x.disabled = true);
         const ok = i === q.ci;
-        b.classList.add(ok ? 'good' : 'bad');
-        btns[q.ci].classList.add('good');
-        statTopic(t.id, ok);
-        let goNext;
+        if (!statDone) { statDone = true; statTopic(t.id, ok); }
         if (ok) {
+          btns.forEach(x => x.disabled = true);
+          b.classList.add('good');
           confetti(18); sfx.good();
-          Rounds.gem();
-          ti++;
           trickBox.innerHTML = '✅ <b>' + T('Bravo ! ', 'Great! ') + '</b>' + (qSteps[qSteps.length - 1] || '');
-          say('Exactement ! Tu maîtrises ' + t.f + ' !', 'Exactly! You mastered ' + t.e + '!');
-          nextBtn.textContent = ti < 3 ? T('Leçon suivante ➡', 'Next lesson ➡') : '🏆 ' + T('Terminer la leçon ➡', 'Finish lesson ➡');
-          goNext = () => { if (advDone) return; advDone = true; if (ti < 3) demo(); else zoneComplete(); };
-        } else if (attempt === 1) {
-          sfx.bad();
-          trickBox.innerHTML = '💡 <b>' + T('Bonne réponse : ', 'Right answer: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]) + '.</b> ' + qSteps.join(' • ');
-          say('Presque ! Regarde l’explication, puis touche Réessayer !', 'Almost! Read the explanation, then tap Retry!', 0.8);
-          nextBtn.textContent = '🔁 ' + T('Nouvelle question ➡', 'New question ➡');
-          goNext = () => { if (advDone) return; advDone = true; tryIt(t, 2); };
-        } else if (attempt === 2) {
-          sfx.bad();
-          say('On va le faire ensemble avec les mains !', 'Let’s do it hands-on together!', 0.8);
-          nextBtn.textContent = '🤝 ' + T('Atelier guidé ➡', 'Guided practice ➡');
-          goNext = () => { if (advDone) return; advDone = true; remedial(t, q, () => tryIt(t, 3)); };
+          say('Exactement ! ' + (qn < 2 ? 'Plus que ' + (2 - qn) + ' exercice' + (2 - qn > 1 ? 's' : '') + ' sur ce sujet !' : 'Tu maîtrises ' + t.f + ' !'), 'Exactly! ' + (qn < 2 ? 'Only ' + (2 - qn) + ' practice round' + (2 - qn > 1 ? 's' : '') + ' left on this topic!' : 'You mastered ' + t.e + '!'));
+          nextBtn.textContent = qn < 2 ? T('Exercice suivant ➡', 'Next practice ➡') : (ti < 2 ? T('Leçon suivante ➡', 'Next lesson ➡') : '🏆 ' + T('Terminer la leçon ➡', 'Finish lesson ➡'));
+          nextBtn.classList.add('on');
+          nextBtn.onclick = () => { sfx.tap(); advance(); };
         } else {
-          Rounds.miss(); sfx.bad();
-          Rounds.gem();
-          ti++;
-          trickBox.innerHTML = '✅ <b>' + T('Bonne réponse : ', 'Right answer: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]) + '.</b>';
-          say('La réponse était ' + q.ch[q.ci][0] + '. On continue !', 'The answer was ' + q.ch[q.ci][1] + '. Moving on!', 0.82);
-          nextBtn.textContent = ti < 3 ? T('Continuer ➡', 'Continue ➡') : T('Terminer ➡', 'Finish ➡');
-          goNext = () => { if (advDone) return; advDone = true; if (ti < 3) demo(); else zoneComplete(); };
+          sfx.bad();
+          if (!misses) Rounds.miss(); // one miss counted per question, however many retries
+          b.classList.add('bad'); // the wrong tap is marked — but the right answer is NOT revealed and nothing locks for good
+          btns.forEach(x => x.disabled = true);
+          trickBox.innerHTML = '🤔 <b>' + T('Pas encore ! À toi de choisir :', 'Not yet! Your choice:') + '</b>';
+          say('Presque ! Choisis : VOIR COMMENT FAIRE, PASSER, ou RÉESSAYER la même question !', 'Almost! Choose: SEE HOW TO DO IT, SKIP, or RETRY the same question!', 0.8);
+          quizMissRow(p, {
+            steps: stepPairs,
+            explain: () => showStepsPanel(stepPairs, () => tryIt(t, qn, misses + 1, q)),
+            skip: () => { say('On passe à la suite !', 'Moving on!', 0.85); advance(); },
+            retry: () => tryIt(t, qn, misses + 1, q)
+          });
         }
-        nextBtn.classList.add('on');
-        nextBtn.onclick = () => { sfx.tap(); goNext(); };
       });
     });
   }
@@ -4003,8 +4189,14 @@ function buildGrandDefi(host, z) {
     const grid = H('div', { class: 'qz-answers' }, p);
     const row = H('div', { class: 'qz-btnrow' }, p);
     const next = H('button', { class: 'qz-next', text: qi + 1 < QN ? T('Question suivante ➡', 'Next question ➡') : '\uD83C\uDFC6 ' + T('Gagner ma couronne !', 'Win my crown!') }, row);
-    let answered = false;
+    let answered = false, qMissed = false;
     const btns = [];
+    const stepPairsGD = (q.sf || []).map((f9, i9) => [f9, (q.se || [])[i9] || f9]);
+    function retrySameGD() { // MISS LAW: Réessayer = the SAME question, buttons live again, nothing revealed
+      answered = false;
+      btns.forEach(x => { x.disabled = false; x.classList.remove('bad'); });
+      say(T(q.qf, q.qe), T(q.qf, q.qe), 0.8);
+    }
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
@@ -4014,16 +4206,27 @@ function buildGrandDefi(host, z) {
         btns.forEach(x => x.disabled = true);
         const ok = i === q.ci;
         b.classList.add(ok ? 'good' : 'bad');
-        btns[q.ci].classList.add('good');
-        statTopic(t.id, ok);
+        if (!qMissed) statTopic(t.id, ok);
         if (ok) {
+          btns[q.ci].classList.add('good');
           streak++; gdScore++;
           bossBox.innerHTML = '\uD83E\uDD16 ' + '\u2764\uFE0F'.repeat(Math.max(0, QN - gdScore)) + '\uD83D\uDC94'.repeat(gdScore);
           try { bossBox.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 350 }); } catch (e) {}
           Rounds.gem();
           say(streak >= 2 ? 'TOUCHÉ ! Série de ' + streak + ' ! Le boss recule !' : 'TOUCHÉ ! Le boss perd un cœur !', streak >= 2 ? 'HIT! Streak of ' + streak + '! The boss steps back!' : 'HIT! The boss loses a heart!');
-        } else { streak = 0; gdMissed.push(t); gdWrongQ.push([T(q.qf, q.qe), T(q.ch[q.ci][0], q.ch[q.ci][1]), b.textContent, ((isEN() ? q.se : q.sf) || [])[1] || ((isEN() ? q.se : q.sf) || [])[0] || '']); Rounds.miss(); sfx.bad(); say('Le boss a bloqué ton attaque ! Bip-boup ! ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The boss blocked your attack! Beep-boop! ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.86); }
-        next.classList.add('on');
+          next.classList.add('on');
+        } else {
+          // MISS LAW: no reveal, no lock — the child picks how to continue
+          streak = 0; sfx.bad();
+          if (!qMissed) { qMissed = true; gdMissed.push(t); gdWrongQ.push([T(q.qf, q.qe), T(q.ch[q.ci][0], q.ch[q.ci][1]), b.textContent, ((isEN() ? q.se : q.sf) || [])[1] || ((isEN() ? q.se : q.sf) || [])[0] || '']); Rounds.miss(); }
+          say('Le boss a bloqué ton attaque ! Choisis : VOIR COMMENT FAIRE, PASSER, ou RÉESSAYER !', 'The boss blocked your attack! Choose: SEE HOW TO DO IT, SKIP, or RETRY!', 0.86);
+          quizMissRow(p, {
+            steps: stepPairsGD,
+            explain: () => showStepsPanel(stepPairsGD, retrySameGD),
+            skip: () => { qi++; if (qi < QN) ask(); else (gdScore >= PASS_GD ? zoneComplete() : gdFail()); },
+            retry: retrySameGD
+          });
+        }
       });
     });
     if (d <= 2) say(q.qf, q.qe, 0.84);
@@ -4100,6 +4303,7 @@ function enterZone(key, act) {
   sceneBump();
   $('scene-map').classList.remove('on');
   $('scene-game').classList.add('on');
+  Rounds._pk = save.grade + ':' + key + ':' + (act || 'main'); // progress key for the resume law
   Rounds.start(key, 5);
   const z = ZONES.find(zz => zz.key === key);
   const introK = 'g' + save.grade + ':' + key;
@@ -4118,6 +4322,7 @@ function enterZone(key, act) {
 function enterZone2(key, act) {
   const host = $('scene-game'); host.innerHTML = '';
   sceneBump();
+  hideMissBar(); hideDemoSkip(); clearCaption(); // no stale subtitle or choice bar from the previous activity
   try { $('mission-text').textContent = ''; $('mission-bar').classList.remove('mini'); clearTimeout(mission._mini); } catch (e) {} // no stale caption from the previous island
   try { host.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); } catch (e) {}
   const z = ZONES.find(zz => zz.key === key);
@@ -4153,6 +4358,8 @@ function enterZone2(key, act) {
   else if (act === '_lesson') buildIslandLesson(host, z);
   else { if (activeZone === z.key) ZONE_BUILDERS[key](host); }
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
+  paintGameBuddy(); // the companion is visibly inside every game (owner design)
+  if (Rounds._resumed) { Rounds._resumed = false; setTimeout(() => say('On reprend où tu t’étais arrêté ! Tes gemmes sont gardées !', 'We pick up right where you left off! Your gems are saved!'), 1500); }
 }
 $('mission-trick').addEventListener('click', ev => {
   ev.stopPropagation();
@@ -4297,6 +4504,18 @@ ZONE_BUILDERS.bubbles = function (host) {
         Rounds.miss(); sfx.bad();
         say('Non : ' + eqTxt[0].replace('?', ob.val) + ', ça ne marche pas ! Vérifie : quel nombre complète ' + eqTxt[0] + ' ?',
           'No: ' + eqTxt[1].replace('?', ob.val) + ' does not work! Check: which number completes ' + eqTxt[1] + '?', 0.82);
+        { // MISS LAW: Voir comment faire works THIS equation out, step by step
+          const nm9 = (eqTxt[0].match(/\d+/g) || []).map(Number);
+          const isMul9 = eqTxt[0].includes('×');
+          missChoices({
+            steps: [
+              ['L’équation : ' + eqTxt[0] + ' — on cherche le nombre caché.', 'The equation: ' + eqTxt[1] + ' — we hunt the hidden number.'],
+              isMul9 ? ['Astuce : ' + nm9[1] + ' ÷ ' + nm9[0] + ' = ' + missAns + '.', 'Trick: ' + nm9[1] + ' ÷ ' + nm9[0] + ' = ' + missAns + '.'] : ['Astuce : ' + nm9[1] + ' − ' + nm9[0] + ' = ' + missAns + '.', 'Trick: ' + nm9[1] + ' − ' + nm9[0] + ' = ' + missAns + '.'],
+              ['Le nombre caché est ' + missAns + ' ! Touche SEULEMENT les bulles ' + missAns + '.', 'The hidden number is ' + missAns + '! Tap ONLY the ' + missAns + ' bubbles.']
+            ],
+            skip: () => nextRound()
+          });
+        }
       }
     } else if (sumMode) {
       sum += ob.val;
@@ -4328,6 +4547,15 @@ ZONE_BUILDERS.bubbles = function (host) {
         const cn = COLORS.find(c3 => c3[0] === ob.color);
         if (!okKind) say('Ça, c\u2019est ' + kn[0] + ' ! Cherche ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + ' !', 'That is ' + kn[1] + '! Look for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '!');
         else say('Celui-là est ' + (cn ? cn[1] : 'd\u2019une autre couleur') + '... cherche ' + KINDS[wantKind][0] + ' ' + wantColor[1] + ' !', 'That one is ' + (cn ? cn[2] : 'another color') + '... look for the ' + wantColor[2] + ' ' + KINDS[wantKind][1].replace('the ', '') + '!');
+        // MISS LAW: the 3 choices, with the worked example for THIS hunt
+        missChoices({
+          steps: [
+            ['La mission : attrape ' + need + ' × ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + '.', 'The mission: catch ' + need + ' × ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '.'],
+            ['Regarde le panneau : tu en as déjà ' + caught + ' sur ' + need + '.', 'Look at the board: you already have ' + caught + ' of ' + need + '.'],
+            ['Compare CHAQUE bulle avec le panneau avant de toucher : même animal' + (wantColor ? ', même couleur' : '') + ' !', 'Check EVERY bubble against the board before tapping: same animal' + (wantColor ? ', same colour' : '') + '!']
+          ],
+          skip: () => nextRound()
+        });
       }
     }
   }
@@ -4343,6 +4571,7 @@ ZONE_BUILDERS.bubbles = function (host) {
   }
   function beginPlay() {
     if (activeZone !== 'bubbles') return;
+    hideDemoSkip();
     if (sumMode) bigNum.textContent = T('Reste : ', 'Left: ') + target; // the demo bubble was an example, not a score
     roundLive = true;
     clearInterval(spawnTimer);
@@ -4375,8 +4604,12 @@ ZONE_BUILDERS.bubbles = function (host) {
     if (missMode) { val = missAns; g = demoBubble(val); say('Regarde d\u2019abord : ' + eqTxt[0] + ' — le nombre caché est ' + missAns + ' ! Je touche SA bulle…', 'Watch first: ' + eqTxt[1] + ' — the hidden number is ' + missAns + '! I tap ITS bubble…', 0.8); }
     else if (sumMode) { val = Math.max(1, Math.min(4, target - 1)); g = demoBubble(val); say('Regarde d\u2019abord : but ' + target + ' ! Je touche la bulle ' + val + ' et le compteur RESTE descend…', 'Watch first: goal ' + target + '! I tap the ' + val + ' bubble and the LEFT counter goes down…', 0.8); }
     else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '! I tap THE RIGHT bubble…', 0.8); }
+    // SKIP LAW (owner): the demo can be skipped at any moment, straight to play
+    let demoSkipped = false;
+    showDemoSkip(() => { demoSkipped = true; try { g.remove(); } catch (e) {} say('À TOI !', 'YOUR TURN!', 0.9); beginPlay(); });
     _rawST(() => {
-      if (activeZone !== 'bubbles' || !g.isConnected) return;
+      if (demoSkipped || activeZone !== 'bubbles' || !g.isConnected) return;
+      hideDemoSkip();
       sfx.pop();
       const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', text: missMode || sumMode ? String(val) : '+1' }, svg);
       try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-90px)' }], { duration: 900 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 900); }
@@ -4563,6 +4796,21 @@ function buildBubbleTanks(host, ST) {
     } else {
       Rounds.miss(); sfx.bad(); fxWobble(ob.g);
       say('Non ! ' + ob.v + ' : ' + belongs + ' — glisse-le dans l\u2019autre réservoir !', 'No! ' + ob.v + ' is ' + belongs + ' — drag it to the other tank!');
+      // MISS LAW: worked check for THIS number, step by step
+      const isMul3 = rule.yesFr.includes('3');
+      const lastD = ob.v % 10;
+      missChoices({
+        steps: isMul3 ? [
+          ['Le nombre : ' + ob.v + '. Est-il dans la table de 3 ?', 'The number: ' + ob.v + '. Is it in the 3 times table?'],
+          ['Compte par 3 : 3, 6, 9, 12… jusqu’à dépasser ' + ob.v + '.', 'Count by 3: 3, 6, 9, 12… until you pass ' + ob.v + '.'],
+          [ob.v + (rule.test(ob.v) ? ' EST un multiple de 3 : réservoir MULTIPLES DE 3 !' : ' n’est PAS un multiple de 3 : réservoir PAS × 3 !'), ob.v + (rule.test(ob.v) ? ' IS a multiple of 3: the MULTIPLES OF 3 tank!' : ' is NOT a multiple of 3: the NOT × 3 tank!')]
+        ] : [
+          ['Le nombre : ' + ob.v + '. Regarde son DERNIER chiffre : ' + lastD + '.', 'The number: ' + ob.v + '. Look at its LAST digit: ' + lastD + '.'],
+          ['Derniers chiffres pairs : 0, 2, 4, 6, 8. Impairs : 1, 3, 5, 7, 9.', 'Even last digits: 0, 2, 4, 6, 8. Odd: 1, 3, 5, 7, 9.'],
+          [ob.v + ' finit par ' + lastD + ' : il est ' + (rule.test(ob.v) ? 'PAIR → réservoir PAIRS !' : 'IMPAIR → réservoir IMPAIRS !'), ob.v + ' ends in ' + lastD + ': it is ' + (rule.test(ob.v) ? 'EVEN → the EVEN tank!' : 'ODD → the ODD tank!')]
+        ],
+        skip: () => nextRound()
+      });
     }
   }
   svg.addEventListener('pointerup', endDrag);
@@ -4603,6 +4851,7 @@ function buildBubbleTanks(host, ST) {
   }
   function beginPlay() {
     if (activeZone !== 'bubbles') return;
+    hideDemoSkip();
     roundLive = true;
     tickStamp = performance.now();
     for (let k = 0; k < 3; k++) setTimeout(safeSpawn, 80 + k * 300);
@@ -4625,11 +4874,16 @@ function buildBubbleTanks(host, ST) {
     // into their tanks — 6 is PAIR and a multiple of 3, 5 is neither — with the
     // rule spoken, THEN the child plays. Non-interactive; the round is not live yet.
     const yesTk = tankEls[0], noTk = tankEls[1];
+    // SKIP LAW (owner): the demo can be skipped at any moment, straight to play
+    let skipT = false;
+    const demoGs = [];
+    showDemoSkip(() => { skipT = true; demoGs.forEach(g9 => { try { g9.remove(); } catch (e) {} }); beginPlay(); });
     say('Regarde d\u2019abord : 6 → ' + T(rule.yesFr, rule.yesEn) + ' ! Il glisse dans le réservoir ' + T(rule.yesFr, rule.yesEn) + '…',
         'Watch first: 6 → ' + T(rule.yesFr, rule.yesEn) + '! It glides into the ' + T(rule.yesFr, rule.yesEn) + ' tank…', 0.8);
     const d1 = demoBubble(6, yesTk.cx);
+    demoGs.push(d1.g);
     tween(1100, k => { d1.g.setAttribute('transform', `translate(${yesTk.cx},${d1.y0 + (tankY - d1.y0) * k})`); }, () => {
-      if (activeZone !== 'bubbles') return;
+      if (skipT || activeZone !== 'bubbles') return;
       sfx.good();
       const fb = S('text', { x: yesTk.cx, y: tankY - tankH / 2 - 14, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 900, 'font-family': 'inherit', fill: '#57CC57', text: '✓' }, svg);
       setTimeout(() => fb.remove(), 900);
@@ -4637,11 +4891,12 @@ function buildBubbleTanks(host, ST) {
       say('Et 5 → ' + T(rule.noFr, rule.noEn) + ' ! À TOI de trier les autres !',
           'And 5 → ' + T(rule.noFr, rule.noEn) + '! YOUR TURN to sort the rest!', 0.82);
       const d2 = demoBubble(5, noTk.cx);
+      demoGs.push(d2.g);
       tween(1100, k => { d2.g.setAttribute('transform', `translate(${noTk.cx},${d2.y0 + (tankY - d2.y0) * k})`); }, () => {
-        if (activeZone !== 'bubbles') return;
+        if (skipT || activeZone !== 'bubbles') return;
         sfx.good();
         d2.g.remove();
-        _rawST(() => { if (activeZone === 'bubbles') beginPlay(); }, 500);
+        _rawST(() => { if (!skipT && activeZone === 'bubbles') beginPlay(); }, 500);
       });
     });
   }
@@ -4704,6 +4959,15 @@ function buildLigne(ST) {
       } else if ((sub && pos < target) || (!sub && pos > target)) {
         Rounds.miss(); sfx.bad();
         say('Oh, tu as dépassé le drapeau ! Reviens en arrière !', 'Oh, you jumped past the flag! Hop back!', 0.8);
+        // MISS LAW: worked way back to the flag, step by step
+        missChoices({
+          steps: [
+            ['Tu es sur ' + pos + '. Le drapeau est sur ' + target + '.', 'You are on ' + pos + '. The flag is on ' + target + '.'],
+            ['Il faut ' + (!sub ? 'RECULER' : 'AVANCER') + ' de ' + Math.abs(pos - target) + '.', 'You must hop ' + (!sub ? 'BACK' : 'FORWARD') + ' by ' + Math.abs(pos - target) + '.'],
+            ['Reviens avec les PETITS sauts de 1, un par un, jusqu’à ' + target + ' !', 'Come back with the LITTLE jumps of 1, one by one, to ' + target + '!']
+          ],
+          skip: () => nextRound()
+        });
       }
     };
     let done9 = false;
@@ -4822,11 +5086,33 @@ function buildFracHarvest(ST) {
           Rounds.miss(); sfx.bad(); statTopic('fractions', false);
           say(picked < target ? 'Il en manque ! Tu as ' + picked + ', il en faut ' + target + ' : ' + per + ' mangues par part, ' + num + ' parts.' : 'Trop ! Tu as ' + picked + ', il en faut ' + target + ' seulement. Recommence la cueillette !',
             picked < target ? 'Not enough! You have ' + picked + ', you need ' + target + ': ' + per + ' mangoes per part, ' + num + ' parts.' : 'Too many! You have ' + picked + ', you only need ' + target + '. Harvest again!', 0.8);
-          if (picked > target) setTimeout(nextRound, 2600);
+          // MISS LAW: the worked division for THIS harvest
+          missChoices({
+            steps: [
+              ['On partage ' + tot + ' mangues en ' + den + ' parts ÉGALES.', 'We split ' + tot + ' mangoes into ' + den + ' EQUAL parts.'],
+              [tot + ' ÷ ' + den + ' = ' + per + ' : chaque part a ' + per + ' mangues.', tot + ' ÷ ' + den + ' = ' + per + ': each part has ' + per + ' mangoes.'],
+              ['Tu prends ' + num + ' parts : ' + per + ' × ' + num + ' = ' + target + '. Il faut EXACTEMENT ' + target + ' mangues !', 'You take ' + num + ' parts: ' + per + ' × ' + num + ' = ' + target + '. You need EXACTLY ' + target + ' mangoes!']
+            ],
+            skip: () => { round++; nextRound(); }
+          });
+          if (picked > target) setTimeout(() => { if (live) { round++; nextRound(); } }, 2600);
         }
       }
     };
     stepB.addEventListener('pointerdown', () => { sfx.tap(); advance(); });
+    { // SKIP LAW (owner): the stepped demo can be skipped straight to the harvest
+      const skB = S('g', { transform: PT('translate(140,86)', 'translate(120,110)'), class: 'grab' }, lay);
+      S('rect', { x: -118, y: -30, width: 236, height: 60, rx: 30, fill: '#F08C00', stroke: '#fff', 'stroke-width': 4 }, skB);
+      S('text', { y: 9, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '🎮 ' + T('Jouer direct ▶', 'Play now ▶') }, skB);
+      skB.addEventListener('pointerdown', () => {
+        sfx.boing();
+        if (k9 < steps.length - 1) { steps[steps.length - 1][2](); k9 = steps.length - 1; }
+        live = true;
+        stepT.textContent = '🧺 ' + T('PANIER PLEIN !', 'BASKET FULL!');
+        say('À TOI ! Récolte ' + target + ' mangues !', 'YOUR TURN! Harvest ' + target + ' mangoes!', 0.85);
+        skB.remove();
+      });
+    }
     say('Nouvelle récolte ! Touche le bouton pour voir la démo, étape par étape.', 'New harvest! Tap the button to see the demo, step by step.', 0.78);
   }
   nextRound();
@@ -5012,12 +5298,33 @@ ZONE_BUILDERS.orchard = function (host) {
       if (total === needTotal) {
         const per = needTotal / baskets.length;
         if (baskets.every(b => b.got === per)) winRound();
-        else { sfx.bad(); Rounds.miss(); fxWobble(momo); say('Partage pareil dans chaque panier !', 'Share the same in every basket!'); }
+        else {
+          sfx.bad(); Rounds.miss(); fxWobble(momo); say('Partage pareil dans chaque panier !', 'Share the same in every basket!');
+          // MISS LAW: the worked fair share for THIS round
+          missChoices({
+            steps: [
+              ['On partage ' + total + ' fruits entre ' + baskets.length + ' paniers, PAREIL partout.', 'We share ' + total + ' fruits among ' + baskets.length + ' baskets, the SAME everywhere.'],
+              [total + ' ÷ ' + baskets.length + ' = ' + per + ' : chaque panier doit avoir ' + per + ' fruits.', total + ' ÷ ' + baskets.length + ' = ' + per + ': each basket must hold ' + per + ' fruits.'],
+              ['Compte chaque panier : celui qui en a trop attend, remplis celui qui en a le moins !', 'Count each basket: the fullest one waits, fill the emptiest one!']
+            ],
+            skip: () => nextRound()
+          });
+        }
       }
       return;
     }
     if (baskets.every((b, i) => b.got === needPer[i])) winRound();
-    else if (total >= needTotal) { sfx.bad(); Rounds.miss(); say('Regarde bien chaque panier !', 'Look at each basket!'); }
+    else if (total >= needTotal) {
+      sfx.bad(); Rounds.miss(); say('Regarde bien chaque panier !', 'Look at each basket!');
+      missChoices({
+        steps: [
+          ['Chaque panier a SON nombre écrit dessus.', 'Each basket has ITS OWN number written on it.'],
+          ['Compte les fruits DANS chaque panier, un par un, avec ton doigt.', 'Count the fruits IN each basket, one by one, with your finger.'],
+          ['Un panier qui a son nombre est PLEIN : les autres fruits vont dans les paniers pas encore pleins !', 'A basket that reached its number is FULL: the other fruits go into the baskets that are not full yet!']
+        ],
+        skip: () => nextRound()
+      });
+    }
   }
   function winRound() {
     roundLive = false;
@@ -5164,6 +5471,15 @@ ZONE_BUILDERS.river = function (host) {
           fxWobble(g);
           const sink = g.animate([{ transform: `translate(${m.e}px,${m.f}px)` }, { transform: `translate(${m.e}px,${m.f + 26}px)` }, { transform: `translate(${m.e}px,${m.f}px)` }], { duration: 700 });
           say('Écoute bien : ' + current, 'Listen: ' + current);
+          // MISS LAW: the word is rebuilt sound by sound, then the child chooses
+          missChoices({
+            steps: [
+              ['Le mot se construit son par son : ' + targetSeq.join(' · ') + '.', 'The word is built sound by sound: ' + targetSeq.join(' · ') + '.'],
+              ['Les sons déjà trouvés sont en VERT en haut. Le son qui MANQUE est « ' + current + ' ».', 'The sounds already found are GREEN at the top. The MISSING sound is "' + current + '".'],
+              ['Écoute « ' + current + ' » et touche SON nénuphar — les autres sont des pièges !', 'Listen to "' + current + '" and tap ITS lily pad — the others are traps!']
+            ],
+            skip: () => nextRound()
+          });
         }
       });
       pads.push(g);
@@ -5473,7 +5789,7 @@ ZONE_BUILDERS.splash = function (host) {
     S('rect', { x: -128, y: -52, width: 256, height: 104, rx: 30, fill: '#fff', stroke: col, 'stroke-width': 8 }, g);
     S('text', { x: 0, y: 15, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 800, fill: col, 'font-family': 'inherit', text: T(fr2, en2) }, g);
     fxPop(g);
-    g.addEventListener('pointerdown', ev => { ev.stopPropagation(); cb(); });
+    g.addEventListener('pointerdown', ev => { ev.stopPropagation(); cb(g); });
     return g;
   }
   const BX1 = PT(540, 228), BX2 = PT(960, 622), BY = PT(315, 500);
@@ -5502,7 +5818,7 @@ ZONE_BUILDERS.splash = function (host) {
   function finishItem(it) {
     setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 1300);
   }
-  function judge(saidFloat, it) {
+  function judge(saidFloat, it, btnG) {
     const ok = saidFloat === it.o.floats;
     if (ok) {
       btnLayer.innerHTML = '';
@@ -5512,22 +5828,36 @@ ZONE_BUILDERS.splash = function (host) {
     } else {
       tries++;
       Rounds.miss(); sfx.bad();
+      if (btnG) fxWobble(btnG); // the tapped button visibly answers — never a dead button
       if (tries >= 2) {
         btnLayer.innerHTML = '';
         say('Regarde : ' + it.o.fr + (it.o.floats ? ' reste SUR l’eau : il flotte !' : ' est tombé AU FOND : il coule !'), 'Look: ' + it.o.en + (it.o.floats ? ' stays ON the water: it floats!' : ' sank to the BOTTOM: it sinks!'), 0.8);
         finishItem(it);
-      } else say('Regarde bien l’eau... est-il resté en haut ou tombé au fond ?', 'Look at the water... did it stay on top or fall to the bottom?', 0.8);
+      } else {
+        say('Regarde bien l’eau... est-il resté en haut ou tombé au fond ?', 'Look at the water... did it stay on top or fall to the bottom?', 0.8);
+        // MISS LAW: watch the object again, step by step, then choose
+        missChoices({
+          steps: [
+            ['Regarde ' + it.o.fr + ' dans l’eau : où est-il ?', 'Watch ' + it.o.en + ' in the water: where is it?'],
+            ['S’il reste EN HAUT sur l’eau, il FLOTTE. S’il est tombé EN BAS, il COULE.', 'If it stays ON TOP of the water, it FLOATS. If it fell to the BOTTOM, it SINKS.'],
+            [it.o.fr + (it.o.floats ? ' reste SUR l’eau : il FLOTTE !' : ' est tombé AU FOND : il COULE !'), it.o.en + (it.o.floats ? ' stays ON the water: it FLOATS!' : ' sank to the BOTTOM: it SINKS!')]
+          ],
+          skip: () => { btnLayer.innerHTML = ''; finishItem(it); }
+        });
+      }
     }
   }
   function askAnswer(it) {
     phase = 'answer'; tries = 0;
+    svg.appendChild(btnLayer); // V1.71: answer buttons always paint (and tap) ABOVE the shelf objects
     const flip = Math.random() < 0.5;
-    bigBtn(flip ? BX2 : BX1, BY, 'FLOTTE !', 'FLOATS!', '#1C7ED6', () => { if (phase === 'answer') judge(true, it); });
-    bigBtn(flip ? BX1 : BX2, BY, 'COULE !', 'SINKS!', '#30346B', () => { if (phase === 'answer') judge(false, it); });
+    bigBtn(flip ? BX2 : BX1, BY, 'FLOTTE !', 'FLOATS!', '#1C7ED6', (bg9) => { if (phase === 'answer') judge(true, it, bg9); });
+    bigBtn(flip ? BX1 : BX2, BY, 'COULE !', 'SINKS!', '#30346B', (bg9) => { if (phase === 'answer') judge(false, it, bg9); });
     say('Alors, ' + it.o.fr + '... il FLOTTE ou il COULE ?', 'So, ' + it.o.en + '... does it FLOAT or SINK?');
   }
   function askPredict(it) {
     phase = 'predict';
+    svg.appendChild(btnLayer); // buttons above the shelf objects (same law as askAnswer)
     const title = S('g', { transform: `translate(${PT(750, 425)},${BY - 136})` }, btnLayer);
     S('rect', { x: -210, y: -30, width: 420, height: 54, rx: 27, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 5 }, title);
     S('text', { x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#B4654A', 'font-family': 'inherit', text: T('🧪 Ton HYPOTHÈSE d’abord !', '🧪 Your HYPOTHESIS first!') }, title);
@@ -5668,7 +5998,13 @@ ZONE_BUILDERS.garden = function (host) {
   let busy = false;
   function giveWater() {
     if (gardenMode !== 'grow' || !roundLive || busy) return;
-    if (water >= needW) { sfx.bad(); Rounds.miss(); fxWobble(cloudO); say('Stop ! Trop d’eau noie la plante ! Regarde la bulle : que veut-elle ?', 'Stop! Too much water drowns the plant! Check the bubble: what does it want?'); return; }
+    if (water >= needW) { sfx.bad(); Rounds.miss(); fxWobble(cloudO); say('Stop ! Trop d’eau noie la plante ! Regarde la bulle : que veut-elle ?', 'Stop! Too much water drowns the plant! Check the bubble: what does it want?');
+      missChoices({ steps: [
+        ['Regarde les jauges : EAU ' + water + '/' + needW + ' — elle est PLEINE !', 'Look at the meters: WATER ' + water + '/' + needW + ' — it is FULL!'],
+        ['La bulle de la plante montre ce qu’elle veut ENCORE : ici, le SOLEIL.', 'The plant’s bubble shows what it STILL wants: here, the SUN.'],
+        ['Touche le SOLEIL jusqu’à ' + sun + '/' + needS + ' devienne ' + needS + '/' + needS + ' !', 'Tap the SUN until ' + sun + '/' + needS + ' becomes ' + needS + '/' + needS + '!']
+      ], skip: () => nextRound() });
+      return; }
     busy = true; sfx.tap();
     cloudO.animate([
       { transform: `translate(${CLHOME[0]}px,${CLHOME[1]}px) scale(1.15)` },
@@ -5684,7 +6020,13 @@ ZONE_BUILDERS.garden = function (host) {
   }
   function giveSun() {
     if (gardenMode !== 'grow' || !roundLive || busy) return;
-    if (sun >= needS) { sfx.bad(); Rounds.miss(); fxWobble(sunO); say('Trop de soleil brûle les feuilles ! Regarde la bulle !', 'Too much sun burns the leaves! Check the bubble!'); return; }
+    if (sun >= needS) { sfx.bad(); Rounds.miss(); fxWobble(sunO); say('Trop de soleil brûle les feuilles ! Regarde la bulle !', 'Too much sun burns the leaves! Check the bubble!');
+      missChoices({ steps: [
+        ['Regarde les jauges : SOLEIL ' + sun + '/' + needS + ' — il est PLEIN !', 'Look at the meters: SUN ' + sun + '/' + needS + ' — it is FULL!'],
+        ['La bulle de la plante montre ce qu’elle veut ENCORE : ici, l’EAU.', 'The plant’s bubble shows what it STILL wants: here, WATER.'],
+        ['Touche le NUAGE jusqu’à ' + water + '/' + needW + ' devienne ' + needW + '/' + needW + ' !', 'Tap the CLOUD until ' + water + '/' + needW + ' becomes ' + needW + '/' + needW + '!']
+      ], skip: () => nextRound() });
+      return; }
     busy = true; sfx.tap();
     const flash = S('circle', { cx: PLX, cy: GND - 180, r: 10, fill: 'rgba(255,210,63,0.5)' }, svg);
     flash.animate([{ transform: 'scale(1)', opacity: 0.8 }, { transform: 'scale(30)', opacity: 0 }], { duration: 900 }).onfinish = () => flash.remove();
@@ -5730,7 +6072,19 @@ ZONE_BUILDERS.garden = function (host) {
         done = true; sfx.good(); confetti(14); fxPop(o.el);
         say('Bravo ! ' + target.fr.charAt(0).toUpperCase() + target.fr.slice(1) + ' ! ' + target.roleF, 'Great! ' + target.en + '! ' + target.roleE);
         setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 1600);
-      } else { Rounds.miss(); sfx.bad(); fxWobble(o.el); say('Ça, c\u2019est ' + o.fr + ' : ' + o.roleF, 'That is ' + o.en + ': ' + o.roleE); }
+      } else {
+        Rounds.miss(); sfx.bad(); fxWobble(o.el); say('Ça, c\u2019est ' + o.fr + ' : ' + o.roleF, 'That is ' + o.en + ': ' + o.roleE);
+        // MISS LAW: the plant is labelled part by part, then the child chooses
+        missChoices({
+          steps: [
+            ['La question : ' + (byRole ? target.qF : 'touche ' + target.fr + ' !'), 'The question: ' + (byRole ? target.qE : 'tap ' + target.en + '!')],
+            [target.fr.charAt(0).toUpperCase() + target.fr.slice(1) + ' : ' + target.roleF, target.en + ': ' + target.roleE],
+            ['Regarde la plante : en bas les racines, au milieu la tige, en haut les feuilles et la fleur !', 'Look at the plant: roots at the bottom, stem in the middle, leaves and flower at the top!']
+          ],
+          explain: () => { try { fxPop(target.el); } catch (e) {} say(target.fr + ' ! ' + target.roleF, target.en + '! ' + target.roleE, 0.8); },
+          skip: () => nextRound()
+        });
+      }
     }));
   }
   function nextRound() {
@@ -5761,7 +6115,7 @@ ZONE_BUILDERS.safari = function (host) {
   S('ellipse', { cx: 532.5, cy: 452.5, rx: 122, ry: 122, fill: 'rgba(255,255,255,0.32)' }, map);
   const REGION_HUE = { 'North Africa': '#F5C96B', 'West Africa': '#8ED081', 'Central Africa': '#69B578', 'East Africa': '#F28F6B', 'Southern Africa': '#F2A6C4', 'Central/Southern Africa': '#7FC9C0' };
   const els = {};
-  let target = null, roundLive = false, found = [], tries = 0;
+  let target = null, roundLive = false, found = [], tries = 0, passedIds = [];
   DATA.forEach(c => {
     const p = S('path', { d: c.path, fill: REGION_HUE[c.region] || '#B3A6E0', stroke: '#fff', 'stroke-width': 0.38, 'stroke-linejoin': 'round', class: 'grab', style: 'transition:filter 0.2s;' }, map);
     els[c.id] = p;
@@ -5786,7 +6140,7 @@ ZONE_BUILDERS.safari = function (host) {
   const EASY = ['ma', 'eg', 'ng', 'cm', 'za', 'cd', 'ke', 'sn', 'dz', 'mg'];
   const MID = EASY.concat(['tz', 'gh', 'ci', 'ml', 'ne', 'td', 'sd', 'et', 'ug', 'zm', 'zw', 'ao', 'mz', 'ly', 'tn', 'bf']);
   const capMode = () => ZoneAct.cur ? ZoneAct.cur === 'capitals' : D() >= 4;
-  function pool() { const d = D(); const ids = (capMode() && d >= 2) || d > 3 ? DATA.map(c => c.id) : (d <= 1 ? EASY : MID); return DATA.filter(c => ids.includes(c.id) && !found.includes(c.id)); }
+  function pool() { const d = D(); const ids = (capMode() && d >= 2) || d > 3 ? DATA.map(c => c.id) : (d <= 1 ? EASY : MID); return DATA.filter(c => ids.includes(c.id) && !found.includes(c.id) && !passedIds.includes(c.id)); }
   function showClue() {
     clueCard.innerHTML = '';
     const d = D();
@@ -5859,6 +6213,18 @@ ZONE_BUILDERS.safari = function (host) {
         say('Ici c’est ' + hit.fr + ', en ' + hit.region + ' ! Cherche ' + (capMode() ? 'le pays de ' + target.cap : target.fr) + ' !',
             'This is ' + hit.en + ', in ' + hit.region + '! Look for ' + (capMode() ? 'the country of ' + target.cap : target.en) + '!');
         if (tries >= 3) hintTarget();
+        if (tries === 2) {
+          // MISS LAW: the 3 choices — Voir flashes the country on the map
+          missChoices({
+            steps: [
+              [capMode() ? 'On cherche le pays dont la capitale est ' + target.cap + '.' : 'On cherche : ' + target.fr + '.', capMode() ? 'We are looking for the country whose capital is ' + target.cap + '.' : 'We are looking for: ' + target.en + '.'],
+              ['Il se trouve dans la région : ' + target.region + '.', 'It is in the region: ' + target.region + '.'],
+              ['Sa FORME est dessinée sur la petite carte, en bas : compare les formes !', 'Its SHAPE is drawn on the little card at the bottom: compare the shapes!']
+            ],
+            explain: () => hintTarget(),
+            skip: () => { passedIds.push(target.id); nextRound(); }
+          });
+        }
         flyTo(PARK_X, PARK_Y, () => { roundLive = true; });
       }
     });
@@ -6165,6 +6531,14 @@ ZONE_BUILDERS.theatre = function (host) {
         } else {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           askQuestion._miss = (askQuestion._miss || 0) + 1;
+          if (askQuestion._miss === 1) {
+            // MISS LAW: Voir comment faire replays the story itself, line by line —
+            // for a comprehension question, the story IS the worked solution.
+            missChoices({
+              steps: story.lines.map(l9 => [l9.fr, l9.en]).concat([[T(story.q.fr, story.q.en) + ' ' + (story.corr ? T(story.corr.fr, story.corr.en) : ''), T(story.q.fr, story.q.en) + ' ' + (story.corr ? T(story.corr.fr, story.corr.en) : '')]]),
+              skip: () => nextRound()
+            });
+          }
           if (askQuestion._miss >= 2) { // full correction after two tries — never just confetti or silence
             const okG9 = [...answerG.children].find(gg9 => gg9._ok);
             if (okG9) { okG9.querySelector('rect').setAttribute('stroke', '#57CC57'); try { fxPop(okG9); } catch (e) {} }
@@ -6265,38 +6639,69 @@ ZONE_BUILDERS.builder = function (host) {
     parts = st.parts.slice(0, d <= 1 ? 3 : (d <= 3 ? 4 : st.parts.length));
     placed = 0;
     parts.forEach(p => drawShape(blueprintG, p, 'outline'));
+    // V1.71 NEW MECHANIC (anti-clone law): the Chantier no longer drags pieces like
+    // the jigsaw — the CRANE builds: tap a piece to hook it, then tap ITS outline
+    // on the blueprint (or tap the piece again) and the crane carries it over.
+    let sel = null;
+    const recs = [];
+    function deliver(rec) {
+      if (rec.done) return;
+      rec.done = true; placed++;
+      if (sel === rec) sel = null;
+      const tx = BLX + rec.c[0], ty = BLY + rec.c[1];
+      const sx9 = rec.hx, sy9 = rec.hy;
+      sfx.whoosh();
+      tween(650, k => { const e = easeOut(k); rec.g.setAttribute('transform', `translate(${sx9 + (tx - sx9) * e},${sy9 + (ty - sy9) * e - Math.sin(k * Math.PI) * 150}) scale(1.05)`); }, () => {
+        rec.g.remove();
+        const solid = S('g', {}, blueprintG);
+        drawShape(solid, rec.p, 'solid');
+        fxPop(solid);
+        sfx.pop();
+        say(placed === parts.length ? '' : 'La grue a posé la pièce ! Bien construit !', placed === parts.length ? '' : 'The crane placed the piece! Well built!');
+        if (placed === parts.length) finishStructure(st);
+      });
+    }
+    parts.forEach(p => { // invisible tap targets ON each blueprint outline
+      const c = center(p);
+      const hit = S('circle', { cx: BLX + c[0], cy: BLY + c[1], r: PT(78, 92), fill: 'rgba(255,255,255,0.001)', class: 'grab' }, fxG);
+      hit.addEventListener('pointerdown', () => {
+        if (!roundLive || !sel || sel.done) return;
+        if (sel.p === p) deliver(sel);
+        else {
+          Rounds.miss(); sfx.bad(); fxWobble(sel.g);
+          say('Ce n’est pas la place de cette pièce : cherche SON contour !', 'That is not this piece’s place: find ITS outline!');
+          missChoices({
+            steps: [
+              ['Le plan montre les formes en POINTILLÉS : chaque pièce a SA place.', 'The blueprint shows the shapes DASHED: every piece has ITS OWN place.'],
+              ['Touche une pièce pour l’accrocher à la grue, puis touche SON contour sur le plan.', 'Tap a piece to hook it to the crane, then tap ITS outline on the blueprint.'],
+              ['La pièce et le contour doivent avoir EXACTEMENT la même forme !', 'The piece and the outline must have EXACTLY the same shape!']
+            ],
+            skip: () => nextRound()
+          });
+        }
+      });
+    });
     // tray pieces (shuffled)
     shuffle(parts.map((p, i) => i)).forEach((pi, slot) => {
       const p = parts[pi];
       const hx = PT(180 + (slot % 2) * 220, 170 + (slot % 3) * 255), hy = PT(300 + Math.floor(slot / 2) * 170, 1130 + Math.floor(slot / 3) * 200);
       const c = center(p);
-      const g = S('g', { transform: `translate(${hx},${hy})` }, trayG);
+      const g = S('g', { transform: `translate(${hx},${hy})`, class: 'grab' }, trayG);
       const art = S('g', { transform: `translate(${-c[0]},${-c[1]}) ` }, g);
       drawShape(art, p, 'solid');
       S('circle', { r: PT(60, 78), fill: 'rgba(255,255,255,0.001)' }, g);
+      const ring = S('circle', { r: PT(66, 84), fill: 'none', stroke: '#FFD23F', 'stroke-width': 6, 'stroke-dasharray': '14 10', opacity: 0 }, g);
       fxPop(g);
-      let done = false;
-      makeDraggable(g, svg, {
-        start: () => { if (!roundLive || done) return; sfx.tap(); trayG.appendChild(g); },
-        move: pt2 => { if (!roundLive || done) return; g.setAttribute('transform', `translate(${pt2.x},${pt2.y}) scale(1.08)`); },
-        end: pt2 => {
-          if (!roundLive || done) return;
-          const tx = BLX + c[0], ty = BLY + c[1];
-          if (Math.hypot(pt2.x - tx, pt2.y - ty) < 85) {
-            done = true; placed++;
-            g.remove();
-            const solid = S('g', {}, blueprintG);
-            drawShape(solid, p, 'solid');
-            fxPop(solid);
-            sfx.pop();
-            say(placed === parts.length ? '' : 'Bien construit !', placed === parts.length ? '' : 'Well built!');
-            if (placed === parts.length) finishStructure(st);
-          } else {
-            Rounds.miss();
-            g.animate([{ transform: `translate(${pt2.x}px,${pt2.y}px)` }, { transform: `translate(${hx}px,${hy}px)` }], { duration: 420, easing: 'cubic-bezier(0.34,1.56,0.64,1)' }).onfinish = () => g.setAttribute('transform', `translate(${hx},${hy})`);
-            sfx.whoosh();
-          }
-        }
+      const rec = { g, p, c, hx, hy, done: false, ring };
+      recs.push(rec);
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive || rec.done) return;
+        if (sel === rec) { deliver(rec); return; } // tap again: the crane delivers it to its outline
+        if (sel) sel.ring.setAttribute('opacity', 0);
+        sel = rec;
+        ring.setAttribute('opacity', 1);
+        sfx.tap(); fxPop(g);
+        say('Pièce accrochée ! Touche SON contour sur le plan !', 'Piece hooked! Tap ITS outline on the blueprint!');
       });
     });
     if (d <= 1) mission('Chantier des petits : pose chaque gros bloc pour bâtir ' + st.fr + ' !', 'Toddler building: drop each big block to build ' + st.en + '!', ZONE_ICONS.builder);
@@ -6398,7 +6803,13 @@ ZONE_BUILDERS.seek = function (host) {
       g.style.pointerEvents = 'all';
       S('circle', { r: PT(40, 56), fill: 'rgba(255,255,255,0.001)' }, g);
       DECOYS[curKind](g, sSize * 0.95);
-      g.addEventListener('pointerdown', () => { if (!roundLive) return; Rounds.miss(); sfx.bad(); fxWobble(g); say('Presque ! Regarde mieux les couleurs !', 'Almost! Look at the colors more closely!'); });
+      g.addEventListener('pointerdown', () => { if (!roundLive) return; Rounds.miss(); sfx.bad(); fxWobble(g); say('Presque ! Regarde mieux les couleurs !', 'Almost! Look at the colors more closely!');
+        missChoices({ steps: [
+          ['On cherche ' + need + ' ' + TARGETS[curKind].fr + ' — il en reste ' + (need - found) + ' à trouver.', 'We are looking for ' + need + ' ' + TARGETS[curKind].en + ' — ' + (need - found) + ' left to find.'],
+          ['Regarde bien les COULEURS et la FORME avant de toucher : les pièges se ressemblent !', 'Look at the COLORS and the SHAPE before tapping: the decoys look alike!'],
+          ['Balaye la scène doucement, coin par coin, comme un détective.', 'Scan the scene slowly, corner by corner, like a detective.']
+        ], skip: () => nextRound() });
+      });
     }
     strip();
     mission('Trouve ' + need + ' ' + TARGETS[curKind].fr + ' cachés dans la savane !', 'Find ' + need + ' hidden ' + TARGETS[curKind].en + ' in the savanna!', ZONE_ICONS.seek);
@@ -6490,6 +6901,15 @@ function buildBlend(host, ST) {
             } else {
               Rounds.miss(); fxWobble(g); sfx.bad();
               say('Écoute encore la fusion : ' + sayL + '... ' + sayR + '... ' + result + ' !', 'Listen to the blend again: ' + sayL + '... ' + sayR + '... ' + result + '!', 0.56);
+              // MISS LAW: the blend is rebuilt sound by sound
+              missChoices({
+                steps: [
+                  ['La première pierre dit « ' + sayL + ' » (' + left + ').', 'The first stone says "' + sayL + '" (' + left + ').'],
+                  ['La deuxième pierre dit « ' + sayR + ' » (' + right + ').', 'The second stone says "' + sayR + '" (' + right + ').'],
+                  ['Collés ensemble : ' + sayL + ' + ' + sayR + ' = ' + result + ' !', 'Stuck together: ' + sayL + ' + ' + sayR + ' = ' + result + '!']
+                ],
+                skip: () => nextRound()
+              });
             }
           });
         });
@@ -6516,6 +6936,7 @@ function buildABC(host, ST) {
   const N = d <= 0 ? 6 : 9; // MAT: 6 huge tiles; above: 9
   const picG = S('g', { transform: PT('translate(1320,160)', 'translate(700,180)') }, svg);
   let target = null, found = 0, roundLive = false, misses = 0;
+  let tileByLetter = {};
   const gridG = S('g', {}, svg);
   function speakLetter(entry, isTarget) {
     const [L, wd] = entry;
@@ -6528,12 +6949,18 @@ function buildABC(host, ST) {
   }
   function nextRound() {
     gridG.innerHTML = '';
-    found = 0; misses = 0;
+    found = 0; misses = 0; tileByLetter = {};
     // a fresh slice of the alphabet each exercise (anti-repeat), target among N tiles
     const seq = pickFresh('abc_' + (isEN() ? 'en' : 'fr'), BANK, e => e[0]);
     const others = shuffle(BANK.filter(e => e[0] !== seq[0])).slice(0, N - 1);
     const tiles = shuffle([seq].concat(others));
     target = seq;
+    // V1.71: the example picture ALWAYS matches the CURRENT round's letter —
+    // it is redrawn at round start (it used to lag one round behind).
+    picG.innerHTML = '';
+    S('circle', { r: PT(78, 86), fill: '#fff', stroke: '#FFD23F', 'stroke-width': 6 }, picG);
+    if (target[2] && PICT[target[2]]) { const a9 = S('g', { transform: `scale(${PT(1.0, 1.1)})` }, picG); PICT[target[2]](a9); }
+    else S('text', { y: PT(26, 30), 'text-anchor': 'middle', 'font-size': PT(72, 80), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: target[0] }, picG);
     const cols = PT(N <= 6 ? 3 : 3, N <= 6 ? 2 : 3);
     const TS = PT(N <= 6 ? 190 : 165, N <= 6 ? 215 : 180);
     const x0 = PT(750, 425) - ((cols - 1) / 2) * (TS + 18);
@@ -6543,6 +6970,7 @@ function buildABC(host, ST) {
       const x = x0 + (i % cols) * (TS + 18), y = y0 + Math.floor(i / cols) * (TS + 18);
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, gridG);
       const bg = S('rect', { x: -TS / 2, y: -TS / 2, width: TS, height: TS, rx: 26, fill: '#fff', stroke: ['#FF4D57', '#4CC9F0', '#FFD23F', '#57CC57', '#9B5DE5', '#FF9F1C'][i % 6], 'stroke-width': 6 }, g);
+      tileByLetter[entry[0]] = { g, bg };
       S('text', { y: TS * 0.18, 'text-anchor': 'middle', 'font-size': TS * 0.52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: entry[0] }, g);
       S('text', { y: TS * 0.4, 'text-anchor': 'middle', 'font-size': TS * 0.14, 'font-weight': 800, fill: '#8A93AD', 'font-family': 'inherit', text: entry[0].toLowerCase() }, g);
       fxPop(g);
@@ -6556,8 +6984,24 @@ function buildABC(host, ST) {
           confetti(16); sfx.good(); fxPop(g);
           setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2300);
         } else {
-          fxWobble(g);
-          if (++misses === 2 && d >= 1) Rounds.miss();
+          // V1.71: a wrong tap IS a miss, at every level — clear bad feedback,
+          // and from the 2nd wrong tap the MISS LAW choices appear.
+          fxWobble(g); sfx.bad();
+          bg.setAttribute('stroke', '#E5252A');
+          setTimeout(() => { if (entry !== target) bg.setAttribute('stroke', ['#FF4D57', '#4CC9F0', '#FFD23F', '#57CC57', '#9B5DE5', '#FF9F1C'][tiles.indexOf(entry) % 6]); }, 900);
+          misses++;
+          if (misses === 2) {
+            Rounds.miss();
+            missChoices({
+              steps: [
+                ['On cherche la lettre « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'We are looking for the letter "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'],
+                ['Regarde sa FORME : ' + target[0] + (target[0] === target[0].toUpperCase() ? ' en grande lettre capitale.' : '.'), 'Look at its SHAPE: ' + target[0] + '.'],
+                ['La photo en haut montre « ' + target[1] + ' » : la bonne tuile chante ' + target[0] + ' !', 'The picture at the top shows "' + target[1] + '": the right tile sings ' + target[0] + '!']
+              ],
+              explain: () => { const tt = tileByLetter[target[0]]; if (tt) { try { tt.bg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3 }); } catch (e) {} tt.bg.setAttribute('stroke', '#FFD23F'); } speakLetter(target, true); },
+              skip: () => nextRound()
+            });
+          }
           setTimeout(() => say('Cherche la lettre ' + target[0] + ' ! ' + target[0] + ' comme ' + target[1] + ' !', 'Look for the letter ' + target[0] + '! ' + target[0] + ' is for ' + target[1] + '!', 0.72, LANG), 2100);
         }
       });
@@ -6630,7 +7074,18 @@ function buildSpellingBee(host, ST) {
           }
         } else {
           fxWobble(g); sfx.bad();
-          if (++fails === 2) { Rounds.miss(); speakW(); }
+          if (++fails === 2) {
+            Rounds.miss(); speakW();
+            // MISS LAW: the word is spelled out letter by letter, in order
+            missChoices({
+              steps: [
+                ['Le mot commence par « ' + word[0] + ' » et a ' + word.length + ' lettres.', 'The word starts with "' + word[0] + '" and has ' + word.length + ' letters.'],
+                [word + ' s’épelle : ' + word.split('').join(' · ') + ' !', word + ' is spelled: ' + word.split('').join(' · ') + '!'],
+                ['Touche les lettres DANS LE MÊME ORDRE, une par une !', 'Tap the letters IN THE SAME ORDER, one by one!']
+              ],
+              skip: () => nextRound()
+            });
+          }
         }
       });
     });
@@ -6681,7 +7136,19 @@ function buildRhyme(host, ST) {
             roundLive = false;
             setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1500);
           }
-        } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Écoute la FIN des mots : ' + sel.item.w + '... Ça finit comment ?', 'Listen to the END of the words: ' + sel.item.w + '... how does it end?', 0.8); }
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(g); say('Écoute la FIN des mots : ' + sel.item.w + '... Ça finit comment ?', 'Listen to the END of the words: ' + sel.item.w + '... how does it end?', 0.8);
+          // MISS LAW: hear both endings side by side, then choose again
+          const partner = pairs[sel.item.pair][1];
+          missChoices({
+            steps: [
+              [sel.item.w + ' finit par le son « ...' + sel.item.w.slice(-3).toLowerCase() + ' ».', sel.item.w + ' ends with the sound "...' + sel.item.w.slice(-3).toLowerCase() + '".'],
+              ['Son jumeau finit PAREIL : ' + partner + ' ! Écoute : ' + sel.item.w + ' ... ' + partner + ' !', 'Its twin ends the SAME: ' + partner + '! Listen: ' + sel.item.w + ' ... ' + partner + '!'],
+              ['Les autres mots finissent par un AUTRE son. Cherche la même fin !', 'The other words end with a DIFFERENT sound. Find the same ending!']
+            ],
+            skip: () => nextRound()
+          });
+        }
       });
     };
     left.forEach((it, i) => mk(it, 0, i));
@@ -6841,7 +7308,19 @@ function buildCrossword(host, ST) {
             say('Mots croisés réussis : ' + wa + ' et ' + wd + ' !', 'Crossword solved: ' + wa + ' and ' + wd + '!');
             setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 1800);
           }
-        } else { Rounds.miss(); fxWobble(g); sfx.bad(); say('Cherche la lettre qui brille dans la grille !', 'Look for the glowing square in the grid!'); }
+        } else {
+          Rounds.miss(); fxWobble(g); sfx.bad(); say('Cherche la lettre qui brille dans la grille !', 'Look for the glowing square in the grid!');
+          // MISS LAW: the clue word is spelled out and the glowing cell's letter named
+          const w9 = cell.words[0][0] === 0 ? wa : wd;
+          missChoices({
+            steps: [
+              ['La case qui BRILLE appartient au mot de l’image : ' + w9 + '.', 'The GLOWING square belongs to the picture word: ' + w9 + '.'],
+              [w9 + ' s’écrit : ' + w9.split('').join(' · ') + '.', w9 + ' is written: ' + w9.split('').join(' · ') + '.'],
+              ['Compte les cases déjà remplies : la lettre qui va dans la case brillante est « ' + cell.ch + ' » !', 'Count the filled squares: the letter for the glowing square is "' + cell.ch + '"!']
+            ],
+            skip: () => nextRound()
+          });
+        }
       });
     });
     highlight();
@@ -6940,7 +7419,14 @@ ZONE_BUILDERS.marche = function (host) {
         sfx.good();
         say(tp.chain[e9.i][1], tp.chain[e9.i][2], 0.8);
         if (want === tp.chain.length) { Rounds.gem(); confetti(20); sfx.fanfare(); setTimeout(() => quiz(0), 2200); }
-      } else { Rounds.miss(); sfx.bad(); fxWobble(e9.g); say('Hmm, pas encore ! Qu’est-ce qui vient juste après l’étape ' + want + ' ?', 'Hmm, not yet! What comes right after step ' + want + '?', 0.78); }
+      } else {
+        Rounds.miss(); sfx.bad(); fxWobble(e9.g); say('Hmm, pas encore ! Qu’est-ce qui vient juste après l’étape ' + want + ' ?', 'Hmm, not yet! What comes right after step ' + want + '?', 0.78);
+        // MISS LAW: the story is retold in order, up to the step that comes next
+        missChoices({
+          steps: tp.chain.slice(0, want + 1).map((c9, i9) => [(i9 + 1) + '. ' + c9[0] + ' ' + c9[1], (i9 + 1) + '. ' + c9[0] + ' ' + c9[2]]),
+          skip: () => { els.forEach(x9 => { x9.done = true; }); if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(() => quiz(0), 600); }
+        });
+      }
     }));
   }
   function quiz(k) {
@@ -6965,7 +7451,14 @@ ZONE_BUILDERS.marche = function (host) {
           done9 = true; sfx.good(); confetti(12);
           say('Exact !', 'Correct!');
           setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else if (k < 2) quiz(k + 1); else quiz(0); }, 1300);
-        } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Repense à l’histoire que tu viens de voir !', 'Think back to the story you just watched!', 0.8); }
+        } else {
+          Rounds.miss(); sfx.bad(); fxWobble(g); say('Repense à l’histoire que tu viens de voir !', 'Think back to the story you just watched!', 0.8);
+          // MISS LAW: the watched chain IS the worked solution — replay it, then the answer
+          missChoices({
+            steps: tp.chain.map((c9, i9) => [(i9 + 1) + '. ' + c9[0] + ' ' + c9[1], (i9 + 1) + '. ' + c9[0] + ' ' + c9[2]]).concat([[T(Q[0], Q[1]) + ' → ' + Q[2][Q[3]][0], T(Q[0], Q[1]) + ' → ' + Q[2][Q[3]][1]]]),
+            skip: () => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else if (k < 2) quiz(k + 1); else quiz(0); }
+          });
+        }
       });
     });
   }
@@ -6996,7 +7489,16 @@ ZONE_BUILDERS.marche = function (host) {
           if (done9) return;
           sfx.tap();
           if (o9.ok) { done9 = true; sfx.good(); confetti(12); k9++; setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else runQ(); }, 1200); }
-          else { Rounds.miss(); sfx.bad(); fxWobble(g); say('La bonne réponse était : ' + Q[2][Q[3]][0], 'The right answer was: ' + Q[2][Q[3]][1], 0.8); }
+          else {
+            Rounds.miss(); sfx.bad(); fxWobble(g); say('La bonne réponse était : ' + Q[2][Q[3]][0], 'The right answer was: ' + Q[2][Q[3]][1], 0.8);
+            missChoices({
+              steps: [
+                ['Repense aux histoires découvertes : chaque chaîne racontait ses étapes en images, dans l’ordre.', 'Think back to the discovery stories: each chain told its steps in pictures, in order.'],
+                [T(Q[0], Q[1]) + ' → ' + Q[2][Q[3]][0] + '.', T(Q[0], Q[1]) + ' → ' + Q[2][Q[3]][1] + '.']
+              ],
+              skip: () => { done9 = true; k9++; if (Rounds.gem()) setTimeout(zoneComplete, 900); else runQ(); }
+            });
+          }
         });
       });
     };
@@ -7063,6 +7565,16 @@ function buildRhythm(ST) {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           say('Écoute encore : TAP c’est court ●, BOUM c’est long ▬ !', 'Listen again: TAP is short ●, BOOM is long ▬!', 0.8);
           setTimeout(() => playPattern(), 1600);
+          // MISS LAW: the pattern is read aloud sign by sign, then the child chooses
+          missChoices({
+            steps: [
+              ['Le tam-tam a joué : ' + pattern.map(b => b ? 'BOUM (long ▬)' : 'TAP (court ●)').join(', ') + '.', 'The drum played: ' + pattern.map(b => b ? 'BOOM (long ▬)' : 'TAP (short ●)').join(', ') + '.'],
+              ['Sur la carte, ça s’écrit : ' + patStr(pattern) + ' — un signe par son, dans le même ordre !', 'On the card it is written: ' + patStr(pattern) + ' — one sign per sound, in the same order!'],
+              ['Compare CHAQUE signe, de gauche à droite !', 'Compare EVERY sign, from left to right!']
+            ],
+            explain: () => playPattern(),
+            skip: () => nextRound()
+          });
         }
       });
     });
@@ -7132,6 +7644,15 @@ function buildLogic(ST) {
         } else {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           say('Cherche la RÈGLE : que fait-on entre chaque case ?', 'Find the RULE: what happens between each box?', 0.8);
+          // MISS LAW: the rule is demonstrated on the actual sequence
+          missChoices({
+            steps: [
+              ['Lis la suite à voix haute : ' + seq.join('  →  ') + '  →  ?', 'Read the pattern aloud: ' + seq.join('  →  ') + '  →  ?'],
+              ['La RÈGLE : ' + ruleF + '.', 'The RULE: ' + ruleE + '.'],
+              ['Applique la règle à la DERNIÈRE case : la réponse est ' + ans + ' !', 'Apply the rule to the LAST box: the answer is ' + ans + '!']
+            ],
+            skip: () => nextRound()
+          });
         }
       });
     });
@@ -7221,6 +7742,15 @@ function buildGrowLab(ST) {
     } else {
       wilted = true;
       Rounds.miss(); sfx.bad(); fxWobble(plantG);
+      // MISS LAW: the golden rule of the lab, with today's actual settings
+      missChoices({
+        steps: [
+          ['La plante veut de l’EAU entre 1 et 3 — aujourd’hui : ' + water + '.', 'The plant wants WATER between 1 and 3 — today: ' + water + '.'],
+          ['Elle veut du SOLEIL entre 1 et 3 — aujourd’hui : ' + sun + '.', 'It wants SUN between 1 and 3 — today: ' + sun + '.'],
+          ['0 = pas assez, 4 = trop ! Règle les deux jauges dans le vert, puis passe la nuit.', '0 = not enough, 4 = too much! Set both gauges in the middle, then pass the night.']
+        ],
+        skip: () => { water = 2; sun = 2; paint(); say('Le jardinier a tout réglé : eau 2, soleil 2. À toi de passer la nuit !', 'The gardener set everything: water 2, sun 2. Now pass the night!'); }
+      });
       if (water === 0) say('Oh non, pas d’eau ! Les racines n’ont rien à boire, la plante fane. Remets de l’eau !', 'Oh no, no water! The roots have nothing to drink, the plant wilts. Add water!', 0.74);
       else if (water === 4) say('Trop d’eau ! Les racines se noient. Enlève un peu d’eau !', 'Too much water! The roots are drowning. Take some water away!', 0.74);
       else if (sun === 0) say('Pas de soleil ! Les feuilles ne peuvent pas cuisiner leur nourriture. Donne de la lumière !', 'No sun! The leaves cannot cook their food. Give it light!', 0.74);
@@ -7284,6 +7814,16 @@ function buildPixel(ST) {
     } else {
       Rounds.miss(); sfx.bad(); fxWobble(cells[id]);
       say('La lettre, c’est la COLONNE. Le chiffre, c’est la LIGNE. Cherche ' + want + ' !', 'The letter is the COLUMN. The number is the ROW. Find ' + want + '!', 0.78);
+      // MISS LAW: walk the finger down the column, then across the row
+      missChoices({
+        steps: [
+          ['La lettre ' + want[0] + ' est EN HAUT : descends ton doigt dans sa colonne.', 'The letter ' + want[0] + ' is AT THE TOP: slide your finger down its column.'],
+          ['Le chiffre ' + want[1] + ' est À GAUCHE : avance dans la ligne ' + want[1] + '.', 'The number ' + want[1] + ' is ON THE LEFT: move along row ' + want[1] + '.'],
+          ['Là où la colonne ' + want[0] + ' croise la ligne ' + want[1] + ' : c’est la case ' + want + ' !', 'Where column ' + want[0] + ' crosses row ' + want[1] + ': that is cell ' + want + '!']
+        ],
+        explain: () => { try { fxPop(cells[want]); cells[want].setAttribute('stroke', '#F59F00'); setTimeout(() => { if (cells[want].getAttribute('fill') === '#fff') cells[want].setAttribute('stroke', '#C9D3EE'); }, 2500); } catch (e) {} },
+        skip: () => tap(want)
+      });
     }
   }
   function nextFig() {
@@ -7398,6 +7938,17 @@ function buildArchi(ST) {
         tries++; Rounds.miss(); fxWobble(g); sfx.bad();
         say(tries < 2 ? 'Divise la masse par le volume : ' + it.m + ' ÷ ' + it.v + ' !' : 'Regarde : ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds + ' !',
             tries < 2 ? 'Divide mass by volume: ' + it.m + ' ÷ ' + it.v + '!' : 'Look: ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds.replace(',', '.') + '!', 0.78);
+        if (tries === 1) {
+          // MISS LAW: the density is computed step by step, then compared to water
+          missChoices({
+            steps: [
+              ['La densité = la MASSE ÷ le VOLUME.', 'Density = MASS ÷ VOLUME.'],
+              [it.fr + ' : ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds + '.', it.en + ': ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds.replace(',', '.') + '.'],
+              ['Compare à l’eau (densité 1) : ' + it.ds + (floats ? ' est PLUS PETIT que 1 → ça FLOTTE !' : ' est PLUS GRAND que 1 → ça COULE !'), 'Compare with water (density 1): ' + it.ds.replace(',', '.') + (floats ? ' is SMALLER than 1 → it FLOATS!' : ' is BIGGER than 1 → it SINKS!')]
+            ],
+            skip: () => verdict(floats)
+          });
+        }
       }
     }));
     function verdict(saidFloat) {
@@ -7523,6 +8074,15 @@ function buildPhotoLab(ST) {
         } else {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           say('Non ! ' + c[1] + ', ce n’est pas pour la photosynthèse !', 'No! ' + c[2] + ' is not for photosynthesis!', 0.8);
+          // MISS LAW: the leaf's real recipe, ingredient by ingredient
+          missChoices({
+            steps: [
+              ['Ingrédient 1 : ☀️ la LUMIÈRE du soleil — la feuille la capte avec son vert.', 'Ingredient 1: ☀️ SUNLIGHT — the leaf catches it with its green.'],
+              ['Ingrédient 2 : 💧 l’EAU — les racines la boivent dans la terre.', 'Ingredient 2: 💧 WATER — the roots drink it from the soil.'],
+              ['Ingrédient 3 : 🌫️ le CO₂ de l’air — la feuille le respire. Rien d’autre !', 'Ingredient 3: 🌫️ CO₂ from the air — the leaf breathes it in. Nothing else!']
+            ],
+            skip: () => nextRound()
+          });
         }
       });
     });
@@ -7550,7 +8110,17 @@ function buildPhotoLab(ST) {
         g.addEventListener('pointerdown', () => {
           sfx.tap();
           if (o === q.good) { sfx.good(); confetti(14); say('Bravo, petit botaniste !', 'Well done, little botanist!'); setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 1500); }
-          else { Rounds.miss(); fxWobble(g); sfx.bad(); say('Réécoute la magie verte et choisis mieux !', 'Listen to the green magic again and choose better!', 0.8); }
+          else {
+            Rounds.miss(); fxWobble(g); sfx.bad(); say('Réécoute la magie verte et choisis mieux !', 'Listen to the green magic again and choose better!', 0.8);
+            missChoices({
+              steps: [
+                ['La feuille CUISINE : lumière + eau + CO₂.', 'The leaf COOKS: light + water + CO₂.'],
+                ['Elle fabrique du SUCRE pour grandir, et rejette de l’OXYGÈNE dans l’air.', 'It makes SUGAR to grow, and releases OXYGEN into the air.'],
+                [q.t[0] + ' → ' + q.good[0] + ' !', q.t[1] + ' → ' + q.good[1] + '!']
+              ],
+              skip: () => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }
+            });
+          }
         });
       });
     }, 5200);
@@ -7621,6 +8191,15 @@ function buildCircuit(ST) {
         } else {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           say(c[1] + ' est un ISOLANT : le courant ne passe pas ! Cherche un objet en métal.', c[2] + ' is an INSULATOR: no current flows! Find something made of metal.', 0.78);
+          // MISS LAW: conductor vs insulator, with this round's answer
+          missChoices({
+            steps: [
+              ['Le courant voyage dans le MÉTAL : clé, cuillère, clou, pièce — tout ce qui brille en métal.', 'Current travels through METAL: key, spoon, nail, coin — anything shiny and metal.'],
+              ['Le bois, le papier, le plastique et le tissu BLOQUENT le courant : ce sont des ISOLANTS.', 'Wood, paper, plastic and cloth BLOCK the current: they are INSULATORS.'],
+              ['Ici, l’objet conducteur est : ' + good[1] + ' ' + good[0] + ' !', 'Here, the conductor is: ' + good[2] + ' ' + good[0] + '!']
+            ],
+            skip: () => nextRound()
+          });
         }
       });
     });
@@ -7809,6 +8388,17 @@ function buildWordSearch(host, ST) {
     } else {
       Rounds.miss(); sfx.bad();
       say('Pas là ! Touche la première lettre d’un mot, puis sa dernière lettre.', 'Not there! Tap a word’s first letter, then its last letter.');
+      // MISS LAW: one hidden word is worked through — its start is shown
+      const w9 = placed.find(p2 => !p2.done);
+      if (w9) missChoices({
+        steps: [
+          ['Les mots cachés se lisent en ligne DROITE : vers la droite, vers le bas, ou en diagonale.', 'Hidden words read in a STRAIGHT line: right, down, or diagonal.'],
+          ['Cherche « ' + w9.w + ' » : ' + w9.w.split('').join(' · ') + ' — il commence par « ' + w9.w[0] + ' ».', 'Look for "' + w9.w + '": ' + w9.w.split('').join(' · ') + ' — it starts with "' + w9.w[0] + '".'],
+          ['Touche sa PREMIÈRE lettre, puis sa DERNIÈRE lettre, sans changer de direction !', 'Tap its FIRST letter, then its LAST letter, without changing direction!']
+        ],
+        explain: () => { const c0 = cellAt(w9.pc[0][0], w9.pc[0][1]); if (c0) { try { fxPop(c0.g); } catch (e) {} c0.bg.setAttribute('fill', '#FFE9A8'); c0.bg.setAttribute('stroke', '#FFD23F'); } say(w9.w + ' commence ici !', w9.w + ' starts here!'); },
+        skip: () => newGrid()
+      });
     }
   }
   newGrid();
@@ -7846,7 +8436,7 @@ ZONE_BUILDERS.words = function (host) {
     en: [{ w: 'LION', m: 'lion' }, { w: 'SUN', m: 'sun' }, { w: 'MOON', m: 'moon' }, { w: 'BALL', m: 'ball' }, { w: 'HOUSE', m: 'house' }, { w: 'FLOWER', m: 'flower' }, { w: 'CAT', m: 'cat' }, { w: 'FISH', m: 'fish' }, { w: 'TREE', m: 'tree' }, { w: 'BANANA', m: 'banana' }, { w: 'BOAT', m: 'boat' }, { w: 'HEART', m: 'heart' }]
   };
   const VOW = 'AEIOUY';
-  let word = '', filled = [], roundLive = false;
+  let word = '', filled = [], roundLive = false, selSlot = -1;
   if (ZoneAct.cur === 'first' || (!ZoneAct.cur && D() === 0)) {
     // Maternelle toddler word game: tap the FIRST letter of the picture word
     const used = [];
@@ -7871,7 +8461,17 @@ ZONE_BUILDERS.words = function (host) {
             sfx.good(); fxPop(cell);
             say(ch + ' ! ' + it.w + ' commence par ' + ch + ' !', ch + '! ' + it.w + ' starts with ' + ch + '!');
             setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else babyRound(); }, 1100);
-          } else { Rounds.miss(); sfx.bad(); fxWobble(cell); say('Écoute bien : ' + it.w + ' !', 'Listen again: ' + it.w + '!', 0.78); }
+          } else {
+            Rounds.miss(); sfx.bad(); fxWobble(cell); say('Écoute bien : ' + it.w + ' !', 'Listen again: ' + it.w + '!', 0.78);
+            missChoices({
+              steps: [
+                ['Écoute le DÉBUT du mot : ' + it.w + ' commence par « ' + first + '... »', 'Listen to the START of the word: ' + it.w + ' starts with "' + first + '..."'],
+                [it.w + ' s’écrit : ' + it.w.split('').join(' · ') + '.', it.w + ' is spelled: ' + it.w.split('').join(' · ') + '.'],
+                ['La PREMIÈRE lettre est « ' + first + ' » !', 'The FIRST letter is "' + first + '"!']
+              ],
+              skip: () => babyRound()
+            });
+          }
         });
       });
       mission('Touche la PREMIÈRE lettre de : ' + it.w + ' !', 'Tap the FIRST letter of: ' + it.w + '!', ZONE_ICONS.words);
@@ -7884,9 +8484,14 @@ ZONE_BUILDERS.words = function (host) {
     const w = PT(86, Math.min(96, 660 / Math.max(1, word.length) - 10));
     word.split('').forEach((ch, i) => {
       const x = (i - (word.length - 1) / 2) * (w + 10);
-      S('rect', { x: x - w / 2, y: -46, width: w, height: 92, rx: 16, fill: filled[i] ? '#DFFAE8' : '#fff', stroke: filled[i] ? '#57CC57' : '#C9D3EE', 'stroke-width': 5 }, slotG);
+      S('rect', { x: x - w / 2, y: -46, width: w, height: 92, rx: 16, fill: filled[i] ? '#DFFAE8' : '#fff', stroke: filled[i] ? '#57CC57' : (i === selSlot ? '#FFD23F' : '#C9D3EE'), 'stroke-width': i === selSlot ? 8 : 5 }, slotG);
       if (filled[i]) S('text', { x, y: 22, 'text-anchor': 'middle', 'font-size': 58, 'font-weight': 800, 'font-family': 'inherit', fill: VOW.includes(ch) ? '#FF4D57' : '#1C7ED6', text: ch }, slotG);
-      S('rect', { x: x - w / 2, y: -46, width: w, height: 92, rx: 16, fill: 'rgba(0,0,0,0)', 'data-slot': i, class: 'word-slot' }, slotG);
+      const hitR = S('rect', { x: x - w / 2, y: -46, width: w, height: 92, rx: 16, fill: 'rgba(0,0,0,0)', 'data-slot': i, class: 'word-slot grab' }, slotG);
+      if (!filled[i]) hitR.addEventListener('pointerdown', () => {
+        if (!roundLive) return;
+        selSlot = i; sfx.tap(); buildSlots();
+        say('Case ' + (i + 1) + ' ! Quelle lettre va ici ? Écoute le mot : ' + word + ' !', 'Slot ' + (i + 1) + '! Which letter goes here? Listen to the word: ' + word + '!', 0.8);
+      });
     });
   }
   function spawnTiles() {
@@ -7917,41 +8522,30 @@ ZONE_BUILDERS.words = function (host) {
           setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 1000);
         }
       };
-      makeDraggable(g, svg, {
-        tap: () => {
-          if (!roundLive || used) return;
-          const nextIdx = word.split('').findIndex((ch2, idx2) => !filled[idx2] && ch2 === L.ch);
-          if (nextIdx >= 0) { placeAt(nextIdx); }
-          else {
-            Rounds.miss(); sfx.bad(); fxWobble(g);
-            say('La lettre ' + L.ch + ' ne va pas dans ce mot !', 'The letter ' + L.ch + ' is not needed here!', 0.88);
-          }
-        },
-        start: () => { if (!roundLive || used) return; sfx.tap(); say(L.ch, L.ch); tileG.appendChild(g); },
-        move: p => { if (!roundLive || used) return; g.setAttribute('transform', `translate(${p.x},${p.y}) scale(1.15)`); },
-        end: p => {
-          if (!roundLive || used) return;
-          // which slot was it dropped on?
-          const w = PT(86, Math.min(96, 660 / Math.max(1, word.length) - 10));
-          const rel = { x: p.x - SLX, y: p.y - SLY };
-          let hit = -1;
-          word.split('').forEach((ch, i) => {
-            const x = (i - (word.length - 1) / 2) * (w + 10);
-            if (!filled[i] && Math.abs(rel.x - x) < w / 2 + 12 && Math.abs(rel.y) < 70) hit = i;
+      // V1.71 NEW MECHANIC (anti-clone law): no more dragging letter tiles like the
+      // river games — the Fabrique works SLOT FIRST: tap an empty slot (it lights
+      // gold), then tap the letter that belongs in it; the machine stamps it in.
+      g.addEventListener('pointerdown', () => {
+        if (!roundLive || used) return;
+        sfx.tap(); say(L.ch, L.ch, 0.9);
+        if (selSlot < 0 || filled[selSlot]) {
+          const firstEmpty = filled.findIndex(f => !f);
+          if (firstEmpty >= 0) { selSlot = firstEmpty; buildSlots(); say('D’abord, touche une CASE vide — elle devient dorée — puis touche sa lettre !', 'First tap an empty SLOT — it turns gold — then tap its letter!', 0.85); }
+          return;
+        }
+        if (word[selSlot] === L.ch) { const si = selSlot; selSlot = -1; placeAt(si); }
+        else {
+          Rounds.miss(); sfx.bad(); fxWobble(g);
+          say('Non ! La case ' + (selSlot + 1) + ' veut une autre lettre. Écoute le mot : ' + word + ' !', 'No! Slot ' + (selSlot + 1) + ' wants another letter. Listen to the word: ' + word + '!', 0.85);
+          const si2 = selSlot;
+          missChoices({
+            steps: [
+              ['Le mot de l’image s’écrit : ' + word.split('').join(' · ') + '.', 'The picture word is spelled: ' + word.split('').join(' · ') + '.'],
+              ['Compte les cases depuis la gauche : la case dorée est la ' + (si2 + 1) + 'e.', 'Count the slots from the left: the gold slot is number ' + (si2 + 1) + '.'],
+              ['La ' + (si2 + 1) + 'e lettre de ' + word + ' est « ' + word[si2] + ' » !', 'Letter number ' + (si2 + 1) + ' of ' + word + ' is "' + word[si2] + '"!']
+            ],
+            skip: () => nextRound()
           });
-          if (hit >= 0 && word[hit] === L.ch) {
-            used = true; filled[hit] = true;
-            g.remove(); sfx.pop(); buildSlots();
-            if (filled.every(Boolean)) {
-              roundLive = false;
-              sfx.fanfare();
-              say('Bravo, tu as écrit ' + word + ' !', 'Great, you spelled ' + word + '!');
-              if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1300);
-            }
-          } else {
-            if (hit >= 0) { Rounds.miss(); sfx.bad(); say('Non, là il faut la lettre ' + word[hit] + ' !', 'No, that spot needs the letter ' + word[hit] + '!'); }
-            g.animate([{ transform: `translate(${p.x}px,${p.y}px)` }, { transform: `translate(${hx}px,${hy}px)` }], { duration: 420, easing: 'cubic-bezier(0.34,1.56,0.64,1)' }).onfinish = () => g.setAttribute('transform', `translate(${hx},${hy})`);
-          }
         }
       });
     });
@@ -7963,6 +8557,7 @@ ZONE_BUILDERS.words = function (host) {
     const d = D();
     filled = word.split('').map((ch, i) => d === 0 ? i > 0 : (d === 1 ? i > 1 : false));
     picG.innerHTML = '';
+    selSlot = -1;
     const frame = S('g', {}, picG);
     S('circle', { r: 150, fill: '#fff', stroke: '#06B6D4', 'stroke-width': 8 }, frame);
     const art = S('g', {}, frame);
@@ -7970,7 +8565,7 @@ ZONE_BUILDERS.words = function (host) {
     fxPop(frame);
     buildSlots();
     spawnTiles();
-    mission('Fabrique le mot de l’image avec les lettres !', 'Build the picture’s word with the letters!', ZONE_ICONS.words);
+    mission('Fabrique le mot de l’image : touche une CASE vide, puis la lettre qui va dedans !', 'Build the picture’s word: tap an empty SLOT, then the letter that goes in it!', ZONE_ICONS.words);
     say('Écoute bien : ' + word + ' ! À toi !', 'Listen: ' + word + '! Your turn!');
     roundLive = true;
   }
@@ -8125,6 +8720,16 @@ function buildCodeMomo(host) {
           sfx.bad();
           codeBanner(pos < layout.star ? '💡 ' + T('Trop court : ajoute des pas !', 'Too short: add steps!') : '💡 ' + T('Trop loin : enlève un bloc !', 'Too far: remove a block!'), '#C2255C');
           say(pos < layout.star ? 'Momo s’arrête avant l’étoile... ajoute des pas !' : 'Momo a dépassé l’étoile ! Enlève un bloc.', pos < layout.star ? 'Momo stops before the star... add more steps!' : 'Momo went past the star! Remove a block.');
+          if (fails === 0) { // just recorded a miss (2nd failed run): the 3 choices
+            missChoices({
+              steps: [
+                ['L’étoile est sur la case ' + (layout.star + 1) + ' : Momo doit avancer de ' + layout.star + ' cases.', 'The star is on square ' + (layout.star + 1) + ': Momo must move ' + layout.star + ' squares.'],
+                ['AVANCE 👣 = 1 case. SAUTE 🦘 = 2 cases. Compte tes blocs un par un !', 'WALK 👣 = 1 square. JUMP 🦘 = 2 squares. Count your blocks one by one!'],
+                [pos < layout.star ? 'Il manque ' + (layout.star - pos) + ' case(s) : AJOUTE des blocs !' : 'Il y a ' + (pos - layout.star) + ' case(s) de trop : ENLÈVE des blocs !', pos < layout.star ? 'Missing ' + (layout.star - pos) + ' square(s): ADD blocks!' : 'There are ' + (pos - layout.star) + ' square(s) too many: REMOVE blocks!']
+              ],
+              skip: () => nextRound()
+            });
+          }
           setTimeout(() => { if (activeZone === 'create' && !wonRound) momoAt(0); }, 950);
         }
         return;
@@ -9176,7 +9781,7 @@ ZONE_BUILDERS.market = function (host) {
     { t: 'stall', s: 6 }, { t: 'chance', ic: '❓' }, { t: 'stall', s: 7 }, { t: 'marche', ic: '🪘' }
   ];
   // board geometry: 5 top, 3 right, 5 bottom, 3 left
-  const BS = PT(540, 700), BX = PT(750, 425) - BS / 2, BY = PT(410, 620) - BS / 2, CS = BS / 5;
+  const BS = PT(540, 700), BX = PT(750, 425) - BS / 2, BY = PT(430, 665) - BS / 2, CS = BS / 5;
   const POS = [];
   for (let i = 0; i < 5; i++) POS.push([BX + i * CS + CS / 2, BY + CS / 2]);
   for (let i = 1; i < 4; i++) POS.push([BX + 4 * CS + CS / 2, BY + i * CS + CS / 2]);
@@ -9207,11 +9812,12 @@ ZONE_BUILDERS.market = function (host) {
   S('rect', { x: -8, y: 2, width: 16, height: 4, rx: 2, fill: '#2B2D42' }, rg);
   S('path', { d: 'M 0 -20 L 0 -28', stroke: '#5E60CE', 'stroke-width': 3 }, rg);
   S('circle', { cx: 0, cy: -30, r: 4, fill: '#FF4D57' }, rg);
-  // HUD
-  const hud = S('g', { transform: PT('translate(750,70)', 'translate(425,135)') }, svg);
-  S('rect', { x: PT(-460, -400), y: -34, width: PT(920, 800), height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: '#C77B2E', 'stroke-width': 4 }, hud);
-  const hudL = S('text', { x: PT(-440, -380), y: 10, 'font-size': PT(28, 30), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, hud);
-  const hudR = S('text', { x: PT(440, 380), y: 10, 'text-anchor': 'end', 'font-size': PT(28, 30), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: '' }, hud);
+  // HUD — V1.71: moved clear of the stage's top crop zone and the mission bar
+  // (it used to sit half-cropped at the very top edge: the "garbled header").
+  const hud = S('g', { transform: PT('translate(750,92)', 'translate(425,208)') }, svg);
+  S('rect', { x: PT(-460, -395), y: -31, width: PT(920, 790), height: 62, rx: 31, fill: 'rgba(255,255,255,0.95)', stroke: '#C77B2E', 'stroke-width': 4 }, hud);
+  const hudL = S('text', { x: PT(-440, -375), y: 9, 'font-size': PT(27, 26), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, hud);
+  const hudR = S('text', { x: PT(440, 375), y: 9, 'text-anchor': 'end', 'font-size': PT(27, 26), 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: '' }, hud);
   // dice button
   const diceG = S('g', { transform: PT('translate(1320,620)', 'translate(425,1310)'), class: 'grab', id: 'mk-dice' }, svg);
   const diceR = S('rect', { x: -62, y: -62, width: 124, height: 124, rx: 26, fill: '#fff', stroke: '#E5252A', 'stroke-width': 7 }, diceG);
@@ -9266,22 +9872,36 @@ ZONE_BUILDERS.market = function (host) {
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
     const grid = H('div', { class: 'qz-answers' }, p);
     say(intro + ' ' + q.qf, intro + ' ' + q.qe, 0.86);
-    let done2 = false;
+    let done2 = false, missed2 = false;
     const btns = [];
+    const finishQ = ok => { if (done2) return; done2 = true; statTopic(t.id, ok); setTimeout(() => { ov.remove(); cb(ok); }, ok ? 900 : 1200); };
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
       btns.push(b);
       b.addEventListener('click', () => {
-        if (done2) return; done2 = true;
+        if (done2 || b.disabled) return;
         const ok = i === q.ci;
-        btns.forEach(x => x.disabled = true);
-        b.classList.add(ok ? 'good' : 'bad');
-        btns[q.ci].classList.add('good');
-        statTopic(t.id, ok);
-        if (!ok) { Rounds.miss(); sfx.bad(); say('La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84); }
-        else sfx.good();
-        setTimeout(() => { ov.remove(); cb(ok); }, ok ? 900 : 2600);
+        if (ok) {
+          b.classList.add('good'); sfx.good();
+          btns.forEach(x => x.disabled = true);
+          finishQ(true);
+        } else {
+          // MISS LAW (was: reveal + lock + auto-continue — banned pattern)
+          b.classList.add('bad'); b.disabled = true; sfx.bad();
+          if (!missed2) {
+            missed2 = true; Rounds.miss();
+            const pairs = [];
+            const sfA = isEN() ? q.se : q.sf, maxS = Math.max(q.sf ? q.sf.length : 0, q.se ? q.se.length : 0);
+            for (let si = 0; si < maxS; si++) pairs.push([q.sf && q.sf[si] ? q.sf[si] : (q.se ? q.se[si] : ''), q.se && q.se[si] ? q.se[si] : (q.sf ? q.sf[si] : '')]);
+            quizMissRow(p, {
+              steps: pairs.length ? pairs : undefined,
+              retry: () => { btns.forEach(x => { if (x !== b) x.disabled = false; }); },
+              skip: () => finishQ(false)
+            });
+          }
+          say('Pas encore ! Choisis : voir comment faire, passer, ou réessayer.', 'Not yet! Choose: see how, skip, or try again.', 0.85);
+        }
       });
     });
     return ov;
@@ -9695,7 +10315,7 @@ ZONE_BUILDERS.academy = function (host) {
     // Build exam items upfront for Full 20-Q CM Exam (4 reading passage Qs + 3 written-answer Qs + 13 varied multi-subject Qs)
     const records = [];
     let qi = 0;
-    const usedT = {}, usedTpls = new Set();
+    const usedT = {}, usedTpls = new Set(), usedSig = new Set(), usedQf = new Set();
     let passageObj = null;
     const prebuilt = [];
     if (isFullOfficial) {
@@ -9737,12 +10357,47 @@ ZONE_BUILDERS.academy = function (host) {
         const wantSub = order[qi % order.length];
         let pool2 = topics.filter(t2 => t2.sub === wantSub);
         if (!pool2.length) pool2 = topics;
+        // NO-REPEAT LAW (owner): a test never asks the same question twice, and a
+        // topic only comes back once every other topic of the subject has been
+        // used. When the grade band holds too few topics of the subject, borrow
+        // the SAME subject's nearest topics (one band away) instead of repeating.
+        if (pool2.length < 4) {
+          const near = QUIZ_TOPICS.filter(t2 => t2.sub === wantSub && !pool2.includes(t2) && (t2.lo === d + 1 || t2.hi === d - 1));
+          pool2 = pool2.concat(near);
+        }
         const minUse = Math.min(...pool2.map(t2 => usedT[t2.id] || 0));
         pool2 = pool2.filter(t2 => (usedT[t2.id] || 0) === minUse);
         t = pool2[ri(0, pool2.length - 1)];
         usedT[t.id] = (usedT[t.id] || 0) + 1;
         q = freshQ(t.id, d, t.gen, usedTpls);
         if (q.tpl) usedTpls.add(q.tpl);
+        { // hard dedupe of the exact question (wording + right answer) inside THIS test
+          const sigOf = q9 => q9.qf + '|' + ((q9.ch[q9.ci] || [])[0] || '');
+          // soft pass first: avoid even the same WORDING twice (counting stars
+          // twice is a different sum, but the child reads it as the same question)
+          let gq = 0;
+          while (usedQf.has(q.qf) && gq++ < 6) { q = freshQ(t.id, d, t.gen, usedTpls); if (q.tpl) usedTpls.add(q.tpl); }
+          let guard9 = 0;
+          while (usedSig.has(sigOf(q)) && guard9++ < 12) { q = freshQ(t.id, d, t.gen, usedTpls); if (q.tpl) usedTpls.add(q.tpl); }
+          if (usedSig.has(sigOf(q)) || usedQf.has(q.qf)) {
+            // this topic can only repeat itself (same question, or same wording —
+            // e.g. the comparison question has a single wording): borrow ANOTHER
+            // topic of the same subject (least used first) rather than repeat
+            const alts = QUIZ_TOPICS.filter(t2 => t2.sub === wantSub && t2.id !== t.id && ((t2.lo <= d && d <= t2.hi) || t2.lo === d + 1 || t2.hi === d - 1)).sort((a2, b2) => (usedT[a2.id] || 0) - (usedT[b2.id] || 0));
+            let fallbackQ = null, fallbackT = null;
+            for (const t2 of alts) {
+              let q2 = null, g2 = 0;
+              do { q2 = freshQ(t2.id, d, t2.gen, usedTpls); g2++; } while (q2 && usedSig.has(sigOf(q2)) && g2 < 4);
+              if (q2 && !usedSig.has(sigOf(q2))) {
+                if (!fallbackQ) { fallbackQ = q2; fallbackT = t2; }
+                if (!usedQf.has(q2.qf)) { fallbackQ = q2; fallbackT = t2; break; } // fresh wording too: perfect
+              }
+            }
+            if (fallbackQ) { usedT[t.id]--; usedT[fallbackT.id] = (usedT[fallbackT.id] || 0) + 1; t = fallbackT; q = fallbackQ; if (q.tpl) usedTpls.add(q.tpl); }
+          }
+          usedSig.add(sigOf(q));
+          usedQf.add(q.qf);
+        }
         sub = t.sub;
       }
       window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false };
@@ -9769,17 +10424,41 @@ ZONE_BUILDERS.academy = function (host) {
           if (answered) return;
           const val = (inpW.value || '').trim();
           if (!val) { inpW.focus(); return; }
-          answered = true;
           window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true };
-          inpW.disabled = true; subW.disabled = true;
           const nv = normAns(val);
           const ok = q.writeAns.some(acc => normAns(acc) === nv);
-          fbW.style.color = ok ? '#2E9E5B' : '#C92A2A';
-          fbW.textContent = ok ? '✅ ' + T('Exact ! Bravo !', 'Correct! Well done!') : '❌ ' + T('Réponse attendue : ', 'Expected answer: ') + T(q.ch[0][0], q.ch[0][1]);
-          records.push({ q, pick: 0, typed: val, ok, sub, topic: t ? [t.f, t.e] : [T('Rédaction / Compréhension', 'Writing / Reading'), 'Writing / Reading'], t });
-          if (t) statTopic(t.id, ok);
-          if (ok) Rounds.gem(); else { Rounds.miss(); sfx.bad(); }
-          next.classList.add('on');
+          if (ok) {
+            answered = true;
+            inpW.disabled = true; subW.disabled = true;
+            fbW.style.color = '#2E9E5B';
+            fbW.textContent = '✅ ' + T('Exact ! Bravo !', 'Correct! Well done!');
+            records.push({ q, pick: 0, typed: val, ok, sub, topic: t ? [t.f, t.e] : [T('Rédaction / Compréhension', 'Writing / Reading'), 'Writing / Reading'], t });
+            if (t) statTopic(t.id, ok);
+            Rounds.gem();
+            next.classList.add('on');
+          } else {
+            // MISS LAW: no instant reveal — Voir comment faire / Passer / Réessayer
+            sfx.bad();
+            inpW.disabled = true; subW.disabled = true;
+            fbW.style.color = '#C92A2A';
+            fbW.textContent = '🤔 ' + T('Pas encore ! À toi de choisir :', 'Not yet! Your choice:');
+            say('Presque ! Choisis : VOIR COMMENT FAIRE, PASSER, ou RÉESSAYER !', 'Almost! Choose: SEE HOW TO DO IT, SKIP, or RETRY!', 0.8);
+            const stepPairsW = (q.sf || []).map((f9, i9) => [f9, (q.se || [])[i9] || f9]);
+            const retryW = () => { inpW.disabled = false; subW.disabled = false; inpW.value = ''; fbW.textContent = ''; try { inpW.focus(); } catch (e) {} };
+            quizMissRow(wWrap, {
+              steps: stepPairsW,
+              explain: () => showStepsPanel(stepPairsW, retryW),
+              skip: () => {
+                answered = true;
+                records.push({ q, pick: 0, typed: val, ok: false, sub, topic: t ? [t.f, t.e] : [T('Rédaction / Compréhension', 'Writing / Reading'), 'Writing / Reading'], t });
+                if (t) statTopic(t.id, false);
+                Rounds.miss();
+                fbW.textContent = '💡 ' + T('Réponse attendue : ', 'Expected answer: ') + T(q.ch[0][0], q.ch[0][1]);
+                next.classList.add('on');
+              },
+              retry: retryW
+            });
+          }
         };
         subW.addEventListener('click', checkWritten);
         inpW.addEventListener('keydown', ev => { if (ev.key === 'Enter') checkWritten(); });
@@ -9787,20 +10466,43 @@ ZONE_BUILDERS.academy = function (host) {
         const grid = H('div', { class: 'qz-answers' }, p);
         p.insertBefore(grid, row);
         const btns = [];
+        // MISS LAW (owner): a wrong tap never just reveals + locks, even in a test —
+        // the child chooses Voir comment faire / Passer / Réessayer, and the
+        // question only resolves on a right answer or on Passer.
+        let examMissed = false, examDone = false, lastPick = -1;
+        const stepPairsEx = (q.sf || []).map((f9, i9) => [f9, (q.se || [])[i9] || f9]);
+        function finishExamQ(okFinal) {
+          if (examDone) return; examDone = true; answered = true;
+          records.push({ q, pick: Math.max(0, lastPick), ok: okFinal, sub, topic: t ? [t.f, t.e] : [T('Compréhension', 'Reading'), 'Reading'], t });
+          if (t) statTopic(t.id, okFinal);
+          if (okFinal) Rounds.gem(); else Rounds.miss();
+          next.classList.add('on');
+        }
+        function retryExamQ() { btns.forEach(x => { x.disabled = false; x.classList.remove('bad'); }); }
         q.ch.forEach(([cf, ce], i) => {
           const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
           btns.push(b);
           b.addEventListener('click', () => {
-            if (answered) return; answered = true;
+            if (examDone || b.disabled) return;
+            lastPick = i;
             window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true };
-            btns.forEach(x => x.disabled = true);
             const ok = i === q.ci;
-            b.classList.add(ok ? 'good' : 'bad');
-            btns[q.ci].classList.add('good');
-            records.push({ q, pick: i, ok, sub, topic: t ? [t.f, t.e] : [T('Compréhension', 'Reading'), 'Reading'], t });
-            if (t) statTopic(t.id, ok);
-            if (ok) Rounds.gem(); else { Rounds.miss(); sfx.bad(); }
-            next.classList.add('on');
+            if (ok) {
+              btns.forEach(x => x.disabled = true);
+              b.classList.add('good');
+              finishExamQ(true);
+            } else {
+              sfx.bad();
+              b.classList.add('bad');
+              btns.forEach(x => x.disabled = true);
+              if (!examMissed) { examMissed = true; say('Presque ! Choisis : VOIR COMMENT FAIRE, PASSER, ou RÉESSAYER la même question !', 'Almost! Choose: SEE HOW TO DO IT, SKIP, or RETRY the same question!', 0.8); }
+              quizMissRow(p, {
+                steps: stepPairsEx,
+                explain: () => showStepsPanel(stepPairsEx, retryExamQ),
+                skip: () => finishExamQ(false),
+                retry: retryExamQ
+              });
+            }
           });
         });
       }
@@ -10199,35 +10901,59 @@ function buildDuel(host, cfg) {
       setTimeout(roundEnd, 2200);
     }
     robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
+    let inRetry = false;
+    function showNext(autoMs) {
+      if (p.querySelector('.qz-btnrow .qz-next')) return;
+      const nRow = H('div', { class: 'qz-btnrow' }, p);
+      const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
+      let moved = false;
+      const goN = () => { if (moved) return; moved = true; roundEnd(); };
+      nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
+      if (autoMs) setTimeout(goN, autoMs);
+    }
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
       btns.push(b);
       b.addEventListener('click', () => {
-        if (settled) return; settled = true;
+        if (settled || b.disabled) return;
+        const ok = i === q.ci;
+        if (inRetry) {
+          // practice retry of the SAME question (the point is already lost):
+          // a correct tap closes the question, a wrong tap just marks the button
+          if (ok) { settled = true; b.classList.add('good'); btns.forEach(x => x.disabled = true); sfx.good(); showNext(1200); }
+          else { b.classList.add('bad'); b.disabled = true; sfx.bad(); }
+          return;
+        }
+        settled = true;
         clearTimeout(robotTimer);
         btns.forEach(x => x.disabled = true);
-        const ok = i === q.ci;
         b.classList.add(ok ? 'good' : 'bad');
-        btns[q.ci].classList.add('good');
         statTopic(got.tid, ok);
         if (ok) {
+          btns[q.ci].classList.add('good');
           my++; consecMiss = 0;
           try { hdr.replaceWith(header(p)); } catch (e) {} // stars update INSTANTLY
           confetti(16); sfx.good();
           Rounds.gem();
           say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
+          showNext(2600);
         } else {
+          // MISS LAW, race edition: the robot takes the point, but the child still
+          // gets Voir / Passer / Réessayer on THIS question before moving on.
           bot++; consecMiss++;
           Rounds.miss(); sfx.bad();
-          say('Le robot prend le point ! La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The robot takes the point! The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84);
+          say('Le robot prend le point ! À toi de choisir : voir comment faire, passer, ou réessayer la question.', 'The robot takes the point! Your choice: see how, skip, or retry this question.', 0.84);
+          const pairs = [];
+          const maxS = Math.max(q.sf ? q.sf.length : 0, q.se ? q.se.length : 0);
+          for (let si = 0; si < maxS; si++) pairs.push([q.sf && q.sf[si] ? q.sf[si] : (q.se ? q.se[si] : ''), q.se && q.se[si] ? q.se[si] : (q.sf ? q.sf[si] : '')]);
+          quizMissRow(p, {
+            steps: pairs.length ? pairs : undefined,
+            explain: () => showStepsPanel(pairs.length ? pairs : [[q.qf, q.qe]], () => showNext(0)),
+            retry: () => { inRetry = true; settled = false; btns.forEach(x => { if (x !== b) x.disabled = false; }); say(T(q.qf, q.qe), T(q.qf, q.qe), 0.85); },
+            skip: () => roundEnd()
+          });
         }
-        const nRow = H('div', { class: 'qz-btnrow' }, p);
-        const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
-        let moved = false;
-        const goN = () => { if (moved) return; moved = true; roundEnd(); };
-        nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
-        setTimeout(goN, 2600);
       });
     });
     if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
@@ -10516,20 +11242,33 @@ ZONE_BUILDERS.griot = function (host) {
       steps.innerHTML = '<h4>💡 ' + T('Relis avec moi', 'Reread with me') + '</h4><ol>' + (isEN() ? q.se : q.sf).map(s2 => '<li>' + s2 + '</li>').join('') + '</ol>';
       const row = H('div', { class: 'qz-btnrow' }, p);
       const next = H('button', { class: 'qz-next', text: qi + 1 < st.qs.length ? T('Question suivante ➡', 'Next question ➡') : '🏁 ' + T('Fin de l’histoire', 'End of the story') }, row);
-      let answered = false;
+      let answered = false, missedQ = false;
       const btns = [];
       order.forEach(oi => {
         const b = H('button', { class: 'qz-a', text: T(q.ch[oi][0], q.ch[oi][1]) }, grid);
         btns.push(b);
         b.addEventListener('click', () => {
-          if (answered) return; answered = true;
-          btns.forEach(x => x.disabled = true);
+          if (answered || b.disabled) return;
           const ok = oi === q.ci;
-          b.classList.add(ok ? 'good' : 'bad');
-          btns[order.indexOf(q.ci)].classList.add('good');
-          if (ok) { Rounds.gem(); say(['Bravo !', 'Exact !', 'Quelle mémoire !'][ri(0, 2)], ['Great!', 'Correct!', 'What a memory!'][ri(0, 2)]); }
-          else { Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Regarde : la réponse était dans l’histoire !', 'Look: the answer was in the story!'); }
-          next.classList.add('on');
+          if (ok) {
+            answered = true;
+            btns.forEach(x => x.disabled = true);
+            b.classList.add('good');
+            Rounds.gem(); say(['Bravo !', 'Exact !', 'Quelle mémoire !'][ri(0, 2)], ['Great!', 'Correct!', 'What a memory!'][ri(0, 2)]);
+            next.classList.add('on');
+          } else {
+            // MISS LAW: no reveal, no lock — Voir (the story steps) / Passer / Réessayer
+            b.classList.add('bad'); b.disabled = true; sfx.bad();
+            if (!missedQ) {
+              missedQ = true; Rounds.miss();
+              quizMissRow(p, {
+                explain: () => { steps.classList.add('on'); next.classList.add('on'); say('Relis les phrases de l’histoire : la réponse y est écrite !', 'Reread the story sentences: the answer is written there!'); },
+                retry: () => say(T(q.qf, q.qe), T(q.qf, q.qe), 0.85),
+                skip: () => { answered = true; btns.forEach(x => x.disabled = true); next.classList.add('on'); }
+              });
+            }
+            say('Pas encore ! La réponse se cache dans l’histoire.', 'Not yet! The answer is hiding in the story.');
+          }
         });
       });
       say(q.qf, q.qe, d <= 2 ? 0.8 : 0.9);
@@ -10650,6 +11389,19 @@ ZONE_BUILDERS.chess = function (host) {
     } else {
       Rounds.miss(); sfx.bad(); fxWobble(cur.pg);
       say('Non ! ' + cur.P.ruleF, 'No! ' + cur.P.ruleE, d <= 2 ? 0.78 : 0.88);
+      // MISS LAW: Voir lights up every legal square for this piece
+      missChoices({
+        steps: [
+          [cur.P.fr.charAt(0).toUpperCase() + cur.P.fr.slice(1) + ' : ' + cur.P.ruleF, cur.P.en + ': ' + cur.P.ruleE],
+          ['Pars de SA case et suis sa direction, case par case, sans sauter les bords.', 'Start from ITS square and follow its direction, square by square, without leaving the board.'],
+          ['L’étoile ⭐ est sur une case qu’il PEUT atteindre en UN coup !', 'The star ⭐ is on a square it CAN reach in ONE move!']
+        ],
+        explain: () => {
+          cur.legal.forEach(([lc, lr]) => { const dot = S('circle', { cx: cx(lc), cy: cy(lr), r: 13, fill: 'rgba(87,204,87,0.9)', stroke: '#fff', 'stroke-width': 3, class: 'legal-dot' }, boardFx); try { fxPop(dot); } catch (e) {} });
+          setTimeout(() => { boardFx.querySelectorAll('.legal-dot').forEach(n => n.remove()); }, 3000);
+        },
+        skip: () => nextRound()
+      });
     }
   }
   nextRound();
@@ -10941,7 +11693,17 @@ ZONE_BUILDERS.parrot = function (host) {
         } else {
           fails++;
           fxWobble(tiles[i].g);
-          if (fails >= 2) { mlPulse(tiles[nextIdx].bg, 3); if (!missed && d >= 2) { missed = true; Rounds.miss(); } }
+          if (fails >= 2) {
+            mlPulse(tiles[nextIdx].bg, 3);
+            if (!missed && d >= 2) { missed = true; Rounds.miss(); }
+            if (fails === 2) {
+              // MISS LAW: the word is re-read syllable by syllable, in order
+              missChoices({
+                steps: syls.map((s9, i9) => ['Syllabe ' + (i9 + 1) + ' : « ' + s9 + ' »' + (i9 === nextIdx ? ' ← c’est celle-ci maintenant !' : ''), 'Syllable ' + (i9 + 1) + ': "' + s9 + '"' + (i9 === nextIdx ? ' ← this is the one now!' : '')]).concat([[syls.join(' + ') + ' = ' + word + ' !', syls.join(' + ') + ' = ' + word + '!']]),
+                skip: () => nextRound()
+              });
+            }
+          }
           say('Commence par la syllabe qui vient en premier !', 'Start with the part that comes first!', 0.8);
         }
       }
@@ -10978,7 +11740,19 @@ ZONE_BUILDERS.parrot = function (host) {
             sfx.fanfare(); confetti(22);
             say('OUI, ' + word + ' ! Répète-le à voix haute avec moi : ' + word + ' !', 'YES, ' + word + '! Say it out loud with me: ' + word + '!', 0.7, lang2);
             setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 800); else nextRound(); }, 2400);
-          } else { Rounds.miss(); sfx.bad(); fxWobble(g); say('Écoute encore : ' + word + ' !', 'Listen again: ' + word + '!', 0.66, lang2); }
+          } else {
+            Rounds.miss(); sfx.bad(); fxWobble(g); say('Écoute encore : ' + word + ' !', 'Listen again: ' + word + '!', 0.66, lang2);
+            // MISS LAW: hear the word again slowly, match it to its picture
+            missChoices({
+              steps: [
+                ['Le mot à trouver est : ' + word + ' — écoute-le bien, syllabe par syllabe.', 'The word to find is: ' + word + ' — listen to it, syllable by syllable.'],
+                ['Chaque carte a une IMAGE et un mot ÉCRIT : lis les lettres une par une.', 'Each card has a PICTURE and a WRITTEN word: read the letters one by one.'],
+                ['Le bon mot commence par « ' + word[0] + ' » et va avec l’image ' + (WORD_PIC[word] || '⭐') + ' !', 'The right word starts with "' + word[0] + '" and goes with the picture ' + (WORD_PIC[word] || '⭐') + '!']
+              ],
+              explain: () => { speakWaves(); say(word + ' ! ' + word + ' !', word + '! ' + word + '!', 0.6, lang2); },
+              skip: () => nextRound()
+            });
+          }
         });
       });
     }
@@ -11266,7 +12040,19 @@ ZONE_BUILDERS.themes = function (host) {
           done9 = true; sfx.good(); confetti(12);
           say('Oui ! ' + it.fr + ' ! ' + it.en + ' !', 'Yes! ' + it.en + '!', 0.8);
           setTimeout(() => { if (i + 1 < th.items.length) learn(th, i + 1); else quiz(th); }, 1400);
-        } else { sfx.bad(); b9.classList.add('ko'); say('Écoute encore : ' + it.fr + ' !', 'Listen again: ' + it.en + '!', 0.78); sayDuo(it, true); }
+        } else {
+          sfx.bad(); b9.classList.add('ko'); say('Écoute encore : ' + it.fr + ' !', 'Listen again: ' + it.en + '!', 0.78); sayDuo(it, true);
+          // MISS LAW (learn phase): hear the word in both languages, then choose
+          missChoices({
+            steps: [
+              ['On cherche : ' + it.fr + ' — en anglais on dit « ' + it.en + ' ».', 'We are looking for: ' + it.en + ' — in French: "' + it.fr + '".'],
+              ['Regarde chaque image et dis son nom dans ta tête, en français puis en anglais.', 'Look at each picture and say its name in your head, in French then in English.'],
+              ['L’image de ' + it.fr + ' est là, parmi les trois !', 'The picture of ' + it.en + ' is there, among the three!']
+            ],
+            explain: () => sayDuo(it, true),
+            skip: () => { if (i + 1 < th.items.length) learn(th, i + 1); else quiz(th); }
+          });
+        }
       });
     });
     sayDuo(it);
@@ -11286,18 +12072,32 @@ ZONE_BUILDERS.themes = function (host) {
       H('div', { class: 'qz-prog', text: T('Trouve ', 'Find ') + (qi + 1) + ' / 5' }, p);
       H('div', { class: 'qz-q', text: askEN ? T('Touche en ANGLAIS : ', 'Tap in ENGLISH: ') + it.en : T('Touche : ', 'Tap: ') + T(it.fr, it.en) }, p);
       const grid = H('div', { class: 'qz-answers' }, p);
-      let done = false;
+      let done = false, missedR = false;
       opts.forEach(o => {
         const b = H('button', { class: 'qz-a' }, grid);
         b.appendChild(pictSvg(o.p, 104));
         b.addEventListener('click', () => {
-          if (done) return;
+          if (done || b.disabled) return;
           if (o.p === it.p) {
             done = true; b.classList.add('good');
             say('Bravo ! ' + it.fr + ' ! ' + it.en + ' !', 'Great! ' + it.fr + '! ' + it.en + '!');
             qi++;
             setTimeout(() => { if (Rounds.gem()) badge(th); else round(); }, 1100);
-          } else { Rounds.miss(); b.classList.add('bad'); sfx.bad(); say('Ça, c’est ' + o.fr + '... cherche ' + it.fr + ' !', 'That is ' + o.en + '... find ' + it.en + '!'); }
+          } else {
+            Rounds.miss(); b.classList.add('bad'); b.disabled = true; sfx.bad(); say('Ça, c’est ' + o.fr + '... cherche ' + it.fr + ' !', 'That is ' + o.en + '... find ' + it.en + '!');
+            if (!missedR) {
+              missedR = true;
+              quizMissRow(p, {
+                steps: [
+                  ['On cherche : ' + it.fr + ' — en anglais : « ' + it.en + ' ».', 'We are looking for: ' + it.en + ' — in French: "' + it.fr + '".'],
+                  ['Dis le nom de chaque image dans ta tête : celle qui dit « ' + it.fr + ' / ' + it.en + ' » est la bonne.', 'Say each picture’s name in your head: the one that says "' + it.fr + ' / ' + it.en + '" is the right one.']
+                ],
+                explain: () => sayDuo(it, true),
+                retry: () => sayDuo(it, true),
+                skip: () => { qi++; if (Rounds.gem()) badge(th); else round(); }
+              });
+            }
+          }
         });
       });
       say(askEN ? it.en : T(it.fr, it.en), askEN ? it.en : null, d <= 1 ? 0.78 : 0.9, askEN ? 'en-US' : null);
@@ -11415,6 +12215,16 @@ ZONE_BUILDERS.music = function (host) {
         Rounds.miss(); sfx.bad();
         say('Presque ! Écoute encore la mélodie...', 'Almost! Listen to the melody again...');
         setTimeout(() => playSeq(), 1400);
+        // MISS LAW: the melody is named note by note, and replayed on Voir
+        missChoices({
+          steps: [
+            ['La mélodie, note par note : ' + seq.map(n2 => NAMES[n2]).join(' · ') + '.', 'The melody, note by note: ' + seq.map(n2 => NAMES[n2]).join(' · ') + '.'],
+            ['Les lames montent de DO (grave, à gauche) vers DO (aigu, à droite) : plus la lame est COURTE, plus le son est AIGU.', 'The bars climb from DO (low, left) to DO (high, right): the SHORTER the bar, the HIGHER the sound.'],
+            ['La note qui manquait était : ' + NAMES[seq[inputIdx]] + ' !', 'The missing note was: ' + NAMES[seq[inputIdx]] + '!']
+          ],
+          explain: () => playSeq(),
+          skip: () => melodyRound()
+        });
       }
     }
   }
@@ -11547,24 +12357,70 @@ ZONE_BUILDERS.pets = function (host) {
     mission(NAME[0] + ' est tout sale ! Lave les ' + n2 + ' taches de boue !', NAME[1] + ' is all muddy! Wash the ' + n2 + ' mud spots!', ZONE_ICONS.pets);
     handHint(svg, PX + 80, PY);
   }
+  let feedToken = 0;
   function careFeed() {
+    // V1.71 NEW MECHANIC (anti-clone law): feeding is no longer "tap exactly N items"
+    // like the orchard/bubbles counters — the food FALLS and the child slides the
+    // bowl to CATCH exactly n2 pieces, dodging the grey stones.
     const n2 = 2 + Math.min(4, d);
     const FOOD = { puppy: ['🦴', 'os', 'bones'], kitten: ['🐟', 'poissons', 'fish'], bunny: ['🥕', 'carottes', 'carrots'] }[kind];
-    let fed = 0;
-    for (let i = 0; i < n2 + 2; i++) {
-      const fx2 = PT(260 + i * 165, 110 + (i % 4) * 160), fy2 = PT(760, 1240 + Math.floor(i / 4) * 150);
-      const f2 = S('g', { transform: `translate(${fx2},${fy2})`, class: 'grab' }, fxLayer);
-      S('circle', { r: PT(52, 62), fill: '#fff', stroke: '#F76707', 'stroke-width': 5 }, f2);
-      S('text', { y: PT(16, 20), 'text-anchor': 'middle', 'font-size': PT(50, 58), 'font-family': 'inherit', text: FOOD[0] }, f2);
-      f2.addEventListener('pointerdown', () => {
-        if (!careLive || f2.dataset.gone || fed >= n2) return;
-        f2.dataset.gone = '1';
-        const m3 = /translate\(([-\d.]+),([-\d.]+)\)/.exec(f2.getAttribute('transform'));
-        tween(500, k => { const e = easeOut(k); f2.setAttribute('transform', `translate(${fx2 + (PX - fx2) * e},${fy2 + (PY + 20 - fy2) * e - Math.sin(k * Math.PI) * 120})`); }, () => { f2.remove(); fxSquish(petG); sfx.pop(); fed++; say(String(fed), String(fed)); if (fed >= n2) careDone(); });
+    const myToken = ++feedToken;
+    let fed = 0, showedMiss = false, activeDrops = 0;
+    const bowlY = PT(700, 1300);
+    let bowlX = PX;
+    const bowl = S('g', { transform: `translate(${bowlX},${bowlY})` }, fxLayer);
+    S('path', { d: 'M -85 0 L 85 0 L 62 58 Q 0 74 -62 58 Z', fill: '#E5252A', stroke: '#9E1C24', 'stroke-width': 5 }, bowl);
+    S('ellipse', { cx: 0, cy: 0, rx: 85, ry: 16, fill: '#FF8FA3' }, bowl);
+    const cnt = S('text', { x: 0, y: 44, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '0/' + n2 }, bowl);
+    const moveBowl = ev => {
+      if (!careLive || feedToken !== myToken) return;
+      try { const p9 = svgPoint(svg, ev); bowlX = clamp(p9.x, 95, SW - 95); bowl.setAttribute('transform', `translate(${bowlX},${bowlY})`); } catch (e) {}
+    };
+    svg.addEventListener('pointermove', moveBowl);
+    svg.addEventListener('pointerdown', moveBowl);
+    function dropOne() {
+      if (!careLive || feedToken !== myToken || activeZone !== 'pets') return;
+      activeDrops++;
+      const isStone = fed < n2 && Math.random() < 0.3;
+      const x9 = rnd(90, SW - 90);
+      const it = S('g', { transform: `translate(${x9},-40)` }, fxLayer);
+      if (isStone) { S('circle', { r: PT(30, 36), fill: '#8D99AE', stroke: '#5B6472', 'stroke-width': 4 }, it); S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 26, 'font-family': 'inherit', text: '🪨' }, it); }
+      else { S('circle', { r: PT(34, 40), fill: '#fff', stroke: '#F76707', 'stroke-width': 4 }, it); S('text', { y: PT(15, 18), 'text-anchor': 'middle', 'font-size': PT(38, 44), 'font-family': 'inherit', text: FOOD[0] }, it); }
+      const fallMs = rnd(2300, 3000);
+      tween(fallMs, k => { it.setAttribute('transform', `translate(${x9},${-40 + (bowlY + 90) * k})`); }, () => {
+        activeDrops--;
+        const dx = Math.abs(x9 - bowlX);
+        it.remove();
+        if (!careLive || feedToken !== myToken) return;
+        if (dx < 95) {
+          if (isStone) {
+            Rounds.miss(); sfx.bad(); fxWobble(bowl);
+            say('Aïe, une pierre ! On attrape seulement ' + FOOD[1] + ' !', 'Ouch, a stone! We only catch ' + FOOD[2] + '!');
+            if (!showedMiss) {
+              showedMiss = true;
+              missChoices({ steps: [
+                ['La nourriture tombe du ciel : ' + FOOD[0] + ' c’est pour ' + NAME[0] + ' !', 'Food falls from the sky: ' + FOOD[0] + ' is for ' + NAME[1] + '!'],
+                ['Les pierres GRISES 🪨 ne se mangent pas : laisse-les tomber par terre !', 'The GREY stones 🪨 are not food: let them fall to the ground!'],
+                ['Touche l’écran pour glisser le BOL sous la nourriture, jamais sous une pierre !', 'Touch the screen to slide the BOWL under the food, never under a stone!']
+              ], skip: () => { careDone(); } });
+            }
+          } else {
+            fed++; sfx.pop(); fxSquish(petG);
+            cnt.textContent = fed + '/' + n2;
+            say(String(fed), String(fed));
+            if (fed >= n2) { careDone(); return; }
+          }
+        }
+        dropOne();
       });
+      // stagger the next drop a little after this one lands via its own tween chain;
+      // a second parallel drop keeps the sky lively at higher grades
+      if (d >= 2 && activeDrops < 3 && Math.random() < 0.5) setTimeout(() => { if (careLive && feedToken === myToken && activeZone === 'pets') dropOne(); }, fallMs * 0.45);
     }
-    mission('Donne exactement ' + n2 + ' ' + FOOD[1] + ' à ' + NAME[0] + ' — compte bien !', 'Feed ' + NAME[1] + ' exactly ' + n2 + ' ' + FOOD[2] + ' — count carefully!', ZONE_ICONS.pets);
-    handHint(svg, PT(260, 110), PT(760, 1240));
+    dropOne();
+    mission('Attrape ' + n2 + ' ' + FOOD[1] + ' dans le bol de ' + NAME[0] + ' — glisse le bol avec ton doigt, et évite les pierres !', 'Catch ' + n2 + ' ' + FOOD[2] + ' in ' + NAME[1] + '’s bowl — slide the bowl with your finger, and dodge the stones!', ZONE_ICONS.pets);
+    say('La nourriture tombe ! Glisse le bol pour attraper ' + n2 + ' ' + FOOD[1] + ' !', 'Food is falling! Slide the bowl to catch ' + n2 + ' ' + FOOD[2] + '!', 0.8);
+    handHint(svg, PX, bowlY - 60);
   }
   function careHeal() {
     const a = rnd(0, Math.PI * 2);
@@ -11589,6 +12445,7 @@ ZONE_BUILDERS.pets = function (host) {
   let careIdx = ri(0, 2);
   function nextCare() {
     fxLayer.innerHTML = '';
+    feedToken++; // stop any falling-food loop from the previous care round
     careIdx = (careIdx + 1) % CARES.length;
     careLive = true;
     CARES[careIdx]();
@@ -11970,7 +12827,16 @@ document.addEventListener('click', ev => {
   if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
 });
 $('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
-$('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
+$('btn-lang').addEventListener('click', () => {
+  // V1.71: switching language NEVER abandons the game — the same chapter reopens
+  // in the new language and the resume law restores the child's gems/progress.
+  const inGame = activeZone, actNow = ZoneAct.gd ? '_final' : ZoneAct.cur;
+  save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang();
+  const dm = document.getElementById('ch-demo'); if (dm) dm.remove();
+  hideMissBar(); hideDemoSkip();
+  say('Bonjour ! On joue en français !', 'Hello! We play in English!');
+  if (inGame) enterZone(inGame, actNow || undefined); else showMap();
+});
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
 document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
 $('btn-parent').addEventListener('click', () => { try { Parent.gate(() => Parent.panel()); } catch (e) { console.warn('parent', e); } });

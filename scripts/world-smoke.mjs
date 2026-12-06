@@ -250,6 +250,10 @@ const d = window.document;
         seenQs.add(qTxt);
         btns[k % btns.length].click();
         await sleep(60);
+        // v1.71 MISS LAW: a wrong answer no longer reveals + unlocks "next" —
+        // the child must choose; the driver takes Passer, like a child would.
+        const mrSkip = d.querySelector('.qz-missrow .qm-skip');
+        if (mrSkip) { mrSkip.click(); await sleep(60); }
         const nx = d.querySelector('.qz-next.on');
         if (!nx) { errs.push('exam@g' + g + ': next missing at Q' + (k + 1)); break; }
         nx.click();
