@@ -49,7 +49,12 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
    a lightbulb, so children tapped it for a tip and landed in the PIN modal.
    It now sits on a deep indigo disc with a large bright glyph, nothing like
    the yellow 💡 Astuce beside it; the persistent 💡 gets its own rule too. */
-#btn-parent{ background:linear-gradient(145deg,#3A3F6B,#23264A); font-size:1.7rem; }
+#btn-parent{ background:linear-gradient(145deg,#3A3F6B,#23264A); font-size:1.7rem; position:relative; }
+/* V1.79 (retest item 9a): the parents-news signal is a small DOT badge on
+   the lock, not a permanent red RING around it (the ring read as a broken /
+   always-on alert in every screenshot). The dot appears only when there is
+   parent news and clears when the parents area is saved/opened. */
+#btn-parent.has-news::after{ content:''; position:absolute; top:1px; right:1px; width:13px; height:13px; border-radius:50%; background:#FF4D57; border:2.5px solid #fff; pointer-events:none; }
 #btn-trick{ font-size:1.55rem; }
 #star-pill{ margin-left:auto; background:#fff; border:3px solid var(--yellow); border-radius:999px; padding:7px 16px; font-size:1.25rem; font-weight:800; color:var(--ink); box-shadow:var(--shadow); display:flex; align-items:center; gap:7px; }
 #star-pill svg{ width:26px; height:26px; }
@@ -1137,7 +1142,7 @@ const Parent = {
         const all9 = ov.querySelectorAll('[data-tp]').length;
         save.pTopics = (picked9.length === 0 || picked9.length === all9) ? [] : picked9;
         save.pNewsNew = 0;
-        const pb9 = $('btn-parent'); if (pb9) pb9.style.boxShadow = '';
+        const pb9 = $('btn-parent'); if (pb9) pb9.classList.remove('has-news'); // V1.79: news read — the dot badge clears
         persist();
         try { showMap(); } catch (e) {}
       } else { blob.pLimits = pl; try { localStorage.setItem('nateiva_world_v1_k_' + kidSlug(vk), JSON.stringify(blob)); } catch (e) {} }
@@ -1681,7 +1686,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.78.0';
+const APP_VERSION = '1.79.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2563,6 +2568,10 @@ function missChoices(o) {
 }
 $('mb-see').addEventListener('click', () => {
   const o = missChoices._o || {}; sfx.tap(); hideMissBar();
+  // V1.79: a game may run its OWN live demonstration instead of the modal
+  // steps (o.seeHow) — painting uses it so the demo plays ON the canvas the
+  // child is looking at, never behind the dimmed steps panel.
+  if (typeof o.seeHow === 'function') { try { o.seeHow(); } catch (e) { if (o.retry) o.retry(); } return; }
   // V1.73: "Voir comment faire" ALWAYS shows the step-by-step worked solution
   // of THIS question. v1.72 ran o.explain INSTEAD of the steps when a game
   // provided one (Rivière ABC) — the panel just closed and no solution ever
@@ -2716,7 +2725,7 @@ function zoneComplete() {
     save.pNews.unshift({ t: Date.now(), z: zz9 ? T(zz9.fr, zz9.en) : z, a: aLbl9, s: stars });
     save.pNews = save.pNews.slice(0, 25);
     save.pNewsNew = 1;
-    const pb9 = document.getElementById('btn-parent'); if (pb9) pb9.style.boxShadow = '0 0 0 4px #FF4D57';
+    const pb9 = document.getElementById('btn-parent'); if (pb9) pb9.classList.add('has-news'); // V1.79: dot badge, not the red ring
   } catch (e) {}
   const classNow = Mastery.classDone();
   persist();
@@ -2778,6 +2787,12 @@ function zoneComplete() {
   updateStarPill();
   try { paintCompanionChip(); paintGameBuddy(); } catch (e) {}
   $('cheer-card').classList.add('on');
+  // V1.79 (retest item 9c): the header repaints the moment the celebration
+  // OPENS — stars and level must already show the new totals behind the
+  // modal, not catch up when it closes. (The refresh above already runs
+  // before the card opens; this frame-late pass makes it certain on slow
+  // devices where the first paint could be batched past the modal.)
+  requestAnimationFrame(() => { try { updateStarPill(); paintCompanionChip(); paintGameBuddy(); } catch (e) {} });
   const lvPair9 = zObj ? zLv(zObj, D()) : ['', ''];
   const lvTxt = (ZoneAct.cur && ZoneAct.cur !== '_lesson' && aLbl9) ? aLbl9 : (lvPair9[0] ? T(lvPair9[0], lvPair9[1]) : '');
   if (classNow) say('INCROYABLE ! Tu as terminé toute la classe ' + GRADES[save.grade].code + ' ! Retourne sur la carte pour ta surprise !', 'INCREDIBLE! You finished the whole ' + GRADES[save.grade].code + ' class! Go back to the map for your surprise!');
@@ -3095,6 +3110,33 @@ const TRICKS = {
   academy: d => d <= 2 ? ['Astuce de champion : \u00e9coute bien la question, puis regarde chaque r\u00e9ponse avant de choisir !', 'Champion trick: listen to the question, then look at every answer before you choose!']
     : ['Astuce de champion : lis la question deux fois, \u00e9limine les r\u00e9ponses impossibles, puis v\u00e9rifie avec l\u2019astuce pas \u00e0 pas !', 'Champion trick: read the question twice, cross out impossible answers, then check with the step-by-step trick!']
 };
+// V1.79 (retest item 3): tricks follow the ACTIVITY, not only the island.
+// TRICKS is keyed by zone, so the Verger's 💡 served the zone's fruit
+// tricks inside the frog's ADDITION game (a multiplication tip!), and the
+// Studio's 💡 served the same shapes tip in CE1 Formes and CM1 Zèbre.
+// ACT_TRICKS is keyed zone:chapter and wins over the zone trick; the zone
+// trick remains the fallback for chapters not listed here.
+const ACT_TRICKS = {
+  'orchard:ligne': () => ['Astuce de la grenouille : fais d\u2019abord les GRANDS sauts de 10, puis les PETITS sauts de 1, et atterris PILE sur le drapeau !', 'Frog trick: take the BIG jumps of 10 first, then the LITTLE jumps of 1, and land EXACTLY on the flag!'],
+  'orchard:add': () => ['Astuce : cherche les compl\u00e9ments \u00e0 dix ! Sept plus trois, six plus quatre... dix arrive plus vite !', 'Trick: look for number bonds to ten! Seven plus three, six plus four... ten comes faster!'],
+  'orchard:frachv': () => ['Astuce : coupe la r\u00e9colte en parts \u00c9GALES d\u2019abord : 12 mangues en 4 parts = 4 parts de 3 !', 'Trick: split the harvest into EQUAL parts first: 12 mangoes in 4 parts = 4 parts of 3!'],
+  'paint:zebra': () => ['Astuce : \u00e9coute bien la PARTIE du corps ET la couleur avant de peindre : \u00ab la t\u00eate en rouge \u00bb !', 'Trick: listen for the body PART AND the colour before painting: "the head in red"!'],
+  'paint:shapes': () => ['Astuce : un triangle a 3 c\u00f4t\u00e9s pointus, un carr\u00e9 a 4 c\u00f4t\u00e9s \u00e9gaux, un cercle est tout rond !', 'Trick: a triangle has 3 pointy sides, a square has 4 equal sides, a circle is perfectly round!'],
+  'paint:fraction': () => ['Astuce : compte TOUTES les planches, puis peins le nombre de parts demand\u00e9 : pour 2/3, peins 2 planches sur 3 !', 'Trick: count ALL the planks, then paint the number of parts asked: for 2/3, paint 2 planks out of 3!'],
+  'paint:mix': () => ['Astuce du labo : BLEU + JAUNE = VERT, ROUGE + JAUNE = ORANGE, ROUGE + BLEU = VIOLET !', 'Lab trick: BLUE + YELLOW = GREEN, RED + YELLOW = ORANGE, RED + BLUE = PURPLE!'],
+  'splash:volcan': () => ['Astuce du volcan : plus tu mets de cuill\u00e8res de bicarbonate, plus il y a de gaz... et plus l\u2019\u00e9ruption est GRANDE !', 'Volcano trick: the more spoons of baking soda, the more gas... and the BIGGER the eruption!'],
+  'splash:archi': () => ['Astuce d\u2019Archim\u00e8de : densit\u00e9 plus petite que 1 \u2192 FLOTTE ; plus grande que 1 \u2192 COULE !', 'Archimedes\u2019 trick: density below 1 \u2192 FLOATS; above 1 \u2192 SINKS!']
+};
+// On the MAP there is no current activity: the 💡 used to fall through to
+// the Help card (the same modal as ❓ — a duplicate control). It now shows
+// a real map tip, distinct from Help.
+const MAP_TRICK = ['Astuce de la carte : termine les chapitres d\u2019une \u00eele pour gagner ses \u00e9toiles \u2b50, puis r\u00e9ussis son Grand D\u00e9fi pour gagner sa couronne \uD83D\uDC51 !', 'Map trick: finish an island\u2019s chapters to earn its stars \u2b50, then beat its Grand Challenge to win its crown \uD83D\uDC51!'];
+function activityTrick() {
+  const key9 = activeZone ? activeZone + ':' + (ZoneAct.cur || '') : '';
+  if (key9 && ACT_TRICKS[key9]) return ACT_TRICKS[key9](D());
+  if (activeZone && TRICKS[activeZone]) return TRICKS[activeZone](D());
+  return currentTrick;
+}
 // tiny drawn icon per zone for its medallion
 const ZONE_ICONS = {
   marche: svg => { S('circle', { r: 52, fill: '#06D6A0', stroke: '#048A66', 'stroke-width': 6 }, svg); S('text', { y: 22, 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: '\u2699\uFE0F' }, svg); },
@@ -5107,7 +5149,7 @@ ZONE_BUILDERS.bubbles = function (host) {
         // MISS LAW: the 3 choices, with the worked example for THIS hunt
         missChoices({
           steps: [
-            ['La mission : attrape ' + need + ' × ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + '.', 'The mission: catch ' + need + ' × ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '.'],
+            ['La mission : attrape ' + need + ' × ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : ' \u2014 de n\u2019importe quelle couleur') + '.', 'The mission: catch ' + need + ' × ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '.'],
             ['Regarde le panneau : tu en as déjà ' + caught + ' sur ' + need + '.', 'Look at the board: you already have ' + caught + ' of ' + need + '.'],
             ['Compare CHAQUE bulle avec le panneau avant de toucher : même animal' + (wantColor ? ', même couleur' : '') + ' !', 'Check EVERY bubble against the board before tapping: same animal' + (wantColor ? ', same colour' : '') + '!']
           ],
@@ -5160,7 +5202,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     let g, val;
     if (missMode) { val = missAns; g = demoBubble(val); say('Regarde d\u2019abord : ' + eqTxt[0] + ' — le nombre caché est ' + missAns + ' ! Je touche SA bulle…', 'Watch first: ' + eqTxt[1] + ' — the hidden number is ' + missAns + '! I tap ITS bubble…', 0.8); }
     else if (sumMode) { val = Math.max(1, Math.min(4, target - 1)); g = demoBubble(val); say('Regarde d\u2019abord : but ' + target + ' ! Je touche la bulle ' + val + ' et le compteur RESTE descend…', 'Watch first: goal ' + target + '! I tap the ' + val + ' bubble and the LEFT counter goes down…', 0.8); }
-    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '! I tap THE RIGHT bubble…', 0.8); }
+    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : ' \u2014 de n\u2019importe quelle couleur') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '! I tap THE RIGHT bubble…', 0.8); }
     // SKIP LAW (owner): the demo can be skipped at any moment, straight to play
     let demoSkipped = false;
     showDemoSkip(() => { demoSkipped = true; try { g.remove(); } catch (e) {} say('À TOI !', 'YOUR TURN!', 0.9); beginPlay(); });
@@ -5250,9 +5292,20 @@ ZONE_BUILDERS.bubbles = function (host) {
       if (wantKind === 'star') drawStarfish(pa, 0.72, wantColor ? wantColor[0] : '#FF9BC0');
       else drawFish(pa, 0, 0, 0.5, wantColor ? wantColor[0] : '#4CC9F0');
       mlPulse(pv, 3);
-      const whatF = (wantKind === 'star' ? 'étoiles de mer' : 'poissons') + (wantColor ? ' ' + wantColor[1] + (wantColor[1].endsWith('e') ? 's' : 's') : '');
+      // V1.79 (retest item 8): the line states EXACTLY the enforced goal.
+      // (a) No-colour rounds: the old line ended "— et SEULEMENT ceux-là !"
+      // with no colour named, and players read it as a colour rule the game
+      // does not enforce — the line now says any colour counts, which IS
+      // the enforced rule (popAt checks kind only when wantColor is null,
+      // kind + colour when it is set). (b) The adjective agrees with
+      // "étoiles" (feminine): "étoiles de mer bleues", never "bleus".
+      const FEMC9 = { bleu: 'bleues', vert: 'vertes', violet: 'violettes', rouge: 'rouges', jaune: 'jaunes', orange: 'oranges' };
+      const whatF = (wantKind === 'star' ? 'étoiles de mer' : 'poissons') + (wantColor ? ' ' + (wantKind === 'star' ? (FEMC9[wantColor[1]] || wantColor[1] + 's') : wantColor[1] + 's') : '');
       const whatE = (wantColor ? wantColor[2] + ' ' : '') + (wantKind === 'star' ? 'starfish' : 'fish');
-      mission('Attrape ' + need + ' ' + whatF + ' \u2014 et SEULEMENT ceux-là !', 'Catch ' + need + ' ' + whatE + ' \u2014 and ONLY those!', g => { ZONE_ICONS.bubbles(g); });
+      mission(wantColor
+        ? 'Attrape ' + need + ' ' + whatF + ' \u2014 et SEULEMENT ' + (wantKind === 'star' ? 'celles-là' : 'ceux-là') + ' !'
+        : 'Attrape ' + need + ' ' + whatF + ' \u2014 de N\u2019IMPORTE quelle couleur !',
+        wantColor ? 'Catch ' + need + ' ' + whatE + ' \u2014 and ONLY those!' : 'Catch ' + need + ' ' + whatE + ' \u2014 ANY colour you like!', g => { ZONE_ICONS.bubbles(g); });
     }
     clearInterval(spawnTimer); spawnTimer = null;
     if (!demoDone) { demoDone = true; playDemo(); return; } // teach first, then play
@@ -5483,7 +5536,7 @@ function buildLigne(ST) {
   S('rect', { width: SW, height: SH, fill: '#EBFBEE' }, svg);
   S('rect', { y: SH - PT(120, 160), width: SW, height: PT(120, 160), fill: 'url(#gGrass)' }, svg);
   const lay = S('g', {}, svg);
-  const LY = PT(430, 700);
+  const LY = PT(478, 800);
   function nextRound() {
     lay.innerHTML = '';
     const sub = d >= 5 && Rounds.idx % 2 === 1;
@@ -5492,9 +5545,22 @@ function buildLigne(ST) {
     else if (d <= 4) { a = ri(14, 55); b = ri(7, 28); }
     else { a = ri(25, 70); b = ri(12, 29); }
     if (sub) { const t9 = a + b; a = t9; } // subtraction: start at a, hop DOWN by b
-    const target = sub ? a - b : a + b;
-    const lo9 = Math.max(0, Math.floor(Math.min(a, target) / 10) * 10 - (d <= 2 ? 0 : 10));
-    const hi9 = lo9 + (d <= 2 ? 20 : 40);
+    let target = sub ? a - b : a + b;
+    // V1.79 (retest item 1): WINNABILITY INVARIANT — the drawn problem must
+    // ALWAYS be winnable: start AND answer on the line, flag on the answer
+    // square, landing fires the win. v1.78 sized the window from the START
+    // alone (lo from a, hi = lo+40), so ~1 problem in 4 at CM1/CM2 put the
+    // answer past the last tick (47 + 25 = 72 on a line ending at 70): the
+    // +1 button died at the end, the flag sat beyond the line, no win could
+    // ever fire — the frog was stuck forever. The window now slides until
+    // BOTH ends fit (b ≤ 29 < span 40, so a fitting window always exists),
+    // and a last-resort guard shrinks the jump if anything still overflows.
+    const span9 = d <= 2 ? 20 : 40;
+    let lo9 = Math.max(0, Math.floor(Math.min(a, target) / 10) * 10 - (d <= 2 ? 0 : 10));
+    if (Math.max(a, target) > lo9 + span9) lo9 = Math.max(0, Math.ceil((Math.max(a, target) - span9) / 10) * 10);
+    const hi9 = lo9 + span9;
+    let guard9 = 0;
+    while ((target < lo9 || target > hi9 || a < lo9 || a > hi9) && guard9++ < 40 && b > 1) { b--; target = sub ? a - b : a + b; }
     const N9 = hi9 - lo9;
     const X9 = v9 => PT(160, 86) + (v9 - lo9) / N9 * (SW - PT(320, 172));
     // the line
@@ -5513,13 +5579,20 @@ function buildLigne(ST) {
     // and the problem itself sat inside the round-gems row (screen ≈72px,
     // ≈viewBox 91–110 under the desktop slice crop), so position + problem
     // + progress dots printed as one garbled band ("Tu32 + 27 = ?59").
-    // Now: problem baseline 156 (glyphs clear the gems row), position
-    // baseline 232, number line at 430 (hop arcs top out at ≈328, clear of
-    // both). Portrait: problem 210→224 for the same gems clearance,
-    // position stays 300.
-    const posLbl = S('text', { x: PT(750, 425), y: PT(232, 300), 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, lay);
-    const qLbl = S('text', { x: PT(750, 425), y: PT(156, 224), 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: (sub ? a + ' − ' + b : a + ' + ' + b) + ' = ?' }, lay);
-    const paintPos = () => { posLbl.textContent = T('Tu es sur ', 'You are on ') + pos; };
+    // V1.79 (retest item 2a): separation from the SVG texts was not enough —
+    // the problem at baseline 156 still sat UNDER the DOM mission pill
+    // (screen ≈106–194px at 1920×1000), so on entry the child saw only the
+    // instruction; the equation appeared once the pill folded. The whole
+    // playfield moved down one band: problem baseline 252 (screen ≈235,
+    // clear of the pill), position baseline 324, number line at 478 (hop
+    // arcs top out at ≈376, clear of both). Portrait: problem 470,
+    // position 545, line at 800 — the same clearance under the taller
+    // portrait pill.
+    const posLbl = S('text', { x: PT(750, 425), y: PT(324, 545), 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, lay);
+    const qLbl = S('text', { x: PT(750, 425), y: PT(252, 470), 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: (sub ? a + ' − ' + b : a + ' + ' + b) + ' = ?' }, lay);
+    // V1.79 (retest item 2b): the position line names the TARGET too —
+    // "Tu es sur 47" alone never told the child where the flag waits.
+    const paintPos = () => { posLbl.textContent = T('Tu es sur ', 'You are on ') + pos + '/' + target; };
     paintPos();
     const hop = (dv, big) => {
       if (done9) return;
@@ -5530,18 +5603,14 @@ function buildLigne(ST) {
       try { frog.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (big ? -60 : -34) + 'px)' }, { transform: 'translateY(0)' }], { duration: big ? 440 : 300 }); } catch (e) {}
       frog.setAttribute('x', X9(pos));
       paintPos();
-      // V1.78 (retest item 6): the speech caption follows the frog. It used
-      // to keep the round-start sentence ("La grenouille est sur 32…") for
-      // its whole 3–9 s life, even after the frog had hopped to 42. When
-      // the visible caption is still this round's frog intro, rewrite it in
-      // place with the CURRENT square (no re-speak, hide timer untouched);
-      // any other caption (a miss, the landing fanfare) is left alone.
-      try {
-        const cap9 = $('live-caption');
-        if (cap9 && cap9.classList.contains('on') && cap9.textContent.indexOf(isEN() ? 'The frog is on' : 'La grenouille est sur') >= 0) {
-          cap9.textContent = (save.sound ? '🔊 ' : '💬 ') + (isEN() ? 'The frog is on ' + pos + '! The flag is on ' + target + '!' : 'La grenouille est sur ' + pos + ' ! Le drapeau est sur ' + target + ' !');
-        }
-      } catch (e) {}
+      // V1.79 (retest item 2c): the current square is SPOKEN + captioned on
+      // EVERY hop. Round 8 only rewrote the intro caption while it was
+      // still visible; once it faded (3–9 s) the hops went silent and the
+      // player had NO bubble naming the square at all — the position line
+      // was the only trace. Now each hop says where the frog stands and
+      // where the flag waits; the win/miss branches below say() their own
+      // line immediately after, which replaces this one.
+      say('La grenouille est sur ' + pos + ' ! Le drapeau est sur ' + target + ' !', 'The frog is on ' + pos + '! The flag is on ' + target + '!', 0.92);
       const arc = S('path', { d: `M ${X9(pos - dv)} ${LY - 20} Q ${X9(pos - dv / 2)} ${LY - (big ? 95 : 55)} ${X9(pos)} ${LY - 20}`, stroke: big ? '#9B5DE5' : '#FF9F1C', 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '7 6' }, lay);
       S('text', { x: X9(pos - dv / 2), y: LY - (big ? 102 : 62), 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: big ? '#9B5DE5' : '#E8860C', 'font-family': 'inherit', text: (dv > 0 ? '+' : '') + dv }, lay);
       if (pos === target) {
@@ -6301,6 +6370,11 @@ ZONE_BUILDERS.paint = function (host) {
         const okPart = task.match(p);
         if (okPart && selected[2] === task.color[2]) {
           p.el.setAttribute('fill', selected[2]);
+          // V1.79 (retest item 7): a painted part is DONE — it is marked, so
+          // it can never register a second time for the same task (the
+          // mural used to count one triangle three times as "all the
+          // triangles") and the next task's target is the only live one.
+          p.el.dataset.done = '1';
           fxSquish(p.el);
           sfx.pop();
           task.left--;
@@ -6323,42 +6397,76 @@ ZONE_BUILDERS.paint = function (host) {
           const partEn = p.name === 'plank' ? 'the plank' : (SHAPE_EN[p.name] || p.el.dataset.en || 'that part');
           const wrongColour = okPart && selected[2] !== task.color[2];
           const alreadyDone = !okPart && p.name === 'plank';
-          const noteFr = wrongColour
+          // V1.79 (retest item 7): tapping a part that is ALREADY painted
+          // gets its own note — the previous step's target no longer
+          // registers, and the child hears exactly that.
+          const tappedDone = !!p.el.dataset.done && p.name !== 'plank';
+          const noteFr = tappedDone
+            ? 'Déjà fait ! Tu as déjà peint ' + partFr + ' ! La consigne dit : « ' + task.fr + ' »'
+            : wrongColour
             ? 'C’est la bonne partie ! Mais tu as peint en ' + selected[0] + ' — il fallait du ' + task.color[0] + ' !'
             : alreadyDone
               ? 'Cette planche est déjà peinte ! Il faut peindre une planche BLANCHE en ' + task.color[0] + ' !'
               : 'Tu as touché ' + partFr + ', mais la consigne dit : « ' + task.fr + ' »';
-          const noteEn = wrongColour
+          const noteEn = tappedDone
+            ? 'Already done! You already painted ' + partEn + '! The task says: "' + task.en + '"'
+            : wrongColour
             ? 'Right part! But you painted it ' + selected[1] + ' — it had to be ' + task.color[1] + '!'
             : alreadyDone
               ? 'That plank is already painted! Paint a WHITE plank ' + task.color[1] + '!'
               : 'You tapped ' + partEn + ', but the task says: "' + task.en + '"';
           say(noteFr, noteEn, 0.85);
           const advPaint = () => { taskIdx++; if (taskIdx >= tasks.length) done(); else announceTask(); };
+          // V1.79: step 3 names a CORRECT part — the one the see-how demo
+          // will paint. It used to name the part the child had just tapped,
+          // so for a wrong-PART miss the voice said "paint the body" while
+          // the demo painted the leg.
+          const demoP9 = parts.find(q => task.match(q) && !q.el.dataset.done);
+          const demoFr9 = demoP9 ? (demoP9.name === 'plank' ? 'une planche blanche' : (SHAPE_FR[demoP9.name] || demoP9.el.dataset.fr || partFr)) : partFr;
+          const demoEn9 = demoP9 ? (demoP9.name === 'plank' ? 'a white plank' : (SHAPE_EN[demoP9.name] || demoP9.el.dataset.en || partEn)) : partEn;
+          const stepsPaint = [
+            ['La consigne : ' + task.fr, 'The task: ' + task.en],
+            ['Touche le pot ' + task.color[0] + ' pour prendre la bonne couleur.', 'Tap the ' + task.color[1] + ' pot to take the right colour.'],
+            ['Peins ' + demoFr9 + ' en ' + task.color[0] + ' !', 'Paint ' + demoEn9 + ' ' + task.color[1] + '!']
+          ];
           missChoices({
             note: [noteFr, noteEn],
-            steps: [
-              ['La consigne : ' + task.fr, 'The task: ' + task.en],
-              ['Touche le pot ' + task.color[0] + ' pour prendre la bonne couleur.', 'Tap the ' + task.color[1] + ' pot to take the right colour.'],
-              ['Peins ' + (p.name === 'plank' ? 'une planche blanche' : partFr) + ' en ' + task.color[0] + ' !', 'Paint ' + (p.name === 'plank' ? 'a white plank' : partEn) + ' ' + task.color[1] + '!']
-            ],
-            explain: () => {
-              // see-how DEMONSTRATES the right paint: the right pot lights
-              // up, then one correct part is painted in the right colour.
-              selected = task.color;
-              const pi9 = POTS.indexOf(task.color);
-              potEls.forEach(pe => pe.setAttribute('transform', pe.dataset.base));
-              if (potEls[pi9]) potEls[pi9].setAttribute('transform', potEls[pi9].dataset.base + ' scale(1.3)');
-              const demo9 = parts.find(q => task.match(q) && String(q.el.getAttribute('fill')).toUpperCase() !== String(task.color[2]).toUpperCase());
-              paintHold = false;
-              if (demo9) {
-                demo9.el.setAttribute('fill', task.color[2]);
-                fxSquish(demo9.el); sfx.pop();
-                task.left--;
-                if (task.onPaint) task.onPaint(task);
-                say('Regarde : ' + (p.name === 'plank' ? 'une planche' : partFr) + ' en ' + task.color[0] + ' ! À toi pour la suite !', 'Look: ' + (p.name === 'plank' ? 'a plank' : partEn) + ' in ' + task.color[1] + '! Your turn for the rest!', 0.85);
-                if (task.left <= 0) setTimeout(advPaint, 1100);
-              } else announceTask();
+            steps: stepsPaint,
+            seeHow: () => {
+              // V1.79 (retest item 4): the demonstration plays LIVE on the
+              // child's own canvas. Round 8's see-how ran behind the dimmed
+              // steps modal — three lines of text over a hidden board, so
+              // the child never SAW a paint happen. Now each step is spoken
+              // + captioned (the caption docks at the bottom, the canvas is
+              // never dimmed) while the board performs it: the right pot
+              // lights up, then one correct part is painted for real. The
+              // board stays held (paintHold) until the demo ends, then the
+              // same task re-arms for the child's own try.
+              let dk = 0;
+              const dStep = () => {
+                if (activeZone !== 'paint') { paintHold = false; return; }
+                if (dk === 1) { // take the right colour: the pot lights up
+                  selected = task.color;
+                  const pi9 = POTS.indexOf(task.color);
+                  potEls.forEach(pe => pe.setAttribute('transform', pe.dataset.base));
+                  if (potEls[pi9]) potEls[pi9].setAttribute('transform', potEls[pi9].dataset.base + ' scale(1.3)');
+                }
+                if (dk === 2) { // paint one correct part, for real
+                  const demo9 = parts.find(q => task.match(q) && !q.el.dataset.done);
+                  if (demo9) {
+                    demo9.el.setAttribute('fill', task.color[2]);
+                    demo9.el.dataset.done = '1';
+                    fxSquish(demo9.el); sfx.pop();
+                    task.left--;
+                    if (task.onPaint) task.onPaint(task);
+                  }
+                }
+                if (dk < stepsPaint.length) { say(stepsPaint[dk][0], stepsPaint[dk][1], 0.85); dk++; setTimeout(dStep, 2100); return; }
+                paintHold = false;
+                say('Regarde : c’est fait ! À toi pour la suite !', 'Look: it is done! Your turn for the rest!', 0.9);
+                if (task.left <= 0) setTimeout(advPaint, 1100); else announceTask();
+              };
+              dStep();
             },
             skip: () => { paintHold = false; advPaint(); },
             retry: () => { paintHold = false; if (task.left > 0) announceTask(); }
@@ -6377,7 +6485,12 @@ ZONE_BUILDERS.paint = function (host) {
         S('rect', { x: PT(-320, -286), y: -34, width: PT(640, 572), height: 64, rx: 32, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 5, opacity: 0.96 }, w9);
         S('circle', { id: 'pz-task-dot', cx: PT(-280, -248), cy: 0, r: 17, stroke: '#2B2D42', 'stroke-width': 3 }, w9);
         S('text', { id: 'pz-task-txt', x: 16, y: 9, 'text-anchor': 'middle', 'font-size': PT(27, 25), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit' }, w9);
-        w9.setAttribute('transform', PT('translate(750,122)', 'translate(425,200)'));
+        // V1.79 (retest item 7): the banner moved to the BOTTOM band. At the
+        // top it sat on the round gems (screen 72–94px vs banner 69–151px —
+        // the progress dots were half-hidden behind it) and under the
+        // mission pill. The bottom band is clear of the easel (bottom edge
+        // 680/926), the fraction counter (732/956) and the pots.
+        w9.setAttribute('transform', PT('translate(750,778)', 'translate(425,1010)'));
         s9 = w9;
       }
       s9.querySelector('#pz-task-dot').setAttribute('fill', t.color[2]);
@@ -6400,8 +6513,24 @@ ZONE_BUILDERS.paint = function (host) {
     const am = ZoneAct.cur;
     if (am === 'zebra' || (!am && d <= 2)) {
       parts = zebraParts();
-      const pool = shuffle(parts.filter(p => true)).slice(0, 3);
-      tasks = pool.map(p => { const c = POTS[ri(0, POTS.length - 1)]; return { color: c, left: 1, match: q => q === p, fr: 'Peins ' + p.el.dataset.fr + ' en ' + c[0] + ' !', en: 'Paint ' + p.el.dataset.en + ' ' + c[1] + '!' }; });
+      // V1.79 (retest item 7): the pool holds ONE part per NAME. The zebra
+      // has four legs all called "la patte", and the old pool could pick
+      // two of them: the instruction "Peins la patte…" then named a target
+      // the child could not tell from the leg already painted — the new
+      // step LOOKED like the previous one (the reported "lag"), and
+      // painting "la patte" again sometimes scored, sometimes missed, by
+      // invisible identity. Unique names make every step unambiguous.
+      const pool = [];
+      const seenN = new Set();
+      for (const p9 of shuffle(parts.filter(p => true))) { const nm = p9.el.dataset.fr; if (seenN.has(nm)) continue; seenN.add(nm); pool.push(p9); if (pool.length >= 3) break; }
+      // V1.79 (retest item 7, completed): the match is by NAME, not by
+      // invisible identity. The task says "Peins la patte" — the zebra has
+      // four legs and the child cannot know WHICH leg the game secretly
+      // picked; identity matching scored three of the four legs as misses
+      // on a correctly-read instruction. Any UNPAINTED part carrying the
+      // named part now satisfies the task (done ones are excluded, so a
+      // finished part can never register twice).
+      tasks = pool.map(p => { const c = POTS[ri(0, POTS.length - 1)]; return { color: c, left: 1, match: q => q.el.dataset.fr === p.el.dataset.fr && !q.el.dataset.done, fr: 'Peins ' + p.el.dataset.fr + ' en ' + c[0] + ' !', en: 'Paint ' + p.el.dataset.en + ' ' + c[1] + '!' }; });
     } else if (am === 'fraction' || (!am && d >= 5)) {
       // CM1/CM2: paint an exact FRACTION of the fence (visual fractions)
       parts = fractionFence();
@@ -6418,7 +6547,10 @@ ZONE_BUILDERS.paint = function (host) {
       const kind = ['triangle', 'cercle', 'carré'][ri(0, 2)];
       const c = POTS[ri(0, POTS.length - 1)];
       const count = parts.filter(p => p.name === kind).length;
-      tasks = [{ color: c, left: count, match: q => q.name === kind, fr: 'Peins tous les ' + kind + 's en ' + c[0] + ' !', en: 'Paint all the ' + ({ triangle: 'triangles', cercle: 'circles', 'carré': 'squares' })[kind] + ' ' + c[1] + '!' }];
+      // V1.79 (retest item 7): the match requires an UNPAINTED shape — one
+      // triangle tapped three times used to complete "paint ALL the
+      // triangles" and advance the round.
+      tasks = [{ color: c, left: count, match: q => q.name === kind && !q.el.dataset.done, fr: 'Peins tous les ' + kind + 's en ' + c[0] + ' !', en: 'Paint all the ' + ({ triangle: 'triangles', cercle: 'circles', 'carré': 'squares' })[kind] + ' ' + c[1] + '!' }];
     }
     taskIdx = 0;
     wirePainting(() => {
@@ -6613,7 +6745,7 @@ ZONE_BUILDERS.splash = function (host) {
     say(young9 ? 'À ton avis : ' + it.o.fr + '... ' + PR9(it.o) + ' FLOTTE ou ' + PR9(it.o) + ' COULE ? Choisis AVANT de ' + PO9(it.o) + ' jeter dans l’eau !' : 'Hypothèse de scientifique : ' + it.o.fr + '... flotte ou coule ? Choisis AVANT de voir !', young9 ? 'Your guess: ' + it.o.en + '... does it FLOAT or SINK? Choose BEFORE tossing it in the water!' : 'Scientist hypothesis: ' + it.o.en + '... float or sink? Choose BEFORE you see!');
   }
   function sayPick() {
-    say(d >= 4 ? 'Choisis un objet et fais ton hypothèse !' : 'Touche un objet et devine : il FLOTTE ou il COULE ?',
+    say(d >= 4 ? 'Choisis un objet et fais ton hypothèse !' : 'Touche un objet et devine : FLOTTE ou COULE ?',
         d >= 4 ? 'Pick an object and make your hypothesis!' : 'Tap an object and guess: does it FLOAT or SINK?');
   }
   const roundItems = shuffle(OBJECTS).slice(0, 5);
@@ -6638,8 +6770,8 @@ ZONE_BUILDERS.splash = function (host) {
     });
   });
   if (ZoneAct.cur === 'hypo' || (!ZoneAct.cur && d >= 4)) mission('Mode scientifique : touche un objet, annonce ton HYPOTHÈSE (flotte ou coule ?), puis vérifie la DENSITÉ !', 'Scientist mode: tap an object, state your HYPOTHESIS (float or sink?), then verify DENSITY!', ZONE_ICONS.splash);
-  else if (d <= 1) mission('Lagon des tout-petits : touche un jouet, devine d’abord : il FLOTTE ou il COULE ? Puis regarde dans l’eau !', 'Toddler lagoon: tap a toy, guess first: does it FLOAT or SINK? Then watch in the water!', ZONE_ICONS.splash);
-  else if (d <= 3) mission('Expérience du lagon : touche un objet, devine d’abord : il FLOTTE ou il COULE ? Puis vérifie dans l’eau !', 'Lagoon experiment: tap an object, guess first: does it FLOAT or SINK? Then check in the water!', ZONE_ICONS.splash);
+  else if (d <= 1) mission('Lagon des tout-petits : touche un jouet, devine d’abord : FLOTTE ou COULE ? Puis regarde dans l’eau !', 'Toddler lagoon: tap a toy, guess first: does it FLOAT or SINK? Then watch in the water!', ZONE_ICONS.splash);
+  else if (d <= 3) mission('Expérience du lagon : touche un objet, devine d’abord : FLOTTE ou COULE ? Puis vérifie dans l’eau !', 'Lagoon experiment: tap an object, guess first: does it FLOAT or SINK? Then check in the water!', ZONE_ICONS.splash);
   else mission('Observation avancée CM : touche un objet et analyse sa flottabilité !', 'Advanced CM observation: tap an object and analyze buoyancy!', ZONE_ICONS.splash);
   // V1.72 RESUME: objects already tested before leaving are already IN the
   // water (floaters bobbing, sinkers on the bottom) — the shelf only holds
@@ -8720,7 +8852,7 @@ function buildArchi(ST) {
             const askF = S('text', { x: PT(400, 425), y: PT(535, 815), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '🤔 ' + T('Densité = ' + it.ds + ' → FLOTTE ou COULE ?', 'Density = ' + it.ds + ' → FLOAT or SINK?') }, lay);
             btn(PT(270, 240), PT(640, 930), T('FLOTTE !', 'FLOATS!'), g2 => { askF.remove(); verdict(true); }, '#1C7ED6');
             btn(PT(530, 610), PT(640, 930), T('COULE !', 'SINKS!'), g2 => { askF.remove(); verdict(false); }, '#30346B');
-            say('Alors, à ton avis... il FLOTTE ou il COULE ?', 'So, your call... does it FLOAT or SINK?', 0.88);
+            say('Alors, à ton avis... FLOTTE ou COULE ?', 'So, your call... does it FLOAT or SINK?', 0.88);
           });
         }, 400);
       } else {
@@ -9019,7 +9151,10 @@ function buildVolcano(host, ST) {
   const jug = S('g', { transform: `translate(${PT(1180, 710)},${PT(520, 950)})`, class: 'grab' }, svg);
   S('path', { d: 'M -40 -70 L 40 -70 L 52 56 L -52 56 Z', fill: '#E7F5FF', stroke: '#74C0FC', 'stroke-width': 5 }, jug);
   S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 38, 'font-family': 'inherit', text: '🫗' }, jug);
-  S('text', { y: 42, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('VINAIGRE !', 'VINEGAR!') }, jug);
+  // V1.79 (retest item 9b): the label was clipped — 19px "VINAIGRE !" is
+  // ≈125 units wide but the jug is ≈101 wide at that height. Smaller type
+  // + textLength squeezes it inside the glass for good.
+  S('text', { y: 40, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', textLength: 88, lengthAdjust: 'spacingAndGlyphs', text: T('VINAIGRE !', 'VINEGAR!') }, jug);
   function predictPanel(cb) {
     const ov = H('div', {}, host);
     ov.style.cssText = 'position:absolute;inset:0;background:rgba(43,45,66,0.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:12px;';
@@ -10637,14 +10772,19 @@ const QUIZ_TOPICS = [
       se: ['Listen to the word: ' + it[1] + '.', 'Make a picture in your head: ' + it[0] + ' = ' + it[1] + '.', 'Say it 3 times out loud to remember it!'] };
   } },
   { id: 'flotte', f: 'Flotte ou coule', e: 'Float or sink', sub: 's', lo: 1, hi: 3, kw: ['flotte', 'coule', 'float', 'sink', 'eau', 'water', 'densité', 'density'], gen(d) {
-    const IT = [['la pierre', 'the stone', false, '2,7'], ['la feuille', 'the leaf', true, '0,3'], ['le clou', 'the nail', false, '7,8'], ['le bouchon de liège', 'the cork', true, '0,2'], ['la mangue', 'the mango', true, '0,9'], ['la cuillère en métal', 'the metal spoon', false, '7,9']];
+    // V1.79 (retest item 6): the 5th field is the French gender (1 =
+    // feminine). The answer options used to say "Il FLOTTE / Il COULE" for
+    // EVERY object — wrong for la pierre, la feuille, la mangue, la
+    // cuillère. The options now agree with the object in the question.
+    const IT = [['la pierre', 'the stone', false, '2,7', 1], ['la feuille', 'the leaf', true, '0,3', 1], ['le clou', 'the nail', false, '7,8', 0], ['le bouchon de liège', 'the cork', true, '0,2', 0], ['la mangue', 'the mango', true, '0,9', 1], ['la cuillère en métal', 'the metal spoon', false, '7,9', 1]];
     const it = IT[ri(0, IT.length - 1)];
     const sf = d >= 3 ? ['Densité de ' + it[0] + ' : environ ' + it[3] + '.', 'Règle : densité > 1 → COULE ; densité < 1 → FLOTTE.', 'L’eau a une densité de 1 !']
       : ['Pense : est-ce lourd pour sa taille ?', 'Lourd pour sa taille → coule. Léger → flotte.', it[0] + (it[2] ? ' flotte !' : ' coule !')];
     const se = d >= 3 ? ['Density of ' + it[1] + ': about ' + it[3].replace(',', '.') + '.', 'Rule: density > 1 → SINKS; density < 1 → FLOATS.', 'Water has a density of 1!']
       : ['Think: is it heavy for its size?', 'Heavy for its size → sinks. Light → floats.', it[1] + (it[2] ? ' floats!' : ' sinks!')];
+    const pr9 = it[4] ? 'Elle' : 'Il';
     return { qf: `Dans l’eau, que fait ${it[0]} ?`, qe: `In water, what does ${it[1]} do?`,
-      ch: [['Il FLOTTE', 'It FLOATS'], ['Il COULE', 'It SINKS']], ci: it[2] ? 0 : 1, sf, se };
+      ch: [[pr9 + ' FLOTTE', 'It FLOATS'], [pr9 + ' COULE', 'It SINKS']], ci: it[2] ? 0 : 1, sf, se };
   } },
   { id: 'germination', f: 'La germination', e: 'Germination', sub: 's', lo: 1, hi: 2, kw: ['germination', 'graine', 'seed', 'plante', 'plant', 'pousser', 'grow'], gen() {
     if (Math.random() < 0.5) return listQ('De quoi une graine a-t-elle besoin pour germer ?', 'What does a seed need to sprout?',
@@ -13904,7 +14044,33 @@ ZONE_BUILDERS.puzzle = function (host) {
           // V1.72 MISS LAW: a wrong drop is a miss, not a shrug — the piece
           // springs back AND the 3 choices appear (it can never strand).
           Rounds.miss();
+          // V1.79 (retest item 5): the miss NAMES the error — what this
+          // piece shows vs the slice it was dropped on. v1.78's panel gave
+          // only the generic comfort line + the 3 choices. The descriptors
+          // use the scene identities jigBackdrop itself paints (sun, tree,
+          // house, lighthouse, butterfly… at known frame positions), so the
+          // words match what the child sees on the piece and the ghost.
+          const LM9 = { lion: [[0.11, 'le soleil', 'the sun'], [0.88, 'l’arbre', 'the tree']], car: [[0.10, 'la maison', 'the house'], [0.89, 'l’arbre', 'the tree']], house2: [[0.11, 'l’arbre', 'the tree'], [0.89, 'le soleil', 'the sun']], boat2: [[0.11, 'le soleil', 'the sun'], [0.90, 'le phare', 'the lighthouse']], plane: [[0.16, 'le nuage', 'the cloud'], [0.88, 'le soleil', 'the sun']], flower2: [[0.12, 'le papillon', 'the butterfly'], [0.89, 'le soleil', 'the sun']] };
+          const SC9 = { lion: ['le lion', 'the lion'], car: ['la voiture', 'the car'], house2: ['la maison', 'the house'], boat2: ['le bateau', 'the boat'], plane: ['l’avion', 'the plane'], flower2: ['la fleur', 'the flower'] };
+          const desc9 = idx9 => {
+            const lm = (LM9[pk] || []).find(L => Math.floor(L[0] * nSlices) === idx9);
+            if (lm) return ['le morceau avec ' + lm[1], 'the piece with ' + lm[2]];
+            if (idx9 === 0) return ['le morceau de GAUCHE de ' + SC9[pk][0], 'the LEFT piece of ' + SC9[pk][1]];
+            if (idx9 === nSlices - 1) return ['le morceau de DROITE de ' + SC9[pk][0], 'the RIGHT piece of ' + SC9[pk][1]];
+            return ['le morceau du MILIEU de ' + SC9[pk][0], 'the MIDDLE piece of ' + SC9[pk][1]];
+          };
+          const du9 = s9 => s9.startsWith('le ') ? 'du ' + s9.slice(3) : s9.startsWith('l\u2019') ? 'de l\u2019' + s9.slice(3) : 'de ' + s9;
+          const inFrame9 = cx9 > FX - FW / 2 && cx9 < FX + FW / 2 && cy9 > FY - FH / 2 && cy9 < FY + FH / 2;
+          const slotIdx9 = Math.max(0, Math.min(nSlices - 1, Math.floor((cx9 - (FX - FW / 2)) / sliceW)));
+          const pd9 = desc9(si), sd9 = desc9(slotIdx9);
+          const note9 = !inFrame9
+            ? ['Tu as lâché ' + pd9[0] + ' HORS du cadre ! Sa place est DANS le cadre, sur l’image fantôme.', 'You dropped ' + pd9[1] + ' OUTSIDE the frame! Its place is INSIDE the frame, on the ghost picture.']
+            : slotIdx9 === si
+              ? ['C’est presque la place ' + du9(pd9[0]) + ' ! Glisse-le bien au MILIEU de sa part de l’image fantôme.', 'That is almost the place of ' + pd9[1] + '! Slide it right into the MIDDLE of its part of the ghost picture.']
+              : ['Tu as posé ' + pd9[0] + ' à la place ' + du9(sd9[0]) + ' ! Regarde l’image fantôme : chaque morceau a SA place.', 'You put ' + pd9[1] + ' where ' + sd9[1] + ' goes! Look at the ghost picture: every piece has ITS OWN place.'];
+          say(note9[0], note9[1], 0.85);
           missChoices({
+            note: note9,
             steps: [
               ['Regarde le CADRE : l’image fantôme montre où chaque morceau va.', 'Look at the FRAME: the ghost picture shows where each piece goes.'],
               ['Compare les COULEURS et la FORME de ton morceau avec sa place : l’image doit se continuer, sans cassure !', 'Compare the COLOURS and SHAPE of your piece with its spot: the picture must continue, with no break!'],
@@ -14281,7 +14447,10 @@ function showTrickCard() {
     }
   }
   const old = document.getElementById('help-card'); if (old) old.remove();
-  const tr9 = (activeZone && TRICKS[activeZone]) ? TRICKS[activeZone](D()) : currentTrick;
+  // V1.79 (retest item 3): the trick follows the ACTIVITY (activityTrick),
+  // and on the map the 💡 shows the MAP trick instead of duplicating the
+  // ❓ Help card.
+  const tr9 = !activeZone ? MAP_TRICK : activityTrick();
   if (!tr9) { showHelpCard(); return; }
   const trTxt = T(tr9[0], tr9[1]);
   const hv = document.createElement('div');

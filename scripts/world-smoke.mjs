@@ -492,6 +492,65 @@ const d = window.document;
     if (W.save.grade !== g0 + 1) errs.push('mastery: nextClass did not advance grade');
     W.save.acts = {}; W.save.grade = 0; // clean state for theatre step
   }
+  // ---- FROG GATE (V1.79, retest item 1): PLAY frog problems to completion.
+  // v1.78's gate never played the frog: ~1 problem in 4 at CM1/CM2 was
+  // unwinnable (answer past the line's last tick, +1 dead at the end, no
+  // win could fire). This gate draws problems at CP/CE1/CM1/CM2, asserts
+  // the winnability invariant (start AND answer inside the line, position
+  // label names the target), then hops greedily and requires the landing
+  // fanfare for EVERY problem.
+  {
+    W.save.seenIntro = W.save.seenIntro || {}; for (let g9 = 0; g9 <= 6; g9++) for (const z9 of W.ZONES) W.save.seenIntro['g' + g9 + ':' + z9.key] = 1;
+    W.save.demoSeen = { __all: 1 };
+    if (!W.save.companion) W.save.companion = { kind: 'leo', name: 'Gate', level: 1 };
+    const readFrog9 = () => {
+      const svg = d.querySelector('#scene-game svg'); if (!svg) return null;
+      const texts = [...svg.querySelectorAll('text')].map(t => t.textContent);
+      const prob = texts.find(t => /= \?/.test(t)) || null;
+      if (!prob) return null;
+      const m9 = prob.match(/(\d+)\s*([+−-])\s*(\d+)/); if (!m9) return null;
+      const posT = texts.find(t => /Tu es sur|You are on/.test(t)) || '';
+      const pm = posT.match(/(\d+)\s*\/\s*(\d+)/);
+      const ticks = texts.filter(t => /^\d+$/.test(t)).map(Number);
+      return { prob, a: +m9[1], target: m9[2] === '+' ? +m9[1] + +m9[3] : +m9[1] - +m9[3], pos: pm ? +pm[1] : null, posTarget: pm ? +pm[2] : null, lo: ticks.length ? Math.min(...ticks) : null, hi: ticks.length ? Math.max(...ticks) : null };
+    };
+    const hopBtn9 = lbl => {
+      const svg = d.querySelector('#scene-game svg'); if (!svg) return null;
+      return [...svg.querySelectorAll('g.grab')].find(g9 => { const t9 = g9.querySelector('text'); return t9 && t9.textContent === lbl; }) || null;
+    };
+    for (const g9 of [2, 3, 5, 6]) {
+      W.save.grade = g9; W.save.progress = {};
+      W.enterZone('orchard', 'ligne'); await sleep(250);
+      let done9 = 0, rounds9 = 0;
+      while (done9 < 4 && rounds9++ < 8) {
+        let st = null;
+        for (let w9 = 0; w9 < 40 && !st; w9++) { st = readFrog9(); if (!st) await sleep(150); }
+        if (!st) { errs.push('frog g' + g9 + ': no problem on screen'); break; }
+        if (st.lo === null || st.a < st.lo || st.a > st.hi) errs.push('frog g' + g9 + ': start ' + st.a + ' outside line ' + st.lo + '..' + st.hi + ' (' + st.prob + ')');
+        if (st.target < st.lo || st.target > st.hi) errs.push('frog g' + g9 + ': UNWINNABLE — answer ' + st.target + ' outside line ' + st.lo + '..' + st.hi + ' (' + st.prob + ')');
+        if (st.posTarget !== st.target) errs.push('frog g' + g9 + ': position label does not name the target (' + st.prob + ', label target=' + st.posTarget + ')');
+        let landed = false;
+        for (let h9 = 0; h9 < 80 && !landed; h9++) {
+          const cap9 = (d.getElementById('live-caption') || {}).textContent || '';
+          const cur9 = readFrog9();
+          if (/ATTERRISSAGE|LANDING/.test(cap9) || !cur9 || cur9.prob !== st.prob) { landed = true; break; }
+          if (cur9.pos === null) { await sleep(60); continue; }
+          const dl9 = st.target - cur9.pos;
+          if (dl9 === 0) { await sleep(120); continue; }
+          const lbl9 = Math.abs(dl9) >= 10 ? (dl9 > 0 ? '+10' : '−10') : (dl9 > 0 ? '+1' : '−1');
+          const b9 = hopBtn9(lbl9);
+          if (!b9) { errs.push('frog g' + g9 + ': hop button ' + lbl9 + ' missing (' + st.prob + ')'); break; }
+          b9.dispatchEvent(new d.defaultView.Event('pointerdown', { bubbles: true }));
+          await sleep(60);
+        }
+        if (landed) done9++; else errs.push('frog g' + g9 + ': problem never landed — frog stuck (' + st.prob + ')');
+        for (let w9 = 0; w9 < 30; w9++) { const nx9 = readFrog9(); if (!nx9 || nx9.prob !== st.prob) break; await sleep(150); }
+      }
+      if (done9 < 4) errs.push('frog g' + g9 + ': only ' + done9 + '/4 problems played to a landing');
+      try { W.showMap(); } catch (e) {}
+      await sleep(120);
+    }
+  }
   // theatre needs longer (timed narration) — let timers run briefly at g0
   W.save.grade = 0; W.enterZone('theatre'); await sleep(400);
   console.log(errs.length ? `WORLD SMOKE${PORTRAIT ? ` [PORTRAIT ${PW}x${PH}]` : ''}: ${errs.length} issues` : 'WORLD SMOKE' + (PORTRAIT ? ` [PORTRAIT ${PW}x${PH}]` : ' [LANDSCAPE]') + ': ALL CLEAR ✅ (' + W.ZONES.length + ' zones × 3 grades)');
