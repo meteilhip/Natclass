@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.73.0 — Round 3: reproduce-first fixes from Retest 10 (Dec 6, 2026)
+
+Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. Retest 10 scored v1.72.0 at 5.8/10 on a real device browser. Every finding was first reproduced with the tester's exact sequence on the current head (7130d68), fixed at the shared root where broken, and re-verified by real play on the served preview of this build — see docs/AUDIT-PACKAGE.md §5/§6 for the per-item evidence.
+
+- **Miss law, unified (retest 4a/4c):** "👀 Voir comment faire" now ALWAYS walks the step-by-step worked solution first, in every game — in Rivière it previously ran the game's visual explain instead and closed the panel with no steps at all. The three choices no longer auto-dismiss after 12 seconds in any game; they stay until the child chooses, the round is won, or the scene changes. Skip/retry clear stale captions.
+- **Language switch keeps the question (retest 3):** the Rivière ABC and syllable modes register an exact-question snapshot like the Fabrique already did — same letter, same tiles, wrong taps keep a permanent mark, and an open miss panel is restored after FR↔EN and EN→FR.
+- **Resume hardening (retest 2):** the gem row is re-lit from the saved round index after every build, and the save is persisted when the page hides — the tester's exact Lagune sequence (play → home → re-enter) resumes at the saved round with gems intact.
+- **Map hardening (retest 1):** the blank map did not reproduce in Chromium (16 islands at 10 viewports, no errors), but a build error can no longer leave an empty sea: the map falls back to a tappable island grid, and the trail map's height is pinned so a WebView cannot collapse it.
+- **Demos (retest 6):** Academy chapter demos are level-fit (Maternelle counts concrete objects, sums ≤ 10 — no more 8+7 bridge-to-10 for 4-year-olds); every Academy test (Bilan and subject tests) opens with the same skippable worked-example demo as the games; the Marché demo's words now match its 0–20 / +5 number line ("20 − 5 = 15") and the scene draws 5-piece coins; the splash fallback no longer speaks of density.
+- **Comparer (retest 7):** the two groups render in two clearly separated zones with a divider, so what the child counts is what is graded; lesson-scene number grammar agrees ("1 mangue rouge", "1 bille").
+- **Companion (retest 8):** one companion only — the profile chip hides while the in-game buddy is on screen; the buddy is smaller (84 px), shows a smile badge on success, and its level label refreshes when the companion levels up.
+- **Header & captions (retest 9):** the round-gems row sits clear of the header buttons and the mission card at every size; the folded mission pill keeps a readable one-line mission (the mission no longer lives only in a speech bubble) and folds after 6 s instead of 2.2 s; the diploma line reads "pour sa réussite au test: …".
+- **Flow (retest 10):** the Chapitres button in single-chapter zones re-opens the island intro instead of silently restarting; Lagon predictions are answered faster and never block input; the search catalogue shows every theme by default and finds the Academy under "maths"; exam results explain the star award on screen ("+N étoile(s) pour ce test !", or how many correct answers the first star takes); a starved animation frame can no longer freeze a game animation (tween watchdog).
+- **Not changed, on evidence:** the Puzzles wrong-drop judgment — with pieces identified by their slice, wrong-corner, wrong-side and wrong-slot-centre drops all register as misses on the current head, and correct drops snap; the shipped code stands.
+- Version bumped to 1.73.0 (APP_VERSION, package.json, service-worker cache v1-73-0 in both sw.js copies; play.html and public/play.html byte-identical).
+- Verification (served build, real interface): see docs/AUDIT-PACKAGE.md §6 row for this version.
+
 ## v1.72.0 — Round 2: the fixes verified in real play (Dec 5, 2026)
 
 Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. Round 1 (v1.71.0) was re-tested independently in a real browser and scored 4.0/10; every item below answers one of that retest's findings. Verification is by real play against the DEPLOYED PREVIEW of this exact commit (enter from the map, play with real taps, leave via the on-screen buttons) — see docs/AUDIT-PACKAGE.md §6 for the per-item evidence; harness gates alone are not treated as proof for these flows.
