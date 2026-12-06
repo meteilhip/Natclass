@@ -1600,6 +1600,22 @@ const COMPANIONS = [
 ];
 function companionDef() { const c = save.companion; if (!c || !c.kind) return null; return COMPANIONS.find(x9 => x9.kind === c.kind) || null; }
 function companionName() { const c = save.companion; const d9 = companionDef(); if (c && c.name) return c.name; return d9 ? T(d9.defFr, d9.defEn) : T('Léo', 'Leo'); }
+// V1.77 (retest item 3): the ACTIVE pupil's name, resolved at call time
+// from every source the app keeps — CUR_KID is only a load-time snapshot
+// and stays empty in the fresh-profile flow the tester walked (profile
+// created in-session, no family reload), which is why the diploma fell
+// back to "l'élève" on a direct pass. Sources, in order: the active kid,
+// the stored kid, the family's first child, and — in the no-family flow,
+// where the only name ever typed is the buddy's — a CUSTOM buddy name
+// (never the buddy kind's default name).
+function pupilName() {
+  if (CUR_KID) return CUR_KID;
+  try { const k9 = localStorage.getItem('nateiva_kid'); if (k9) return k9; } catch (e) {}
+  if (typeof FAM !== 'undefined' && FAM && FAM.kids && FAM.kids.length) return FAM.kids[0].n;
+  const c9 = (typeof save !== 'undefined' && save && save.companion) || null;
+  if (c9 && c9.name) { const d9 = COMPANIONS.find(x9 => x9.kind === c9.kind); if (!d9 || (c9.name !== d9.defFr && c9.name !== d9.defEn)) return c9.name; }
+  return '';
+}
 function companionLevel() { return (save.companion && save.companion.level) || 1; }
 function drawCompanionAt(parent, x, y, s) { const d9 = companionDef() || COMPANIONS[0]; return d9.drawAt(parent, x, y, s); }
 function companionIcon(scale) { const d9 = companionDef() || COMPANIONS[0]; return iconSvg(svg => { d9.drawAt(svg, 0, 0, scale || 1); }, d9.vb); }
@@ -1654,7 +1670,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.76.0';
+const APP_VERSION = '1.77.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2075,6 +2091,10 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     // number-line + cubes illustration served all four, retest item 2).
     const lbl9 = (x, y, t, size, fill) => S('text', { x, y, 'text-anchor': 'middle', 'font-size': size || 20, 'font-weight': 900, fill: fill || '#2B2D42', 'font-family': 'inherit', text: t }, svg);
     const dot9 = (x, y, fill) => S('circle', { cx: x, cy: y, r: 14, fill, stroke: '#fff', 'stroke-width': 3 }, svg);
+    // V1.77 (retest item 1): pictured apples at the same centres as dot9 —
+    // red 🍎 for the first group, green 🍏 for the second, so the two
+    // groups stay visually distinct without falling back to bare circles.
+    const apple9 = (x, y, green) => S('text', { x, y: y + 11, 'text-anchor': 'middle', 'font-size': 30, 'font-family': 'inherit', text: green ? '🍏' : '🍎' }, svg);
     if (zKey === 'market') {
       // Text: count the COINS on the number line 0, 5, 10, 15, 20 — roll the
       // die — a stall costs 5 coins: 20 − 5 = 15.
@@ -2121,23 +2141,29 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
         // the picture must show 9 AND 5 from the start. (Round 5 fixed and
         // verified only the Maternelle apples branch; the staged reveal
         // survived here and in the CE+ branch below.)
-        for (let i = 0; i < 9; i++) dot9(66 + i * 33, 106, '#4CC9F0');
-        for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
+        // V1.77 (retest item 1): the groups are APPLES, not dots — round 6
+        // verified circle COUNTS while the brief (and the Maternelle branch
+        // above) require pictured objects: 9 red apples + 5 green apples,
+        // both rows on stage from step 0.
+        for (let i = 0; i < 9; i++) apple9(66 + i * 33, 106, false);
+        for (let i = 0; i < 5; i++) apple9(66 + i * 33, 164, true);
         if (stepIdx >= 2) {
           for (let i = 0; i < 5; i++) lbl9(66 + i * 33, 138, String(10 + i), 16, '#E8590C');
           lbl9(196, 224, '9 + 5 = 14 !', 28, '#2B8A3E');
         }
       } else {
-        // CE+ text: 8 + 7 by bridging — 2 dots complete the ten, then + 5.
+        // CE+ text: 8 + 7 by bridging — 2 apples complete the ten, then + 5.
         // V1.76 (retest item 2): the 7 orange dots are on stage from step 0
         // (the step-0 text states "8 + 7"); step 2 still performs the
         // bridge — 2 of them move up to complete the ten-frame.
-        for (let i = 0; i < 8; i++) dot9(66 + i * 33, 106, '#4CC9F0');
-        if (stepIdx <= 1) for (let i = 0; i < 7; i++) dot9(66 + i * 33, 164, '#FF922B');
+        // V1.77 (retest item 1): APPLES, not dots — 8 red + 7 green, the
+        // bridge moves 2 green apples up beside the red row (see SIL/CP).
+        for (let i = 0; i < 8; i++) apple9(66 + i * 33, 106, false);
+        if (stepIdx <= 1) for (let i = 0; i < 7; i++) apple9(66 + i * 33, 164, true);
         if (stepIdx >= 2) {
-          dot9(66 + 8 * 33, 106, '#FF922B'); dot9(66 + 9 * 33, 106, '#FF922B');
-          for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
-          S('rect', { x: 44, y: 82, width: 342, height: 50, rx: 25, fill: 'none', stroke: '#2B8A3E', 'stroke-width': 4 }, svg);
+          apple9(66 + 8 * 33, 106, true); apple9(66 + 9 * 33, 106, true);
+          for (let i = 0; i < 5; i++) apple9(66 + i * 33, 164, true);
+          S('rect', { x: 40, y: 80, width: 350, height: 54, rx: 25, fill: 'none', stroke: '#2B8A3E', 'stroke-width': 4 }, svg);
           lbl9(430, 114, '10', 24, '#2B8A3E');
           lbl9(215, 224, '10 + 5 = 15 !', 28, '#2B8A3E');
         }
@@ -2265,10 +2291,25 @@ function demoIntro(z, actId, cb, forceShow) {
   save.demoSeen[key9] = 1; persist();
   let ov = document.getElementById('ch-demo');
   if (ov) ov.remove();
+  if (window.__demoCancel) { const pc9 = window.__demoCancel; window.__demoCancel = null; pc9(); } // a previous demo still open: cancel it cleanly first (V1.77)
   ov = document.createElement('div');
   ov.id = 'ch-demo';
   ov.style.cssText = 'position:fixed;inset:0;z-index:116;background:rgba(27,31,75,0.82);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
   document.body.appendChild(ov);
+  // V1.77 (retest item 6): the Chapitres button was DEAD for the whole
+  // demo — #ch-demo is a body child at z-index 116 while the button lives
+  // inside #app (z-index auto), so no z-index on the button itself can
+  // ever rise above the overlay; taps landed on the backdrop, whose own
+  // document-level dismiss then removed the demo WITHOUT its callback,
+  // stranding the child on an empty scene. Demos are skippable by the
+  // owner's design, so while a demo is open the overlay lets taps fall
+  // through everywhere except its own card (below, once the card exists):
+  // the button receives the tap, and its handler cancels the demo through
+  // __demoCancel (the game-build callback never runs) before acting.
+  const fab9 = $('act-fab');
+  const fabZ9 = fab9 ? fab9.style.zIndex : '';
+  if (fab9) fab9.style.zIndex = '130';
+  window.__demoCancel = () => { window.__demoCancel = null; if (fab9) fab9.style.zIndex = fabZ9; ov.remove(); sceneBump(); clearCaption(); };
   let k9 = 0;
   ov.innerHTML = '<div style="perspective:950px;width:min(510px,96vw);">' +
     '<div id="chd-card" class="pp-panel" style="max-width:none;text-align:center;border-color:#FFD23F;transform-style:preserve-3d;">' +
@@ -2280,7 +2321,11 @@ function demoIntro(z, actId, cb, forceShow) {
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="pp-close" id="chd-replay" style="background:#5E60CE;margin-top:8px;">🔊 ' + T('Réécouter', 'Listen again') + '</button><button class="pp-close" id="chd-next" style="margin-top:8px;"></button></div></div></div>';
   const card9 = ov.querySelector('#chd-card');
   const scene9 = ov.querySelector('#chd-scene');
-  const finish9 = () => { ov.remove(); sceneBump(); clearCaption(); cb(); };
+  // V1.77 (retest item 6, cont.): the tap pass-through — the overlay takes
+  // no taps itself; its card keeps them all (buttons, replay, skip).
+  ov.style.pointerEvents = 'none';
+  if (card9) card9.style.pointerEvents = 'auto';
+  const finish9 = () => { window.__demoCancel = null; if (fab9) fab9.style.zIndex = fabZ9; ov.remove(); sceneBump(); clearCaption(); cb(); };
   // V1.74: the skip answers the FIRST tap (pointerdown), not just the click —
   // a tap during the card's entrance animation used to need a second try
   // (retest item 7b). The flag keeps it single-fire.
@@ -3124,6 +3169,10 @@ function buildTrailMap(host) {
   // used to explain it.
   S('text', { x: 18, y: 2, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('couronnes', 'crowns') }, pg);
   S('text', { x: 18, y: 30, 'text-anchor': 'middle', 'font-size': 16.5, 'font-weight': 800, fill: '#5C6784', 'font-family': 'inherit', text: T('Une 👑 par île terminée en entier — Grand Défi inclus !', 'One 👑 per island finished completely — Grand Challenge included!') }, pg);
+  // V1.77 (retest item 2): the pill answers a tap by speaking its own
+  // explanation (same behaviour as the landscape pill) — no dead tap.
+  pg.setAttribute('class', 'grab');
+  pg.addEventListener('click', () => { sfx.tap(); say('Une couronne par île terminée en entier — Grand Défi inclus ! Tu as ' + mc + ' couronnes sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + '.', 'One crown per island finished completely — Grand Challenge included! You have ' + mc + ' crowns out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class.'); });
   if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
@@ -3254,15 +3303,24 @@ function buildMap() {
   S('text', { x: 0, y: 2, 'text-anchor': 'middle', 'font-size': landscape ? 38 : 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
   S('text', { x: 0, y: 29, 'text-anchor': 'middle', 'font-size': landscape ? 17 : 15, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Touche une île d'aventure !", 'Tap an adventure spot!') }, tg);
   const mcL = Mastery.classCount();
-  const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)` }, tg);
-  S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
-  drawCrown(pgl, -72, 0, 0.5);
+  const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)`, class: 'grab' }, tg);
+  S('rect', { x: -132, y: -32, width: 264, height: 64, rx: 32, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
+  drawCrown(pgl, -100, 0, 0.5);
   // V1.75 (retest item 7): the count is PER CLASS by design (mastery,
   // class-complete gating and the next-class unlock all key on the current
   // class) — but the bare pill read as lost progress on a class switch.
   // Label it with the class it counts: "0 / 23 · CP" is a fresh class,
   // not vanished crowns.
-  S('text', { x: 18, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length + ' · ' + GRADES[save.grade].code }, pgl);
+  // V1.77 (retest item 2): the unit word rides ON this pill too — round 6
+  // put "couronnes" + the explanation on the PORTRAIT pill (its own
+  // renderer above) and verified at 390×844, but this LANDSCAPE pill kept
+  // showing the bare "0 / 23 · CE1" the tester meets on desktop. Same
+  // wording on every map now, the explanation printed under the banner
+  // (below), and the pill answers a tap by speaking that explanation —
+  // no dead tap on a counter a child cannot interpret.
+  S('text', { x: 16, y: 9, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length + ' ' + T('couronnes', 'crowns') + ' · ' + GRADES[save.grade].code }, pgl);
+  pgl.addEventListener('click', () => { sfx.tap(); say('Une couronne par île terminée en entier — Grand Défi inclus ! Tu as ' + mcL + ' couronnes sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + '.', 'One crown per island finished completely — Grand Challenge included! You have ' + mcL + ' crowns out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class.'); });
+  S('text', { x: W / 2, y: titleCy + 51, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#5C6784', 'font-family': 'inherit', text: T('Une 👑 par île terminée en entier — Grand Défi inclus !', 'One 👑 per island finished completely — Grand Challenge included!') }, svg);
   if ((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbl = S('g', { transform: `translate(0,${titleCy + 92})`, class: 'grab' }, svg);
     nbl.setAttribute('transform', `translate(${W / 2},${titleCy + 92})`);
@@ -4820,7 +4878,7 @@ function enterZone2(key, act) {
 $('mission-trick').addEventListener('click', ev => {
   ev.stopPropagation();
   sfx.tap();
-  try { $('btn-help').click(); } catch (e) { if (currentTrick) say(currentTrick[0], currentTrick[1], 0.8); } // the 💡 opens the visible help card
+  showTrickCard(); // V1.77: 💡 Astuce opens the TRICK card itself (it used to delegate to ❓ Aide's card — the swapped-buttons defect)
 });
 
 /* ================= Z1 — LAGUNE AUX BULLES (counting & sums by popping) ================= */
@@ -11498,7 +11556,14 @@ ZONE_BUILDERS.academy = function (host) {
         dip.innerHTML = '<div style="font-size:18px;font-weight:900;color:#E5252A;">🎓 DIPLÔME OFFICIEL DE RÉUSSITE</div>' +
           // V1.76 (retest item 9): the diploma carries the ACTIVE pupil's
           // first name (CUR_KID) — it used to read "Décerné à l'élève".
-          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + (CUR_KID ? T('Décerné à ', 'Awarded to ') + '<b>' + CUR_KID + '</b>' + T(' pour sa réussite au test : ', ' for passing the test: ') : T('Décerné à l’élève pour sa réussite au test : ', 'Awarded to the student for passing the test: ')) + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
+          // V1.77 (retest item 3): CUR_KID is a load-time snapshot — in the
+          // fresh-profile flow the tester walked it stayed empty on a
+          // DIRECT pass and the fallback fired again. The name is now
+          // resolved at render time by pupilName() (active kid → stored
+          // kid → family's first child → custom buddy name). This block is
+          // the ONLY diploma render: direct passes, see-how retries and
+          // retakes all land here, so all of them print the name.
+          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + (pupilName() ? T('Décerné à ', 'Awarded to ') + '<b>' + pupilName() + '</b>' + T(' pour sa réussite au test : ', ' for passing the test: ') : T('Décerné à l’élève pour sa réussite au test : ', 'Awarded to the student for passing the test: ')) + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
           '<div style="font-size:12px;opacity:0.85;">' + T('Mention : ', 'Honors: ') + T(mention[0], mention[1]) + ' · Note : ' + score + '/' + QN + '</div>';
       }
       records.forEach((r, i2) => {
@@ -13596,6 +13661,75 @@ ZONE_BUILDERS.puzzle = function (host) {
     const sliceW = FW / nSlices;
     for (let i = 1; i < nSlices; i++) S('path', { d: `M ${FX - FW / 2 + i * sliceW} ${FY - FH / 2} L ${FX - FW / 2 + i * sliceW} ${FY + FH / 2}`, stroke: '#C9D3EE', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, boardG);
     const defs = S('defs', {}, svg);
+    // V1.77 (retest item 4): every jigsaw scene paints a FULL-FRAME backdrop
+    // — sky, ground/sea, and a DIFFERENT landmark on the left edge than on
+    // the right — behind the subject, in frame-centred coordinates. The
+    // PICT subjects span only the middle ±60 art units, so the two side
+    // slices used to show the bare backing rect: identical blank white
+    // pieces a child could only GUESS at (one forced miss per puzzle, a
+    // 5/5 completion earning 1 star). With the backdrop each slice carries
+    // its own piece of the scene and the ghost shows the whole picture, so
+    // a careful child can finish every puzzle with zero misses.
+    const jigBackdrop = (g) => {
+      const W2 = FW, H2 = FH, hz = H2 * 0.10; // horizon line
+      const sky = { lion: '#FFE9B8', car: '#BDEBFF', house2: '#BDEBFF', boat2: '#BDEBFF', plane: '#AEE7FF', flower2: '#CFF7E3' }[pk] || '#BDEBFF';
+      S('rect', { x: -W2 / 2, y: -H2 / 2, width: W2, height: H2, fill: sky }, g);
+      if (pk === 'boat2') {
+        S('rect', { x: -W2 / 2, y: hz, width: W2, height: H2 / 2 - hz, fill: '#4CC9F0' }, g);
+        for (let i = 0; i < 7; i++) S('path', { d: `M ${-W2 / 2 + 20 + i * (W2 / 7)} ${hz + 34 + (i % 3) * 26} q 14 -12 28 0 q 14 12 28 0`, stroke: '#A5E8FF', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g);
+        drawSun(g, -W2 / 2 + 62, -H2 / 2 + 58, 0.55);
+        // right edge only: a little island with a lighthouse
+        S('ellipse', { cx: W2 / 2 - 58, cy: hz + 66, rx: 58, ry: 16, fill: '#F2C078' }, g);
+        S('rect', { x: W2 / 2 - 70, y: hz - 6, width: 16, height: 62, fill: '#fff', stroke: '#E5252A', 'stroke-width': 3 }, g);
+        S('rect', { x: W2 / 2 - 74, y: hz - 20, width: 24, height: 15, fill: '#E5252A' }, g);
+      } else if (pk === 'plane') {
+        drawSun(g, W2 / 2 - 66, -H2 / 2 + 60, 0.55);
+        drawCloud(g, -W2 / 2 + 92, -H2 / 2 + 96, 0.9);
+        drawCloud(g, W2 / 2 - 110, H2 / 2 - 74, 0.65);
+        drawCloud(g, -W2 / 2 + 120, H2 / 2 - 52, 0.55);
+        [[-40, -60], [30, -96], [96, -48]].forEach(([bx, by]) => S('path', { d: `M ${bx - 10} ${by} q 10 -9 20 0 q 10 -9 20 0`, stroke: '#5C6784', 'stroke-width': 3.5, fill: 'none', 'stroke-linecap': 'round' }, g));
+      } else {
+        const gnd = { lion: '#F2C078', car: '#8ED081', house2: '#8ED081', flower2: '#7ED491' }[pk] || '#8ED081';
+        S('rect', { x: -W2 / 2, y: hz, width: W2, height: H2 / 2 - hz, fill: gnd }, g);
+        if (pk === 'lion') {
+          drawSun(g, -W2 / 2 + 62, -H2 / 2 + 58, 0.55);
+          // right edge only: a flat-top acacia tree
+          S('path', { d: `M ${W2 / 2 - 74} ${H2 / 2} L ${W2 / 2 - 66} ${hz + 26} M ${W2 / 2 - 66} ${hz + 26} L ${W2 / 2 - 104} ${hz + 2} M ${W2 / 2 - 66} ${hz + 26} L ${W2 / 2 - 30} ${hz + 4}`, stroke: '#8A5A33', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }, g);
+          S('ellipse', { cx: W2 / 2 - 66, cy: hz - 4, rx: 58, ry: 15, fill: '#3FA34D' }, g);
+          for (let i = 0; i < 6; i++) S('path', { d: `M ${-W2 / 2 + 26 + i * (W2 / 6)} ${H2 / 2} q 4 -22 9 -30 M ${-W2 / 2 + 40 + i * (W2 / 6)} ${H2 / 2} q -3 -16 -8 -24`, stroke: '#2E9E5B', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, g);
+        } else if (pk === 'car') {
+          // road along the bottom with its dashed middle line
+          S('rect', { x: -W2 / 2, y: H2 / 2 - 74, width: W2, height: 74, fill: '#5C6784' }, g);
+          for (let i = 0; i < 8; i++) S('rect', { x: -W2 / 2 + 18 + i * (W2 / 8), y: H2 / 2 - 41, width: 34, height: 7, rx: 3.5, fill: '#FFF3B0' }, g);
+          drawSun(g, W2 / 2 - 64, -H2 / 2 + 56, 0.5);
+          // left edge only: a little house; right edge only: a round tree
+          const hx = -W2 / 2 + 58, hy = hz + 44;
+          S('rect', { x: hx - 30, y: hy - 26, width: 60, height: 44, fill: '#FFE3EE', stroke: '#D6336C', 'stroke-width': 3 }, g);
+          S('path', { d: `M ${hx - 38} ${hy - 26} L ${hx} ${hy - 52} L ${hx + 38} ${hy - 26} Z`, fill: '#8E44AD' }, g);
+          const tx2 = W2 / 2 - 62;
+          S('rect', { x: tx2 - 6, y: hz + 30, width: 12, height: 52, fill: '#8A5A33' }, g);
+          S('circle', { cx: tx2, cy: hz + 12, r: 34, fill: '#3FA34D' }, g);
+        } else if (pk === 'house2') {
+          drawSun(g, W2 / 2 - 64, -H2 / 2 + 56, 0.5);
+          // left edge only: a big garden tree; garden path under the door
+          const tx2 = -W2 / 2 + 62;
+          S('rect', { x: tx2 - 6, y: hz + 26, width: 12, height: 56, fill: '#8A5A33' }, g);
+          S('circle', { cx: tx2, cy: hz + 2, r: 36, fill: '#3FA34D' }, g);
+          S('circle', { cx: tx2 - 22, cy: hz + 16, r: 24, fill: '#57CC57' }, g);
+          S('path', { d: `M -14 ${hz + 66} L 14 ${hz + 66} L 30 ${H2 / 2} L -30 ${H2 / 2} Z`, fill: '#F2C078' }, g);
+          [[W2 / 2 - 120, hz + 60], [W2 / 2 - 70, hz + 96], [W2 / 2 - 140, hz + 110], [-W2 / 2 + 130, hz + 104]].forEach(([fx, fy], i2) => S('circle', { cx: fx, cy: fy, r: 7, fill: ['#FF6B81', '#FFD23F', '#F25CA2', '#FF922B'][i2 % 4] }, g));
+        } else if (pk === 'flower2') {
+          drawSun(g, W2 / 2 - 64, -H2 / 2 + 56, 0.5);
+          drawCloud(g, -W2 / 2 + 96, -H2 / 2 + 62, 0.7);
+          for (let i = 0; i < 9; i++) { const fx = -W2 / 2 + 24 + i * (W2 / 9), fy = hz + 34 + (i % 3) * 30; S('circle', { cx: fx, cy: fy, r: 6.5, fill: ['#FF6B81', '#FFD23F', '#F25CA2', '#FF922B', '#9B5DE5'][i % 5] }, g); S('path', { d: `M ${fx} ${fy + 6} L ${fx} ${fy + 18}`, stroke: '#2E9E5B', 'stroke-width': 3.5 }, g); }
+          // left edge only: a butterfly
+          const bx = -W2 / 2 + 66, by = -H2 / 2 + 120;
+          S('ellipse', { cx: bx - 13, cy: by, rx: 14, ry: 9, fill: '#9B5DE5', transform: `rotate(-24 ${bx - 13} ${by})` }, g);
+          S('ellipse', { cx: bx + 13, cy: by, rx: 14, ry: 9, fill: '#9B5DE5', transform: `rotate(24 ${bx + 13} ${by})` }, g);
+          S('rect', { x: bx - 2.5, y: by - 10, width: 5, height: 20, rx: 2.5, fill: '#2B2D42' }, g);
+        }
+      }
+    };
     // V1.74: the GHOST picture the demo and miss steps promise ("regarde
     // l'image fantôme du cadre") — the full picture, faint, inside the frame.
     // It was never drawn: the frame stood empty white (retest item 6).
@@ -13605,6 +13739,7 @@ ZONE_BUILDERS.puzzle = function (host) {
     // translated to the frame centre) — local frame rect, not stage coords.
     S('rect', { x: -FW / 2, y: -FH / 2, width: FW, height: FH }, gCp);
     const ghostG = S('g', { transform: `translate(${FX},${FY})`, 'clip-path': 'url(#' + gCid + ')', opacity: 0.22 }, boardG);
+    jigBackdrop(S('g', {}, ghostG)); // V1.77: the ghost shows the COMPLETE picture, sides included
     const gArt = S('g', { transform: `scale(${FH * 0.0068})` }, ghostG);
     (PICT[pk] || (() => {}))(gArt);
     let placed = 0;
@@ -13635,6 +13770,7 @@ ZONE_BUILDERS.puzzle = function (host) {
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       const inner = S('g', { 'clip-path': 'url(#' + cid + ')' }, pc);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: '#F6F9FF' }, inner);
+      jigBackdrop(S('g', {}, inner)); // V1.77: this slice's own piece of the scene (sky/ground/landmark), never blank
       const art = S('g', { transform: `scale(${FH * 0.0068})` }, inner); // the picture scales with the frame (V1.72 fit law)
       (PICT[pk] || (() => {}))(art);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'none', stroke: '#3B5BDB', 'stroke-width': 5, rx: 6 }, pc);
@@ -14004,10 +14140,14 @@ if (!companionDef()) {
   };
   _rawST(() => tryPicker9(40), 900);
 }
-$('btn-help').addEventListener('click', () => {
-  sfx.tap();
-  let hv = document.getElementById('help-card');
-  if (hv) { hv.remove(); clearCaption(); return; }
+// V1.77 (retest item 5): the two header buttons get their OWN jobs back.
+// 💡 Astuce shows the TRICK; ❓ Aide shows HELP (mission + demo replay).
+// They used to share ONE card titled "💡 Coup de pouce !" — 💡 delegated
+// to btn-help, so ❓ read as the tip button and the pair looked swapped.
+// The trick is also computed FRESH at open time: currentTrick is cached at
+// zone entry and went stale on a grade switch (a MAT player was shown a
+// tip naming "Académie CP").
+function showTrickCard() {
   const qh = window.__activeQuizHint;
   // When a quiz/test question is active, show THAT EXACT QUESTION'S method trick inline/top-docked
   // so the "Question suivante" button at the bottom is NEVER covered!
@@ -14015,13 +14155,12 @@ $('btn-help').addEventListener('click', () => {
     const inlineHost = document.querySelector('#scene-game .qz-panel');
     if (inlineHost) {
       let ib = inlineHost.querySelector('.qz-inline-hint');
-      if (!ib) {
-        ib = document.createElement('div');
-        ib.className = 'qz-inline-hint';
-        ib.style.cssText = 'background:linear-gradient(135deg,#FFF8E1,#FFF3BF);border:3px solid #FFD23F;border-radius:16px;padding:10px 14px;margin:10px 0;text-align:left;font-weight:800;color:#7A4E00;';
-        const anchor = inlineHost.querySelector('.qz-btnrow') || null;
-        inlineHost.insertBefore(ib, anchor);
-      }
+      if (ib) { ib.remove(); clearCaption(); return; }
+      ib = document.createElement('div');
+      ib.className = 'qz-inline-hint';
+      ib.style.cssText = 'background:linear-gradient(135deg,#FFF8E1,#FFF3BF);border:3px solid #FFD23F;border-radius:16px;padding:10px 14px;margin:10px 0;text-align:left;font-weight:800;color:#7A4E00;';
+      const anchor = inlineHost.querySelector('.qz-btnrow') || null;
+      inlineHost.insertBefore(ib, anchor);
       const stepsToShow = qh.answered ? qh.steps : qh.steps.slice(0, Math.max(1, qh.steps.length - 1));
       ib.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>💡 <b>' + T('Astuce pour cette question :', 'Trick for this question:') + '</b></span><button style="border:none;background:#FFD23F;border-radius:999px;padding:2px 10px;font-weight:900;cursor:pointer;" id="qz-ih-x">✖</button></div>' +
         '<ol style="margin:6px 0 0 20px;color:#2B2D42;line-height:1.45;">' + stepsToShow.map(st => '<li>' + st + '</li>').join('') + '</ol>';
@@ -14030,15 +14169,33 @@ $('btn-help').addEventListener('click', () => {
       return;
     }
   }
+  const old = document.getElementById('help-card'); if (old) old.remove();
+  const tr9 = (activeZone && TRICKS[activeZone]) ? TRICKS[activeZone](D()) : currentTrick;
+  if (!tr9) { showHelpCard(); return; }
+  const trTxt = T(tr9[0], tr9[1]);
+  const hv = document.createElement('div');
+  hv.id = 'help-card';
+  hv.style.cssText = 'position:fixed;left:0;right:0;top:68px;z-index:125;display:flex;justify-content:center;padding:8px 14px;pointer-events:none;';
+  hv.innerHTML = '<div class="pp-panel" style="max-width:480px;text-align:center;pointer-events:auto;box-shadow:0 18px 40px rgba(27,31,75,0.38);">' +
+    '<h2 style="margin:2px 0 6px;">\uD83D\uDCA1 ' + T('Astuce', 'Trick') + '</h2>' +
+    '<div class="pp-weak" style="background:#F3F0FF;border-color:#D0BFFF;font-size:0.98rem">\u2728 ' + trTxt + '</div>' +
+    '<div class="pp-row" style="justify-content:center">' +
+    '<button class="pp-close" id="hc-say" style="margin-top:6px;">\uD83D\uDD0A ' + T('Écouter', 'Listen') + '</button><button class="pp-close" id="hc-x" style="background:#5E60CE;margin-top:6px;">' + T('Compris !', 'Got it!') + '</button></div></div>';
+  document.body.appendChild(hv);
+  hv.querySelector('#hc-say').addEventListener('click', () => { say(trTxt, trTxt, 0.76); });
+  hv.querySelector('#hc-x').addEventListener('click', () => { hv.remove(); clearCaption(); });
+  say(trTxt, trTxt, 0.76);
+}
+function showHelpCard() {
+  let hv = document.getElementById('help-card');
+  if (hv) { hv.remove(); clearCaption(); return; }
   hv = document.createElement('div');
   hv.id = 'help-card';
   hv.style.cssText = 'position:fixed;left:0;right:0;top:68px;z-index:125;display:flex;justify-content:center;padding:8px 14px;pointer-events:none;';
   const mTxt = currentMission ? T(currentMission[0], currentMission[1]) : T('Touche une île pour commencer une aventure ! Chaque île t\u2019apprend quelque chose de nouveau.', 'Tap an island to start an adventure! Every island teaches you something new.');
-  const tTxt = (qh && qh.steps && qh.steps.length) ? qh.steps.slice(0, Math.max(1, qh.steps.length - 1)).join(' • ') : (currentTrick ? T(currentTrick[0], currentTrick[1]) : '');
   hv.innerHTML = '<div class="pp-panel" style="max-width:480px;text-align:center;pointer-events:auto;box-shadow:0 18px 40px rgba(27,31,75,0.38);">' +
-    '<h2 style="margin:2px 0 6px;">\uD83D\uDCA1 ' + T('Coup de pouce !', 'Helpful Tip!') + '</h2>' +
+    '<h2 style="margin:2px 0 6px;">\u2753 ' + T('Aide', 'Help') + '</h2>' +
     '<div class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:0.98rem">' + mTxt + '</div>' +
-    (tTxt ? '<div class="pp-weak" style="background:#F3F0FF;border-color:#D0BFFF">\u2728 ' + tTxt + '</div>' : '') +
     '<div class="pp-row" style="justify-content:center">' +
     (activeZone && CH_DEMO[activeZone] ? '<button class="pp-close" id="hc-demo" style="background:linear-gradient(135deg,#06D6A0,#118AB2);margin-top:6px;">🎬 ' + T('Démo 3D', '3D Demo') + '</button>' : '') +
     '<button class="pp-close" id="hc-say" style="margin-top:6px;">\uD83D\uDD0A ' + T('Écouter', 'Listen') + '</button><button class="pp-close" id="hc-x" style="background:#5E60CE;margin-top:6px;">' + T('Compris !', 'Got it!') + '</button></div></div>';
@@ -14049,10 +14206,11 @@ $('btn-help').addEventListener('click', () => {
     const zz9 = ZONES.find(x9 => x9.key === activeZone);
     if (zz9) demoIntro(zz9, ZoneAct.cur || '', () => {}, true);
   });
-  hv.querySelector('#hc-say').addEventListener('click', () => { say(tTxt || mTxt, tTxt || mTxt, 0.76); });
+  hv.querySelector('#hc-say').addEventListener('click', () => { say(mTxt, mTxt, 0.76); });
   hv.querySelector('#hc-x').addEventListener('click', () => { hv.remove(); clearCaption(); });
-  say(tTxt || mTxt, tTxt || mTxt, 0.76);
-});
+  say(mTxt, mTxt, 0.76);
+}
+$('btn-help').addEventListener('click', () => { sfx.tap(); showHelpCard(); });
 setTimeout(() => { try { const a0 = Parent.allowed(); if (!a0.ok) Parent.timeUp(a0.why); } catch (e) {} }, 2500);
 $('btn-music').textContent = '🎵';
 $('btn-music').style.opacity = save.music === false ? 0.45 : 1;
@@ -14219,6 +14377,9 @@ addEventListener('offline', () => {
 });
 setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-ligne — le jeu marche quand même !', 'Offline — the game still works!'), '#5E60CE'); }, 1800);
 $('act-fab').addEventListener('click', () => {
+  // V1.77 (retest item 6): a chapter demo may be open above this button —
+  // cancel it first (its game is never built), then do the button's job.
+  if (window.__demoCancel) { const c9 = window.__demoCancel; window.__demoCancel = null; c9(); }
   if (!activeZone) return;
   sfx.tap();
   // V1.76 (retest item 10): the Chapitres button SHOWS THE CHAPTER LIST in
