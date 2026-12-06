@@ -64,14 +64,15 @@ jobs:
           test -n "$OVH_SSH_USER" || { echo "Missing OVH_SSH_USER" >&2; exit 1; }
           "$SSH_DIR/ssh.sh" "$OVH_SSH_USER@$OVH_SSH_HOST" 'bash -se' <<'REMOTE'
           echo "=== HOST ==="; hostname; date -u
-          echo "=== DF ==="; df -h
-          echo "=== DU OPT ==="; sudo -n du -sh /opt/* 2>/dev/null | sort -rh | head -n 40 || du -sh /opt/* 2>/dev/null | sort -rh | head -n 40
-          echo "=== DU SRV ==="; sudo -n du -sh /srv/* /srv/projects/* 2>/dev/null | sort -rh | head -n 40 || true
-          echo "=== DU VAR ==="; sudo -n du -sh /var/lib/docker /var/log /var/www /home/* 2>/dev/null | sort -rh | head -n 40 || true
-          echo "=== DOCKER ==="; sudo -n docker system df 2>/dev/null || docker system df 2>/dev/null || echo "no docker access"
-          echo "=== CADDY LS ==="; sudo -n ls -la /etc/caddy/ 2>/dev/null || ls -la /etc/caddy/ 2>/dev/null || echo "no caddy dir"
-          echo "=== CADDY SITES LS ==="; sudo -n ls -la /etc/caddy/sites/ 2>/dev/null || echo "no /etc/caddy/sites dir"
-          echo "=== CADDYFILE ==="; sudo -n cat /etc/caddy/Caddyfile 2>/dev/null || cat /etc/caddy/Caddyfile 2>/dev/null || echo "no Caddyfile"
-          echo "=== CADDY PER-APP FILES (first lines) ==="; for f in /etc/caddy/*.caddy /etc/caddy/sites/*.caddy; do [ -f "$f" ] || continue; echo "--- $f"; sudo -n head -n 5 "$f" 2>/dev/null || head -n 5 "$f"; done
+          echo "=== DF ==="; df -h /
+          echo "=== LS SRV PROJECTS ==="; sudo -n ls -la /srv/projects/ 2>/dev/null || ls -la /srv/projects/
+          echo "=== DU PER APP ==="; for d in /srv/projects/* /opt/*; do [ -e "$d" ] || continue; sudo -n du -sh "$d" 2>/dev/null || du -sh "$d" 2>/dev/null; done | sort -rh
+          echo "=== DU VAR ==="; sudo -n du -sh /var/lib/docker /var/log 2>/dev/null || true
+          echo "=== DOCKER PS ==="; sudo -n docker ps --format '{{.Names}} {{.Image}} {{.Ports}}' 2>/dev/null || echo "no docker ps"
+          echo "=== DOCKER DF ==="; sudo -n docker system df 2>/dev/null || echo "no docker df"
+          echo "=== CADDY LS ==="; sudo -n ls -la /etc/caddy/ 2>/dev/null || ls -la /etc/caddy/
+          echo "=== CADDY SITES LS ==="; sudo -n ls -la /etc/caddy/sites/ 2>/dev/null || echo "no sites dir"
+          echo "=== CADDYFILE ==="; sudo -n cat /etc/caddy/Caddyfile 2>/dev/null || cat /etc/caddy/Caddyfile
+          echo "=== CADDY TRACKER SEARCH ==="; sudo -n grep -ril tracker /etc/caddy/ 2>/dev/null || echo "no tracker match in /etc/caddy"
           echo "=== AUDIT END ==="
           REMOTE
