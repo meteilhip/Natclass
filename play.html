@@ -299,7 +299,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #btn-parent,#btn-help{ font-size:clamp(0.8rem,3vw,1.05rem); }
   #star-pill{ padding:3px clamp(5px,1.6vw,9px); font-size:clamp(0.78rem,3vw,0.95rem); }
   #star-pill svg{ width:clamp(13px,3.6vw,17px); height:clamp(13px,3.6vw,17px); }
-  #mission-bar{ top:calc(clamp(32px,9vw,44px) + 16px); }
+  #mission-bar{ top:calc(clamp(32px,9vw,44px) + 16px); padding-top:26px; } /* V1.72: top padding clears the gems row so the first mission line is never under a gem */
   #round-gems{ top:calc(clamp(32px,9vw,44px) + 20px); }
 }
 /* ---------- Math Lab lesson player ---------- */
@@ -376,7 +376,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   .sage-chip{ font-size:0.78rem; padding:7px 9px; }
   .ml-step{ font-size:0.84rem; padding:7px 8px; }
   #round-gems{ gap:4px; } .gem{ width:14px; height:14px; }
-  #mission-bar{ top:92px; }
+  #mission-bar{ top:92px; padding-top:24px; } /* V1.72: same gems clearance at the smallest size */
   #round-gems{ top:96px; }
 }
 
