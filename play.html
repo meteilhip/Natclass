@@ -741,6 +741,34 @@ function freshQ(topicId, d, gen, avoidTpls) {
   persist();
   return q;
 }
+/* V1.83 (round-13 item 8 — INTERIM fact guard; the full question-style
+   redesign follows the teaching research): a question's FACT signature —
+   a stable concept word (shape / time unit) plus the number it teaches.
+   "Combien de côtés a un TRIANGLE ?" (answer 3), "Quelle forme a
+   exactement 3 côtés ?" (answer: le triangle) and "Combien de coins a un
+   TRIANGLE ?" (answer 3) are three wordings of ONE fact — the wording /
+   template memories above cannot see that, so a run could ask the same
+   fact three times (the retest's triangle run). Returns null when the
+   question carries no such stable fact (parameterised arithmetic keeps
+   flowing freely). */
+const FACT_ENT9 = ['triangle', 'carré', 'carre', 'cercle', 'rond', 'rectangle', 'étoile', 'etoile', 'losange', 'ovale', 'semaine', 'week', 'mois', 'month', 'année', 'annee', 'year', 'heure', 'hour', 'doigts', 'fingers'];
+const FACT_CANON9 = { carre: 'carré', etoile: 'étoile', annee: 'année' };
+/* Canonical numbers for the shape facts: a comparison question ("Qui a le
+   PLUS de côtés : le triangle ou le carré ?") carries NO digit anywhere,
+   yet it drills the very same fact as "Combien de côtés a un triangle ?"
+   (3). Without the canonical number the guard could not see the pair —
+   proven in round-13 proof play (both landed in one 5-question run). */
+const FACT_NUM9 = { triangle: '3', carré: '4', rectangle: '4', losange: '4', étoile: '5', cercle: '0', rond: '0', ovale: '0', semaine: '7', week: '7' };
+function factKeyOf(q9) {
+  if (!q9 || !q9.qf) return null;
+  const hay9 = (q9.qf + ' ' + ((q9.ch && q9.ci != null && q9.ch[q9.ci]) ? q9.ch[q9.ci][0] : '')).toLowerCase();
+  const ent9 = FACT_ENT9.find(e9 => hay9.includes(e9));
+  if (!ent9) return null;
+  const canon9 = FACT_CANON9[ent9] || ent9;
+  const num9 = (hay9.match(/\d+/) || [null])[0] || FACT_NUM9[canon9] || null;
+  if (!num9) return null;
+  return canon9 + '|' + num9;
+}
 const D = () => GRADES[save.grade].d;            // difficulty 0..6
 const isEN = () => save.lang === 'en';
 const T = (fr, en) => isEN() ? en : fr;
@@ -1210,7 +1238,14 @@ const Parent = {
         '<h3>2\uFE0F\u20E3 ' + T('Code parent — 4 chiffres', 'Parent PIN — 4 digits') + '</h3><input id="fs-pin" inputmode="numeric" maxlength="4" placeholder="\u2022\u2022\u2022\u2022" value="' + ((FAM && FAM.pin) || '') + '">' +
         '<h3>\uD83D\uDCE7 ' + T('Ton e-mail (pour recevoir le PIN si tu l\u2019oublies)', 'Your e-mail (to receive the PIN if you forget it)') + '</h3><input id="fs-mail" type="email" placeholder="parent@exemple.com" value="' + ((FAM && FAM.email) || '') + '">') +
       '<h3>' + (addOnly ? '' : '3\uFE0F\u20E3 ') + T('Les enfants (prénoms)', 'The children (first names)') + '</h3><div id="fs-kids">' +
-      (kids0.length ? kids0.map(n9 => '<input class="fs-kid" value="' + n9 + '">').join('') : '<input class="fs-kid" placeholder="' + T('Prénom de l\u2019enfant', 'Child\u2019s first name') + '">') +
+      // V1.83 (round-13 item 1): in ADD mode the existing children are shown
+      // as fixed chips, NOT editable inputs — an existing child can never be
+      // silently renamed or dropped by this form (the retest renamed the
+      // first child away by typing the new name over theirs). Only NEW
+      // names are typed here; the submit below union-merges.
+      (addOnly && kids0.length
+        ? '<div class="pp-row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">' + kids0.map(n9 => '<span class="pp-stat">\uD83E\uDDD2 ' + n9 + '</span>').join('') + '</div><input class="fs-kid" placeholder="' + T('Prénom du nouvel enfant', 'New child\u2019s first name') + '">'
+        : (kids0.length ? kids0.map(n9 => '<input class="fs-kid" value="' + n9 + '">').join('') : '<input class="fs-kid" placeholder="' + T('Prénom de l\u2019enfant', 'Child\u2019s first name') + '">')) +
       '</div><button class="pp-day" id="fs-more" style="min-width:auto;padding:0 12px">\u2795 ' + T('Un autre enfant', 'Another child') + '</button>' +
       '<div class="pp-row"><button class="pp-close" id="fs-ok">\u2705 ' + T('C\u2019est parti !', 'Let\u2019s go!') + '</button><button class="pp-close" id="fs-x" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button></div></div>';
     ov.querySelector('#fs-more').addEventListener('click', () => {
@@ -1224,26 +1259,60 @@ const Parent = {
       const pin9 = addOnly ? FAM.pin : (ov.querySelector('#fs-pin').value || '').trim();
       const kids9 = [...ov.querySelectorAll('.fs-kid')].map(i9 => i9.value.trim()).filter(Boolean);
       if (!addOnly && !/^\d{4}$/.test(pin9)) { say('Le code parent doit avoir 4 chiffres !', 'The parent PIN needs 4 digits!'); return; }
-      if (!kids9.length) { say('Ajoute au moins un prénom d\u2019enfant !', 'Add at least one child\u2019s name!'); return; }
+      if (!kids9.length && !(addOnly && ((FAM && FAM.kids) || []).length)) { say('Ajoute au moins un prénom d\u2019enfant !', 'Add at least one child\u2019s name!'); return; }
       // V1.82 (round-12 E11): "had a family" must mean a family WITH
       // CHILDREN — a PIN-only shell (created by the Parent gate before any
       // setup) counted as a family, so the playing child's existing
       // adventure was never adopted by their first real profile.
       const kids0 = (FAM && FAM.kids) ? FAM.kids.map(k9 => k9.n) : [];
       const hadFam = kids0.length > 0;
+      // V1.83 (round-13 item 1): UNION MERGE — this form can only ADD
+      // children. An existing child is never removed or renamed here, in
+      // either mode: the saved list is the existing children (in order)
+      // plus the genuinely new names typed.
+      const newNames9 = kids9.filter(n9 => !kids0.includes(n9));
+      // V1.83: two different names can collapse onto ONE save slot —
+      // kidSlug folds case and punctuation runs, so "Lea13" and "LEA13"
+      // share the slot 'lea13' — the second child would silently share
+      // the first one's adventure. Refuse visibly instead (no silent
+      // failure). (Accented names slug differently — 'Léa13' -> 'le-a13' —
+      // and keep their own slot, so they are NOT refused.)
+      const slugOf9 = new Map(kids0.map(n9 => [kidSlug(n9), n9]));
+      for (const n9 of kids9) {
+        const s9 = kidSlug(n9);
+        if (slugOf9.has(s9) && slugOf9.get(s9) !== n9) {
+          say('\uD83D\uDEAB ' + T('« ' + n9 + ' » ressemble trop à « ' + slugOf9.get(s9) + ' » : choisis un prénom un peu différent pour que chacun ait SA propre aventure !', '"' + n9 + '" is too close to "' + slugOf9.get(s9) + '": pick a slightly different name so each child keeps their OWN adventure!'));
+          return;
+        }
+        slugOf9.set(s9, n9);
+      }
+      const merged9 = [...kids0, ...newNames9];
+      if (!merged9.length) { say('Ajoute au moins un prénom d\u2019enfant !', 'Add at least one child\u2019s name!'); return; }
       const mail9 = addOnly ? ((FAM && FAM.email) || '') : (ov.querySelector('#fs-mail').value || '').trim();
-      FAM = { name: name9 || 'Parent', pin: pin9, email: mail9, kids: kids9.map(n9 => ({ n: n9 })) };
+      FAM = { name: name9 || 'Parent', pin: pin9, email: mail9, kids: merged9.map(n9 => ({ n: n9 })) };
       saveFam();
       try {
-        const k1 = 'nateiva_world_v1_k_' + kidSlug(kids9[0]);
-        if (!localStorage.getItem(k1) && localStorage.getItem('nateiva_world_v1') && !hadFam) localStorage.setItem(k1, localStorage.getItem('nateiva_world_v1'));
+        // V1.83 (round-13 item 1): base-save adoption is for EXACTLY ONE
+        // case — the first-ever family creation with a single child, whose
+        // anonymous adventure becomes theirs (round-12 E11). The base save
+        // is CONSUMED by the adoption (deleted), so it can never be adopted
+        // a second time by a later child or a later family.
+        if (!hadFam && merged9.length === 1) {
+          const k1 = 'nateiva_world_v1_k_' + kidSlug(merged9[0]);
+          const base9 = localStorage.getItem('nateiva_world_v1');
+          if (!localStorage.getItem(k1) && base9) {
+            try { const bj9 = JSON.parse(base9); bj9._adopted = 1; localStorage.setItem(k1, JSON.stringify(bj9)); }
+            catch (e) { localStorage.setItem(k1, base9); }
+            localStorage.removeItem('nateiva_world_v1');
+          }
+        }
         // V1.82 (round-12 E11): after ADDING a child, the app used to
         // restart on the FIRST child of the list — so the brand-new profile
         // "inherited" that child's stars and companion level on screen (the
         // saves were always separate; the ACTIVE profile was wrong). The
         // newly added child becomes the active one; a first-time family
         // still starts on its first child, who adopted the existing save.
-        const active9 = addOnly ? (kids9.find(n9 => !kids0.includes(n9)) || kids9[kids9.length - 1]) : kids9[0];
+        const active9 = newNames9.length ? newNames9[0] : merged9[merged9.length - 1];
         localStorage.setItem('nateiva_kid', active9);
         sessionStorage.setItem('nateiva_kid_picked', '1');
       } catch (e) {}
@@ -1699,8 +1768,14 @@ function paintCompanionChip() {
   const art = $('companion-art'); art.innerHTML = '';
   art.appendChild(companionIcon(1));
   try { fxBob(art, 3, 2200); } catch (e) {}
-  $('companion-name').textContent = companionName();
-  $('companion-lvl').textContent = T('Niv. ', 'Lv. ') + companionLevel() + (companionLevel() >= 5 ? ' \uD83D\uDC51' : '');
+  // V1.83 (round-13 item 6): the chip names the ACTIVE CHILD first — it
+  // used to show only the buddy's name, so after adding/switching children
+  // it displayed a stale name, or the buddy's ("Léo"), instead of the
+  // child's. The buddy + level ride on the second line; in anonymous play
+  // (no pupil name) the chip keeps the buddy's name as before.
+  const pupil9 = pupilName();
+  $('companion-name').textContent = pupil9 || companionName();
+  $('companion-lvl').textContent = (pupil9 ? companionName() + ' · ' : '') + T('Niv. ', 'Lv. ') + companionLevel() + (companionLevel() >= 5 ? ' \uD83D\uDC51' : '');
 }
 function showCompanionPicker() {
   let ov = $('cp-overlay');
@@ -1742,7 +1817,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.82.0';
+const APP_VERSION = '1.83.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2097,7 +2172,7 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     // It is now a fixed sibling INSIDE the tank (baseline 110: glyph tops
     // ≈99, clear of the rim, above the waterline at 118), with the white
     // halo the game's other labels use so it reads over the leaf.
-    S('text', { x: 205, y: 110, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? 'd = 0,6 (<1) ⬆️' : '⬆️ FLOTTE !' }, svg); // V1.72: no density formula for the little ones — shown, not formula'd
+    S('text', { x: 205, y: 110, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? T('d = 0,6 (<1) ⬆️', 'd = 0.6 (<1) ⬆️') : '⬆️ FLOTTE !' }, svg); // V1.72: no density formula for the little ones — shown, not formula'd // V1.83: decimal point in EN (item 3b)
     {
       // V1.75: the sinking object is on stage from step 0 too — the step-0
       // text already names BOTH objects ("la feuille FLOTTE… la pierre
@@ -2115,7 +2190,7 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
       // STARTED inside the rim band (y≈89) and was cut by the tank's top
       // edge. Fixed sibling at rest position (325,184) — always fully
       // visible; the stone still drops on its own.
-      S('text', { x: 325, y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C92A2A', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? 'd = 2,5 (>1) ⬇️' : '⬇️ COULE !' }, svg); // V1.72: same age rule as the wood label
+      S('text', { x: 325, y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C92A2A', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: D() >= 5 ? T('d = 2,5 (>1) ⬇️', 'd = 2.5 (>1) ⬇️') : '⬇️ COULE !' }, svg); // V1.72: same age rule as the wood label // V1.83: decimal point in EN (item 3b)
     }
     if (stepIdx === 2) {
       S('rect', { x: 115, y: 14, width: 290, height: 42, rx: 21, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, svg);
@@ -2130,18 +2205,21 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     if (actId === 'archi' && D() >= 5) {
       if (stepIdx === 1) {
         S('rect', { x: 120, y: 8, width: 280, height: 40, rx: 20, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 3 }, svg);
-        S('text', { x: 260, y: 34, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#1864AB', 'font-family': 'inherit', text: '🪨 MASSE 6 g · VOLUME 2 cm³' }, svg);
+        S('text', { x: 260, y: 34, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#1864AB', 'font-family': 'inherit', text: T('🪨 MASSE 6 g · VOLUME 2 cm³', '🪨 MASS 6 g · VOLUME 2 cm³') }, svg); // V1.83: EN text (item 3b)
       }
       if (stepIdx === 3) {
         const mid9 = S('g', {}, svg);
         isoCube(mid9, 260, 181, 44, 20, 19, '#B197FC', '#9775FA', '#7048E8');
-        S('text', { x: 260, y: 140, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#5F3DC4', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: 'd = 1 → AU MILIEU !' }, svg);
-        S('text', { x: 260, y: 282, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: 'd < 1 ⬆ FLOTTE · d = 1 • MILIEU · d > 1 ⬇ COULE' }, svg);
+        S('text', { x: 260, y: 140, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#5F3DC4', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('d = 1 → AU MILIEU !', 'd = 1 → IN THE MIDDLE!') }, svg); // V1.83: EN text (item 3b)
+        S('text', { x: 260, y: 282, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: T('d < 1 ⬆ FLOTTE · d = 1 • MILIEU · d > 1 ⬇ COULE', 'd < 1 ⬆ FLOATS · d = 1 • MIDDLE · d > 1 ⬇ SINKS') }, svg); // V1.83: EN text (item 3b)
       }
       if (stepIdx >= 4) {
         const ctl9 = (cx, txt, w, col) => { S('rect', { x: cx - w / 2, y: 246, width: w, height: 38, rx: 19, fill: col, stroke: '#fff', 'stroke-width': 3 }, svg); S('text', { x: cx, y: 272, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: txt }, svg); };
-        ctl9(120, '−', 62, '#FF922B'); ctl9(196, '+', 62, '#51CF66'); ctl9(330, '💦 PLONGE !', 150, '#E5252A');
-        S('text', { x: 445, y: 272, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '1️⃣ d = ? 2️⃣ 💧' }, svg);
+        ctl9(120, '−', 62, '#FF922B'); ctl9(196, '+', 62, '#51CF66'); ctl9(330, T('💦 PLONGE !', '💦 PLUNGE!'), 150, '#E5252A'); // V1.83: the button speaks the child's language (item 3b)
+        // V1.83 (round-13 item 3b): the caption chip sat at (445,272), its
+        // glyphs over the PLONGE button's right end (button box 255..405).
+        // It now lives in the free top-right sky, end-anchored at x=510.
+        S('text', { x: 510, y: 40, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '1️⃣ d = ? 2️⃣ 💧' }, svg);
       }
     }
     const frog = drawFrog(svg, 64, 215, 0.68); fxBob(frog, 6, 2000);
@@ -2682,6 +2760,7 @@ const Rounds = {
         const prev9 = save.progress[this._pk];
         save.progress[this._pk] = { i: this.idx, m: this.mistakes };
         if (prev9 && prev9.done) save.progress[this._pk].done = prev9.done; // V1.81: never drop the splash done-list on rewrite (item 6)
+        if (prev9 && prev9.exp) save.progress[this._pk].exp = prev9.exp; // V1.83: same preservation for the archi experiment-seen mark (item 7)
       }
       persist();
     } catch (e) {}
@@ -2930,7 +3009,15 @@ const Mastery = {
   classDone() { return this.classCount() >= visibleZones().length; }
 };
 function zoneComplete() {
-  const stars = Rounds.stars();
+  // V1.83 (round-13 item 5): an Academy EXAM already awarded its stars on
+  // its own results screen (per-exam best slot, announced there). When the
+  // exam's Terminer button lands here, the completion must NOT mint a
+  // second award for the same achievement — the flag is set by that button
+  // alone and consumed here; the cheer card then credits the EXAM.
+  const zcExam9 = window.__zcFromExam || null;
+  window.__zcFromExam = null;
+  const stars = zcExam9 ? 0 : Rounds.stars();
+  const starsShown9 = zcExam9 ? zcExam9.earned : stars;
   const z = Rounds.zone;
   try { if (save.progress && Rounds._pk) delete save.progress[Rounds._pk]; } catch (e) {} // chapter finished: its resume point is spent
   try { if (Rounds._pk) { save.runs = save.runs || {}; save.runs[Rounds._pk] = (save.runs[Rounds._pk] || 0) + 1; persist(); } } catch (e) {} // V1.81: a finished chapter's next play-through is a NEW run — the splash deal re-seeds (item 6)
@@ -2994,12 +3081,16 @@ function zoneComplete() {
   // (and testers) unsure anything had been earned (retest item 1).
   let sub5 = document.getElementById('cheer-stars-line');
   if (!sub5) { sub5 = document.createElement('div'); sub5.id = 'cheer-stars-line'; sub5.style.cssText = 'margin-top:4px;font-weight:900;color:#B8860B;font-size:1.08rem;'; sub4.after(sub5); }
-  sub5.textContent = '⭐ +' + stars + ' ' + T('étoiles gagnées !', 'stars earned!') + ' • ' + T('Total', 'Total') + ' : ' + updateStarPill() + ' ⭐';
+  sub5.textContent = zcExam9
+    ? '⭐ ' + (zcExam9.got > 0
+      ? T('+' + zcExam9.got + ' étoiles gagnées à l\u2019examen !', '+' + zcExam9.got + ' stars earned in the exam!')
+      : T('Étoiles de l\u2019examen déjà comptées (record : ' + zcExam9.earned + ')', 'Exam stars already counted (best: ' + zcExam9.earned + ')')) + ' • ' + T('Total', 'Total') + ' : ' + updateStarPill() + ' ⭐'
+    : '⭐ +' + stars + ' ' + T('étoiles gagnées !', 'stars earned!') + ' • ' + T('Total', 'Total') + ' : ' + updateStarPill() + ' ⭐';
   sub4.textContent = compUp ? '\uD83C\uDF89 ' + companionName() + T(' passe au niveau ', ' reaches level ') + compUp + ' !' : '';
   if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé toutes les îles de ta classe ! Une surprise t\u2019attend sur la carte...', 'You mastered every island of your class! A surprise awaits on the map...'); }
   else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ' · ' + GRADES[save.grade].code + ')'; }
   const cs = $('cheer-stars'); cs.innerHTML = '';
-  for (let i = 0; i < 3; i++) cs.appendChild(iconSvg(svg => drawStarIcon(svg, 1.9, i < stars ? '#FFD23F' : '#E3E6F0'), '0 0 46 46'));
+  for (let i = 0; i < 3; i++) cs.appendChild(iconSvg(svg => drawStarIcon(svg, 1.9, i < starsShown9 ? '#FFD23F' : '#E3E6F0'), '0 0 46 46'));
   zoneComplete._next = null;
   if (!classNow) {
     const chaps = Mastery.zoneActs(z);
@@ -5089,6 +5180,7 @@ function showIslandIntro(host, z, done) {
     'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! ' + companionName() + ' is with you. Let\u2019s go!');
 }
 function enterZone(key, act) {
+  window.__zcFromExam = null; // V1.83: a stale exam-award flag can never leak into another zone's completion
   syncGradeBuckets();
   updateStarPill();
   activeZone = key;
@@ -9270,6 +9362,7 @@ function buildArchi(ST) {
     const BYQ = PT(620, 930);
     opts.forEach((o, i) => btn(PT(250 + i * 250, 180 + i * 245), PT(BYQ, BYQ), o, g => {
       if (o === it.ds) {
+        recordTopicStat('density', true); // V1.83 (round-13 item 4): the density answer counts in the Parent Space, like every other game's answers
         sfx.good(); fxPop(g);
         lay.querySelectorAll('.grab').forEach(x => { if (x !== g && x.parentNode === lay) x.remove(); });
         say('Densité ' + it.ds + ' ! Regarde la balance : ' + it.fr + ', contre la MÊME quantité d’eau !',
@@ -9285,6 +9378,7 @@ function buildArchi(ST) {
           });
         }, 400);
       } else {
+        recordTopicStat('density', false); // V1.83 (item 4): a wrong density tap is an answer too — per-answer counting, consistent with Maths
         tries++; Rounds.miss(); fxWobble(g); sfx.bad();
         say(tries < 2 ? 'Divise la masse par le volume : ' + it.m + ' ÷ ' + it.v + ' !' : 'Regarde : ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds + ' !',
             tries < 2 ? 'Divide mass by volume: ' + it.m + ' ÷ ' + it.v + '!' : 'Look: ' + it.m + ' ÷ ' + it.v + ' = ' + it.ds.replace(',', '.') + '!', 0.78);
@@ -9401,10 +9495,25 @@ function buildArchi(ST) {
       plunges++;
       say(fl9 ? 'Densité ' + dd9 + ', plus petite que 1 : il FLOTTE !' : mid9 ? 'Densité 1, exactement comme l\u2019eau : il RESTE AU MILIEU !' : 'Densité ' + dd9 + ', plus grande que 1 : il COULE !', fl9 ? 'Density ' + dd9 + ', smaller than 1: it FLOATS!' : mid9 ? 'Density 1, exactly like water: it STAYS IN THE MIDDLE!' : 'Density ' + dd9 + ', bigger than 1: it SINKS!', 0.88);
     });
-    const nb = S('g', { transform: PT('translate(1130,380)', 'translate(425,950)'), class: 'grab' }, lay);
+    // V1.83 (round-13 item 3a): the défi button sat at (1130,380)/(425,950) —
+    // exactly over the result banner (banner box y 356..408 landscape,
+    // 916..968 portrait; measured overlap 19,821 px² on desktop, the
+    // retest's covered-text complaint). It now sits ABOVE the tank in
+    // landscape (1130,245: box 199..291, clear of the banner and of the
+    // mission bar) and at the very bottom in portrait (425,1430: below the
+    // banner, clear of the caption bar). Item 7's experiment flag is set
+    // here: leaving the experiment for the challenge is what marks this
+    // run's experiment as seen.
+    const nb = S('g', { transform: PT('translate(1130,245)', 'translate(425,1430)'), class: 'grab' }, lay);
     S('rect', { x: -170, y: -46, width: 340, height: 92, rx: 26, fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, nb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u2694\uFE0F ' + T('Passer au défi ➡', 'On to the challenge ➡') }, nb);
-    nb.addEventListener('pointerdown', () => { sfx.boing(); nextRound(); });
+    nb.addEventListener('pointerdown', () => {
+      try {
+        save.progress = save.progress || {};
+        if (Rounds._pk) { const pr9 = save.progress[Rounds._pk] = save.progress[Rounds._pk] || { i: 0, m: 0 }; pr9.exp = 1; persist(); }
+      } catch (e) {}
+      sfx.boing(); nextRound();
+    });
     paint9();
     say('EXPÉRIMENTE ! Règle la masse et le volume TOI-MÊME, plonge ton objet, et découvre la règle d\u2019Archimède !', 'EXPERIMENT! Set the mass and the volume YOURSELF, plunge your object, and discover Archimedes\u2019 rule!', 0.74);
   }
@@ -9413,7 +9522,15 @@ function buildArchi(ST) {
   // V1.82 (round-12 B6): a RESUMED lab (rounds already banked) goes straight
   // back to the challenge — the free experiment is the entry ritual of a
   // fresh visit, not a toll charged on every return.
-  if (Rounds.idx > 0) nextRound(); else expPhase();
+  // V1.83 (round-13 item 7): the resume shortcut now requires the run's
+  // experiment to have actually been SEEN (progress.exp, set when the child
+  // leaves the experiment for the challenge, preserved by _saveProg). A
+  // banked entry WITHOUT the mark — left by an older build, a family-code
+  // sync, or an adopted save — opens the experiment first, exactly as the
+  // mission line promises ("EXPÉRIMENTE d'abord"); the retest met the old
+  // gate going straight to the questions on a first play.
+  const prGate9 = (save.progress || {})[Rounds._pk || ''];
+  if (Rounds.idx > 0 && prGate9 && prGate9.exp) nextRound(); else expPhase();
 }
 
 /* ---- CM1/CM2: photosynthesis lab (feed the leaf its 3 real ingredients) ---- */
@@ -11798,6 +11915,7 @@ ZONE_BUILDERS.academy = function (host) {
   function playTopic(t) {
     const QN = 5;
     const records = [];
+    const topicFacts9 = new Set(); // V1.83 (item 8): facts already asked in THIS session
     let qi = 0;
     const gap = prereqGap(t.id);
     if (gap && gap.id !== t.id) say('Conseil de champion : avant ' + t.f + ', la fondation c\u2019est ' + gap.f + ' ! Si c\u2019est difficile, entraîne-toi d\u2019abord là-bas. Je te montre quand même, tout doucement.', 'Champion tip: before ' + t.e + ', the foundation is ' + gap.e + '! If it feels hard, train there first. I\u2019ll still show you, nice and slow.', 0.78);
@@ -11805,7 +11923,13 @@ ZONE_BUILDERS.academy = function (host) {
     let dEff = d, winRun = 0, lossRun = 0; // ADAPTIVE: the game follows the child
     function ask() {
       wrap.innerHTML = '';
-      const q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen);
+      // V1.83 (item 8): same fact guard as the exams — regenerate while the
+      // draw repeats a fact this session already asked (different clothing
+      // still counts as the same question for the child).
+      let q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen);
+      { let gf9 = 0; const fkOf9 = x9 => factKeyOf(x9);
+        while (q && fkOf9(q) && topicFacts9.has(fkOf9(q)) && gf9++ < 6) q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen);
+        const fk9 = q ? fkOf9(q) : null; if (fk9) topicFacts9.add(fk9); }
       const p = H('div', { class: 'qz-panel' }, wrap);
       H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + ' — ' + T(t.f, t.e) + (dEff > d ? ' \uD83D\uDD25' : dEff < d ? ' \uD83C\uDF31' : '') }, p);
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
@@ -11973,11 +12097,16 @@ ZONE_BUILDERS.academy = function (host) {
     // Build exam items upfront for Full 20-Q CM Exam (4 reading passage Qs + 3 written-answer Qs + 13 varied multi-subject Qs)
     const records = [];
     let qi = 0;
-    const usedT = {}, usedTpls = new Set(), usedSig = new Set(), usedQf = new Set();
+    const usedT = {}, usedTpls = new Set(), usedSig = new Set(), usedQf = new Set(), usedFacts = new Set(); // V1.83: usedFacts = this run's fact signatures (item 8)
     // V1.72: memory ACROSS tests — the previous tests' wordings (same subject +
     // level, saved on the profile) are seeded as already-used, so a wording
     // never repeats across tests.
-    const recKey9 = 'examqf_' + save.grade + '_' + (subj || ('sess' + sessionNum));
+    // V1.83 (round-13 item 8): the wording/template memories are unified PER
+    // GRADE across every Academy test type (trial tests and the official
+    // exam) — they used to be keyed per test type, so a trial run and the
+    // official exam kept separate memories and happily shared their first
+    // questions. One memory per grade: nothing repeats across Academy tests.
+    const recKey9 = 'examqf_' + save.grade;
     // the stored list holds the last 3 tests (newest first, capped at 30) and
     // ALL of it is seeded: the owner's law is no repetition whatsoever — an
     // earlier draft seeded only the last test, and real play then caught a
@@ -11987,7 +12116,7 @@ ZONE_BUILDERS.academy = function (host) {
     try { const rec9 = (save.recent && save.recent[recKey9]) || []; rec9.forEach(w => usedQf.add(w)); } catch (e) {}
     // V1.72: same memory for TEMPLATES — the last tests' phrasings are seeded
     // as used, so a template cannot come back test after test either.
-    const recTplKey9 = 'examtpl_' + save.grade + '_' + (subj || ('sess' + sessionNum));
+    const recTplKey9 = 'examtpl_' + save.grade; // V1.83: unified per grade, like recKey9 above
     try { const rt9 = (save.recent && save.recent[recTplKey9]) || []; rt9.slice(0, 20).forEach(w => usedTpls.add(w)); } catch (e) {} // templates: last ~2 tests (full-window template seeding starved small topics and piled test 3 onto the deepest bank); wordings above keep the full window
     let passageObj = null;
     const prebuilt = [];
@@ -12045,6 +12174,9 @@ ZONE_BUILDERS.academy = function (host) {
         q = freshQ(t.id, d, t.gen, usedTpls);
         { // hard dedupe of the exact question (wording + right answer) inside THIS test
           const sigOf = q9 => q9.qf + '|' + ((q9.ch[q9.ci] || [])[0] || '');
+          // V1.83 (item 8): the FACT signature joins the dedupe — the same
+          // concept in different clothing counts as a repeat too.
+          const factDup9 = q9 => { const f9 = factKeyOf(q9); return !!(f9 && usedFacts.has(f9)); };
           // soft pass first: avoid even the same WORDING twice (counting stars
           // twice is a different sum, but the child reads it as the same question)
           // V1.72: and avoid the same TEMPLATE twice — the same sentence with
@@ -12052,10 +12184,10 @@ ZONE_BUILDERS.academy = function (host) {
           // usedTpls set (seeded from the last tests) is only written once the
           // question is final, so membership here means "used before".
           let gq = 0;
-          while ((usedQf.has(q.qf) || (q.tpl && usedTpls.has(q.tpl))) && gq++ < 6) { q = freshQ(t.id, d, t.gen, usedTpls); }
+          while ((usedQf.has(q.qf) || (q.tpl && usedTpls.has(q.tpl)) || factDup9(q)) && gq++ < 6) { q = freshQ(t.id, d, t.gen, usedTpls); }
           let guard9 = 0;
-          while (usedSig.has(sigOf(q)) && guard9++ < 12) { q = freshQ(t.id, d, t.gen, usedTpls); }
-          if (usedSig.has(sigOf(q)) || usedQf.has(q.qf) || (q.tpl && usedTpls.has(q.tpl))) {
+          while ((usedSig.has(sigOf(q)) || factDup9(q)) && guard9++ < 12) { q = freshQ(t.id, d, t.gen, usedTpls); }
+          if (usedSig.has(sigOf(q)) || usedQf.has(q.qf) || (q.tpl && usedTpls.has(q.tpl)) || factDup9(q)) {
             // this topic can only repeat itself (same question, or same wording —
             // e.g. the comparison question has a single wording): borrow ANOTHER
             // topic of the same subject (least used first) rather than repeat
@@ -12068,10 +12200,10 @@ ZONE_BUILDERS.academy = function (host) {
             let fallbackQ = null, fallbackT = null;
             for (const t2 of alts) {
               let q2 = null, g2 = 0;
-              do { q2 = freshQ(t2.id, d, t2.gen, usedTpls); g2++; } while (q2 && usedSig.has(sigOf(q2)) && g2 < 4);
+              do { q2 = freshQ(t2.id, d, t2.gen, usedTpls); g2++; } while (q2 && (usedSig.has(sigOf(q2)) || factDup9(q2)) && g2 < 4);
               if (q2 && !usedSig.has(sigOf(q2))) {
                 if (!fallbackQ) { fallbackQ = q2; fallbackT = t2; }
-                if (!usedQf.has(q2.qf) && !(q2.tpl && usedTpls.has(q2.tpl))) { fallbackQ = q2; fallbackT = t2; break; } // fresh wording AND fresh phrasing: perfect
+                if (!usedQf.has(q2.qf) && !(q2.tpl && usedTpls.has(q2.tpl)) && !factDup9(q2)) { fallbackQ = q2; fallbackT = t2; break; } // fresh wording AND fresh phrasing AND fresh fact: perfect
               }
             }
             if (fallbackQ) { usedT[t.id]--; usedT[fallbackT.id] = (usedT[fallbackT.id] || 0) + 1; t = fallbackT; q = fallbackQ; }
@@ -12079,6 +12211,7 @@ ZONE_BUILDERS.academy = function (host) {
           if (q.tpl) usedTpls.add(q.tpl); // V1.72: the phrasing is spent only now that the question is final
           usedSig.add(sigOf(q));
           usedQf.add(q.qf);
+          { const fk9 = factKeyOf(q); if (fk9) usedFacts.add(fk9); } // V1.83: the fact is spent for this run too
         }
         sub = t.sub;
       }
@@ -12334,7 +12467,10 @@ ZONE_BUILDERS.academy = function (host) {
       const fin = H('button', { class: 'qz-next on', text: '🏁 ' + T('Terminer', 'Finish') }, row3);
       again.style.marginRight = '10px';
       again.addEventListener('click', () => playExam(sessionNum, subj, opts));
-      fin.addEventListener('click', () => zoneComplete());
+      // V1.83 (item 5): the exam's stars were already awarded + announced on
+      // THIS results screen — the completion modal must credit the exam,
+      // not award a second time (see zoneComplete).
+      fin.addEventListener('click', () => { window.__zcFromExam = { got: examAward9 ? examAward9.got : 0, earned: examAward9 ? examAward9.earned : 0 }; zoneComplete(); });
       if (score >= Math.ceil(QN * 0.85)) { confetti(80); sfx.fanfare(); }
       say(T('Ton score : ', 'Your score: ') + score + T(' sur ' + QN + ' !', ' out of ' + QN + '!'));
     }
@@ -14963,7 +15099,13 @@ function renderSearch(q) {
   // QUIZ topics (the Academy tests) as their own entries — before, only the
   // island card matched and the tests stayed hidden inside the Academy
   // (retest item 7e).
-  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => kwHit9(k, q)) || T(t.f, t.e).toLowerCase().includes(q) || (t.sub === 'm' && /math/i.test(q))));
+  // V1.83 (round-13 item 2): a DIRECT keyword/title match surfaces the quiz
+  // at ANY grade — the [lo,hi] band gate silently swallowed the Homophones
+  // quiz at MAT/CP (its topic band starts at CE2), so "homophones" returned
+  // only the river island there (a v1.81 locked pass, regressed). The band
+  // gate now applies ONLY to the generic "maths" sweep below; opening the
+  // card plays the topic through playTopic, which is grade-safe.
+  const qt = QUIZ_TOPICS.filter(t => q && (t.kw.some(k => kwHit9(k, q)) || T(t.f, t.e).toLowerCase().includes(q) || (d >= t.lo && d <= t.hi && t.sub === 'm' && /math/i.test(q))));
   qt.forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');
