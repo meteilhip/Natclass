@@ -1,0 +1,77 @@
+name: Server Audit (read-only, box 1)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SSH_DIR: ${{ github.workspace }}/.audit-ssh
+    steps:
+      - name: Prepare the SSH identity (dedicated key, or password fallback)
+        env:
+          OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
+          OVH_SSH_PRIVATE_KEY: ${{ secrets.OVH_SSH_PRIVATE_KEY }}
+          OVH_SSH_KNOWN_HOSTS: ${{ secrets.OVH_SSH_KNOWN_HOSTS }}
+          OVH_SSH_PASSWORD: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$OVH_SSH_HOST" || { echo "Missing OVH_SSH_HOST repository secret" >&2; exit 1; }
+          install -m 700 -d "$SSH_DIR"
+          if [ -n "${OVH_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$OVH_SSH_KNOWN_HOSTS" > "$SSH_DIR/known_hosts"
+          else
+            ssh-keyscan -H "$OVH_SSH_HOST" > "$SSH_DIR/known_hosts" 2>/dev/null
+            test -s "$SSH_DIR/known_hosts" || { echo "ssh-keyscan failed" >&2; exit 1; }
+          fi
+          chmod 600 "$SSH_DIR/known_hosts"
+          if [ -n "${OVH_SSH_PRIVATE_KEY:-}" ]; then
+            printf '%s\n' "$OVH_SSH_PRIVATE_KEY" > "$SSH_DIR/id_ed25519"
+            chmod 600 "$SSH_DIR/id_ed25519"
+            echo "AUTH_MODE=key" >> "$GITHUB_ENV"
+          elif [ -n "${OVH_SSH_PASSWORD:-}" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq sshpass >/dev/null
+            echo "AUTH_MODE=password" >> "$GITHUB_ENV"
+          else
+            echo "Provide either OVH_SSH_PRIVATE_KEY or OVH_SSH_PASSWORD" >&2; exit 1
+          fi
+          cat > "$SSH_DIR/ssh.sh" <<'WRAP'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          SSH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          OPTS=(-o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes -o ConnectTimeout=20)
+          if [ -f "$SSH_DIR/id_ed25519" ]; then
+            exec ssh -i "$SSH_DIR/id_ed25519" -o IdentitiesOnly=yes "${OPTS[@]}" "$@"
+          else
+            exec sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no "${OPTS[@]}" "$@"
+          fi
+          WRAP
+          chmod 700 "$SSH_DIR/ssh.sh"
+
+      - name: Run read-only audit on box 1
+        env:
+          OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
+          OVH_SSH_USER: ${{ secrets.OVH_SSH_USER }}
+          SSHPASS: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$OVH_SSH_USER" || { echo "Missing OVH_SSH_USER" >&2; exit 1; }
+          "$SSH_DIR/ssh.sh" "$OVH_SSH_USER@$OVH_SSH_HOST" 'bash -se' <<'REMOTE'
+          echo "=== HOST ==="; hostname; date -u
+          echo "=== DF ==="; df -h
+          echo "=== DU OPT ==="; sudo -n du -sh /opt/* 2>/dev/null | sort -rh | head -n 40 || du -sh /opt/* 2>/dev/null | sort -rh | head -n 40
+          echo "=== DU SRV ==="; sudo -n du -sh /srv/* /srv/projects/* 2>/dev/null | sort -rh | head -n 40 || true
+          echo "=== DU VAR ==="; sudo -n du -sh /var/lib/docker /var/log /var/www /home/* 2>/dev/null | sort -rh | head -n 40 || true
+          echo "=== DOCKER ==="; sudo -n docker system df 2>/dev/null || docker system df 2>/dev/null || echo "no docker access"
+          echo "=== CADDY LS ==="; sudo -n ls -la /etc/caddy/ 2>/dev/null || ls -la /etc/caddy/ 2>/dev/null || echo "no caddy dir"
+          echo "=== CADDY SITES LS ==="; sudo -n ls -la /etc/caddy/sites/ 2>/dev/null || echo "no /etc/caddy/sites dir"
+          echo "=== CADDYFILE ==="; sudo -n cat /etc/caddy/Caddyfile 2>/dev/null || cat /etc/caddy/Caddyfile 2>/dev/null || echo "no Caddyfile"
+          echo "=== CADDY PER-APP FILES (first lines) ==="; for f in /etc/caddy/*.caddy /etc/caddy/sites/*.caddy; do [ -f "$f" ] || continue; echo "--- $f"; sudo -n head -n 5 "$f" 2>/dev/null || head -n 5 "$f"; done
+          echo "=== AUDIT END ==="
+          REMOTE
