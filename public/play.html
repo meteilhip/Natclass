@@ -65,7 +65,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-card{ box-shadow:0 10px 22px rgba(27,31,75,0.22); }
 .qz-panel{ box-shadow:0 14px 34px rgba(27,31,75,0.22); }
 #mission-bar.mini #mission-subject{ display:none; }
-#mission-bar.mini #mission-text{ display:block; font-size:0.8rem; white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; } /* V1.73: folded ≠ vanished — the mission stays READABLE in the pill (Lagune's mission "disappeared" in the retest) */
+#mission-bar.mini #mission-text{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; font-size:0.8rem; white-space:normal; max-width:52vw; overflow:hidden; } /* V1.74: the folded pill WRAPS (up to 4 lines — the longest mission in the game) instead of truncating with an ellipsis ("deviens le roi du ma…", retest item 5) — folded ≠ cut off */
 #mission-bar.mini #mission-icon{ width:34px; height:34px; }
 #mission-speaker{ margin-left:auto; flex:0 0 auto; width:44px; height:44px; }
 #mission-subject{ flex:0 0 auto; padding:7px 13px; border-radius:999px; color:#fff; font-weight:900; font-size:0.86rem; letter-spacing:0.04em; border:3px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,0.18); white-space:nowrap; }
@@ -461,6 +461,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 <body>
 <div id="app">
   <div class="scene" id="scene-map"></div>
+  <div id="boot-splash" style="position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:900;font-size:1.25rem;text-align:center;padding:20px;pointer-events:none;"><div style="font-size:3.2rem;">🏝️</div><div>Ton île se prépare…<br><span style="font-size:0.95rem;opacity:0.85;">Your island is getting ready…</span></div></div>
   <div class="scene" id="scene-game"></div>
   <div id="round-gems"></div>
   <div id="mission-bar"><div id="mission-subject"></div><div id="mission-icon"></div><div id="mission-text"></div><div id="mission-trick" title="Astuce / Trick">💡</div><div id="mission-speaker"></div></div>
@@ -492,7 +493,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   </div>
   <div id="cheer-card"><div id="cheer-inner"><button id="cheer-x" title="Fermer / Close">✕</button><div id="cheer-art"></div><div id="cheer-title"></div><div id="cheer-stars"></div><button id="cheer-btn"></button></div></div>
 </div>
-<script src="africa-data.js?v=127"></script>
+<script src="africa-data.js?v=127" defer></script>
 <script>
 (() => {
 'use strict';
@@ -1653,7 +1654,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.73.0';
+const APP_VERSION = '1.74.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2031,29 +2032,117 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
   if (zKey === 'orchard' || zKey === 'mathlab' || zKey === 'market' || zKey === 'academy') {
     S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
     S('polygon', { points: '20,215 500,215 520,285 0,285', fill: '#D8F5A2', stroke: '#82C91E', 'stroke-width': 2.5 }, svg);
-    // 3D number-line & isometric cubes
-    S('line', { x1: 70, y1: 205, x2: 455, y2: 205, stroke: '#2B2D42', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
-    [0, 5, 10, 15, 20].forEach((n0, i0) => {
-      const nx = 85 + i0 * 88;
-      S('circle', { cx: nx, cy: 205, r: 7, fill: '#E5252A' }, svg);
-      S('text', { x: nx, y: 232, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: String(n0) }, svg);
-    });
-    for (let c0 = 0; c0 < (stepIdx + 2); c0++) {
-      // V1.73: the Marché demo counts COINS, not the shared cube stack — the
-      // same stock illustration served four different games (retest item 6).
-      if (zKey === 'market') {
-        S('circle', { cx: 125 + c0 * 58, cy: 118, r: 24, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, svg);
-        S('text', { x: 125 + c0 * 58, y: 126, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: '5' }, svg);
+    // V1.74: NO stock scene any more — each of these four demos now draws ITS
+    // OWN worked example, the objects and numbers of its own text (one shared
+    // number-line + cubes illustration served all four, retest item 2).
+    const lbl9 = (x, y, t, size, fill) => S('text', { x, y, 'text-anchor': 'middle', 'font-size': size || 20, 'font-weight': 900, fill: fill || '#2B2D42', 'font-family': 'inherit', text: t }, svg);
+    const dot9 = (x, y, fill) => S('circle', { cx: x, cy: y, r: 14, fill, stroke: '#fff', 'stroke-width': 3 }, svg);
+    if (zKey === 'market') {
+      // Text: count the COINS on the number line 0, 5, 10, 15, 20 — roll the
+      // die — a stall costs 5 coins: 20 − 5 = 15.
+      S('line', { x1: 70, y1: 205, x2: 455, y2: 205, stroke: '#2B2D42', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+      [0, 5, 10, 15, 20].forEach((n0, i0) => {
+        const nx = 85 + i0 * 88;
+        S('circle', { cx: nx, cy: 205, r: 7, fill: '#E5252A' }, svg);
+        S('text', { x: nx, y: 232, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: String(n0) }, svg);
+      });
+      const coin9 = (x, y, dim) => { S('circle', { cx: x, cy: y, r: 23, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4, opacity: dim ? 0.3 : 1 }, svg); S('text', { x, y: y + 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: '5', opacity: dim ? 0.3 : 1 }, svg); };
+      if (stepIdx === 0) { coin9(173, 118); coin9(261, 118); }
+      else if (stepIdx === 1) {
+        coin9(173, 118); coin9(261, 118); coin9(349, 118); coin9(437, 118);
+        S('rect', { x: 46, y: 40, width: 54, height: 54, rx: 12, fill: '#fff', stroke: '#E5252A', 'stroke-width': 4 }, svg);
+        [[64, 58], [82, 76], [64, 76], [82, 58]].forEach(p9 => S('circle', { cx: p9[0], cy: p9[1], r: 5.5, fill: '#E5252A' }, svg));
       } else {
-        isoCube(svg, 125 + c0 * 58, 118, 46, 22, 24, '#FF9F1C', '#F76707', '#D9480F');
+        coin9(173, 118); coin9(261, 118); coin9(349, 118); coin9(437, 56, true);
+        S('path', { d: 'M 437 192 Q 393 128 349 192', fill: 'none', stroke: '#E5252A', 'stroke-width': 4.5, 'stroke-dasharray': '8 5' }, svg);
+        S('rect', { x: 243, y: 116, width: 212, height: 30, rx: 15, fill: '#fff', stroke: '#E5252A', 'stroke-width': 2.5 }, svg);
+        lbl9(349, 137, '20 − 5 = 15 !', 19, '#E5252A');
+        S('circle', { cx: 349, cy: 205, r: 13, fill: 'none', stroke: '#2B8A3E', 'stroke-width': 4 }, svg);
       }
+      const leoM = drawCompanionAt(svg, 62, 168, 0.58); fxBob(leoM, 6, 1900);
+      return;
     }
-    const jumpEnd = stepIdx === 0 ? 173 : stepIdx === 1 ? 261 : 349;
-    const jumpLbl = stepIdx === 0 ? '+5' : stepIdx === 1 ? '+10' : '+15 = ' + T('Gagné !', 'Solved!');
-    S('path', { d: `M 85 198 Q ${(85 + jumpEnd) / 2} 145 ${jumpEnd} 198`, fill: 'none', stroke: '#5E60CE', 'stroke-width': 4.5, 'stroke-dasharray': '8 5' }, svg);
-    S('rect', { x: (85 + jumpEnd) / 2 - 48, y: 144, width: 96, height: 28, rx: 14, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 2.5 }, svg);
-    S('text', { x: (85 + jumpEnd) / 2, y: 164, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#5E60CE', 'font-family': 'inherit', text: jumpLbl }, svg);
-    const leo = drawCompanionAt(svg, 442, 162, 0.68); fxBob(leo, 7, 1800);
+    if (zKey === 'academy') {
+      const dA = D();
+      if (dA <= 0) {
+        // MAT text: "4 pommes + 3 pommes… compte : 5, 6, 7 !" — APPLES.
+        for (let i = 0; i < 4; i++) S('text', { x: 88 + i * 50, y: 132, 'text-anchor': 'middle', 'font-size': 40, text: '🍎' }, svg);
+        if (stepIdx >= 1) {
+          lbl9(306, 130, '+', 40, '#E5252A');
+          for (let i = 0; i < 3; i++) S('text', { x: 348 + i * 50, y: 132, 'text-anchor': 'middle', 'font-size': 40, text: '🍎' }, svg);
+        }
+        if (stepIdx >= 2) {
+          for (let i = 0; i < 3; i++) lbl9(348 + i * 50, 86, String(5 + i), 22, '#2B8A3E');
+          lbl9(262, 200, '4 + 3 = 7 !', 30, '#2B8A3E');
+        }
+      } else if (dA <= 2) {
+        // SIL/CP text: 9 + 5, count on 10, 11, 12, 13, 14.
+        for (let i = 0; i < 9; i++) dot9(66 + i * 33, 106, '#4CC9F0');
+        if (stepIdx >= 1) for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
+        if (stepIdx >= 2) {
+          for (let i = 0; i < 5; i++) lbl9(66 + i * 33, 138, String(10 + i), 16, '#E8590C');
+          lbl9(196, 224, '9 + 5 = 14 !', 28, '#2B8A3E');
+        }
+      } else {
+        // CE+ text: 8 + 7 by bridging — 2 dots complete the ten, then + 5.
+        for (let i = 0; i < 8; i++) dot9(66 + i * 33, 106, '#4CC9F0');
+        if (stepIdx === 1) for (let i = 0; i < 7; i++) dot9(66 + i * 33, 164, '#FF922B');
+        if (stepIdx >= 2) {
+          dot9(66 + 8 * 33, 106, '#FF922B'); dot9(66 + 9 * 33, 106, '#FF922B');
+          for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
+          S('rect', { x: 44, y: 82, width: 342, height: 50, rx: 25, fill: 'none', stroke: '#2B8A3E', 'stroke-width': 4 }, svg);
+          lbl9(430, 114, '10', 24, '#2B8A3E');
+          lbl9(215, 224, '10 + 5 = 15 !', 28, '#2B8A3E');
+        }
+      }
+      const leoA = drawCompanionAt(svg, 474, 196, 0.58); fxBob(leoA, 6, 1900);
+      return;
+    }
+    if (zKey === 'mathlab') {
+      // Text: "7 + 5 — dessine 7 cercles, puis 5 cercles, compte 8…12".
+      for (let i = 0; i < 7; i++) dot9(76 + i * 40, 104, '#4CC9F0');
+      if (stepIdx >= 1) for (let i = 0; i < 5; i++) dot9(76 + i * 40, 168, '#FF922B');
+      if (stepIdx >= 2) {
+        for (let i = 0; i < 5; i++) lbl9(76 + i * 40, 140, String(8 + i), 17, '#E8590C');
+        lbl9(216, 228, '7 + 5 = 12 !', 28, '#2B8A3E');
+      }
+      const leoL = drawCompanionAt(svg, 474, 110, 0.58); fxBob(leoL, 6, 1900);
+      return;
+    }
+    // orchard — the scene follows the chapter's own text.
+    if (actId === 'sums') {
+      // Text: "3 mangues + 2 mangues… compte : 4, 5 !"
+      for (let i = 0; i < 3; i++) S('text', { x: 120 + i * 56, y: 130, 'text-anchor': 'middle', 'font-size': 42, text: '🥭' }, svg);
+      if (stepIdx >= 1) {
+        lbl9(306, 128, '+', 40, '#E5252A');
+        for (let i = 0; i < 2; i++) S('text', { x: 352 + i * 56, y: 130, 'text-anchor': 'middle', 'font-size': 42, text: '🥭' }, svg);
+      }
+      if (stepIdx >= 2) { lbl9(352, 84, '4', 22, '#2B8A3E'); lbl9(408, 84, '5', 22, '#2B8A3E'); lbl9(262, 200, '3 + 2 = 5 !', 30, '#2B8A3E'); }
+    } else if (actId === 'share') {
+      // Text: "6 bananes à partager entre 2 amis… 3 chacun !"
+      for (let i = 0; i < 6; i++) S('text', { x: 130 + i * 52, y: 108, 'text-anchor': 'middle', 'font-size': 38, text: '🍌' }, svg);
+      if (stepIdx >= 2) {
+        S('rect', { x: 92, y: 140, width: 150, height: 56, rx: 16, fill: 'rgba(76,201,240,0.25)', stroke: '#1C7ED6', 'stroke-width': 3 }, svg);
+        S('rect', { x: 278, y: 140, width: 150, height: 56, rx: 16, fill: 'rgba(255,146,43,0.25)', stroke: '#E8590C', 'stroke-width': 3 }, svg);
+        for (let i = 0; i < 3; i++) { S('text', { x: 122 + i * 44, y: 178, 'text-anchor': 'middle', 'font-size': 30, text: '🍌' }, svg); S('text', { x: 308 + i * 44, y: 178, 'text-anchor': 'middle', 'font-size': 30, text: '🍌' }, svg); }
+        lbl9(167, 224, '3', 24, '#1C7ED6'); lbl9(353, 224, '3', 24, '#E8590C');
+      }
+    } else if (actId === 'tables') {
+      // Text: "2 rangées de 5 mangues… 2 × 5 = 10"
+      for (let r9 = 0; r9 < 2; r9++) for (let i = 0; i < 5; i++) S('text', { x: 130 + i * 58, y: 104 + r9 * 62, 'text-anchor': 'middle', 'font-size': 40, text: '🥭' }, svg);
+      if (stepIdx >= 2) lbl9(262, 224, '2 × 5 = 10 !', 30, '#2B8A3E');
+    } else {
+      // Text: "Momo veut 4 bananes… mets-les dans le panier une par une : 1, 2, 3, 4"
+      S('path', { d: 'M 190 178 L 330 178 L 312 248 L 208 248 Z', fill: '#E8A33D', stroke: '#B87718', 'stroke-width': 4 }, svg);
+      S('rect', { x: 178, y: 160, width: 164, height: 20, rx: 10, fill: '#C77F1A' }, svg);
+      const nB = stepIdx === 0 ? 1 : stepIdx === 1 ? 3 : 4;
+      for (let i = 0; i < nB; i++) {
+        S('text', { x: 216 + i * 30, y: 166, 'text-anchor': 'middle', 'font-size': 34, text: '🍌' }, svg);
+        if (stepIdx >= 2) lbl9(216 + i * 30, 116, String(i + 1), 20, '#2B8A3E');
+      }
+      if (stepIdx >= 2) lbl9(260, 274, '4 🍌 !', 24, '#2B8A3E');
+    }
+    const leoO = drawCompanionAt(svg, 88, 180, 0.62); fxBob(leoO, 6, 1900);
     return;
   }
   // 6) 3D GLOBE, NATURE & ENGINEERING SIMULATOR (safari, garden, marche, builder, griot, theatre, chess, puzzle, seek, pets)
@@ -2094,7 +2183,13 @@ function demoIntro(z, actId, cb, forceShow) {
   const card9 = ov.querySelector('#chd-card');
   const scene9 = ov.querySelector('#chd-scene');
   const finish9 = () => { ov.remove(); sceneBump(); clearCaption(); cb(); };
-  ov.querySelector('#chd-skip').addEventListener('click', () => { sfx.boing(); finish9(); });
+  // V1.74: the skip answers the FIRST tap (pointerdown), not just the click —
+  // a tap during the card's entrance animation used to need a second try
+  // (retest item 7b). The flag keeps it single-fire.
+  let skip9 = false;
+  const onSkip9 = () => { if (skip9) return; skip9 = true; sfx.boing(); finish9(); };
+  ov.querySelector('#chd-skip').addEventListener('click', onSkip9);
+  ov.querySelector('#chd-skip').addEventListener('pointerdown', onSkip9);
   const show9 = () => {
     const s9 = steps9[k9];
     ov.querySelector('#chd-head').textContent = '🎬 ' + T('SIMULATEUR 3D • ÉTAPE ', '3D SIMULATOR • STEP ') + (k9 + 1) + ' / 3';
@@ -2264,7 +2359,10 @@ function showStepsPanel(steps, onDone) {
   nx.addEventListener('click', () => { sfx.tap(); k++; if (k < list.length) show(); else finish(); });
   ov.querySelector('.sp-x').addEventListener('click', () => { sfx.tap(); finish(); });
   say('Pas de panique ! On regarde ensemble, étape par étape.', 'No worries! Let’s look together, step by step.', 0.85);
-  setTimeout(show, 900);
+  // V1.74: step 1 renders NOW — the panel used to sit blank for ~1 s (and
+  // looked dead for 2–4 s with narration) before the first step appeared
+  // (retest item 7a). The step's own narration simply follows.
+  show();
 }
 /* V1.73: a question's dot groups render as TWO clearly separated zones.
    The comparison generator packs both groups into one string ("● ● ● ● |
@@ -2325,9 +2423,12 @@ function quizMissRow(panel, o) {
   const bSee = H('button', { class: 'qm-see', text: '👀 ' + T('Voir comment faire', 'See how to do it') }, row);
   const bSkip = H('button', { class: 'qm-skip', text: '⏭ ' + T('Passer', 'Skip') }, row);
   const bRetry = H('button', { class: 'qm-retry', text: '🔁 ' + T('Réessayer', 'Try again') }, row);
-  bSee.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.explain) o.explain(); else showStepsPanel(o.steps, o.retry); });
-  bSkip.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.skip) o.skip(); });
-  bRetry.addEventListener('click', () => { sfx.tap(); row.remove(); if (o.retry) o.retry(); });
+  // V1.74: choosing any of the 3 ends the miss — its caption ends with it (the
+  // SVG miss bar already cleared it; the quiz row did not, so a miss caption
+  // could outlive the retry that fixed it, retest item 5).
+  bSee.addEventListener('click', () => { sfx.tap(); row.remove(); clearCaption(); if (o.explain) o.explain(); else showStepsPanel(o.steps, o.retry); });
+  bSkip.addEventListener('click', () => { sfx.tap(); row.remove(); clearCaption(); if (o.skip) o.skip(); });
+  bRetry.addEventListener('click', () => { sfx.tap(); row.remove(); clearCaption(); if (o.retry) o.retry(); });
   return row;
 }
 /* A floating, always-visible skip for in-game demos/simulations. */
@@ -2335,9 +2436,15 @@ function showDemoSkip(fn) {
   const b = $('demo-skip'); if (!b) return;
   b.textContent = '🎮 ' + T('Jouer direct ▶', 'Play now ▶');
   b.classList.add('on');
-  b.onclick = () => { sfx.boing(); hideDemoSkip(); fn && fn(); };
+  // V1.74: fire on pointerdown as well as click — the button pops in with an
+  // animation, and a first tap landing during the pop (or a touch that the
+  // browser turns into a delayed click) used to be swallowed (retest item
+  // 7b). The handler disarms itself first, so it can never fire twice.
+  const fire = () => { b.onclick = null; b.onpointerdown = null; sfx.boing(); hideDemoSkip(); fn && fn(); };
+  b.onclick = fire;
+  b.onpointerdown = fire;
 }
-function hideDemoSkip() { const b = $('demo-skip'); if (b) { b.classList.remove('on'); b.onclick = null; } }
+function hideDemoSkip() { const b = $('demo-skip'); if (b) { b.classList.remove('on'); b.onclick = null; b.onpointerdown = null; } }
 /* The companion inside the game: a real character at the corner of the screen,
    cheering on gems and comforting on misses — never just a name pill. */
 function paintGameBuddy() {
@@ -2457,6 +2564,11 @@ function zoneComplete() {
   } catch (e) { sub3.textContent = ''; }
   let sub4 = document.getElementById('cheer-companion');
   if (!sub4) { sub4 = document.createElement('div'); sub4.id = 'cheer-companion'; sub4.style.cssText = 'margin-top:4px;font-weight:800;color:#E58E09;font-size:0.98rem;'; sub3.after(sub4); }
+  // V1.74: the star award is SPELLED OUT in words — icons alone left children
+  // (and testers) unsure anything had been earned (retest item 1).
+  let sub5 = document.getElementById('cheer-stars-line');
+  if (!sub5) { sub5 = document.createElement('div'); sub5.id = 'cheer-stars-line'; sub5.style.cssText = 'margin-top:4px;font-weight:900;color:#B8860B;font-size:1.08rem;'; sub4.after(sub5); }
+  sub5.textContent = '⭐ +' + stars + ' ' + T('étoiles gagnées !', 'stars earned!') + ' • ' + T('Total', 'Total') + ' : ' + updateStarPill() + ' ⭐';
   sub4.textContent = compUp ? '\uD83C\uDF89 ' + companionName() + T(' passe au niveau ', ' reaches level ') + compUp + ' !' : '';
   if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé toutes les îles de ta classe ! Une surprise t\u2019attend sur la carte...', 'You mastered every island of your class! A surprise awaits on the map...'); }
   else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ')'; }
@@ -2493,8 +2605,17 @@ $('cheer-btn').addEventListener('click', () => {
   if (nx) { sfx.boing(); enterZone(nx.key, nx.act); } else showMap();
 });
 function updateStarPill() {
-  let n = 0; Object.values(save.stars).forEach(v => n += v);
+  // V1.74: the pill shows the child's TOTAL stars across ALL classes. It used
+  // to sum only the CURRENT grade's bucket, so switching class in the dock
+  // made earned stars silently vanish (3 → 0) even though they stayed saved
+  // per grade (retest item 1). The current bucket is read live from
+  // save.stars so nothing is double-counted.
+  let n = 0;
+  const all = Object.assign({}, save.starsByGrade || {});
+  all[save.grade] = save.stars || {};
+  for (const g9 of Object.values(all)) for (const k9 of Object.keys(g9 || {})) n += g9[k9] || 0;
   $('star-count').textContent = n;
+  return n;
 }
 
 /* ================= WORLD MAP (the island) ================= */
@@ -3063,6 +3184,7 @@ const ZONE_BUILDERS = {};
 let activeZone = null;
 function showMap() {
   sceneBump();
+  try { const bs = $('boot-splash'); if (bs) bs.style.display = 'none'; } catch (e) {} // V1.74: the boot splash hands over to the real map
   syncGradeBuckets();
   updateStarPill();
   hideMissBar(); hideDemoSkip(); clearCaption(); // nothing from a game lingers over the map
@@ -4454,6 +4576,12 @@ function enterZone(key, act) {
   $('scene-game').classList.add('on');
   Rounds._pk = save.grade + ':' + key + ':' + (act || 'main'); // progress key for the resume law
   Rounds.start(key, 5);
+  // V1.74: clear EVERY game overlay BEFORE the island intro — entering via
+  // Search or Sage skips the map, so the previous game's mission bar used to
+  // sit ON this island's intro screen (the Puzzles mission read on Marché's
+  // intro, retest items 3+5). enterZone2 clears again when play starts.
+  hideMissBar(); hideDemoSkip(); clearCaption();
+  try { $('mission-text').textContent = ''; const mb0 = $('mission-bar'); mb0.classList.remove('on', 'mini'); clearTimeout(mission._mini); } catch (e) {}
   const z = ZONES.find(zz => zz.key === key);
   const introK = 'g' + save.grade + ':' + key;
   save.seenIntro = save.seenIntro || {};
@@ -9624,6 +9752,10 @@ const QUIZ_TOPICS = [
     if (kind === 0) q9 = nQ('Momo a ' + a + (a > 1 ? ' billes' : ' bille') + '. Nana lui en donne ' + b + ' de plus. Combien de billes Momo a-t-il maintenant ?', 'Momo has ' + a + (a > 1 ? ' marbles' : ' marble') + '. Nana gives him ' + b + ' more. How many marbles does Momo have now?', a + b, steps, stepsE);
     else if (kind === 1) q9 = nQ('Il y a ' + a + (a > 1 ? ' oiseaux' : ' oiseau') + ' sur l’arbre. ' + b + (b > 1 ? ' autres oiseaux arrivent' : ' autre oiseau arrive') + '. Combien y a-t-il d’oiseaux en tout ?', 'There are ' + a + (a > 1 ? ' birds' : ' bird') + ' in the tree. ' + b + ' more ' + (b > 1 ? 'birds arrive' : 'bird arrives') + '. How many birds are there in all?', a + b, steps, stepsE);
     else if (kind === 2) q9 = nQ('Dans le panier, on met ' + a + (a > 1 ? ' pommes' : ' pomme') + ', puis encore ' + b + (b > 1 ? ' pommes' : ' pomme') + '. Combien de pommes y a-t-il en tout ?', 'Into the basket go ' + a + (a > 1 ? ' apples' : ' apple') + ', then ' + b + (b > 1 ? ' more apples' : ' more apple') + '. How many apples are there in all?', a + b, steps, stepsE);
+    // V1.74: at Maternelle the 4th rotation is a STORY too — it used to be a
+    // bare written formula ("4 + 5 = ?"), which belongs to higher levels
+    // (retest item 7c).
+    else if (d <= 0) q9 = nQ('Près de la mare, ' + a + (a > 1 ? ' grenouilles chantent' : ' grenouille chante') + '. ' + b + (b > 1 ? ' autres grenouilles arrivent' : ' autre grenouille arrive') + '. Combien de grenouilles y a-t-il en tout ?', 'By the pond, ' + a + (a > 1 ? ' frogs are' : ' frog is') + ' singing. ' + b + ' more ' + (b > 1 ? 'frogs arrive' : 'frog arrives') + '. How many frogs are there in all?', a + b, steps, stepsE);
     else q9 = nQ(a + ' + ' + b + ' = ?', a + ' + ' + b + ' = ?', a + b, steps, stepsE);
     q9.tpl = 'ajouter_' + kind;
     return q9;
@@ -10305,11 +10437,13 @@ ZONE_BUILDERS.market = function (host) {
   }
   const DICE_F = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
   function rollAnim(cb) {
+    // V1.74: snappier roll + walk — tap → question used to take ~4 s
+    // (7 × 110 ms roll + up to 6 × 290 ms steps + 420 ms pause), retest 7d.
     let n = 0;
     const iv = setInterval(() => {
       diceT.textContent = DICE_F[ri(0, 5)];
-      if (++n >= 7) { clearInterval(iv); const v = ri(1, 6); diceT.textContent = DICE_F[v - 1]; cb(v); }
-    }, 110);
+      if (++n >= 5) { clearInterval(iv); const v = ri(1, 6); diceT.textContent = DICE_F[v - 1]; cb(v); }
+    }, 80);
   }
   function move(p, steps, cb) {
     let left = steps;
@@ -10319,8 +10453,8 @@ ZONE_BUILDERS.market = function (host) {
       if (pos[p] === 0) { coins[p] += 10; laps[p]++; hudUpd(); if (p === 0) say('Tour complet : plus dix pièces !', 'Full lap: plus ten coins!'); }
       tokUpd(p);
       sfx.tap();
-      if (--left > 0) setTimeout(step, 290);
-      else setTimeout(() => cb(), 420);
+      if (--left > 0) setTimeout(step, 175);
+      else setTimeout(() => cb(), 250);
     };
     step();
   }
@@ -10485,8 +10619,8 @@ ZONE_BUILDERS.market = function (host) {
     rollAnim(v => move(0, v, () => resolve(0, () => { if (!over) robotTurn(); })));
   });
   tokUpd(0, true); tokUpd(1, true); hudUpd();
-  mission('MARCHÉ NATCLASS : lance le dé, réponds aux questions pour acheter des étals, et deviens le roi du marché ! 5 étals = victoire !',
-    'NATCLASS MARKET: roll the dice, answer questions to buy stalls, and become king of the market! 5 stalls = victory!', ZONE_ICONS.market);
+  mission('MARCHÉ NATCLASS : lance le dé, réponds bien et achète 5 étals pour gagner !',
+    'NATCLASS MARKET: roll the dice, answer well and buy 5 stalls to win!', ZONE_ICONS.market);
   say('Bienvenue au marché Natclass ! Lance le dé. Pour acheter un étal, réponds à une question d’école. Attention au robot marchand, niveau ' + tier + ' !',
     'Welcome to Natclass Market! Roll the dice. To buy a stall, answer a school question. Watch out for the robot trader, level ' + tier + '!');
   handHint(svg, PT(1320, 620), PT(425, 1310));
@@ -13064,11 +13198,22 @@ ZONE_BUILDERS.puzzle = function (host) {
     const FX = PT(750, 425);
     let FY = PT(330, 620);
     if (FY + FH / 2 > visB9 - FH - 24) FY = Math.max(visT9 + FH / 2 + 8, visB9 - FH * 1.5 - 24);
-    const trayY9 = Math.min(PT(700, 1230), visB9 - FH / 2 - 10);
+    const trayY9 = Math.min(PT(700, 1230), visB9 - FH / 2 - 16);
     S('rect', { x: FX - FW / 2 - 16, y: FY - FH / 2 - 16, width: FW + 32, height: FH + 32, rx: 24, fill: '#fff', stroke: '#3B5BDB', 'stroke-width': 7 }, boardG);
     const sliceW = FW / nSlices;
     for (let i = 1; i < nSlices; i++) S('path', { d: `M ${FX - FW / 2 + i * sliceW} ${FY - FH / 2} L ${FX - FW / 2 + i * sliceW} ${FY + FH / 2}`, stroke: '#C9D3EE', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, boardG);
     const defs = S('defs', {}, svg);
+    // V1.74: the GHOST picture the demo and miss steps promise ("regarde
+    // l'image fantôme du cadre") — the full picture, faint, inside the frame.
+    // It was never drawn: the frame stood empty white (retest item 6).
+    const gCid = 'jigGhost' + (jigClip++);
+    const gCp = S('clipPath', { id: gCid }, defs);
+    // the clip lives in the ghost group's LOCAL space (the group is already
+    // translated to the frame centre) — local frame rect, not stage coords.
+    S('rect', { x: -FW / 2, y: -FH / 2, width: FW, height: FH }, gCp);
+    const ghostG = S('g', { transform: `translate(${FX},${FY})`, 'clip-path': 'url(#' + gCid + ')', opacity: 0.22 }, boardG);
+    const gArt = S('g', { transform: `scale(${FH * 0.0068})` }, ghostG);
+    (PICT[pk] || (() => {}))(gArt);
     let placed = 0;
     const slots = [];
     shuffle([...Array(nSlices).keys()]).forEach((si, j) => {
@@ -13079,13 +13224,20 @@ ZONE_BUILDERS.puzzle = function (host) {
       // each piece's content sits at its slice's board-local offset — compensate so the VISIBLE
       // slice is centred on its tray spot (pieces were drawn half off-screen on phones)
       const off9 = -FW / 2 + (si + 0.5) * sliceW;
-      let px2 = PT(260 + j * 250, 140 + j * 190) - off9;
-      if (PT(1, 0) !== 1) { // portrait: spread the slices across the visible width — never stacked, never off-edge
-        const visL9 = (ST.cropX || 0) + 8, visW9 = SW - 2 * (ST.cropX || 0) - 16;
-        // V1.73: the tray row sits in the companion's corner band — reserve
-        // its width on the right so no slice hides behind the buddy.
-        px2 = visL9 + (j + 0.5) * ((visW9 - ST.u(125)) / nSlices) - off9;
+      // V1.74 FIT LAW: a slice's CENTRE is placed so the slice itself — its
+      // full width — stays inside the visible band. v1.73 spaced the centres
+      // evenly across the band, so the first and last slices spilled off the
+      // left/right edges on phones (retest item 6). The companion's corner
+      // band stays reserved on the right in portrait.
+      const visL9 = (ST.cropX || 0) + 8, visR9 = SW - (ST.cropX || 0) - 8 - (PT(1, 0) !== 1 ? ST.u(125) : 0);
+      let spotX;
+      if (PT(1, 0) !== 1) {
+        const half9 = Math.min(sliceW / 2, (visR9 - visL9) / 2);
+        spotX = nSlices === 1 ? (visL9 + visR9) / 2 : (visL9 + half9) + (visR9 - visL9 - 2 * half9) * (j / (nSlices - 1));
+      } else {
+        spotX = Math.max(visL9 + sliceW / 2, Math.min(visR9 - sliceW / 2, 260 + j * 250));
       }
+      let px2 = spotX - off9;
       const py2 = trayY9;
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       const inner = S('g', { 'clip-path': 'url(#' + cid + ')' }, pc);
@@ -13339,7 +13491,11 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: ((save.themeBadges || {})[th.id] ? '\uD83C\uDFC5 ' : '') + T(th.fr, th.en) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); Themes.pending = th; enterZone('themes'); });
   });
-  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q)));
+  // V1.74: a search for "maths" / "Académie Maths" surfaces the grade's maths
+  // QUIZ topics (the Academy tests) as their own entries — before, only the
+  // island card matched and the tests stayed hidden inside the Academy
+  // (retest item 7e).
+  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q) || (t.sub === 'm' && /math/i.test(q))));
   qt.forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');
