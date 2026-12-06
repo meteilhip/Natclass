@@ -9430,9 +9430,9 @@ const QUIZ_TOPICS = [
     const steps = ['Garde ' + a + ' dans ta tête.', 'Compte en avant : ' + (a + 1) + (b > 1 ? ', ' + (a + 2) + '…' : '…'), a + ' + ' + b + ' = ' + (a + b) + ' !'];
     const stepsE = ['Keep ' + a + ' in your head.', 'Count on: ' + (a + 1) + (b > 1 ? ', ' + (a + 2) + '…' : '…'), a + ' + ' + b + ' = ' + (a + b) + '!'];
     let q9;
-    if (kind === 0) q9 = nQ('Momo a ' + a + ' billes. Nana lui en donne ' + b + ' de plus. Combien de billes Momo a-t-il maintenant ?', 'Momo has ' + a + ' marbles. Nana gives him ' + b + ' more. How many marbles does Momo have now?', a + b, steps, stepsE);
+    if (kind === 0) q9 = nQ('Momo a ' + a + (a > 1 ? ' billes' : ' bille') + '. Nana lui en donne ' + b + ' de plus. Combien de billes Momo a-t-il maintenant ?', 'Momo has ' + a + (a > 1 ? ' marbles' : ' marble') + '. Nana gives him ' + b + ' more. How many marbles does Momo have now?', a + b, steps, stepsE);
     else if (kind === 1) q9 = nQ('Il y a ' + a + (a > 1 ? ' oiseaux' : ' oiseau') + ' sur l’arbre. ' + b + (b > 1 ? ' autres oiseaux arrivent' : ' autre oiseau arrive') + '. Combien y a-t-il d’oiseaux en tout ?', 'There are ' + a + (a > 1 ? ' birds' : ' bird') + ' in the tree. ' + b + ' more ' + (b > 1 ? 'birds arrive' : 'bird arrives') + '. How many birds are there in all?', a + b, steps, stepsE);
-    else if (kind === 2) q9 = nQ('Dans le panier, on met ' + a + ' pommes, puis encore ' + b + ' pommes. Combien de pommes y a-t-il en tout ?', 'Into the basket go ' + a + ' apples, then ' + b + ' more apples. How many apples are there in all?', a + b, steps, stepsE);
+    else if (kind === 2) q9 = nQ('Dans le panier, on met ' + a + (a > 1 ? ' pommes' : ' pomme') + ', puis encore ' + b + (b > 1 ? ' pommes' : ' pomme') + '. Combien de pommes y a-t-il en tout ?', 'Into the basket go ' + a + (a > 1 ? ' apples' : ' apple') + ', then ' + b + (b > 1 ? ' more apples' : ' more apple') + '. How many apples are there in all?', a + b, steps, stepsE);
     else q9 = nQ(a + ' + ' + b + ' = ?', a + ' + ' + b + ' = ?', a + b, steps, stepsE);
     q9.tpl = 'ajouter_' + kind;
     return q9;
