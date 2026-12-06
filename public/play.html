@@ -51,7 +51,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .gpill.on small{ opacity:0.92; }
 
 /* ---------- Big friendly banner ---------- */
-#mission-bar{ position:absolute; top:76px; left:50%; transform:translateX(-50%) scale(0); width:min(720px,94%); z-index:35; background:rgba(255,255,255,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:3px solid rgba(255,210,63,0.95); border-radius:26px; padding:9px 14px; box-shadow:0 10px 26px rgba(43,45,66,0.22); display:flex; align-items:center; gap:10px; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), width 0.3s, padding 0.3s; cursor:pointer; }
+#mission-bar{ position:absolute; top:106px; left:50%; transform:translateX(-50%) scale(0); width:min(720px,94%); z-index:35; background:rgba(255,255,255,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:3px solid rgba(255,210,63,0.95); border-radius:26px; padding:9px 14px; box-shadow:0 10px 26px rgba(43,45,66,0.22); display:flex; align-items:center; gap:10px; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), width 0.3s, padding 0.3s; cursor:pointer; }
 #mission-bar.on{ transform:translateX(-50%) scale(1); }
 #mission-icon{ width:48px; height:48px; flex:0 0 auto; }
 #mission-text{ flex:1 1 auto; min-width:0; font-size:1.1rem; font-weight:800; color:var(--ink); line-height:1.22; display:-webkit-box; -webkit-line-clamp:12; -webkit-box-orient:vertical; overflow:hidden; }
@@ -64,7 +64,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @keyframes qzSlideIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
 .act-card{ box-shadow:0 10px 22px rgba(27,31,75,0.22); }
 .qz-panel{ box-shadow:0 14px 34px rgba(27,31,75,0.22); }
-#mission-bar.mini #mission-text, #mission-bar.mini #mission-subject{ display:none; }
+#mission-bar.mini #mission-subject{ display:none; }
+#mission-bar.mini #mission-text{ display:block; font-size:0.8rem; white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis; } /* V1.73: folded ≠ vanished — the mission stays READABLE in the pill (Lagune's mission "disappeared" in the retest) */
 #mission-bar.mini #mission-icon{ width:34px; height:34px; }
 #mission-speaker{ margin-left:auto; flex:0 0 auto; width:44px; height:44px; }
 #mission-subject{ flex:0 0 auto; padding:7px 13px; border-radius:999px; color:#fff; font-weight:900; font-size:0.86rem; letter-spacing:0.04em; border:3px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,0.18); white-space:nowrap; }
@@ -74,7 +75,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @media(max-width:760px){ #mission-subject{ font-size:0.62rem; padding:4px 8px; border-width:2px; max-width:34%; overflow:hidden; text-overflow:ellipsis; } #mission-text{ font-size:0.92rem; line-height:1.22; } }
 
 /* ---------- Progress gems ---------- */
-#round-gems{ position:absolute; top:18px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:36; }
+#round-gems{ position:absolute; top:72px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:36; } /* V1.73: the gems row lives BELOW the header buttons — at top:18px it sat on top of them (retest: dots overlap the header in nearly every game) */
 .gem{ width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid #C9D3EE; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); }
 .gem.done{ background:radial-gradient(circle at 35% 30%,#FFF3B0,var(--yellow)); border-color:var(--orange); transform:scale(1.25); box-shadow:0 0 12px rgba(255,210,63,0.9); }
 
@@ -205,6 +206,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .qz-chip .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; }
 .qz-q{ font-size:1.4rem; font-weight:800; color:#2B2D42; text-align:center; line-height:1.35; margin-top:4px; }
 .qz-dots{ font-size:1.9rem; text-align:center; letter-spacing:4px; margin-top:6px; }
+.qz-dots2{ display:flex; align-items:stretch; justify-content:center; gap:8px; flex-wrap:nowrap; }
+.qz-group{ flex:0 1 auto; min-width:0; border:3px dashed #5E60CE; border-radius:14px; padding:4px 8px; background:rgba(255,255,255,0.7); white-space:nowrap; overflow:hidden; }
+.qz-vs{ align-self:center; font-weight:900; color:#5E60CE; font-size:1.4rem; }
 .qz-answers{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(56px,auto); gap:14px; margin-top:16px; }
 .qz-a{ min-width:0; border:4px solid #C9D3EE; background:#FBFCFF; border-radius:20px; padding:14px 12px; min-height:54px; font-family:inherit; font-size:clamp(0.95rem,2.8vw,1.24rem); font-weight:800; color:#2B2D42; cursor:pointer; transition:border-color 0.15s, background-color 0.15s, box-shadow 0.15s; overflow-wrap:break-word; word-break:break-word; }
 .qz-a:hover:not(:disabled){ border-color:#5E60CE; background:#F3F5FF; box-shadow:0 6px 14px rgba(94,96,206,0.18); }
@@ -242,7 +246,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #grade-dock{ bottom:6px; gap:4px; padding:5px 6px; max-width:98vw; flex-wrap:wrap; justify-content:center; border-radius:20px; row-gap:4px; }
   .gpill{ min-width:44px; padding:5px 7px; font-size:0.68rem; }
   .gpill small{ font-size:0.5rem; }
-  #mission-bar{ top:60px; padding:8px 10px; gap:8px; border-radius:20px; border-width:3px; }
+  #mission-bar{ top:96px; padding:8px 10px; gap:8px; border-radius:20px; border-width:3px; }
   /* small phones: the whole HUD row (6 buttons + lang pill + stars) must fit in 390px */
   @media(max-width:480px){
     .hbtn{ width:40px; height:40px; border-width:2px; }
@@ -252,11 +256,11 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
     #btn-parent{ font-size:1rem; }
     #star-pill{ padding:4px 9px; font-size:0.92rem; }
     #star-pill svg{ width:17px; height:17px; }
-    #mission-bar{ top:56px; }
+    #mission-bar{ top:92px; }
   }
   #mission-icon{ width:34px; height:34px; }
   #mission-trick,#mission-speaker{ width:36px; height:36px; font-size:1.15rem; }
-  #round-gems{ top:11px; gap:6px; } .gem{ width:17px; height:17px; }
+  #round-gems{ top:64px; gap:6px; } .gem{ width:17px; height:17px; }
   .quiz-wrap{ padding:112px 8px 56px; scroll-padding-bottom:56px; }
   .qz-panel{ padding:13px 12px; border-radius:20px; border-width:4px; }
   .qz-title{ font-size:1.18rem; } .qz-q{ font-size:1.12rem; }
@@ -299,8 +303,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #btn-parent,#btn-help{ font-size:clamp(0.8rem,3vw,1.05rem); }
   #star-pill{ padding:3px clamp(5px,1.6vw,9px); font-size:clamp(0.78rem,3vw,0.95rem); }
   #star-pill svg{ width:clamp(13px,3.6vw,17px); height:clamp(13px,3.6vw,17px); }
-  #mission-bar{ top:calc(clamp(32px,9vw,44px) + 16px); padding-top:26px; } /* V1.72: top padding clears the gems row so the first mission line is never under a gem */
-  #round-gems{ top:calc(clamp(32px,9vw,44px) + 20px); }
+  #mission-bar{ top:calc(clamp(32px,9vw,44px) + 48px); padding-top:9px; } /* V1.73: a real stack — header, then the gems row, then the mission card. v1.72 tucked the gems INSIDE the mission's top padding; on the device they overlapped the header text instead */
+  #round-gems{ top:calc(clamp(32px,9vw,44px) + 16px); }
 }
 /* ---------- Math Lab lesson player ---------- */
 .ml-stage{ width:100%; border:4px solid #FFD23F; border-radius:20px; background:linear-gradient(180deg,#FFFFFF,#F2F7FF); margin-top:12px; display:block; }
@@ -376,8 +380,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   .sage-chip{ font-size:0.78rem; padding:7px 9px; }
   .ml-step{ font-size:0.84rem; padding:7px 8px; }
   #round-gems{ gap:4px; } .gem{ width:14px; height:14px; }
-  #mission-bar{ top:92px; padding-top:24px; } /* V1.72: same gems clearance at the smallest size */
-  #round-gems{ top:96px; }
+  #mission-bar{ top:118px; padding-top:8px; } /* V1.73: same stack at the smallest size — gems above, mission below, no overlap */
+  #round-gems{ top:88px; }
 }
 
 .act-card.locked{ background:rgba(43,45,66,0.55); opacity:0.9; cursor:not-allowed; }
@@ -436,6 +440,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #game-buddy .gb-name{ font-weight:900; font-size:0.72rem; color:#fff; background:rgba(27,31,75,0.78); border-radius:999px; padding:2px 9px; margin-top:-8px; }
 #game-buddy-say{ display:none; max-width:150px; text-align:center; font-weight:900; font-size:0.82rem; color:#2B2D42; background:#FFF3B0; border:3px solid #FFD23F; border-radius:16px; padding:5px 10px; margin-bottom:2px; box-shadow:0 6px 14px rgba(27,31,75,0.3); }
 #game-buddy-say.on{ display:block; animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) backwards; }
+/* V1.73: the buddy's face must MATCH the event — a big smile badge pops on every success (the resting face read as worried/sad in the retest, even on a 10/10) */
+#game-buddy-face{ position:absolute; top:30px; right:-2px; width:40px; height:40px; display:none; pointer-events:none; filter:drop-shadow(0 3px 6px rgba(27,31,75,0.35)); }
+#game-buddy-face.on{ display:block; animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) backwards; }
 @media(max-width:480px){ #game-buddy{ bottom:58px; right:4px; } }
 /* floating skip for in-game demos/simulations */
 #demo-skip{ position:fixed; right:10px; bottom:118px; z-index:97; display:none; font-family:inherit; font-weight:900; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#06D6A0,#0CA678); border:3px solid #fff; border-radius:999px; padding:11px 18px; cursor:pointer; box-shadow:0 8px 20px rgba(12,166,120,0.4); }
@@ -569,10 +576,18 @@ function makeDraggable(el, svg, handlers) {
 // rAF tween
 function tween(ms, step, done) {
   const t0 = performance.now();
+  let finished = false;
+  const finish = () => { if (finished) return; finished = true; try { step(1); } catch (e) {} done && done(); };
+  // V1.73: watchdog — on low-end devices / in-app browsers rAF can be starved
+  // for many seconds (animations + speech running); a tween that never finishes
+  // froze whole games (Lagon's plunge, Lagune's leaps). A plain timer now
+  // guarantees completion shortly after the intended duration.
+  const wd = setTimeout(finish, ms + 600);
   (function loop(t) {
+    if (finished) { clearTimeout(wd); return; }
     const k = clamp((t - t0) / ms, 0, 1);
     step(k);
-    if (k < 1) requestAnimationFrame(loop); else done && done();
+    if (k < 1) requestAnimationFrame(loop); else { clearTimeout(wd); finish(); }
   })(t0);
 }
 const easeOutBack = k => 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2);
@@ -1638,7 +1653,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.72.0';
+const APP_VERSION = '1.73.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1717,7 +1732,7 @@ const CH_DEMO = {
   music: [['EXEMPLE : la mélodie fait DO... RÉ... MI. Regarde la partition : les points MONTENT, les sons montent aussi !', 'EXAMPLE: the melody goes DO... RE... MI. Look at the score: the dots go UP, the sounds go up too!', '🎵🎼'], ['TOI, tu retouches les mêmes lames, dans le même ordre : DO, RÉ, MI !', 'YOU tap the same bars again, in the same order: DO, RE, MI!', '👆🎶'], ['L’astuce : plus la lame est COURTE, plus le son est AIGU. DO grave est la plus longue, à gauche !', 'The trick: the SHORTER the bar, the HIGHER the sound. Low DO is the longest, on the left!', '💡']],
   chess: [['EXEMPLE : la TOUR glisse tout droit. Depuis sa case, elle peut monter, descendre, aller à gauche ou à droite — jamais en biais !', 'EXAMPLE: the ROOK slides straight. From its square it can go up, down, left or right — never diagonally!', '♜🏁'], ['TOI, tu touches la case de l’ÉTOILE ⭐ — mais seulement si ta pièce peut y aller en UN coup !', 'YOU tap the STAR’s square ⭐ — but only if your piece can reach it in ONE move!', '👆⭐'], ['L’astuce : suis la direction de la pièce avec ton doigt, case par case, jusqu’à l’étoile !', 'The trick: follow the piece’s direction with your finger, square by square, up to the star!', '💡']],
   paint: [['EXEMPLE : ROUGE + JAUNE... mélange... ça fait ORANGE ! Comme un coucher de soleil !', 'EXAMPLE: RED + YELLOW... mix... makes ORANGE! Like a sunset!', '🎨🟠'], ['TOI, tu touches les deux couleurs de la consigne, puis le pot de MÉLANGE !', 'YOU tap the two colours in the instruction, then the MIXING pot!', '👆🎨'], ['L’astuce : BLEU + JAUNE = VERT, ROUGE + BLEU = VIOLET, ROUGE + JAUNE = ORANGE !', 'The trick: BLUE + YELLOW = GREEN, RED + BLUE = PURPLE, RED + YELLOW = ORANGE!', '💡']],
-  splash: [['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE en haut : elle FLOTTE ! La PIERRE tombe AU FOND : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS on top: it FLOATS! The STONE falls to the BOTTOM: it SINKS!', '🧪🍃'], ['TOI, tu jettes l’objet dans l’eau, tu REGARDES où il s’arrête, puis tu touches FLOTTE ou COULE !', 'YOU toss the object in the water, WATCH where it stops, then tap FLOATS or SINKS!', '👆🌊'], ['L’astuce : léger et plein d’air → ça flotte. Lourd et compact → ça coule. Densité moins de 1 : FLOTTE !', 'The trick: light and full of air → floats. Heavy and solid → sinks. Density below 1: FLOATS!', '💡']],
+  splash: [['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE en haut : elle FLOTTE ! La PIERRE tombe AU FOND : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS on top: it FLOATS! The STONE falls to the BOTTOM: it SINKS!', '🧪🍃'], ['TOI, tu jettes l’objet dans l’eau, tu REGARDES où il s’arrête, puis tu touches FLOTTE ou COULE !', 'YOU toss the object in the water, WATCH where it stops, then tap FLOATS or SINKS!', '👆🌊'], ['L’astuce : léger et plein d’air → ça flotte. Lourd et compact → ça coule !', 'The trick: light and full of air → floats. Heavy and solid → sinks!', '💡']],
   garden: [['EXEMPLE : la plante a SOIF : sa bulle montre 💧. On touche le NUAGE 3 fois : 1, 2, 3 — la jauge d’eau est pleine !', 'EXAMPLE: the plant is THIRSTY: its bubble shows 💧. Tap the CLOUD 3 times: 1, 2, 3 — the water meter is full!', '🌱💧'], ['TOI, tu regardes la BULLE de la plante, puis tu touches le NUAGE (eau) ou le SOLEIL (lumière), juste ce qu’il faut !', 'YOU look at the plant’s BUBBLE, then tap the CLOUD (water) or the SUN (light), just enough!', '👆☀️'], ['L’astuce : les jauges montrent combien il faut : EAU pleine et SOLEIL plein = la plante GRANDIT !', 'The trick: the meters show how much is needed: WATER full and SUN full = the plant GROWS!', '💡']],
   safari: [['EXEMPLE : on cherche le CAMEROUN. Sa forme est dessinée sur la petite carte. Sur la grande carte, il est au centre, au bord de la mer !', 'EXAMPLE: we are looking for CAMEROON. Its shape is drawn on the little card. On the big map it sits in the middle, by the sea!', '🎈🗺'], ['TOI, tu touches le pays sur la carte : Léo vole jusqu’à lui avec son ballon !', 'YOU tap the country on the map: Leo flies to it in his balloon!', '👆🎈'], ['L’astuce : compare la FORME du pays sur la carte-indice avec les formes de la grande carte !', 'The trick: compare the country’s SHAPE on the clue card with the shapes on the big map!', '💡']],
   pets: [['EXEMPLE : Biscuit a 3 taches de boue. On touche chaque tache : 1... 2... 3... propre !', 'EXAMPLE: Biscuit has 3 mud spots. Tap each spot: 1... 2... 3... clean!', '🐶🫧'], ['TOI, tu donnes le soin que l’animal demande : laver, soigner le bobo... et attraper sa nourriture dans le bol !', 'YOU give the care the pet asks for: wash, bandage the ouchie... and catch its food in the bowl!', '👆❤️'], ['L’astuce : pour nourrir, GLISSE le bol sous la nourriture qui tombe — jamais sous les pierres grises !', 'The trick: to feed, SLIDE the bowl under the falling food — never under the grey stones!', '💡']],
@@ -1730,7 +1745,7 @@ const CH_DEMO = {
   create: [['EXEMPLE : pour coder, on met les blocs en file : AVANCE, AVANCE, SAUTE — Momo marche, marche, et saute par-dessus le rocher !', 'EXAMPLE: to code, line up the blocks: WALK, WALK, JUMP — Momo walks, walks, and jumps over the rock!', '🎨🐵'], ['TOI, tu choisis tes blocs, tu appuies sur JOUER ▶, et Momo exécute ton programme !', 'YOU choose your blocks, press PLAY ▶, and Momo runs your program!', '👆▶️'], ['L’astuce : AVANCE = 1 case, SAUTE = 2 cases. Compte les cases jusqu’à l’étoile ⭐ !', 'The trick: WALK = 1 square, JUMP = 2 squares. Count the squares to the star ⭐!', '💡']],
   themes: [['EXEMPLE : l’image montre un CHAT. En français : « le chat ». En anglais : « the cat » ! Deux langues, une image !', 'EXAMPLE: the picture shows a CAT. In French: "le chat". In English: "the cat"! Two languages, one picture!', '📚🐱'], ['TOI, tu écoutes le mot dans les deux langues, puis tu touches la BONNE image !', 'YOU hear the word in both languages, then tap the RIGHT picture!', '👂👆'], ['L’astuce : répète chaque mot à voix haute, en français PUIS en anglais — ta bouche apprend aussi !', 'The trick: repeat each word out loud, in French THEN in English — your mouth learns too!', '💡']],
   mathlab: [['EXEMPLE : 7 + 5. On dessine 7 ronds, puis 5 ronds, et on continue de compter : 8, 9, 10, 11, 12 ! Réponse : 12 !', 'EXAMPLE: 7 + 5. Draw 7 circles, then 5 circles, and keep counting: 8, 9, 10, 11, 12! Answer: 12!', '🧮⭕'], ['TOI, tu regardes la démonstration du labo, puis tu réponds avant le robot dans les duels !', 'YOU watch the lab demonstration, then answer before the robot in the duels!', '👀👆'], ['L’astuce du labo : DESSINE le problème — des ronds, une droite de nombres, des parts égales !', 'The lab trick: DRAW the problem — circles, a number line, equal shares!', '💡']],
-  market: [['EXEMPLE : tu as 60 pièces. Un étal coûte 20 pièces. 60 − 20 = 40 : il te reste 40 pièces après l’achat !', 'EXAMPLE: you have 60 coins. A stall costs 20 coins. 60 − 20 = 40: you keep 40 coins after buying!', '🏪🪙'], ['TOI, tu lances le DÉ 🎲, tu avances ton pion, et quand tu tombes sur un étal, tu réponds à la question pour l’acheter !', 'YOU roll the DICE 🎲, move your token, and when you land on a stall, answer the question to buy it!', '👆🎲'], ['L’astuce : compte ta monnaie AVANT d’acheter — ne dépense jamais plus que tu as !', 'The trick: count your money BEFORE buying — never spend more than you have!', '💡']],
+  market: [['EXEMPLE : compte tes pièces sur la ligne des nombres : 0, 5, 10, 15, 20 ! Un étal coûte 5 pièces : 20 − 5 = 15 — il te reste 15 pièces après l’achat !', 'EXAMPLE: count your coins on the number line: 0, 5, 10, 15, 20! A stall costs 5 coins: 20 − 5 = 15 — you keep 15 coins after buying!', '🏪🪙'], ['TOI, tu lances le DÉ 🎲, tu avances ton pion, et quand tu tombes sur un étal, tu réponds à la question pour l’acheter !', 'YOU roll the DICE 🎲, move your token, and when you land on a stall, answer the question to buy it!', '👆🎲'], ['L’astuce : compte ta monnaie AVANT d’acheter — ne dépense jamais plus que tu as !', 'The trick: count your money BEFORE buying — never spend more than you have!', '💡']],
   academy: [['EXEMPLE : question « 8 + 7 = ? ». Astuce : 8 + 2 = 10, puis 10 + 5 = 15 ! Réponse : 15 !', 'EXAMPLE: question "8 + 7 = ?". Trick: 8 + 2 = 10, then 10 + 5 = 15! Answer: 15!', '🎓📝'], ['TOI, tu réponds aux 10 questions de l’examen — il faut 8 bonnes réponses pour réussir !', 'YOU answer the exam’s 10 questions — you need 8 right to pass!', '👆✅'], ['L’astuce : si tu bloques, touche « Je suis perdu » — on te dessine le chemin, étape par étape !', 'The trick: if stuck, tap "I’m lost" — we draw the way, step by step!', '💡']],
   marche: [['EXEMPLE : la PLUIE : 1) le soleil chauffe la mer, 2) l’eau monte en vapeur, 3) la vapeur fait un nuage, 4) le nuage pleut !', 'EXAMPLE: RAIN: 1) the sun heats the sea, 2) water rises as vapour, 3) the vapour makes a cloud, 4) the cloud rains!', '⚙️🌧️'], ['TOI, tu REGARDES la chaîne étape par étape, puis tu la REMETS dans l’ordre, puis tu réponds au quiz !', 'YOU WATCH the chain step by step, then PUT IT BACK in order, then answer the quiz!', '👀🔢'], ['L’astuce : chaque étape POUSSE la suivante — demande-toi toujours : qu’est-ce qui vient AVANT ?', 'The trick: each step PUSHES the next — always ask: what comes BEFORE?', '💡']]
 };
@@ -1791,6 +1806,22 @@ function getChapterDemoSteps(z, actId) {
       [ch9[0][1], ch9[0][2], ch9[0][0]],
       [ch9[1][1], ch9[1][2], ch9[1][0]],
       ['L’astuce : retiens la chaîne — ' + ch9.map(c9 => c9[0]).join(' → ') + ' — ' + la9[1], 'The trick: remember the chain — ' + ch9.map(c9 => c9[0]).join(' → ') + ' — ' + la9[2], la9[0]]
+    ];
+  }
+  if (z.key === 'academy') {
+    // V1.73: the Champions demo is LEVEL-AWARE. v1.72 taught "8 + 7" with the
+    // passage-par-10 trick to Maternelle children whose own test caps sums at
+    // 10 (retest item 6). Little ones get a concrete counting example with
+    // objects; the bridging trick only appears from CE1 up.
+    if (D() <= 0) return [
+      ['EXEMPLE : compte les pommes : 4 pommes + 3 pommes. On garde 4 dans la tête, puis on compte : 5, 6, 7 ! Réponse : 7 pommes !', 'EXAMPLE: count the apples: 4 apples + 3 apples. Keep 4 in your head, then count on: 5, 6, 7! Answer: 7 apples!', '🎓🍎'],
+      ['TOI, tu réponds aux questions du test, une par une — il faut 8 bonnes réponses pour réussir !', 'YOU answer the test questions, one by one — you need 8 right to pass!', '👆✅'],
+      ['L’astuce : si tu bloques, touche « Je suis perdu » — on te montre le chemin, étape par étape !', 'The trick: if stuck, tap "I’m lost" — we show you the way, step by step!', '💡']
+    ];
+    if (D() <= 2) return [
+      ['EXEMPLE : question « 9 + 5 = ? ». Garde 9 dans ta tête et compte en avant : 10, 11, 12, 13, 14 ! Réponse : 14 !', 'EXAMPLE: question "9 + 5 = ?". Keep 9 in your head and count on: 10, 11, 12, 13, 14! Answer: 14!', '🎓📝'],
+      ['TOI, tu réponds aux questions du test, une par une — il faut 8 bonnes réponses pour réussir !', 'YOU answer the test questions, one by one — you need 8 right to pass!', '👆✅'],
+      ['L’astuce : si tu bloques, touche « Je suis perdu » — on te montre le chemin, étape par étape !', 'The trick: if stuck, tap "I’m lost" — we show you the way, step by step!', '💡']
     ];
   }
   if (z.key === 'bubbles' && actId === 'tanks') return [
@@ -2008,7 +2039,14 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
       S('text', { x: nx, y: 232, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: String(n0) }, svg);
     });
     for (let c0 = 0; c0 < (stepIdx + 2); c0++) {
-      isoCube(svg, 125 + c0 * 58, 118, 46, 22, 24, '#FF9F1C', '#F76707', '#D9480F');
+      // V1.73: the Marché demo counts COINS, not the shared cube stack — the
+      // same stock illustration served four different games (retest item 6).
+      if (zKey === 'market') {
+        S('circle', { cx: 125 + c0 * 58, cy: 118, r: 24, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, svg);
+        S('text', { x: 125 + c0 * 58, y: 126, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: '5' }, svg);
+      } else {
+        isoCube(svg, 125 + c0 * 58, 118, 46, 22, 24, '#FF9F1C', '#F76707', '#D9480F');
+      }
     }
     const jumpEnd = stepIdx === 0 ? 173 : stepIdx === 1 ? 261 : 349;
     const jumpLbl = stepIdx === 0 ? '+5' : stepIdx === 1 ? '+10' : '+15 = ' + T('Gagné !', 'Solved!');
@@ -2114,7 +2152,10 @@ function mission(fr, en, iconBuilder) {
     mb.classList.add('mini');
   } else {
     mb.classList.remove('mini');
-    mission._mini = _rawST(() => mb.classList.add('mini'), 2200);
+    // V1.73: 2.2 s was too fast for a pre-reader to take in the mission — and
+    // the folded pill hid the text entirely. The full mission now stays 6 s,
+    // and the pill keeps a readable one-line mission afterwards.
+    mission._mini = _rawST(() => mb.classList.add('mini'), 6000);
   }
   const z = activeZone && ZONES.find(zz => zz.key === activeZone);
   if (z && Rounds.idx === 0 && !Rounds._subjectSaid) {
@@ -2172,6 +2213,9 @@ const Rounds = {
     confetti(14);
     this._saveProg();
     try { buddyReact(true); } catch (e) {}
+    // V1.73: winning the round retires any open miss choices — they belong to
+    // the finished question and must never linger over the next one.
+    try { hideMissBar(); } catch (e) {}
     return this.idx >= this.total;
   },
   stars() { return this.mistakes <= 1 ? 3 : (this.mistakes <= 3 ? 2 : 1); },
@@ -2222,6 +2266,23 @@ function showStepsPanel(steps, onDone) {
   say('Pas de panique ! On regarde ensemble, étape par étape.', 'No worries! Let’s look together, step by step.', 0.85);
   setTimeout(show, 900);
 }
+/* V1.73: a question's dot groups render as TWO clearly separated zones.
+   The comparison generator packs both groups into one string ("● ● ● ● |
+   ● ● ● ●") inside a single centred div — on a phone the line WRAPPED and
+   the groups interleaved, so 4 vs 4 could look like 6 vs 2 while the grade
+   said otherwise (retest item 7). Each group now gets its own dashed zone
+   that can never wrap into the other. */
+function dotsEl(q) {
+  const parts = String((q && q.dots) || '').split('|');
+  if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
+    const wrap = H('div', { class: 'qz-dots qz-dots2' });
+    H('div', { class: 'qz-group', text: parts[0].trim() }, wrap);
+    H('div', { class: 'qz-vs', text: '|' }, wrap);
+    H('div', { class: 'qz-group', text: parts[1].trim() }, wrap);
+    return wrap;
+  }
+  return H('div', { class: 'qz-dots', text: q.dots });
+}
 /* The 3-choice bar for stage (SVG) games. opts: {steps, explain, skip, retry}.
    Non-blocking: play continues underneath; the bar re-arms on the next miss. */
 function missChoices(o) {
@@ -2234,13 +2295,28 @@ function missChoices(o) {
   // V1.72: the question stays VISIBLE next to the choices — the mission bar
   // unfolds while the child decides (it folds again when the bar hides).
   try { const mb = $('mission-bar'); if (mb && currentMission) { mb.classList.remove('mini'); _rawCT(mission._mini); } } catch (e) {}
+  // V1.73 MISS LAW: the choices NEVER auto-dismiss. v1.72 hid the bar after
+  // 12 s — a young child who was still thinking lost the choices entirely
+  // (retest: Lagon hypothesis choices "auto-dismiss within seconds"). The bar
+  // now stays until the child chooses, the round is won (Rounds.gem hides it)
+  // or the scene changes.
   clearTimeout(missChoices._t);
-  missChoices._t = setTimeout(hideMissBar, 12000);
   missChoices._o = o;
 }
-$('mb-see').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.explain) o.explain(); else showStepsPanel(o.steps, o.retry); });
-$('mb-skip').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.skip) o.skip(); });
-$('mb-retry').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); if (o.retry) o.retry(); });
+$('mb-see').addEventListener('click', () => {
+  const o = missChoices._o || {}; sfx.tap(); hideMissBar();
+  // V1.73: "Voir comment faire" ALWAYS shows the step-by-step worked solution
+  // of THIS question. v1.72 ran o.explain INSTEAD of the steps when a game
+  // provided one (Rivière ABC) — the panel just closed and no solution ever
+  // appeared. Now: steps first (the panel), then the visual explain on the
+  // board, then the retry re-arms the question — in every game.
+  const steps = (o.steps || []).filter(s9 => s9 && (s9[0] || s9[1]));
+  if (steps.length) showStepsPanel(steps, () => { try { if (o.explain) o.explain(); } catch (e) {} if (o.retry) o.retry(); });
+  else if (o.explain) o.explain();
+  else if (o.retry) o.retry();
+});
+$('mb-skip').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); clearCaption(); if (o.skip) o.skip(); });
+$('mb-retry').addEventListener('click', () => { const o = missChoices._o || {}; sfx.tap(); hideMissBar(); clearCaption(); if (o.retry) o.retry(); });
 /* The same 3 choices inside a DOM quiz panel. Returns the row element; the
    engine wires: explain → worked steps of THIS question, skip → next question,
    retry → the same question again. */
@@ -2269,9 +2345,13 @@ function paintGameBuddy() {
   const d9 = companionDef();
   const show = !!d9 && !!activeZone;
   el.classList.toggle('on', show);
+  // V1.73: ONE companion on screen at a time — the bottom-left pill hides
+  // while the in-game buddy is up (the retest counted the companion twice),
+  // and the buddy is smaller so it stops covering play elements.
+  const chip9 = $('companion-chip'); if (chip9) chip9.style.display = show ? 'none' : '';
   if (!show) return;
   const art = $('game-buddy-art'); art.innerHTML = '';
-  const ic = companionIcon(1.05); ic.style.width = '104px'; ic.style.height = '104px'; // V1.72: a real presence, not a thumbnail
+  const ic = companionIcon(1.05); ic.style.width = '84px'; ic.style.height = '84px';
   art.appendChild(ic);
   try { fxBob(art, 4, 2400); } catch (e) {}
   $('game-buddy-name').textContent = companionName() + ' • ' + T('Niv. ', 'Lv. ') + companionLevel();
@@ -2290,6 +2370,21 @@ function buddyReact(happy) {
     bs.classList.add('on');
     clearTimeout(buddyReact._t);
     buddyReact._t = setTimeout(() => { try { bs.classList.remove('on'); } catch (e) {} }, 2100);
+  } catch (e) {}
+  // V1.73: on success the buddy's FACE turns happy too (smile badge over the
+  // corner of the portrait) — expression matches the event, not just words.
+  try {
+    if (happy) {
+      let bf = $('game-buddy-face');
+      if (!bf) {
+        bf = document.createElement('span'); bf.id = 'game-buddy-face';
+        bf.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#E58E09" stroke-width="2.5"/><path d="M 11 15 Q 14 11 17 15" stroke="#2B2D42" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M 23 15 Q 26 11 29 15" stroke="#2B2D42" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M 10 22 Q 20 33 30 22" stroke="#2B2D42" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8.5" cy="21" r="3" fill="#FF9F9F" opacity="0.8"/><circle cx="31.5" cy="21" r="3" fill="#FF9F9F" opacity="0.8"/></svg>';
+        $('game-buddy').appendChild(bf);
+      }
+      bf.classList.add('on');
+      clearTimeout(buddyReact._f);
+      buddyReact._f = setTimeout(() => { try { bf.classList.remove('on'); } catch (e) {} }, 2100);
+    }
   } catch (e) {}
 }
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
@@ -2344,7 +2439,7 @@ function zoneComplete() {
   const classNow = Mastery.classDone();
   persist();
   updateStarPill();
-  try { paintCompanionChip(); } catch (e) {}
+  try { paintCompanionChip(); paintGameBuddy(); } catch (e) {} // V1.73: the in-game buddy's level label refreshes at the same moment as the pill's — they must always agree
   sfx.fanfare(); confetti(70);
   const art = $('cheer-art'); art.innerHTML = '';
   art.appendChild(companionIcon(0.95));
@@ -2491,7 +2586,7 @@ const ZONES = [
   { key: 'academy', fr: 'Académie des Champions', en: 'Champions Academy', color: '#5E60CE', mx: 1350, my: 731, px: 240, py: 1455,
     lv: [['Quiz images', 'Picture quiz'], ['Quiz de classe', 'Class quiz'], ['Astuce pas à pas', 'Step-by-step']],
     subject: { fr: 'QUIZ & ASTUCES', dens: '1', en: 'QUIZ & TRICKS', color: '#5E60CE' },
-    topics: ['quiz', 'révision', 'revision', 'réviser', 'examen', 'exam', 'test', 'astuce', 'trick', 'école', 'school', 'programme', 'curriculum', 'devoirs', 'homework', 'leçon', 'lesson', 'exercice', 'exercise', 'académie', 'academy'] },
+    topics: ['quiz', 'révision', 'revision', 'réviser', 'examen', 'exam', 'test', 'astuce', 'trick', 'école', 'school', 'programme', 'curriculum', 'devoirs', 'homework', 'leçon', 'lesson', 'exercice', 'exercise', 'académie', 'academy', 'maths', 'math', 'calcul'] },
   { key: 'marche', lo: 1, fr: 'Comment ça marche ?', en: 'How it works', color: '#06D6A0', mx: 750, my: 949, px: 240, py: 1455,
     lv: [['La pluie, le pain, la maison...', 'Rain, bread, houses...'], ['Regarde, essaie, réponds !', 'Watch, try, answer!'], ['Électricité, argent, moteurs', 'Electricity, money, engines']],
     subject: { fr: 'SCIENCES DU QUOTIDIEN', en: 'EVERYDAY SCIENCE', color: '#06D6A0' },
@@ -2740,6 +2835,10 @@ function buildTrailMap(host) {
   const VZ = visibleZones().filter(zonePicked);
   const TH = topPad + (VZ.length - 1) * rowH + 430;
   const svg = S('svg', { class: 'stage trail', viewBox: `0 0 ${W} ${TH}` }, host);
+  // V1.73: some device WebViews collapse an SVG whose height is only "auto"
+  // (the whole trail map becomes a 0-height strip — the retest's blank map).
+  // Pin the pixel height from the viewBox ratio so it can never collapse.
+  try { svg.style.height = Math.round((host.clientWidth || innerWidth) * TH / W) + 'px'; } catch (e) {}
   gradDefs(svg);
   S('rect', { width: W, height: TH, fill: 'url(#gSky)' }, svg);
   // the long island
@@ -2968,6 +3067,7 @@ function showMap() {
   updateStarPill();
   hideMissBar(); hideDemoSkip(); clearCaption(); // nothing from a game lingers over the map
   const gb0 = $('game-buddy'); if (gb0) gb0.classList.remove('on');
+  try { const chip0 = $('companion-chip'); if (chip0) chip0.style.display = ''; paintCompanionChip(); } catch (e) {} // V1.73: the pill companion returns on the map (it hides only while the in-game buddy is up)
   ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'steps-panel'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
   try { $('scene-game').innerHTML = ''; } catch (e) {} // no ghost HUD from the previous game, ever
   activeZone = null;
@@ -2980,7 +3080,27 @@ function showMap() {
   $('mission-bar').classList.remove('mini'); // .mini sets transform:none, which kept the pill visible over the map
   clearTimeout(mission._mini);
   $('round-gems').innerHTML = '';
-  buildMap();
+  // V1.73 MAP HARDENING (retest item 1): on the tester's device browser the
+  // map rendered as an empty blue field — navigation only worked via Search.
+  // The boot is synchronous, so any exception inside buildMap on an exotic
+  // WebView left the scene empty forever. The front door must NEVER be blank:
+  // build errors (and a station-less result) fall back to a plain island
+  // grid whose buttons call the very same enterZone.
+  try {
+    buildMap();
+    if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
+  } catch (e) {
+    window.__mapError = String(e && e.message || e);
+    try {
+      const host = $('scene-map'); host.innerHTML = ''; host.classList.remove('scroll');
+      const grid = H('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
+      visibleZones().forEach(z => {
+        const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
+        b.textContent = T(z.fr, z.en);
+        b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
+      });
+    } catch (e2) {}
+  }
   $('scene-game').classList.remove('on');
   $('scene-map').classList.add('on');
   say('Choisis ton île !', 'Pick your adventure!');
@@ -3489,8 +3609,8 @@ function lessonScript(tid, q) {
       const counting = Array.from({ length: small }, (x, i2) => big + i2 + 1).join(', ');
       const scene = (g, both, badge) => { lvPopDots(g, a, 90, 80, 6, 46, '#FF4D57', 160); lvTxt(g, 180, 210, a, 36, '#FF4D57'); if (both) { lvPopDots(g, b, 380, 80, 6, 46, '#FFD23F', 160); lvTxt(g, 460, 210, b, 36, '#E58E09'); lvTxt(g, 300, 120, '+', 46, '#5E60CE'); } if (badge) { const bd = S('rect', { x: 200, y: 230, width: 200, height: 46, rx: 23, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, 300, 261, a + ' + ' + b + ' = ' + (a + b), 26, '#2E9E5B'); mlPulse(bd, 2); } };
       return [
-        A('Voici ' + a + ' mangues rouges ! Compte-les avec ton doigt.', 'Here are ' + a + ' red mangoes! Count them with your finger.', g => scene(g, false)),
-        A('Et voilà ' + b + ' mangues jaunes qui arrivent ! On veut TOUT compter ensemble.', 'And here come ' + b + ' yellow mangoes! We want to count them ALL together.', g => scene(g, true)),
+        A('Voici ' + a + (a > 1 ? ' mangues rouges' : ' mangue rouge') + ' ! Compte-les avec ton doigt.', 'Here are ' + a + ' red ' + (a > 1 ? 'mangoes' : 'mango') + '! Count them with your finger.', g => scene(g, false)),
+        A('Et voilà ' + b + (b > 1 ? ' mangues jaunes' : ' mangue jaune') + ' qui arrivent ! On veut TOUT compter ensemble.', 'And here come ' + b + ' yellow ' + (b > 1 ? 'mangoes' : 'mango') + '! We want to count them ALL together.', g => scene(g, true)),
         A('Le secret : garde le GRAND nombre, ' + big + ', dans ta tête... et avance avec tes doigts : ' + counting + ' !', 'The secret: keep the BIG number, ' + big + ', in your head... and count on with your fingers: ' + counting + '!', g => scene(g, true, true)),
         A('✨ L’astuce : pars toujours du plus GRAND nombre et compte en avant. ' + a + ' + ' + b + ' = ' + (a + b) + ' !', '✨ The trick: always start from the BIGGER number and count on. ' + a + ' + ' + b + ' = ' + (a + b) + '!', g => scene(g, true, true), true)
       ];
@@ -3500,7 +3620,7 @@ function lessonScript(tid, q) {
       if (a == null || b == null || a > 20) return null;
       const scene = (g, crossed, badge) => { for (let i2 = 0; i2 < a; i2++) { const gone = i2 >= a - crossed; const x = 70 + (i2 % 10) * 48, y = 80 + Math.floor(i2 / 10) * 52; S('circle', { cx: x, cy: y, r: 16, fill: gone ? '#C9D3EE' : '#FF9F1C', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2.5 }, g); if (gone) S('path', { d: `M ${x - 14} ${y - 14} l 28 28 m 0 -28 l -28 28`, stroke: '#E5252A', 'stroke-width': 5, 'stroke-linecap': 'round' }, g); } lvTxt(g, 300, 220, a + ' − ' + b + (badge ? ' = ' + (a - b) : ''), 36, '#5E60CE'); };
       return [
-        A('Voici ' + a + ' billes.', 'Here are ' + a + ' marbles.', g => scene(g, 0)),
+        A('Voici ' + a + (a > 1 ? ' billes.' : ' bille.'), 'Here are ' + a + (a > 1 ? ' marbles.' : ' marble.'), g => scene(g, 0)),
         A('J’en enlève ' + b + ', une par une : regarde les croix rouges !', 'I take away ' + b + ', one by one: watch the red crosses!', g => scene(g, b)),
         A('Compte ce qui RESTE, sans les croix : il reste ' + (a - b) + ' !', 'Count what is LEFT, skipping the crosses: ' + (a - b) + ' left!', g => scene(g, b, true)),
         A('✨ L’astuce : pars de ' + a + ' et recule de ' + b + ' pas : ' + Array.from({ length: Math.min(b, 6) }, (x, i2) => a - i2 - 1).join(', ') + (b > 6 ? '...' : '') + ' !', '✨ The trick: start at ' + a + ' and step back ' + b + ' times!', g => scene(g, b, true), true)
@@ -3855,7 +3975,7 @@ function buildIslandLesson(host, z) {
     const p = H('div', { class: 'qz-panel' }, wrap);
     H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI — LEÇON ' + (ti + 1) + '/3 • EXERCICE ' + (qn + 1) + '/3', 'YOUR TURN — LESSON ' + (ti + 1) + '/3 • PRACTICE ' + (qn + 1) + '/3') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    if (q.dots) p.appendChild(dotsEl(q));
     // show THIS question's own method rule (qSteps[0]), never a stale trick
     const methodHint = qSteps[0] || T('Applique la méthode vue dans la démonstration !', 'Apply the method from the demonstration!');
     const trickBox = H('div', {}, p);
@@ -4197,7 +4317,7 @@ function buildGrandDefi(host, z) {
     bossBox.innerHTML = '\uD83E\uDD16 ' + '\u2764\uFE0F'.repeat(Math.max(0, QN - gdScore)) + '\uD83D\uDC94'.repeat(gdScore);
     H('div', { class: 'qz-prog', text: T(z.fr, z.en) + ' — ' + T('Manche ', 'Round ') + (qi + 1) + ' / ' + QN }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    if (q.dots) p.appendChild(dotsEl(q));
     { // HELP THAT DRAWS THE WAY: reveal the method steps one by one — never the answer itself
       const sList9 = (isEN() ? q.se : q.sf) || [];
       if (sList9.length) {
@@ -4387,6 +4507,12 @@ function enterZone2(key, act) {
   const afterBuild9 = () => {
     $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
     paintGameBuddy(); // the companion is visibly inside every game (owner design)
+    // V1.73 RESUME HARDENING: re-light the gem row from the restored round
+    // index AFTER the builder has run, so the visible gems always match the
+    // saved progress the resume message claims — whatever build order a
+    // device WebView used. (The retest's device showed "gems gone" while the
+    // game announced they were kept.)
+    try { const gems9 = document.querySelectorAll('#round-gems .gem'); gems9.forEach((g9, i9) => g9.classList.toggle('done', i9 < Rounds.idx)); } catch (e) {}
     if (Rounds._resumed) { Rounds._resumed = false; setTimeout(() => say('On reprend où tu t’étais arrêté ! Tes gemmes sont gardées !', 'We pick up right where you left off! Your gems are saved!'), 1500); }
   };
   if (act === '_final' && GD_SKILL.hasOwnProperty(key)) {
@@ -5547,20 +5673,40 @@ ZONE_BUILDERS.river = function (host) {
           const sink = g.animate([{ transform: `translate(${m.e}px,${m.f}px)` }, { transform: `translate(${m.e}px,${m.f + 26}px)` }, { transform: `translate(${m.e}px,${m.f}px)` }], { duration: 700 });
           say('Écoute bien : ' + current, 'Listen: ' + current);
           // MISS LAW: the word is rebuilt sound by sound, then the child chooses
-          missChoices({
-            steps: [
-              ['Le mot se construit son par son : ' + targetSeq.join(' · ') + '.', 'The word is built sound by sound: ' + targetSeq.join(' · ') + '.'],
-              ['Les sons déjà trouvés sont en VERT en haut. Le son qui MANQUE est « ' + current + ' ».', 'The sounds already found are GREEN at the top. The MISSING sound is "' + current + '".'],
-              ['Écoute « ' + current + ' » et touche SON nénuphar — les autres sont des pièges !', 'Listen to "' + current + '" and tap ITS lily pad — the others are traps!']
-            ],
-            skip: () => nextRound()
-          });
+          openMiss();
         }
       });
       pads.push(g);
     });
   }
-  function nextRound() {
+  function openMiss() {
+    // factored out (V1.73): the wrong-tap handler AND the language-switch
+    // restore open the exact same panel for the exact same question.
+    const current = targetSeq[seqIdx];
+    missChoices({
+      steps: [
+        ['Le mot se construit son par son : ' + targetSeq.join(' · ') + '.', 'The word is built sound by sound: ' + targetSeq.join(' · ') + '.'],
+        ['Les sons déjà trouvés sont en VERT en haut. Le son qui MANQUE est « ' + current + ' ».', 'The sounds already found are GREEN at the top. The MISSING sound is "' + current + '".'],
+        ['Écoute « ' + current + ' » et touche SON nénuphar — les autres sont des pièges !', 'Listen to "' + current + '" and tap ITS lily pad — the others are traps!']
+      ],
+      skip: () => nextRound()
+    });
+  }
+  function nextRound(spec) {
+    if (spec && spec.seq && spec.seq.length) {
+      // V1.73 LANGUAGE RESTORE: the SAME word, at the SAME syllable, in the
+      // new language — the syllable sequence is kept as-is (letter groups
+      // read the same), only the words around it change language.
+      targetSeq = spec.seq.slice(); seqIdx = Math.min(spec.idx || 0, targetSeq.length - 1);
+      buildSlots();
+      felaPos = { x: PT(750, 425), y: PT(700, 1330) };
+      fela.setAttribute('transform', `translate(${felaPos.x},${felaPos.y}) scale(1.1)`);
+      mission('Saute sur « ' + targetSeq[seqIdx] + ' » avec Fela !', 'Leap on "' + targetSeq[seqIdx] + '" with Fela!', ZONE_ICONS.river);
+      roundLive = true;
+      spawnPads();
+      if (spec.miss) setTimeout(() => { if (roundLive) openMiss(); }, 350);
+      return;
+    }
     const list = WORDS[isEN() ? 'en' : 'fr'];
     const d = D();
     let w = pickFresh('river_' + (isEN() ? 'en' : 'fr'), list, x => x.join('-'));
@@ -5574,6 +5720,14 @@ ZONE_BUILDERS.river = function (host) {
     spawnPads();
   }
   nextRound();
+  // V1.73: the syllable river preserves its question across a language switch.
+  window.__qState = {
+    get() {
+      const barOn = $('miss-bar') && $('miss-bar').classList.contains('on');
+      return { riverSeq: true, seq: targetSeq.slice(), idx: seqIdx, miss: !!barOn };
+    },
+    set(s) { if (s && s.riverSeq) nextRound(s); }
+  };
 };
 
 /* ================= Z4 — STUDIO DE ZARA (paint colors & shapes) ================= */
@@ -5887,11 +6041,11 @@ ZONE_BUILDERS.splash = function (host) {
         S('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T('densité ' + it.o.dens, 'density ' + it.o.dens.replace(',', '.')) }, lab);
         fxPop(lab); setTimeout(() => lab.remove(), 2800);
       }
-      setTimeout(after, 1500);
+      setTimeout(after, 800); // V1.73: the answer buttons come promptly after the splash (was 1500 ms of dead time)
     });
   }
   function finishItem(it) {
-    setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 1300);
+    setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
   }
   function judge(saidFloat, it, btnG) {
     const ok = saidFloat === it.o.floats;
@@ -7041,6 +7195,10 @@ function buildABC(host, ST) {
   const picG = S('g', { transform: PT('translate(1320,160)', 'translate(700,180)') }, svg);
   let target = null, found = 0, roundLive = false, misses = 0;
   let tileByLetter = {};
+  // V1.73: wrong taps leave a PERMANENT mark for the round (dimmed + red
+  // frame) — the retest saw wrong-state "bleed" after a language switch
+  // because nothing tracked which tiles were actually missed.
+  let wrongSet = new Set(), curTiles = [];
   const gridG = S('g', {}, svg);
   function speakLetter(entry, isTarget) {
     const [L, wd] = entry;
@@ -7051,14 +7209,42 @@ function buildABC(host, ST) {
     else S('text', { y: PT(26, 30), 'text-anchor': 'middle', 'font-size': PT(72, 80), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: L }, picG);
     fxPop(picG);
   }
-  function nextRound() {
+  function openMiss() {
+    // factored out (V1.73): the wrong-tap handler AND the language-switch
+    // restore open the exact same panel for the exact same question.
+    missChoices({
+      steps: [
+        ['On cherche la lettre « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'We are looking for the letter "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'],
+        ['Regarde sa FORME : ' + target[0] + (target[0] === target[0].toUpperCase() ? ' en grande lettre capitale.' : '.'), 'Look at its SHAPE: ' + target[0] + '.'],
+        ['La photo en haut montre « ' + target[1] + ' » : la bonne tuile chante ' + target[0] + ' !', 'The picture at the top shows "' + target[1] + '": the right tile sings ' + target[0] + '!']
+      ],
+      explain: () => { const tt = tileByLetter[target[0]]; if (tt) { try { tt.bg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3 }); } catch (e) {} tt.bg.setAttribute('stroke', '#FFD23F'); } speakLetter(target, true); },
+      skip: () => nextRound()
+    });
+  }
+  function nextRound(spec) {
     gridG.innerHTML = '';
     found = 0; misses = 0; tileByLetter = {};
-    // a fresh slice of the alphabet each exercise (anti-repeat), target among N tiles
-    const seq = pickFresh('abc_' + (isEN() ? 'en' : 'fr'), BANK, e => e[0]);
-    const others = shuffle(BANK.filter(e => e[0] !== seq[0])).slice(0, N - 1);
-    const tiles = shuffle([seq].concat(others));
-    target = seq;
+    let tiles;
+    if (spec && spec.letter) {
+      // V1.73 LANGUAGE RESTORE: rebuild the SAME question in the new language —
+      // same letter (the banks share A–Z), same tile letters, same wrong marks.
+      target = BANK.find(e => e[0] === spec.letter) || BANK[0];
+      tiles = (spec.tiles || []).map(L => BANK.find(e => e[0] === L)).filter(Boolean);
+      if (!tiles.includes(target)) tiles.unshift(target);
+      const fill = shuffle(BANK.filter(e => !tiles.includes(e)));
+      while (tiles.length < N && fill.length) tiles.push(fill.pop());
+      tiles = tiles.slice(0, N);
+      wrongSet = new Set((spec.wrongs || []).filter(L => L !== target[0]));
+    } else {
+      // a fresh slice of the alphabet each exercise (anti-repeat), target among N tiles
+      const seq = pickFresh('abc_' + (isEN() ? 'en' : 'fr'), BANK, e => e[0]);
+      const others = shuffle(BANK.filter(e => e[0] !== seq[0])).slice(0, N - 1);
+      tiles = shuffle([seq].concat(others));
+      target = seq;
+      wrongSet = new Set();
+    }
+    curTiles = tiles;
     // V1.71: the example picture ALWAYS matches the CURRENT round's letter —
     // it is redrawn at round start (it used to lag one round behind).
     picG.innerHTML = '';
@@ -7075,6 +7261,7 @@ function buildABC(host, ST) {
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, gridG);
       const bg = S('rect', { x: -TS / 2, y: -TS / 2, width: TS, height: TS, rx: 26, fill: '#fff', stroke: ['#FF4D57', '#4CC9F0', '#FFD23F', '#57CC57', '#9B5DE5', '#FF9F1C'][i % 6], 'stroke-width': 6 }, g);
       tileByLetter[entry[0]] = { g, bg };
+      if (wrongSet.has(entry[0])) { bg.setAttribute('stroke', '#E5252A'); bg.setAttribute('opacity', '0.55'); } // restored wrong mark (language switch)
       S('text', { y: TS * 0.18, 'text-anchor': 'middle', 'font-size': TS * 0.52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: entry[0] }, g);
       S('text', { y: TS * 0.4, 'text-anchor': 'middle', 'font-size': TS * 0.14, 'font-weight': 800, fill: '#8A93AD', 'font-family': 'inherit', text: entry[0].toLowerCase() }, g);
       fxPop(g);
@@ -7093,25 +7280,19 @@ function buildABC(host, ST) {
           // (v1.71 redrew it with the tapped letter and waited for a 2nd miss).
           fxWobble(g); sfx.bad();
           Rounds.miss();
+          wrongSet.add(entry[0]);
           bg.setAttribute('stroke', '#E5252A');
-          setTimeout(() => { if (entry !== target) bg.setAttribute('stroke', ['#FF4D57', '#4CC9F0', '#FFD23F', '#57CC57', '#9B5DE5', '#FF9F1C'][tiles.indexOf(entry) % 6]); }, 900);
+          bg.setAttribute('opacity', '0.55'); // V1.73: the wrong mark STAYS for the round (it used to fade after 900 ms)
           say('Ça, c’est la lettre ' + entry[0] + ' ! On cherche ' + target[0] + ' : ' + target[0] + ' comme ' + target[1] + ' !', 'That is the letter ' + entry[0] + '! We are looking for ' + target[0] + ': ' + target[0] + ' is for ' + target[1] + '!', 0.72, LANG);
-          missChoices({
-            steps: [
-              ['On cherche la lettre « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'We are looking for the letter "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'],
-              ['Regarde sa FORME : ' + target[0] + (target[0] === target[0].toUpperCase() ? ' en grande lettre capitale.' : '.'), 'Look at its SHAPE: ' + target[0] + '.'],
-              ['La photo en haut montre « ' + target[1] + ' » : la bonne tuile chante ' + target[0] + ' !', 'The picture at the top shows "' + target[1] + '": the right tile sings ' + target[0] + '!']
-            ],
-            explain: () => { const tt = tileByLetter[target[0]]; if (tt) { try { tt.bg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3 }); } catch (e) {} tt.bg.setAttribute('stroke', '#FFD23F'); } speakLetter(target, true); },
-            skip: () => nextRound()
-          });
+          openMiss();
         }
       });
     });
     mission('L’ABC CHANTANT : trouve la lettre ' + target[0] + ' — ' + target[0] + ' comme ' + target[1] + ' !',
       'THE SINGING ABC: find the letter ' + target[0] + ' — ' + target[0] + ' is for ' + target[1] + '!', ZONE_ICONS.river);
     roundLive = true;
-    setTimeout(() => say('Trouve la lettre ' + target[0] + ' ! ' + target[0] + ', comme ' + target[1] + ' !', 'Find the letter ' + target[0] + '! ' + target[0] + ', as in ' + target[1] + '!', 0.7, LANG), 900);
+    if (spec && spec.miss) setTimeout(() => { if (roundLive) openMiss(); }, 350); // the open miss panel comes back with the question
+    else setTimeout(() => say('Trouve la lettre ' + target[0] + ' ! ' + target[0] + ', comme ' + target[1] + ' !', 'Find the letter ' + target[0] + '! ' + target[0] + ', as in ' + target[1] + '!', 0.7, LANG), 900);
   }
   const rp = S('g', { transform: PT('translate(180,160)', 'translate(150,180)'), class: 'grab' }, svg);
   S('circle', { r: PT(46, 50), fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 5 }, rp);
@@ -7119,6 +7300,16 @@ function buildABC(host, ST) {
   rp.addEventListener('pointerdown', () => { sfx.tap(); say('Trouve la lettre ' + target[0] + ' ! ' + target[0] + ' comme ' + target[1] + ' !', 'Find the letter ' + target[0] + '! ' + target[0] + ' is for ' + target[1] + '!', 0.68, LANG); });
   nextRound();
   handHint(svg, PT(750, 420), PT(425, 760));
+  // V1.73: the ABC preserves its exact question across a language switch —
+  // same letter, same tiles, same wrong marks, same open miss panel. Only
+  // the language changes (v1.72 re-rolled: P/Papa became V/Van in the retest).
+  window.__qState = {
+    get() {
+      const barOn = $('miss-bar') && $('miss-bar').classList.contains('on');
+      return { abc: true, letter: target ? target[0] : null, tiles: curTiles.map(e => e[0]), wrongs: [...wrongSet], miss: !!barOn };
+    },
+    set(s) { if (s && s.abc && s.letter) nextRound(s); }
+  };
 }
 /* ---- SPELLING BEE SHOW: hear it, spell it — stage, audience, applause (REA: classic spelling bee) ---- */
 function buildSpellingBee(host, ST) {
@@ -10144,7 +10335,7 @@ ZONE_BUILDERS.market = function (host) {
     p.style.maxWidth = 'min(560px,94vw)';
     H('div', { class: 'qz-prog', text: intro }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    if (q.dots) p.appendChild(dotsEl(q));
     const grid = H('div', { class: 'qz-answers' }, p);
     say(intro + ' ' + q.qf, intro + ' ' + q.qe, 0.86);
     let done2 = false, missed2 = false;
@@ -10426,7 +10617,7 @@ ZONE_BUILDERS.academy = function (host) {
       const p = H('div', { class: 'qz-panel' }, wrap);
       H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + ' — ' + T(t.f, t.e) + (dEff > d ? ' \uD83D\uDD25' : dEff < d ? ' \uD83C\uDF31' : '') }, p);
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-      if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+      if (q.dots) p.appendChild(dotsEl(q));
       const grid = H('div', { class: 'qz-answers' }, p);
       const steps = H('div', { class: 'qz-steps' }, p);
       steps.innerHTML = '<h4>💡 ' + T('Astuce pas à pas', 'Step-by-step trick') + '</h4><ol>' + (isEN() ? q.se : q.sf).map(s => '<li>' + s + '</li>').join('') + '</ol>';
@@ -10708,7 +10899,7 @@ ZONE_BUILDERS.academy = function (host) {
         boxP.innerHTML = '<h4>📖 ' + T(passage.titleFr, passage.titleEn) + '</h4>' + (isEN() ? passage.bodyEn : passage.bodyFr).map(par => '<p>' + par + '</p>').join('');
       }
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-      if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+      if (q.dots) p.appendChild(dotsEl(q));
       const row = H('div', { class: 'qz-btnrow' }, p);
       const next = H('button', { class: 'qz-next', text: qi + 1 < QN ? T('Question suivante ➡', 'Next question ➡') : '🏁 ' + T('Voir mes résultats', 'See my results') }, row);
       let answered = false;
@@ -10823,11 +11014,17 @@ ZONE_BUILDERS.academy = function (host) {
       const log2 = save.examLog[save.grade] = (save.examLog[save.grade] || []);
       log2.push(score + '/' + QN);
       if (log2.length > 10) log2.shift();
+      let examAward9 = null;
       { // REAL SCORES LAW: progress & Parent Journal update immediately from real play
         const ratio = score / QN;
         const st9 = ratio >= 0.8 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.4 ? 1 : 0;
         const sk9 = 'exam' + sessKey;
-        if (st9 > (save.stars[sk9] || 0)) { save.stars[sk9] = st9; }
+        const prevSt9 = save.stars[sk9] || 0;
+        if (st9 > prevSt9) { save.stars[sk9] = st9; }
+        // V1.73: the award is EXPLAINED on the results screen (retest item 10:
+        // "+3 gems on run 1, 0 on runs 2–3" read as a bug — stars are earned
+        // for a NEW best on this test, and the screen now says so either way).
+        examAward9 = { got: Math.max(0, st9 - prevSt9), best: Math.max(st9, prevSt9), earned: st9 };
         if (score >= PASS_SCORE) Mastery.mark('academy', 'revision');
         save.pNews = save.pNews || [];
         save.pNews.unshift({ t: Date.now(), z: T('Académie', 'Academy') + ' (' + gradeName + ')', a: sessTitle + ' — ' + score + '/' + QN, s: st9 });
@@ -10854,6 +11051,13 @@ ZONE_BUILDERS.academy = function (host) {
       const mention = ratio >= 0.9 ? ['🏆 EXCELLENT !', '🏆 EXCELLENT!'] : ratio >= 0.7 ? ['🌟 TRÈS BIEN !', '🌟 VERY GOOD!'] : ratio >= 0.5 ? ['👍 BIEN — continue !', '👍 GOOD — keep going!'] : ['💪 Entraîne-toi et reviens !', '💪 Practise and come back!'];
       H('div', { class: 'qz-title', text: '📝 ' + T('Résultats — ', 'Results — ') + sessTitle + ' (' + gradeName + ')' }, p);
       H('div', { class: 'qz-score', text: T('Essai n°' + log2.length + ' : ', 'Try #' + log2.length + ': ') + score + ' / ' + QN + ' — ' + T(mention[0], mention[1]) + (isSessRecord && score > 0 ? ' 🆕 ' + T('RECORD !', 'RECORD!') : '') }, p);
+      if (examAward9) {
+        H('div', { class: 'qz-sub', style: 'font-weight:900;color:#B8860B;', text: examAward9.got > 0
+          ? '⭐ ' + T('Tu gagnes +' + examAward9.got + ' étoile' + (examAward9.got > 1 ? 's' : '') + ' pour ce test !', 'You earn +' + examAward9.got + ' star' + (examAward9.got > 1 ? 's' : '') + ' for this test!')
+          : examAward9.best > 0
+            ? '⭐ ' + T('Tu as déjà ' + examAward9.best + ' étoile' + (examAward9.best > 1 ? 's' : '') + ' sur ce test (ton record) — bats ton record pour en gagner plus !', 'You already have ' + examAward9.best + ' star' + (examAward9.best > 1 ? 's' : '') + ' on this test (your record) — beat your record to earn more!')
+            : '⭐ ' + T('Pas encore d’étoile sur ce test : 4 bonnes réponses = la première étoile !', 'No star on this test yet: 4 right answers = the first star!') }, p);
+      }
       H('div', { class: 'qz-sub', text: score >= PASS_SCORE ? '✅ ' + T('Réussi ! (il fallait ' + PASS_SCORE + '/' + QN + ')', 'Passed! (' + PASS_SCORE + '/' + QN + ' needed)') : '🎯 ' + T('Pour réussir : ' + PASS_SCORE + '/' + QN + '. Repasse-le avec de nouvelles questions !', 'To pass: ' + PASS_SCORE + '/' + QN + '. Retake with fresh questions!') }, p);
       if (log2.length >= 2) {
         const tr = H('div', { class: 'qz-sub' }, p);
@@ -10862,7 +11066,7 @@ ZONE_BUILDERS.academy = function (host) {
       if (score >= PASS_SCORE) {
         const dip = H('div', { class: 'qz-diploma', style: 'margin:12px 0;padding:12px;background:rgba(255,215,0,0.12);border:2px dashed #E5252A;border-radius:16px;text-align:center;' }, p);
         dip.innerHTML = '<div style="font-size:18px;font-weight:900;color:#E5252A;">🎓 DIPLÔME OFFICIEL DE RÉUSSITE</div>' +
-          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + T('Décerné à l’élève pour la validation de ', 'Awarded to the student for mastering ') + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
+          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + T('Décerné à l’élève pour sa réussite au test : ', 'Awarded to the student for passing the test: ') + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
           '<div style="font-size:12px;opacity:0.85;">' + T('Mention : ', 'Honors: ') + T(mention[0], mention[1]) + ' · Note : ' + score + '/' + QN + '</div>';
       }
       records.forEach((r, i2) => {
@@ -10929,7 +11133,12 @@ ZONE_BUILDERS.academy = function (host) {
       say(T('Ton score : ', 'Your score: ') + score + T(' sur ' + QN + ' !', ' out of ' + QN + '!'));
     }
     say(sessTitle + ', classe ' + gradeName + ' ! ' + QN + ' questions variées. Concentre-toi... c’est parti !', sessTitle + ', class ' + gradeName + '! ' + QN + ' varied questions. Focus... here we go!');
-    ask();
+    // V1.73: the TEST opens with the same kind of short worked-example demo
+    // as the games (retest item 6: it started cold, question 1 immediately).
+    // demoIntro's per-exam memory shows it at the first sitting of each exam
+    // and its "Jouer direct" button always skips it.
+    if (opts && opts.fastSmoke) { ask(); return; }
+    demoIntro(ZONES.find(zz => zz.key === 'academy'), subj ? 'examT' : 'exam' + sessionNum, () => { if (activeZone === 'academy') ask(); });
   }
   Academy._exam = (sessId = 1, subj = null, opts = { fastSmoke: true }) => playExam(sessId, subj, opts);
   pending ? playTopic(pending) : picker();
@@ -11182,7 +11391,7 @@ function buildDuel(host, cfg) {
     const hdr = header(p);
     H('div', { class: 'qz-prog', text: '⚔️ ' + T(cfg.title[0], cfg.title[1]) + ' — ' + T('réponds avant le robot !', 'answer before the robot!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
+    if (q.dots) p.appendChild(dotsEl(q));
     if (got.speak) say(T(q.qf, q.qe) + ' ... ' + got.speak[0], T(q.qf, q.qe) + ' ... ' + got.speak[1], 0.74);
     const barW = H('div', {}, p);
     barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
@@ -12803,11 +13012,23 @@ ZONE_BUILDERS.puzzle = function (host) {
     });
     let placed = 0;
     const rows9 = Math.ceil(n2 / 3);
+    // V1.73 FIT LAW (retest item 5): on a real device the browser chrome crops
+    // the stage slice — rows laid out from the RAW stage bottom slid under it
+    // (only the pieces' tips showed) and the bottom-right piece hid behind
+    // the companion. Portrait rows now anchor to the truly VISIBLE band's
+    // bottom, compress when crowded, and keep the right column clear of the
+    // companion's corner.
+    const visB9 = SH - (ST.cropY || 0) - ST.u(110);
+    const boardB9 = 960; // portrait board bottom (440 + 520)
+    const bottomRow9 = Math.min(SH - 92, visB9 - 84);
+    const rowGap9 = rows9 > 1 ? Math.max(118, Math.min(168, (bottomRow9 - boardB9 - 120) / (rows9 - 1))) : 0;
+    const pScale9 = (rowGap9 && rowGap9 < 150) ? 0.85 : 1;
     shuffle(keys2).forEach((k2, i) => {
-      const px2 = PT(300 + i * 180, 150 + (i % 3) * 230), py2 = PT(615, SH - (rows9 - Math.floor(i / 3)) * 168 - 92); // V1.72: every row of pieces fits the screen, even 7 pieces
+      let px2 = PT(300 + i * 180, 150 + (i % 3) * 230), py2 = PT(615, SH - (rows9 - Math.floor(i / 3)) * 168 - 92);
+      if (PT(1, 0) !== 1) { px2 = 150 + (i % 3) * 175; py2 = bottomRow9 - (rows9 - 1 - Math.floor(i / 3)) * rowGap9; }
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       S('circle', { r: PT(62, 76), fill: 'rgba(255,255,255,0.001)' }, pc);
-      shapeEl(k2, SHAPES[k2].c, PT(1, 1.15), pc);
+      shapeEl(k2, SHAPES[k2].c, PT(1, 1.15) * (PT(1, 0) !== 1 ? pScale9 : 1), pc);
       S('g', { fill: 'rgba(255,255,255,0.35)' }, pc);
       pc.addEventListener('pointerdown', () => {
         if (pc.dataset.gone) return;
@@ -12861,7 +13082,9 @@ ZONE_BUILDERS.puzzle = function (host) {
       let px2 = PT(260 + j * 250, 140 + j * 190) - off9;
       if (PT(1, 0) !== 1) { // portrait: spread the slices across the visible width — never stacked, never off-edge
         const visL9 = (ST.cropX || 0) + 8, visW9 = SW - 2 * (ST.cropX || 0) - 16;
-        px2 = visL9 + (j + 0.5) * (visW9 / nSlices) - off9;
+        // V1.73: the tray row sits in the companion's corner band — reserve
+        // its width on the right so no slice hides behind the buddy.
+        px2 = visL9 + (j + 0.5) * ((visW9 - ST.u(125)) / nSlices) - off9;
       }
       const py2 = trayY9;
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
@@ -13106,7 +13329,7 @@ function renderSearch(q) {
     T(z.subject.fr, z.subject.en).toLowerCase().includes(q));
   const d = D();
   const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => k.includes(q) || q.includes(k)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
-  (q ? tHits : THEMES_DATA.slice(0, 4)).forEach(th => {
+  (q ? tHits : THEMES_DATA).forEach(th => { // V1.73: the default catalogue shows EVERY theme — v1.72 sliced it to 4, so themes a child had found via search "vanished" from the catalogue on the next visit (retest item 10)
     const card = H('div', { class: 'sr-card' }, box);
     const sv2 = document.createElementNS(NS, 'svg');
     sv2.setAttribute('viewBox', '-60 -60 120 120'); sv2.style.width = sv2.style.height = '70px';
@@ -13432,7 +13655,22 @@ addEventListener('offline', () => {
   netToast('\uD83D\uDCF4 ' + T('Mode hors-ligne : tu peux jouer, tout est gardé sur l\u2019appareil !', 'Offline mode: you can play, everything is saved on this device!'), '#5E60CE');
 });
 setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-ligne — le jeu marche quand même !', 'Offline — the game still works!'), '#5E60CE'); }, 1800);
-$('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
+$('act-fab').addEventListener('click', () => {
+  if (!activeZone) return;
+  sfx.tap();
+  // V1.73: the Chapitres button must SHOW the chapters, everywhere. In a
+  // multi-chapter island enterZone already opens the chapter menu; in a
+  // single-chapter island (Lagune at MAT) it silently rebuilt the game —
+  // the retest read that as "Chapitres restarts the game". There, re-open
+  // the island intro screen (its chapter card + demo) instead, through the
+  // exact map-entry path; progress is restored by the resume law as usual.
+  const menu9 = ZONE_MENUS[activeZone] ? ZONE_MENUS[activeZone](D()) : null;
+  if (!menu9 || menu9.length <= 1) { try { save.seenIntro = save.seenIntro || {}; delete save.seenIntro['g' + save.grade + ':' + activeZone]; } catch (e) {} }
+  enterZone(activeZone);
+});
+// V1.73: a device browser can kill the page at any moment (tab discard,
+// WebView reclaim) — flush the save on pagehide so progress survives it.
+addEventListener('pagehide', () => { try { persist(); } catch (e) {} });
 updateStarPill();
 showMap();
 window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox };
