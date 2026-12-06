@@ -692,6 +692,14 @@ const persist = () => {
     save.topicStatsByGrade[g] = save.topicStats || {};
     save._ts = Date.now();
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    // V1.82 (round-12 E10): the header star counter refreshes HERE. Every
+    // star award in the game reaches persist() in the same breath as the
+    // write (zoneComplete, the exam results, the create zone…), so the pill
+    // now shows the new total the MOMENT the stars land — it can no longer
+    // lag behind and only catch up when the child leaves the game, which
+    // is exactly what the retest reported. (Call sites keep their own
+    // refresh too; this makes the law structural, not per-site.)
+    try { updateStarPill(); } catch (e) {}
   } catch (e) {}
 };
 // anti-repetition: rotate through a bank without serving the same item twice until it is exhausted
@@ -1051,7 +1059,22 @@ const Parent = {
     const mToday = log2v[dayKey9(0)] || 0;
     let mWeek = 0; for (let k9 = 0; k9 < 7; k9++) mWeek += log2v[dayKey9(k9)] || 0;
     const L = blob.pLimits || {};
-    const stats2 = blob.topicStats || {};
+    // V1.82 (round-12 E12): the panel used to read ONLY the blob's live
+    // topicStats — which persist() mirrors into the CURRENT grade's bucket
+    // alone (syncGradeBuckets), so answers given in other classes vanished
+    // from the totals ("Maths: 100% (4 réponses)" after a long session).
+    // Aggregate every grade bucket; when buckets exist they already contain
+    // the current grade's stats (same object in the live save, a serialized
+    // copy in stored ones), so topicStats itself is only the legacy
+    // fallback — never added on top, or the current grade would count twice.
+    const stats2 = (() => {
+      const bk9 = blob.topicStatsByGrade || {};
+      const keys9 = Object.keys(bk9).filter(k9 => bk9[k9] && typeof bk9[k9] === 'object');
+      if (!keys9.length) return blob.topicStats || {};
+      const aggS9 = {};
+      keys9.forEach(k9 => Object.keys(bk9[k9]).forEach(t9 => { const s9 = bk9[k9][t9] || [0, 0]; const a9 = aggS9[t9] = aggS9[t9] || [0, 0]; a9[0] += +s9[0] || 0; a9[1] += +s9[1] || 0; }));
+      return aggS9;
+    })();
     const weak = QUIZ_TOPICS.filter(t => (stats2[t.id] || [0, 0])[1] >= 1 && (stats2[t.id][1] - stats2[t.id][0]) >= 1 && stats2[t.id][0] / stats2[t.id][1] < 0.8)
       .sort((x, y) => (stats2[x.id][0] / stats2[x.id][1]) - (stats2[y.id][0] / stats2[y.id][1])).slice(0, 3);
     const bGrade = blob.grade || 0;
@@ -1073,6 +1096,11 @@ const Parent = {
     const SUBJ9 = { m: ['Maths', 'Maths'], l: ['Lecture & langues', 'Reading & languages'], s: ['Sciences', 'Science'], g: ['Géographie', 'Geography'], o: ['Culture générale', 'General knowledge'] };
     const agg9 = {};
     QUIZ_TOPICS.forEach(t9 => { const s9 = stats2[t9.id]; if (!s9 || !s9[1]) return; const k9 = SUBJ9[t9.sub] ? t9.sub : 'o'; (agg9[k9] = agg9[k9] || [0, 0])[0] += s9[0]; agg9[k9][1] += s9[1]; });
+    // V1.82 (item 12): the bubble-tanks game records under 'parite' /
+    // 'multiples', which are not QUIZ_TOPICS — fold them into Maths so those
+    // answers count too ('density' stays out: the science games already
+    // surface through the 'flotte' topic in the weak-spots list).
+    ['parite', 'multiples'].forEach(t9 => { const s9 = stats2[t9]; if (s9 && s9[1]) { (agg9.m = agg9.m || [0, 0])[0] += s9[0]; agg9.m[1] += s9[1]; } });
     const subjHtml = Object.keys(agg9).length
       ? Object.keys(agg9).map(k9 => { const pc = Math.round(agg9[k9][0] / agg9[k9][1] * 100); return '<div class="pp-stat">' + T(...SUBJ9[k9]) + ' : <span style="color:' + (pc >= 70 ? '#2E9E5B' : pc >= 50 ? '#E8860C' : '#C92A2A') + '">' + pc + '%</span> (' + agg9[k9][1] + ' ' + T('réponses', 'answers') + ')</div>'; }).join('')
       : '<div class="pp-stat">' + T('Pas encore assez de réponses.', 'Not enough answers yet.') + '</div>';
@@ -1197,14 +1225,26 @@ const Parent = {
       const kids9 = [...ov.querySelectorAll('.fs-kid')].map(i9 => i9.value.trim()).filter(Boolean);
       if (!addOnly && !/^\d{4}$/.test(pin9)) { say('Le code parent doit avoir 4 chiffres !', 'The parent PIN needs 4 digits!'); return; }
       if (!kids9.length) { say('Ajoute au moins un prénom d\u2019enfant !', 'Add at least one child\u2019s name!'); return; }
-      const hadFam = !!FAM;
+      // V1.82 (round-12 E11): "had a family" must mean a family WITH
+      // CHILDREN — a PIN-only shell (created by the Parent gate before any
+      // setup) counted as a family, so the playing child's existing
+      // adventure was never adopted by their first real profile.
+      const kids0 = (FAM && FAM.kids) ? FAM.kids.map(k9 => k9.n) : [];
+      const hadFam = kids0.length > 0;
       const mail9 = addOnly ? ((FAM && FAM.email) || '') : (ov.querySelector('#fs-mail').value || '').trim();
       FAM = { name: name9 || 'Parent', pin: pin9, email: mail9, kids: kids9.map(n9 => ({ n: n9 })) };
       saveFam();
       try {
         const k1 = 'nateiva_world_v1_k_' + kidSlug(kids9[0]);
         if (!localStorage.getItem(k1) && localStorage.getItem('nateiva_world_v1') && !hadFam) localStorage.setItem(k1, localStorage.getItem('nateiva_world_v1'));
-        localStorage.setItem('nateiva_kid', kids9[0]);
+        // V1.82 (round-12 E11): after ADDING a child, the app used to
+        // restart on the FIRST child of the list — so the brand-new profile
+        // "inherited" that child's stars and companion level on screen (the
+        // saves were always separate; the ACTIVE profile was wrong). The
+        // newly added child becomes the active one; a first-time family
+        // still starts on its first child, who adopted the existing save.
+        const active9 = addOnly ? (kids9.find(n9 => !kids0.includes(n9)) || kids9[kids9.length - 1]) : kids9[0];
+        localStorage.setItem('nateiva_kid', active9);
         sessionStorage.setItem('nateiva_kid_picked', '1');
       } catch (e) {}
       ov.classList.remove('on');
@@ -1366,7 +1406,7 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
   }
   if (NTTS.state !== 'on') return false;
   if (mySeq !== window.__speakSeq || myTok !== window.__sceneTok) return true;
-  const rVal = String(Math.round(Math.max(0.86, Math.min(0.96, rate || 0.88)) * 100) / 100);
+  const rVal = String(Math.round(Math.max(0.82, Math.min(0.96, rate || 0.88)) * 100) / 100); // V1.82: floor 0.82 (was 0.86) so the slower demo rate (0.74 requested → clamped here) actually lands slower; server clamp widened to −18% to match
   const textSlice = clean.slice(0, 560);
   const cacheKey = lang + '|' + rVal + '|' + textSlice;
   let ab = NTTS.cache.get(cacheKey);
@@ -1702,7 +1742,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.81.0';
+const APP_VERSION = '1.82.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1833,9 +1873,16 @@ function getChapterDemoSteps(z, actId) {
   ];
   if (z.key === 'splash') {
     if (D() >= 5) return [
-      ['Voici le bassin 3D d’Archimède : l’eau pousse vers le HAUT ⬆️ et le poids tire vers le BAS ⬇️ !', 'Here is Archimedes’ 3D tank: water pushes UP ⬆️ while weight pulls DOWN ⬇️!', '🧪'],
-      ['Divise la MASSE par le VOLUME (m ÷ V) : le bois léger flotte en surface, l’acier dense coule au fond !', 'Divide MASS by VOLUME (m ÷ V): light wood floats on top, dense steel sinks to the bottom!', '⚖️'],
-      ['L’astuce d’or : Densité < 1 → ça FLOTTE ! Densité > 1 → ça COULE !', 'Golden trick: Density < 1 → it FLOATS! Density > 1 → it SINKS!', '💡']
+      // V1.82 (round-12 A3): rebuilt to the owner's demo standard — density is
+      // DEFINED in child words before the word is used, ONE division is worked
+      // fully, the lab controls and the two-step challenge flow are taught,
+      // and the = 1 middle case is in the demo EVERY time (fixed content,
+      // identical in every session).
+      ['La DENSITÉ, c\u2019est simple : c\u2019est si un objet est LOURD POUR SA TAILLE, ou LÉGER pour sa taille. Imagine deux boîtes pareilles : une pleine de PIERRES, une pleine de PLUMES. La boîte de pierres est lourde pour sa taille : sa densité est GRANDE !', 'DENSITY is simple: it is whether an object is HEAVY FOR ITS SIZE, or LIGHT for its size. Imagine two boxes the same size: one full of STONES, one full of FEATHERS. The stone box is heavy for its size: its density is BIG!', '🧪'],
+      ['Pour la mesurer, il faut deux nombres : la MASSE — combien ça pèse, en grammes (g) — et le VOLUME — la place que ça prend, en cm³. Regarde la pierre du labo : masse 6 g, volume 2 cm³.', 'To measure it, we need two numbers: the MASS — how much it weighs, in grams (g) — and the VOLUME — the space it takes, in cm³. Look at the lab stone: mass 6 g, volume 2 cm³.', '⚖️'],
+      ['Maintenant le calcul, tout doucement : densité = MASSE ÷ VOLUME = 6 ÷ 2. Combien de fois le 2 rentre-t-il dans le 6 ? On compte : 2… 4… 6 — TROIS fois ! La densité de la pierre est 3.', 'Now the sum, very slowly: density = MASS ÷ VOLUME = 6 ÷ 2. How many times does 2 fit into 6? Count: 2… 4… 6 — THREE times! The stone\u2019s density is 3.', '🔢'],
+      ['On compare toujours avec l\u2019EAU : la densité de l\u2019eau, c\u2019est 1. Plus PETIT que 1 → ça FLOTTE ! Plus GRAND que 1 → ça COULE ! Et EXACTEMENT 1, comme l\u2019eau → ça RESTE AU MILIEU de l\u2019eau !', 'We always compare with WATER: water\u2019s density is 1. SMALLER than 1 → it FLOATS! BIGGER than 1 → it SINKS! And EXACTLY 1, just like water → it STAYS IN THE MIDDLE of the water!', '💧'],
+      ['Dans le LABO : touche les boutons − et + pour changer la masse et le volume, puis appuie sur PLONGE pour voir ce qui se passe ! Dans le DÉFI, c\u2019est en 2 temps : 1) tu calcules la densité et tu touches le bon nombre, 2) tu dis FLOTTE ou COULE. À TOI !', 'In the LAB: tap the − and + buttons to change the mass and the volume, then press PLUNGE to see what happens! In the CHALLENGE, it takes 2 steps: 1) you work out the density and tap the right number, 2) you say FLOATS or SINKS. YOUR TURN!', '💡']
     ];
     // V1.72: little ones get the same science SHOWN, not formula'd — heavy sinks, light floats.
     return [
@@ -1873,6 +1920,45 @@ function getChapterDemoSteps(z, actId) {
       ['L’astuce : si tu bloques, touche « Je suis perdu » — on te montre le chemin, étape par étape !', 'The trick: if stuck, tap "I’m lost" — we show you the way, step by step!', '💡']
     ];
   }
+  // V1.82 (round-12 A1): the FROG chapter gets its OWN demo — until now it fell
+  // through to CH_DEMO.orchard (the banana-basket counting demo) and never
+  // showed a frog, a number line, the +1/−1/+10 controls or the flag. Five
+  // granular steps per the owner's demo standard: introduce, goal, each
+  // control with a worked hop, one full example counted aloud.
+  if (z.key === 'orchard' && actId === 'ligne') {
+    if (D() <= 2) return [
+      ['Voici la GRENOUILLE 🐸 sur sa ligne de nombres ! La ligne, c\u2019est un chemin avec des cases numérotées : 0, 1, 2, 3… La grenouille est assise sur la case 4.', 'Meet the FROG 🐸 on her number line! The line is a path with numbered squares: 0, 1, 2, 3… The frog is sitting on square 4.', '🐸'],
+      ['Le DRAPEAU 🏁, là-bas sur la case 9, c\u2019est le BUT ! Le panneau dit : 4 + 5 = ? La grenouille doit arriver EXACTEMENT sur le drapeau — pas avant, pas après !', 'The FLAG 🏁, over on square 9, is the GOAL! The board says: 4 + 5 = ? The frog must land EXACTLY on the flag — not before, not after!', '🏁'],
+      ['Le bouton orange +1 fait sauter la grenouille d\u2019UNE case en avant : 4… 5 ! Le bouton −1 la fait reculer d\u2019une case : 5… 4. Un bouton = un saut !', 'The orange +1 button makes the frog hop ONE square forward: 4… 5! The −1 button hops her one square back: 5… 4. One button = one hop!', '👆'],
+      ['On fait l\u2019exemple EN ENTIER : 4 + 5. Je touche +1 et je compte à voix haute : 5… 6… 7… 8… 9 ! Cinq petits sauts !', 'Let\u2019s do the whole example: 4 + 5. I tap +1 and count out loud: 5… 6… 7… 8… 9! Five little hops!', '🔢'],
+      ['🏁 La grenouille est SUR le drapeau : 4 + 5 = 9, BRAVO ! À TOI : lis le panneau, saute doucement, et compte chaque saut !', '🏁 The frog is ON the flag: 4 + 5 = 9, WELL DONE! YOUR TURN: read the board, hop slowly, and count every hop!', '💡']
+    ];
+    return [
+      ['Voici la GRENOUILLE 🐸 sur sa ligne de nombres ! Elle est assise sur la case 14. Le panneau dit : 14 + 17 = ?', 'Meet the FROG 🐸 on her number line! She is sitting on square 14. The board says: 14 + 17 = ?', '🐸'],
+      ['Le DRAPEAU 🏁, c\u2019est le BUT : il est sur la case 31, parce que 14 + 17 = 31. La grenouille doit arriver EXACTEMENT dessus !', 'The FLAG 🏁 is the GOAL: it sits on square 31, because 14 + 17 = 31. The frog must land EXACTLY on it!', '🏁'],
+      ['Le GROS bouton +10 fait un GRAND saut de 10 cases d\u2019un coup : 14… 24 ! C\u2019est le saut malin pour aller vite.', 'The BIG +10 button makes one GIANT hop of 10 squares at once: 14… 24! It is the clever hop for going fast.', '🦘'],
+      ['Le bouton +1 fait un petit saut d\u2019UNE case : 24… 25. Et les boutons −1 et −10 font RECULER la grenouille si tu vas trop loin.', 'The +1 button makes a small hop of ONE square: 24… 25. And the −1 and −10 buttons hop the frog BACK if you go too far.', '👆'],
+      ['On finit l\u2019exemple : de 24, je compte en sautant +1 : 25, 26, 27, 28, 29, 30, 31 ! 🏁 14 + 17 = 31 ! D\u2019abord les GRANDS sauts, puis les petits !', 'Let\u2019s finish the example: from 24, I count while hopping +1: 25, 26, 27, 28, 29, 30, 31! 🏁 14 + 17 = 31! Big hops first, then the little ones!', '💡']
+    ];
+  }
+  // V1.82 (round-12 A2): the Lagune 'catch' chapters get demos that MATCH the
+  // chapter — counting for the little ones (naming every creature), colours
+  // from SIL up (what counts, what NEVER counts, what a miss does). Until now
+  // one generic CH_DEMO played for every chapter.
+  if (z.key === 'bubbles' && actId === 'catch') {
+    if (D() <= 0) return [
+      ['Bienvenue dans la LAGUNE ! Des bulles montent dans l\u2019eau. Dans les bulles, il y a des animaux de la mer : un POISSON 🐟, une ÉTOILE DE MER ⭐ et une MÉDUSE 🪼.', 'Welcome to the LAGOON! Bubbles rise in the water. Inside the bubbles are sea animals: a FISH 🐟, a STARFISH ⭐ and a JELLYFISH 🪼.', '🫧'],
+      ['Le panneau te dit un NOMBRE, par exemple 3. Toi, tu comptes les POISSONS : touche 1 poisson… 2 poissons… 3 poissons ! STOP — c\u2019est gagné !', 'The board tells you a NUMBER, for example 3. You count the FISH: tap 1 fish… 2 fish… 3 fish! STOP — you win!', '🔢'],
+      ['ATTENTION : dans ce jeu, on compte seulement les POISSONS. Les étoiles de mer et les méduses ne comptent pas — si tu en touches une, ce n\u2019est pas grave : le jeu te le dit gentiment et tu continues !', 'CAREFUL: in this game we only count the FISH. Starfish and jellyfish do not count — if you tap one, it is no problem: the game tells you kindly and you keep going!', '⚠️'],
+      ['À TOI ! Écoute le nombre, compte les poissons un par un avec ton doigt, et touche-les doucement !', 'YOUR TURN! Listen for the number, count the fish one by one with your finger, and tap them gently!', '💡']
+    ];
+    return [
+      ['Bienvenue dans la LAGUNE ! Dans les bulles, il y a des POISSONS 🐟 de toutes les couleurs, des ÉTOILES DE MER ⭐ et des MÉDUSES 🪼.', 'Welcome to the LAGOON! In the bubbles there are FISH 🐟 of every colour, STARFISH ⭐ and JELLYFISH 🪼.', '🫧'],
+      ['Le panneau te donne une MISSION : une COULEUR et un NOMBRE. Par exemple : « 3 poissons ROUGES », ou même « 2 étoiles de mer BLEUES » ! Tu dois toucher seulement ce que la mission demande, dans la bonne couleur !', 'The board gives you a MISSION: a COLOUR and a NUMBER. For example: "3 RED fish", or even "2 BLUE starfish"! You must tap only what the mission asks for, in the right colour!', '🎯'],
+      ['Regarde bien CHAQUE bulle avant de toucher : une AUTRE couleur ne compte pas, un AUTRE animal ne compte pas — et les MÉDUSES ne comptent JAMAIS, même si elles ont la bonne couleur !', 'Look closely at EVERY bubble before you tap: ANOTHER colour does not count, ANOTHER animal does not count — and JELLYFISH NEVER count, even in the right colour!', '⚠️'],
+      ['Si tu te trompes, le jeu te montre comment faire et tu peux réessayer — personne ne te gronde ! À TOI : cherche la bonne couleur, compte, et touche !', 'If you make a mistake, the game shows you how and you can try again — nobody scolds you! YOUR TURN: hunt for the right colour, count, and tap!', '💡']
+    ];
+  }
   if (z.key === 'bubbles' && actId === 'tanks') return [
     ['Des bulles numérotées montent dans la mer. En bas, DEUX réservoirs t\u2019attendent : PAIRS et IMPAIRS. Glisse chaque bulle dans le bon réservoir !', 'Numbered bubbles rise in the sea. At the bottom, TWO tanks wait for you: EVEN and ODD. Slide each bubble into the right tank!', '🫧'],
     ['PAIR = on peut le partager en 2 parts ÉGALES, sans reste : 6 = 3 + 3. IMPAIR = il reste toujours 1 : 5 = 2 + 2 + 1.', 'EVEN = it splits into 2 EQUAL parts, nothing left: 6 = 3 + 3. ODD = 1 is always left over: 5 = 2 + 2 + 1.', '⚖️'],
@@ -1893,9 +1979,13 @@ function getChapterDemoSteps(z, actId) {
     // without this branch it would fall through to the formes steps and
     // teach the wrong game.
     if (actId === 'manque') return [
-      ['EXEMPLE : regarde la MAISON… il lui manque son TOIT ! En bas, trois pièces : je touche la bonne — le toit — et il VOLE à sa place !', 'EXAMPLE: look at the HOUSE… it is missing its ROOF! Below, three pieces: I tap the right one — the roof — and it FLIES into place!', '🧩🏠'],
-      ['TOI, tu regardes bien l’image : QUELLE pièce manque ? Puis tu touches la bonne pièce, en bas !', 'YOU look closely at the picture: WHICH piece is missing? Then tap the right piece, below!', '👆🔍'],
-      ['L’astuce : l’espace vide te montre la FORME de la pièce qui manque — cherche la pièce qui a la même forme !', 'The trick: the empty space shows you the SHAPE of the missing piece — find the piece with the same shape!', '💡']
+      // V1.82 (round-12 A4): teach HOW to choose — the hole, its SHAPE, then a
+      // one-by-one comparison. The game has NO turning mechanic (pieces are
+      // tapped, never rotated), and the demo now says so plainly.
+      ['Regarde la MAISON… il manque un morceau : son TOIT ! À la place du toit, il y a un ESPACE VIDE. Cet espace vide, c\u2019est le TROU.', 'Look at the HOUSE… a piece is missing: its ROOF! Where the roof should be, there is an EMPTY SPACE. That empty space is the HOLE.', '🧩🏠'],
+      ['Regarde bien la FORME du trou : il est POINTU comme un triangle, et large en bas. C\u2019est la forme de la pièce qui manque !', 'Look closely at the SHAPE of the hole: it is POINTY like a triangle, and wide at the bottom. That is the shape of the missing piece!', '🔺'],
+      ['En bas, il y a TROIS pièces. Compare-les UNE PAR UNE avec le trou : laquelle a exactement la MÊME forme pointue ? C\u2019est le TOIT ! Les pièces ne tournent pas : tu touches juste celle qui a la bonne forme.', 'Below, there are THREE pieces. Compare them ONE BY ONE with the hole: which one has exactly the SAME pointy shape? It is the ROOF! Pieces never turn: you just tap the one with the right shape.', '👆🔍'],
+      ['Je touche le toit… il VOLE à sa place ! 🏠 À TOI : d\u2019abord la forme du trou, puis compare chaque pièce, puis touche la bonne !', 'I tap the roof… it FLIES into place! 🏠 YOUR TURN: first the shape of the hole, then compare every piece, then tap the right one!', '💡']
     ];
     // V1.75: the demo must match the game that FOLLOWS it. The builder's own
     // rule resolves the mode — 'images' only from SIL (d >= 1); everywhere
@@ -2029,7 +2119,30 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     }
     if (stepIdx === 2) {
       S('rect', { x: 115, y: 14, width: 290, height: 42, rx: 21, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, svg);
-      S('text', { x: 260, y: 41, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: D() >= 5 ? 'Densité = Masse ÷ Volume' : 'LÉGER ⬆️ FLOTTE · LOURD ⬇️ COULE' }, svg); // V1.72: same age rule as the wood/ball labels — the formula banner was still shown to the little ones
+      // V1.82: in the Archi demo this step IS the worked division of the text
+      // (6 ÷ 2 = 3); other splash demos keep the formula banner.
+      S('text', { x: 260, y: 41, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: actId === 'archi' ? '6 ÷ 2 = 3' : D() >= 5 ? 'Densité = Masse ÷ Volume' : 'LÉGER ⬆️ FLOTTE · LOURD ⬇️ COULE' }, svg); // V1.72: same age rule as the wood/ball labels — the formula banner was still shown to the little ones
+    }
+    // V1.82 (round-12 A3): the Archi demo's later steps get their own simple
+    // pictures — step 1 names the stone's two measures, step 3 shows the
+    // EXACTLY-1 object resting mid-water between the floater and the sinker,
+    // step 4 shows the lab's own controls (− / + / PLONGE).
+    if (actId === 'archi' && D() >= 5) {
+      if (stepIdx === 1) {
+        S('rect', { x: 120, y: 8, width: 280, height: 40, rx: 20, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 3 }, svg);
+        S('text', { x: 260, y: 34, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#1864AB', 'font-family': 'inherit', text: '🪨 MASSE 6 g · VOLUME 2 cm³' }, svg);
+      }
+      if (stepIdx === 3) {
+        const mid9 = S('g', {}, svg);
+        isoCube(mid9, 260, 181, 44, 20, 19, '#B197FC', '#9775FA', '#7048E8');
+        S('text', { x: 260, y: 140, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#5F3DC4', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: 'd = 1 → AU MILIEU !' }, svg);
+        S('text', { x: 260, y: 282, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: 'd < 1 ⬆ FLOTTE · d = 1 • MILIEU · d > 1 ⬇ COULE' }, svg);
+      }
+      if (stepIdx >= 4) {
+        const ctl9 = (cx, txt, w, col) => { S('rect', { x: cx - w / 2, y: 246, width: w, height: 38, rx: 19, fill: col, stroke: '#fff', 'stroke-width': 3 }, svg); S('text', { x: cx, y: 272, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: txt }, svg); };
+        ctl9(120, '−', 62, '#FF922B'); ctl9(196, '+', 62, '#51CF66'); ctl9(330, '💦 PLONGE !', 150, '#E5252A');
+        S('text', { x: 445, y: 272, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '1️⃣ d = ? 2️⃣ 💧' }, svg);
+      }
     }
     const frog = drawFrog(svg, 64, 215, 0.68); fxBob(frog, 6, 2000);
     return;
@@ -2144,6 +2257,50 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     // red 🍎 for the first group, green 🍏 for the second, so the two
     // groups stay visually distinct without falling back to bare circles.
     const apple9 = (x, y, green) => S('text', { x, y: y + 11, 'text-anchor': 'middle', 'font-size': 30, 'font-family': 'inherit', text: green ? '🍏' : '🍎' }, svg);
+    if (zKey === 'orchard' && actId === 'ligne') {
+      // V1.82 (round-12 A1): the FROG scene — a real number line, the frog,
+      // the flag, and the game's own control pills, one worked hop per step.
+      // (This chapter used to fall into the banana-basket scene below.)
+      const pill9 = (px, txt, col, hot) => {
+        S('rect', { x: px - 42, y: 240, width: 84, height: 40, rx: 20, fill: col, stroke: hot ? '#FFD23F' : '#fff', 'stroke-width': hot ? 6 : 3 }, svg);
+        S('text', { x: px, y: 268, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: txt }, svg);
+      };
+      const arc9 = (x1, x2, lbl, col) => {
+        S('path', { d: `M ${x1} 178 Q ${(x1 + x2) / 2} ${178 - Math.max(26, Math.abs(x2 - x1) * 0.42)} ${x2} 178`, fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-dasharray': '7 5', 'stroke-linecap': 'round' }, svg);
+        if (lbl) lbl9((x1 + x2) / 2, 178 - Math.max(26, Math.abs(x2 - x1) * 0.42) - 8, lbl, 19, col);
+      };
+      if (D() <= 2) {
+        const X = n => 70 + n * 38;
+        S('line', { x1: 52, y1: 205, x2: 468, y2: 205, stroke: '#2B2D42', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+        for (let n = 0; n <= 10; n++) { S('line', { x1: X(n), y1: 198, x2: X(n), y2: 212, stroke: '#2B2D42', 'stroke-width': 3 }, svg); S('text', { x: X(n), y: 232, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: String(n) }, svg); }
+        lbl9(260, 52, '4 + 5 = ?', 30, '#5E60CE');
+        S('text', { x: X(9), y: 168, 'text-anchor': 'middle', 'font-size': 40, text: '🏁' }, svg);
+        if (stepIdx === 1) S('circle', { cx: X(9), cy: 152, r: 30, fill: 'none', stroke: '#FFD23F', 'stroke-width': 5 }, svg);
+        let fx = X(4);
+        if (stepIdx === 2) { arc9(X(4), X(5), '+1', '#F76707'); fx = X(5); }
+        if (stepIdx === 3) { arc9(X(5), X(4), '−1', '#5E60CE'); fx = X(4); }
+        if (stepIdx >= 4) { for (let n = 4; n < 9; n++) arc9(X(n), X(n + 1), null, '#2B8A3E'); fx = X(9); lbl9(260, 96, '4 + 5 = 9 ! ⭐', 26, '#2B8A3E'); }
+        const fg9 = drawFrog(svg, fx, 186, 0.6); fxBob(fg9, 5, 1800);
+        pill9(185, '+1', '#F76707', stepIdx === 2);
+        pill9(335, '−1', '#5E60CE', stepIdx === 3);
+      } else {
+        const X = n => 60 + (n - 10) * 16.8;
+        S('line', { x1: 44, y1: 205, x2: 492, y2: 205, stroke: '#2B2D42', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg);
+        for (let n = 10; n <= 35; n++) { S('line', { x1: X(n), y1: n % 5 === 0 ? 196 : 200, x2: X(n), y2: 212, stroke: '#2B2D42', 'stroke-width': n % 5 === 0 ? 3.4 : 2 }, svg); if (n % 5 === 0) S('text', { x: X(n), y: 232, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: String(n) }, svg); }
+        lbl9(260, 52, '14 + 17 = ?', 30, '#5E60CE');
+        S('text', { x: X(31), y: 168, 'text-anchor': 'middle', 'font-size': 40, text: '🏁' }, svg);
+        if (stepIdx === 1) S('circle', { cx: X(31), cy: 152, r: 30, fill: 'none', stroke: '#FFD23F', 'stroke-width': 5 }, svg);
+        let fx = X(14);
+        if (stepIdx === 2) { arc9(X(14), X(24), '+10', '#7048E8'); fx = X(24); }
+        if (stepIdx === 3) { arc9(X(24), X(25), '+1', '#F76707'); fx = X(25); }
+        if (stepIdx >= 4) { arc9(X(25), X(31), '+1 +1 +1…', '#2B8A3E'); fx = X(31); lbl9(260, 96, '14 + 17 = 31 ! ⭐', 26, '#2B8A3E'); }
+        const fg9 = drawFrog(svg, fx, 186, 0.6); fxBob(fg9, 5, 1800);
+        pill9(140, '+10', '#7048E8', stepIdx === 2);
+        pill9(260, '+1', '#F76707', stepIdx === 3);
+        pill9(380, '−1', '#5E60CE', false);
+      }
+      return;
+    }
     if (zKey === 'market') {
       // Text: count the COINS on the number line 0, 5, 10, 15, 20 — roll the
       // die — a stall costs 5 coins: 20 − 5 = 15.
@@ -2296,7 +2453,9 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
         S('path', { d: 'M 168 132 L 260 64 L 352 132 Z', fill: 'rgba(255,210,63,0.30)', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
         S('circle', { cx: 110, cy: 262, r: 31, fill: 'none', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
       }
-      if (stepIdx >= 2) {
+      if (stepIdx >= 3) {
+        // V1.82: the demo has 4 steps now — the roof flies in on the LAST one;
+        // step 2 is the one-by-one shape comparison (highlight above).
         gh9.remove();
         S('path', { d: 'M 168 132 L 260 64 L 352 132 Z', fill: '#E5252A', stroke: '#B02A2A', 'stroke-width': 3.5 }, svg);
         S('text', { x: 260, y: 40, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#B87718', 'font-family': 'inherit', text: T('🧩 le toit → EN HAUT !', '🧩 the roof → ON TOP!') }, svg);
@@ -2413,15 +2572,18 @@ function demoIntro(z, actId, cb, forceShow) {
   ov.querySelector('#chd-skip').addEventListener('pointerdown', onSkip9);
   const show9 = () => {
     const s9 = steps9[k9];
-    ov.querySelector('#chd-head').textContent = '🎬 ' + T('SIMULATEUR 3D • ÉTAPE ', '3D SIMULATOR • STEP ') + (k9 + 1) + ' / 3';
-    ov.querySelector('#chd-txt').innerHTML = (k9 === 2 ? '✨ ' : '') + T(s9[0], s9[1]);
+    ov.querySelector('#chd-head').textContent = '🎬 ' + T('SIMULATEUR 3D • ÉTAPE ', '3D SIMULATOR • STEP ') + (k9 + 1) + ' / ' + steps9.length;
+    ov.querySelector('#chd-txt').innerHTML = (k9 === steps9.length - 1 ? '✨ ' : '') + T(s9[0], s9[1]);
     const nb9 = ov.querySelector('#chd-next');
-    nb9.textContent = k9 < 2 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
+    nb9.textContent = k9 < steps9.length - 1 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
     try { card9.animate([{ opacity: 0.4, transform: 'rotateY(22deg)' }, { opacity: 1, transform: 'rotateY(0)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
     render3DSimulatorStage(scene9, z.key, actId, k9);
-    say(s9[0], s9[1], 0.78);
+    // V1.82 (round-12 A5): demo narration is slower and warmer per the owner's
+    // demo standard — 0.74 (was 0.78); the neural floor in playNeuralVoice and
+    // the /api/tts clamp were widened to match.
+    say(s9[0], s9[1], 0.74);
   };
-  ov.querySelector('#chd-replay').addEventListener('click', () => { const s9 = steps9[k9]; say(s9[0], s9[1], 0.76); });
+  ov.querySelector('#chd-replay').addEventListener('click', () => { const s9 = steps9[k9]; say(s9[0], s9[1], 0.74); });
   ov.querySelector('#chd-next').addEventListener('click', () => {
     sfx.tap();
     k9++;
@@ -5051,17 +5213,20 @@ ZONE_BUILDERS.bubbles = function (host) {
   const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
   gradDefs(svg);
   if (ZoneAct.cur === 'tanks') { buildBubbleTanks(host, ST); return; } // D2: CM1/CM2 get a genuinely different game (drag-sort, not popping)
-  S('rect', { width: SW, height: SH, fill: 'url(#gDeepSea)' }, svg);
+  const seaBg9 = S('rect', { width: SW, height: SH, fill: 'url(#gDeepSea)' }, svg);
+  seaBg9.dataset.water = '1'; // V1.82 (item 13): open-water taps answer with a ripple (handler below)
   for (let i = 0; i < PT(5, 3); i++) {
     const x = PT(150 + i * 300, 120 + i * 280);
-    S('path', { d: `M ${x} 0 L ${x + 130} 0 L ${x + 260} ${SH} L ${x + 60} ${SH} Z`, fill: 'rgba(255,255,255,0.06)' }, svg);
+    const bm9 = S('path', { d: `M ${x} 0 L ${x + 130} 0 L ${x + 260} ${SH} L ${x + 60} ${SH} Z`, fill: 'rgba(255,255,255,0.06)' }, svg);
+    bm9.dataset.water = '1';
   }
   for (let i = 0; i < 7; i++) {
     const x = rnd(60, SW - 60), h = rnd(120, 260);
     const weed = S('path', { d: `M ${x} ${SH} Q ${x - 28} ${SH - h / 2} ${x} ${SH - h} `, stroke: '#2E8B57', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round', style: 'transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.4s ease-in-out infinite;' }, svg);
     weed.style.animationDelay = (-i * 0.6) + 's';
   }
-  S('ellipse', { cx: SW / 2, cy: SH + 12, rx: SW * 0.56, ry: 60, fill: '#C9A36A' }, svg);
+  const sandBg9 = S('ellipse', { cx: SW / 2, cy: SH + 12, rx: SW * 0.56, ry: 60, fill: '#C9A36A' }, svg);
+  sandBg9.dataset.water = '1';
   [[SW * 0.22, SH - 38], [SW * 0.6, SH - 30], [SW * 0.84, SH - 42]].forEach(([x, y]) => { S('path', { d: `M ${x} ${y} q 9 -16 18 0 q 9 16 18 0`, stroke: '#FF9BC0', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }, svg); });
   const layer = S('g', {}, svg);
   // target board (numeral + dots — picture-first)
@@ -5094,6 +5259,25 @@ ZONE_BUILDERS.bubbles = function (host) {
   let need = 0, caught = 0, sumMode = false, missMode = false, missAns = 0, eqTxt = ['', ''], target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false, watchTimer = null, demoDone = false;
   let wantKind = 'fish', wantColor = null;
   if (Rounds.idx > 0 || Rounds._resumed) demoDone = true; // V1.72: a resumed chapter never replays its demo
+  // V1.82 (round-12 E13): a tap on open WATER — the bubble the child aimed
+  // at just drifted away — used to land with NO feedback at all. Now the
+  // water answers: a gentle ripple and a soft splash. Acknowledgment only,
+  // never a penalty. Only the background surfaces carry data-water="1";
+  // bubbles, the board and every button sit above them and keep their taps.
+  svg.addEventListener('pointerdown', ev => {
+    if (!roundLive || !ev.target || !ev.target.dataset || ev.target.dataset.water !== '1') return;
+    const r9 = svg.getBoundingClientRect();
+    const px9 = (ev.clientX - r9.left) / r9.width * SW, py9 = (ev.clientY - r9.top) / r9.height * SH;
+    sfx.splash();
+    const rp = S('g', { style: 'pointer-events:none' }, svg);
+    [0, 1].forEach(i9 => {
+      const el9 = S('ellipse', { cx: px9, cy: py9, rx: 8, ry: 3.5, fill: 'none', stroke: 'rgba(255,255,255,0.85)', 'stroke-width': 3 }, rp);
+      try { el9.animate([{ rx: '8px', ry: '3.5px', opacity: 0.9 }, { rx: '46px', ry: '16px', opacity: 0 }], { duration: 650, delay: i9 * 130, easing: 'ease-out' }); } catch (e) {}
+    });
+    const dr9 = S('text', { x: px9, y: py9 - 8, 'text-anchor': 'middle', 'font-size': 24, style: 'pointer-events:none', text: '💧' }, rp);
+    try { dr9.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-30px)', opacity: 0 }], { duration: 700, easing: 'ease-out' }); } catch (e) {}
+    setTimeout(() => rp.remove(), 1000);
+  });
 
   function drawDots(n) {
     dotsG.innerHTML = '';
@@ -5187,11 +5371,13 @@ ZONE_BUILDERS.bubbles = function (host) {
     if (missMode) {
       if (ob.val === missAns) {
         caught++;
+        recordTopicStat(eqTxt[0].includes('×') ? 'tables' : 'soustraction', true); // V1.82 (item 12): every answer counts
         sfx.good();
         say(String(missAns) + ' ! Oui !', String(missAns) + '! Yes!');
         if (caught >= need) finishRound();
       } else {
         Rounds.miss(); sfx.bad();
+        recordTopicStat(eqTxt[0].includes('×') ? 'tables' : 'soustraction', false); // V1.82 (item 12)
         say('Non : ' + eqTxt[0].replace('?', ob.val) + ', ça ne marche pas ! Vérifie : quel nombre complète ' + eqTxt[0] + ' ?',
           'No: ' + eqTxt[1].replace('?', ob.val) + ' does not work! Check: which number completes ' + eqTxt[1] + '?', 0.82);
         { // MISS LAW: Voir comment faire works THIS equation out, step by step
@@ -5218,6 +5404,7 @@ ZONE_BUILDERS.bubbles = function (host) {
         // V1.72 MISS LAW: going over the goal IS a wrong answer — the 3 choices,
         // with the worked numbers of THIS round (a warning alone was not enough).
         Rounds.miss();
+        recordTopicStat('addition', false); // V1.82 (item 12)
         missChoices({
           steps: [
             ['Le but est ' + target + '. Tu as déjà ' + sum + ' et il te reste ' + (target - sum) + ' à trouver.', 'The goal is ' + target + '. You already have ' + sum + ' and you still need ' + (target - sum) + '.'],
@@ -5227,6 +5414,7 @@ ZONE_BUILDERS.bubbles = function (host) {
           skip: () => nextRound()
         });
       } else {
+        recordTopicStat('addition', true); // V1.82 (item 12): each good bubble is an answer (the finishing pop counts at the finish line above; a bubble that goes over counts as a wrong answer below in the miss branch)
         bigNum.textContent = T('Reste : ', 'Left: ') + (target - sum);
         say(T('Encore ' + (target - sum), (target - sum) + ' left'), null);
       }
@@ -5235,15 +5423,17 @@ ZONE_BUILDERS.bubbles = function (host) {
       const okColor = !wantColor || ob.color === wantColor[0];
       if (okKind && okColor) {
         caught++;
+        recordTopicStat('compter', true); // V1.82 (item 12): EVERY pop counts — the old code counted ONE 'compter' answer per finished round, which is why the Parent Space showed "4 réponses" after a whole session
         netShow();
         const allDots = board.querySelectorAll('circle');
         let filledN = 0;
         allDots.forEach(c0 => { if (c0.getAttribute('r') === '10' && filledN < caught) { c0.setAttribute('fill', '#57CC57'); filledN++; } });
         bigNum.textContent = caught + ' / ' + need;
         say(String(caught) + ' / ' + String(need), String(caught) + ' / ' + String(need));
-        if (caught === need) { recordTopicStat('compter', true); finishRound(); }
+        if (caught === need) finishRound();
       } else {
         Rounds.miss(); sfx.bad();
+        recordTopicStat('compter', false); // V1.82 (item 12)
         const kn = KINDS[ob.kind] || KINDS.fish;
         const cn = COLORS.find(c3 => c3[0] === ob.color);
         if (!okKind) say('Ça, c\u2019est ' + kn[0] + ' ! Cherche ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : '') + ' !', 'That is ' + kn[1] + '! Look for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '!');
@@ -5304,7 +5494,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     let g, val;
     if (missMode) { val = missAns; g = demoBubble(val); say('Regarde d\u2019abord : ' + eqTxt[0] + ' — le nombre caché est ' + missAns + ' ! Je touche SA bulle…', 'Watch first: ' + eqTxt[1] + ' — the hidden number is ' + missAns + '! I tap ITS bubble…', 0.8); }
     else if (sumMode) { val = Math.max(1, Math.min(4, target - 1)); g = demoBubble(val); say('Regarde d\u2019abord : but ' + target + ' ! Je touche la bulle ' + val + ' et le compteur RESTE descend…', 'Watch first: goal ' + target + '! I tap the ' + val + ' bubble and the LEFT counter goes down…', 0.8); }
-    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : ' \u2014 de n\u2019importe quelle couleur') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '! I tap THE RIGHT bubble…', 0.8); }
+    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : ' \u2014 de n\u2019importe quelle couleur') + ' ! Je touche LA BONNE bulle…' + (wantColor ? ' Les autres couleurs et les méduses ne comptent pas !' : ''), 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '! I tap THE RIGHT bubble…' + (wantColor ? ' Other colours and jellyfish do not count!' : ''), 0.8); }
     // SKIP LAW (owner): the demo can be skipped at any moment, straight to play
     let demoSkipped = false;
     showDemoSkip(() => { demoSkipped = true; try { g.remove(); } catch (e) {} say('À TOI !', 'YOUR TURN!', 0.9); beginPlay(); });
@@ -5384,6 +5574,15 @@ ZONE_BUILDERS.bubbles = function (host) {
       need = (d === 0 ? rng9.ri(2, 3) : (d === 1 ? rng9.ri(3, 5) : rng9.ri(4, 6))) + Rounds.ramp();
       wantKind = (d >= 3 && rng9.f() < 0.35) ? 'star' : 'fish';
       wantColor = (d >= 1 && !planPlain) ? COLORS[rng9.ri(0, COLORS.length - 1)] : null; // D3 round 1: pure counting, no colour trap
+      // V1.82 (round-12 D9): one GUARANTEED blue-starfish round in every
+      // colour chapter — round 3 (idx 2) at SIL and up. Starfish targets
+      // used to need d >= 3 AND a 35% roll AND blue out of 6 colours
+      // (≈6% of rounds, none at all at SIL/CP): a full seven-grade sweep
+      // found ZERO blue-starfish missions, so the feminine-agreement line
+      // ("cherche l'étoile de mer bleue") was never exercised in real play.
+      // The override happens after the seeded draws, so the round stays
+      // deterministic per (progress key, round) like every other round.
+      if (d >= 1 && Rounds.idx === 2) { wantKind = 'star'; wantColor = COLORS.find(c9 => c9[1] === 'bleu') || COLORS[2]; }
       let eqx3 = board.querySelector('.eqline'); if (eqx3) eqx3.remove();
       bigNum.setAttribute('font-size', 56); bigNum.setAttribute('x', -18);
       bigNum.textContent = need; drawDots(need);
@@ -5513,8 +5712,10 @@ function buildBubbleTanks(host, ST) {
     const tk = tankEls.find(t2 => Math.abs(ob.x - t2.cx) < tankW / 2 + 10 && Math.abs(ob.y - tankY) < tankH / 2 + 26);
     if (!tk) return; // dropped in open water: the bubble keeps floating
     const belongs = rule.test(ob.v) ? T(rule.yesFr, rule.yesEn) : T(rule.noFr, rule.noEn);
+    const tid9 = rule.yesFr.includes('3') ? 'multiples' : 'parite'; // V1.82 (item 12): every sorted bubble is an answer
     if (rule.test(ob.v) === tk.yes) {
       ob.dead = true; sorted++; tk.got++;
+      recordTopicStat(tid9, true);
       sfx.good(); paintTanks();
       const fb = S('text', { x: ob.x, y: ob.y, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 900, 'font-family': 'inherit', fill: '#57CC57', text: '✓' }, svg);
       try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-70px)' }], { duration: 700 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 700); }
@@ -5523,6 +5724,7 @@ function buildBubbleTanks(host, ST) {
       if (sorted >= need) finishRound();
     } else {
       Rounds.miss(); sfx.bad(); fxWobble(ob.g);
+      recordTopicStat(tid9, false); // V1.82 (item 12)
       say('Non ! ' + ob.v + ' : ' + belongs + ' — glisse-le dans l\u2019autre réservoir !', 'No! ' + ob.v + ' is ' + belongs + ' — drag it to the other tank!');
       // MISS LAW: worked check for THIS number, step by step
       const isMul3 = rule.yesFr.includes('3');
@@ -5563,7 +5765,8 @@ function buildBubbleTanks(host, ST) {
     clearInterval(spawnTimer);
     if (raf) cancelAnimationFrame(raf);
     layer.innerHTML = ''; alive = [];
-    recordTopicStat(d >= 6 && Rounds.idx % 2 === 1 ? 'multiples' : 'parite', true);
+    // V1.82 (item 12): no round-end stat here any more — endDrag now counts
+    // every sorted bubble, so this line would double-count the round.
     say('Super !', 'Great job!');
     if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1100);
   }
@@ -5649,7 +5852,15 @@ function buildLigne(ST) {
     // the round is restored, never re-dealt.
     const fk9 = Rounds._pk || 'ligne';
     const last9 = (save.frogLast || {})[fk9];
-    const reused9 = firstRound9 && Rounds._resumed && last9 && last9.i === Rounds.idx && typeof last9.a === 'number';
+    // V1.82 (round-12 B7): the v1.81 reuse ALSO required Rounds._resumed —
+    // but _resumed is only true when progress idx > 0, so a child who left
+    // mid-problem during ROUND 1 (idx 0) could NEVER get their problem back
+    // (the retest's exact case: left 7+5 with the frog on 8, returned to a
+    // fresh 4+9). The real guards are the ones kept here: first round of
+    // this build, and the stored problem's round index equals the restored
+    // round index — after a win, gem() has already advanced the saved idx,
+    // so a solved problem can never match.
+    const reused9 = firstRound9 && last9 && last9.i === Rounds.idx && typeof last9.a === 'number';
     if (reused9) { a = last9.a; b = last9.b; sub = !!last9.sub; }
     else {
       if (d <= 2) { a = ri(4, 9); b = ri(4, 9); }
@@ -5690,7 +5901,7 @@ function buildLigne(ST) {
           if (b2 !== b && t2 >= lo9 && t2 <= hi9) { b = b2; target = t2; break; }
         }
       }
-      save.frogLast[fk9] = { a, b, sub, i: Rounds.idx };
+      save.frogLast[fk9] = { a, b, sub, i: Rounds.idx, pos: a };
       persist();
     } catch (e) {}
     const N9 = hi9 - lo9;
@@ -5706,6 +5917,11 @@ function buildLigne(ST) {
     S('text', { x: X9(target), y: LY - 64, 'text-anchor': 'middle', 'font-size': 46, 'font-family': 'inherit', text: '\u{1F3C1}' }, lay);
     let pos = a;
     const frog = S('text', { x: X9(a), y: LY - 16, 'text-anchor': 'middle', 'font-size': 52, 'font-family': 'inherit', text: '\u{1F438}' }, lay);
+    // V1.82 (round-12 B7): a resumed problem also restores the frog's SQUARE
+    // (stored on every hop below) — the child left the frog on 8, the frog
+    // is on 8 when they come back. A stored square ON the flag is ignored
+    // (that round was won; its hops restart).
+    if (reused9 && typeof last9.pos === 'number' && last9.pos >= lo9 && last9.pos <= hi9 && last9.pos !== target) { pos = last9.pos; frog.setAttribute('x', X9(pos)); }
     // V1.78 (retest item 3): the header bands are separated for real. The
     // position line sat at y=120 — the SAME band as the problem at y=122 —
     // and the problem itself sat inside the round-gems row (screen ≈72px,
@@ -5731,6 +5947,10 @@ function buildLigne(ST) {
       const np = pos + dv;
       if (np < lo9 || np > hi9) { sfx.bad(); fxWobble(frog); return; }
       pos = np;
+      // V1.82 (round-12 B7): the frog's square is saved on EVERY hop, so
+      // leaving mid-problem (any round, round 1 included) restores both the
+      // problem and the position through the real navigation path.
+      try { save.frogLast = save.frogLast || {}; save.frogLast[fk9] = { a, b, sub, i: Rounds.idx, pos }; persist(); } catch (e) {}
       sfx.tap();
       try { frog.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (big ? -60 : -34) + 'px)' }, { transform: 'translateY(0)' }], { duration: big ? 440 : 300 }); } catch (e) {}
       frog.setAttribute('x', X9(pos));
@@ -5747,12 +5967,14 @@ function buildLigne(ST) {
       S('text', { x: X9(pos - dv / 2), y: LY - (big ? 102 : 62), 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: big ? '#9B5DE5' : '#E8860C', 'font-family': 'inherit', text: (dv > 0 ? '+' : '') + dv }, lay);
       if (pos === target) {
         done9 = true;
+        recordTopicStat(sub ? 'soustraction' : 'addition', true); // V1.82 (item 12): every answer counts in the Parent Space
         sfx.fanfare(); confetti(22);
         say('ATTERRISSAGE PARFAIT sur ' + target + ' ! ' + (sub ? a + ' moins ' + b : a + ' plus ' + b) + ', ça fait ' + target + ' ! ' + (d <= 2 ? 'L’astuce de la grenouille : compte tes PETITS sauts de 1, un par un !' : 'L’astuce de la grenouille : d’abord les GRANDS sauts de 10, puis les petits sauts de 1 !'),
             'PERFECT LANDING on ' + target + '! ' + (sub ? a + ' minus ' + b : a + ' plus ' + b) + ' makes ' + target + '! ' + (d <= 2 ? 'The frog trick: count your LITTLE jumps of 1, one by one!' : 'The frog trick: BIG jumps of 10 first, then little jumps of 1!'), 0.75);
         setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2800);
       } else if ((sub && pos < target) || (!sub && pos > target)) {
         Rounds.miss(); sfx.bad();
+        recordTopicStat(sub ? 'soustraction' : 'addition', false); // V1.82 (item 12)
         say('Oh, tu as dépassé le drapeau ! Reviens en arrière !', 'Oh, you jumped past the flag! Hop back!', 0.8);
         // MISS LAW: worked way back to the flag, step by step
         missChoices({
@@ -5780,16 +6002,20 @@ function buildLigne(ST) {
       mkHop(PT(690, 425), sub ? -1 : +1, sub ? '−1' : '+1', '#FF9F1C');
       mkHop(PT(990, 638), sub ? +1 : -1, sub ? '+1' : '−1', '#5C6784');
     }
+    // V1.82: on a RESUMED round the line names the restored square and the
+    // distance still to go (on a fresh deal pos === a and the distance is b,
+    // so the wording is unchanged).
+    const rem9 = Math.abs(target - pos);
     say(sub
-      ? 'La grenouille est sur ' + a + '. Elle doit RECULER de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord !'
+      ? 'La grenouille est sur ' + pos + '. Elle doit RECULER de ' + rem9 + ' pour atteindre le drapeau ! Grands sauts de dix d’abord !'
       : (d <= 2
-        ? 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Petits sauts de 1, un par un, compte bien !'
-        : 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord, petits sauts de un ensuite !'),
+        ? 'La grenouille est sur ' + pos + '. Elle doit avancer de ' + rem9 + ' pour atteindre le drapeau ! Petits sauts de 1, un par un, compte bien !'
+        : 'La grenouille est sur ' + pos + '. Elle doit avancer de ' + rem9 + ' pour atteindre le drapeau ! Grands sauts de dix d’abord, petits sauts de un ensuite !'),
       sub
-      ? 'The frog is on ' + a + '. It must hop BACK by ' + b + ' to reach the flag! Big ten-jumps first!'
+      ? 'The frog is on ' + pos + '. It must hop BACK by ' + rem9 + ' to reach the flag! Big ten-jumps first!'
       : (d <= 2
-        ? 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Little jumps of 1, one by one — count carefully!'
-        : 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Big ten-jumps first, little one-jumps after!'), 0.74);
+        ? 'The frog is on ' + pos + '. It must move forward by ' + rem9 + ' to reach the flag! Little jumps of 1, one by one — count carefully!'
+        : 'The frog is on ' + pos + '. It must move forward by ' + rem9 + ' to reach the flag! Big ten-jumps first, little one-jumps after!'), 0.74);
   }
   mission(d <= 2
     ? 'La grenouille des nombres : saute de 1 en 1, compte bien, et atterris PILE sur le drapeau !'
@@ -6032,6 +6258,7 @@ ZONE_BUILDERS.orchard = function (host) {
     { name: ['noix de coco', 'coconut'], draw: (g) => { S('circle', { cx: 0, cy: 0, r: 18, fill: '#6B421D', stroke: '#4A2A0C', 'stroke-width': 3 }, g); } }
   ];
   let baskets = [], fruits = [], needPer = [], mode = 'count', roundLive = false, fruitDef = FRUITS[0], addA = 0, addB = 0;
+  const statMode9 = () => mode === 'count' ? 'compter' : (mode === 'add' || mode === 'addTotal') ? 'addition' : mode === 'mult' ? 'tables' : 'division'; // V1.82 (item 12): per-answer Parent-Space stats for this builder too
   function activeBasket() {
     if (mode === 'share') { const total = baskets.reduce((s2, b) => s2 + b.got, 0); return baskets.every(b => b.got >= b.slots) ? null : baskets[total % baskets.length]; }
     for (let i = 0; i < baskets.length; i++) if (baskets[i].got < needPer[i]) return baskets[i];
@@ -6046,6 +6273,7 @@ ZONE_BUILDERS.orchard = function (host) {
     const fg = S('g', { transform: `translate(${-52 + (slotIdx % 5) * 26},${28 + Math.floor(slotIdx / 5) * 24}) scale(0.55)` }, b.fills);
     fruitDef.draw(fg); fxPop(fg);
     g.remove(); sfx.pop();
+    recordTopicStat(statMode9(), true); // V1.82 (item 12): each delivered fruit is an answer
     highlightActive();
     say(String(b.got), String(b.got));
     checkDone();
@@ -6104,7 +6332,7 @@ ZONE_BUILDERS.orchard = function (host) {
         const per = needTotal / baskets.length;
         if (baskets.every(b => b.got === per)) winRound();
         else {
-          sfx.bad(); Rounds.miss(); fxWobble(momo); say('Partage pareil dans chaque panier !', 'Share the same in every basket!');
+          sfx.bad(); Rounds.miss(); recordTopicStat(statMode9(), false); fxWobble(momo); say('Partage pareil dans chaque panier !', 'Share the same in every basket!');
           // MISS LAW: the worked fair share for THIS round
           missChoices({
             steps: [
@@ -6120,7 +6348,7 @@ ZONE_BUILDERS.orchard = function (host) {
     }
     if (baskets.every((b, i) => b.got === needPer[i])) winRound();
     else if (total >= needTotal) {
-      sfx.bad(); Rounds.miss(); say('Regarde bien chaque panier !', 'Look at each basket!');
+      sfx.bad(); Rounds.miss(); recordTopicStat(statMode9(), false); say('Regarde bien chaque panier !', 'Look at each basket!');
       missChoices({
         steps: [
           ['Chaque panier a SON nombre écrit dessus.', 'Each basket has ITS OWN number written on it.'],
@@ -6798,9 +7026,19 @@ ZONE_BUILDERS.splash = function (host) {
       pr9.done = pr9.done || [];
       if (!pr9.done.includes(it.o.fr)) { pr9.done.push(it.o.fr); persist(); }
     } catch (e) {}
+    // V1.82 (round-12 B6): the round advances NOW, in the same breath as the
+    // done-record — not inside the 900 ms timer below. The timer used to be
+    // the only place Rounds.gem() ran, so a child who left within that
+    // window (a tester following "complete one, leave, return" does exactly
+    // that) came back to a progress entry whose idx had never advanced:
+    // _restore needs idx > 0, so the completed object was back on the shelf
+    // and the challenge re-dealt it. The seeded proof never saw it because
+    // it wrote idx directly. The timer now only paces what the child SEES
+    // next (the celebration, then the next pick / the cheer screen).
+    const allDone9 = Rounds.gem();
     // V1.75: this raw timer used to fire sayPick() even after the child had
     // left for the map — the stale Lagon caption on the map (retest item 9b).
-    setTimeout(() => { if (activeZone !== 'splash') return; if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
+    setTimeout(() => { if (activeZone !== 'splash') return; if (allDone9) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
   }
   function judge(saidFloat, it, btnG) {
     const ok = saidFloat === it.o.floats;
@@ -8951,7 +9189,23 @@ function buildArchi(ST) {
   S('rect', { x: TX0, y: TY0 + 40, width: TW2, height: TH2 - 40, fill: 'url(#gDeepSea)', opacity: 0.85 }, svg);
   S('text', { x: TX0 + TW2 / 2, y: TY0 - 26, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('💧 EAU : densité 1', '💧 WATER: density 1') }, svg);
   const lay = S('g', {}, svg);
-  const left = shuffle(ITEMS.slice());
+  // V1.82 (round-12 B6): the deal is STABLE — seeded by the progress key +
+  // run, exactly like the Lagon shelf — and objects already completed are
+  // EXCLUDED through the progress entry's done list (verdict() records them
+  // by name). Before this, every build re-shuffled all six objects and
+  // remembered nothing: a child who finished the gold object, left and
+  // returned was re-dealt that same gold — the lab restarted instead of
+  // advancing. (The main Lagon game had the same law fixed in v1.81; the
+  // lab never got it.)
+  const pkA9 = Rounds._pk || 'archi';
+  const doneA9 = (((save.progress || {})[pkA9] || {}).done) || [];
+  let sA9 = 2166136261; const keyA9 = 'archi:' + pkA9 + '#' + ((save.runs || {})[pkA9] || 0);
+  for (let i9 = 0; i9 < keyA9.length; i9++) { sA9 ^= keyA9.charCodeAt(i9); sA9 = Math.imul(sA9, 16777619); }
+  const nxA9 = () => { sA9 ^= sA9 << 13; sA9 ^= sA9 >>> 17; sA9 ^= sA9 << 5; sA9 >>>= 0; return sA9 / 4294967296; };
+  const orderA9 = ITEMS.slice();
+  for (let i9 = orderA9.length - 1; i9 > 0; i9--) { const j9 = Math.floor(nxA9() * (i9 + 1)); const t9 = orderA9[i9]; orderA9[i9] = orderA9[j9]; orderA9[j9] = t9; }
+  const left = orderA9.filter(it9 => !doneA9.includes(it9.fr));
+  if (!left.length) left.push(...orderA9);
   function btn(x, y, label, cb, col) {
     const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lay);
     S('rect', { x: -105, y: -44, width: 210, height: 88, rx: 24, fill: '#fff', stroke: col || '#5E60CE', 'stroke-width': 7 }, g);
@@ -8997,7 +9251,7 @@ function buildArchi(ST) {
   }
   function nextRound() {
     lay.innerHTML = '';
-    const it = left.pop() || shuffle(ITEMS.slice())[0];
+    const it = left.pop() || orderA9.find(x9 => !doneA9.includes(x9.fr)) || orderA9[0];
     const card = S('g', { transform: PT('translate(400,280)', 'translate(425,330)') }, lay);
     S('rect', { x: -230, y: -120, width: 460, height: 240, rx: 28, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 8 }, card);
     S('text', { y: -38, 'text-anchor': 'middle', 'font-size': 84, 'font-family': 'inherit', text: it.pic }, card);
@@ -9050,6 +9304,15 @@ function buildArchi(ST) {
     function verdict(saidFloat) {
       lay.querySelectorAll('.grab').forEach(x => x.remove());
       const bal0 = lay.querySelector('[data-bal]'); if (bal0) bal0.remove();
+      // V1.82 (round-12 B6): record the completed object by name in the
+      // progress entry — the stable deal above then never serves it again,
+      // and the lab advances to the next object after a leave-and-return.
+      try {
+        save.progress = save.progress || {};
+        const prA9 = save.progress[pkA9] = save.progress[pkA9] || { i: Rounds.idx, m: Rounds.mistakes };
+        prA9.done = prA9.done || [];
+        if (!prA9.done.includes(it.fr)) { prA9.done.push(it.fr); persist(); }
+      } catch (e) {}
       const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 20, 'text-anchor': 'middle', 'font-size': 64, 'font-family': 'inherit', text: it.pic }, lay);
       const endY = floats ? TY0 + 54 : TY0 + TH2 - 8;
       tween(900, k => drop.setAttribute('y', (TY0 - 20) + (endY - (TY0 - 20)) * k));
@@ -9093,7 +9356,7 @@ function buildArchi(ST) {
       const s9 = 40 + v9 * 7;
       cube.setAttribute('x', -s9 / 2); cube.setAttribute('width', s9);
       cube.setAttribute('y', -30 - s9 / 2); cube.setAttribute('height', s9);
-      cube.setAttribute('fill', dd9 >= 1 ? '#8D99AE' : '#FFB84D');
+      cube.setAttribute('fill', dd9 > 1 ? '#8D99AE' : dd9 === 1 ? '#B197FC' : '#FFB84D'); // V1.82: density exactly 1 gets its own colour — it is the middle case, not a sinker
     };
     const mini = (x, y, lbl, cb, col) => {
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, lay);
@@ -9108,22 +9371,35 @@ function buildArchi(ST) {
     S('text', { x: PT(545, 635), y: BY9 - 58, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('VOLUME', 'VOLUME') }, lay);
     mini(PT(495, 570), BY9, '\u2212', () => { v9 = Math.max(1, v9 - 1); }, '#5C6784');
     mini(PT(595, 700), BY9, '+', () => { v9 = Math.min(9, v9 + 1); }, '#1C7ED6');
-    const pb = S('g', { transform: PT('translate(400,712)', 'translate(425,840)'), class: 'grab' }, lay); // V1.81: below the moved control row (item 4)
-    S('rect', { x: -150, y: -46, width: 300, height: 92, rx: 26, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 6 }, pb);
+    // V1.82 (round-12 C8): PLONGE moved beside the tank (landscape). At
+    // (400,712) the fixed caption bar (centred, up to ~640px wide on
+    // desktop) covered its right end whenever a line was spoken — the
+    // retest's exact complaint, re-measured this round: caption x 320–960
+    // over the button's x 110–428. The new spot (760,655; 250 wide) clears
+    // the volume + button (right edge 631), the tank frame (left edge 890)
+    // and the caption band (bottom edge ≈747 screen vs caption top ≈765).
+    const pb = S('g', { transform: PT('translate(760,655)', 'translate(425,840)'), class: 'grab' }, lay);
+    S('rect', { x: -125, y: -46, width: 250, height: 92, rx: 26, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 6 }, pb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF0A ' + T('PLONGE !', 'PLUNGE!') }, pb);
-    const expResG = S('g', { transform: `translate(${TX0 + TW2 / 2},${TY0 - 62})` }, lay);
+    // V1.82 (round-12 C8): the result banner moved UP — at TY0−62 its box
+    // (TY0−88…TY0−36) overlapped the "EAU : densité 1" label (glyphs reach
+    // ≈TY0−52). At TY0−118 the box (TY0−144…TY0−92) clears the label fully.
+    const expResG = S('g', { transform: `translate(${TX0 + TW2 / 2},${TY0 - 118})` }, lay);
     pb.addEventListener('pointerdown', () => {
       sfx.whoosh();
       const oldDrop = lay.querySelector('[data-expdrop]'); if (oldDrop) oldDrop.remove();
-      const dd9 = Math.round((m9 / v9) * 100) / 100, fl9 = dd9 < 1;
-      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 10, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', 'data-expdrop': 1, text: fl9 ? '\uD83D\uDFE8' : '\u2B1B' }, lay);
-      const endY = fl9 ? TY0 + 56 : TY0 + TH2 - 12;
+      // V1.82 (round-12 A3): density EXACTLY 1 is its own case — the object
+      // stays IN THE MIDDLE of the water, as the demo now teaches every
+      // time. (It used to be lumped with the sinkers: "≥ 1 → ÇA COULE".)
+      const dd9 = Math.round((m9 / v9) * 100) / 100, fl9 = dd9 < 1, mid9 = dd9 === 1;
+      const drop = S('text', { x: TX0 + TW2 / 2, y: TY0 - 10, 'text-anchor': 'middle', 'font-size': 56, 'font-family': 'inherit', 'data-expdrop': 1, text: fl9 ? '\uD83D\uDFE8' : mid9 ? '\uD83D\uDFEA' : '\u2B1B' }, lay);
+      const endY = fl9 ? TY0 + 56 : mid9 ? TY0 + 40 + (TH2 - 40) / 2 : TY0 + TH2 - 12;
       tween(850, k => drop.setAttribute('y', String((TY0 - 10) + (endY - (TY0 - 10)) * k)));
       expResG.innerHTML = '';
-      S('rect', { x: -235, y: -26, width: 470, height: 52, rx: 26, fill: fl9 ? '#D3F9D8' : '#FFE3E3', stroke: fl9 ? '#2E9E5B' : '#C92A2A', 'stroke-width': 4 }, expResG);
-      S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: fl9 ? T('💧 Densité ' + dd9 + ' < 1 → ÇA FLOTTE !', '💧 Density ' + dd9 + ' < 1 → FLOATS!') : T('⚓ Densité ' + dd9 + ' ≥ 1 → ÇA COULE !', '⚓ Density ' + dd9 + ' ≥ 1 → SINKS!') }, expResG);
+      S('rect', { x: -235, y: -26, width: 470, height: 52, rx: 26, fill: fl9 ? '#D3F9D8' : mid9 ? '#E5DBFF' : '#FFE3E3', stroke: fl9 ? '#2E9E5B' : mid9 ? '#7048E8' : '#C92A2A', 'stroke-width': 4 }, expResG);
+      S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: fl9 ? T('💧 Densité ' + dd9 + ' < 1 → ÇA FLOTTE !', '💧 Density ' + dd9 + ' < 1 → FLOATS!') : mid9 ? T('🟰 Densité 1 = l\u2019eau → IL RESTE AU MILIEU !', '🟰 Density 1 = water → IT STAYS IN THE MIDDLE!') : T('⚓ Densité ' + dd9 + ' > 1 → ÇA COULE !', '⚓ Density ' + dd9 + ' > 1 → SINKS!') }, expResG);
       plunges++;
-      say(fl9 ? 'Densité ' + dd9 + ', plus petite que 1 : il FLOTTE !' : 'Densité ' + dd9 + ', plus grande ou égale à 1 : il COULE !', fl9 ? 'Density ' + dd9 + ', smaller than 1: it FLOATS!' : 'Density ' + dd9 + ', at least 1: it SINKS!', 0.88);
+      say(fl9 ? 'Densité ' + dd9 + ', plus petite que 1 : il FLOTTE !' : mid9 ? 'Densité 1, exactement comme l\u2019eau : il RESTE AU MILIEU !' : 'Densité ' + dd9 + ', plus grande que 1 : il COULE !', fl9 ? 'Density ' + dd9 + ', smaller than 1: it FLOATS!' : mid9 ? 'Density 1, exactly like water: it STAYS IN THE MIDDLE!' : 'Density ' + dd9 + ', bigger than 1: it SINKS!', 0.88);
     });
     const nb = S('g', { transform: PT('translate(1130,380)', 'translate(425,950)'), class: 'grab' }, lay);
     S('rect', { x: -170, y: -46, width: 340, height: 92, rx: 26, fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, nb);
@@ -9134,7 +9410,10 @@ function buildArchi(ST) {
   }
   mission('Labo d’Archimède : EXPÉRIMENTE d\u2019abord (change masse et volume, plonge !), puis relève le défi : densité = masse ÷ volume !',
           'Archimedes lab: EXPERIMENT first (change mass and volume, plunge!), then take the challenge: density = mass ÷ volume!', ZONE_ICONS.splash);
-  expPhase();
+  // V1.82 (round-12 B6): a RESUMED lab (rounds already banked) goes straight
+  // back to the challenge — the free experiment is the entry ritual of a
+  // fresh visit, not a toll charged on every return.
+  if (Rounds.idx > 0) nextRound(); else expPhase();
 }
 
 /* ---- CM1/CM2: photosynthesis lab (feed the leaf its 3 real ingredients) ---- */

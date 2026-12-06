@@ -11,9 +11,9 @@ module.exports = async (req, res) => {
     const text = String(q.text || 'ok').slice(0, 600);
     const lang = String(q.lang || 'fr-FR').toLowerCase();
     const voice = lang.startsWith('en') ? 'en-US-JennyNeural' : 'fr-FR-DeniseNeural';
-    // game sends rate 0.5..1.2 (1 = normal); clamp to -16%..+10% so Edge Neural voices stay crystal-clear with zero vocoder slurring
+    // game sends rate 0.5..1.2 (1 = normal); clamp to -18%..+10% (V1.82: widened from -16% for the slower, warmer demo narration) so Edge Neural voices stay crystal-clear with zero vocoder slurring
     const r = parseFloat(q.rate);
-    const pct = Math.max(-16, Math.min(10, Math.round(((isNaN(r) ? 0.9 : r) - 1) * 100)));
+    const pct = Math.max(-18, Math.min(10, Math.round(((isNaN(r) ? 0.9 : r) - 1) * 100)));
     const rateStr = (pct >= 0 ? '+' : '') + pct + '%';
 
     const tts = new MsEdgeTTS();
