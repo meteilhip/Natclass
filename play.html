@@ -1903,7 +1903,7 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     }
     if (stepIdx === 2) {
       S('rect', { x: 115, y: 14, width: 290, height: 42, rx: 21, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, svg);
-      S('text', { x: 260, y: 41, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: 'Densité = Masse ÷ Volume' }, svg);
+      S('text', { x: 260, y: 41, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: D() >= 5 ? 'Densité = Masse ÷ Volume' : 'LÉGER ⬆️ FLOTTE · LOURD ⬇️ COULE' }, svg); // V1.72: same age rule as the wood/ball labels — the formula banner was still shown to the little ones
     }
     const frog = drawFrog(svg, 64, 215, 0.68); fxBob(frog, 6, 2000);
     return;
