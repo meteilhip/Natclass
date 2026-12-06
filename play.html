@@ -10591,18 +10591,21 @@ ZONE_BUILDERS.academy = function (host) {
     const records = [];
     let qi = 0;
     const usedT = {}, usedTpls = new Set(), usedSig = new Set(), usedQf = new Set();
-    // V1.72: memory ACROSS tests — the previous test's wordings (same subject +
-    // level, saved on the profile) are seeded as already-used, so consecutive
-    // tests never repeat a wording verbatim.
+    // V1.72: memory ACROSS tests — the previous tests' wordings (same subject +
+    // level, saved on the profile) are seeded as already-used, so a wording
+    // never repeats across tests.
     const recKey9 = 'examqf_' + save.grade + '_' + (subj || ('sess' + sessionNum));
-    // only the LAST test's wordings are seeded (the stored list is newest-first):
-    // the law is "no repeat across CONSECUTIVE tests" — seeding 3 tests starves
-    // the pools and forces degraded fallbacks by the third test.
-    try { const rec9 = (save.recent && save.recent[recKey9]) || []; rec9.slice(0, 10).forEach(w => usedQf.add(w)); } catch (e) {}
+    // the stored list holds the last 3 tests (newest first, capped at 30) and
+    // ALL of it is seeded: the owner's law is no repetition whatsoever — an
+    // earlier draft seeded only the last test, and real play then caught a
+    // verbatim repeat between tests 1 and 3. The enlarged banks (7 in-band
+    // Maternelle topics) carry the wider memory; the topic-switch fallback
+    // absorbs any pool that runs dry.
+    try { const rec9 = (save.recent && save.recent[recKey9]) || []; rec9.forEach(w => usedQf.add(w)); } catch (e) {}
     // V1.72: same memory for TEMPLATES — the last tests' phrasings are seeded
     // as used, so a template cannot come back test after test either.
     const recTplKey9 = 'examtpl_' + save.grade + '_' + (subj || ('sess' + sessionNum));
-    try { const rt9 = (save.recent && save.recent[recTplKey9]) || []; rt9.slice(0, 10).forEach(w => usedTpls.add(w)); } catch (e) {}
+    try { const rt9 = (save.recent && save.recent[recTplKey9]) || []; rt9.forEach(w => usedTpls.add(w)); } catch (e) {}
     let passageObj = null;
     const prebuilt = [];
     if (isFullOfficial) {
