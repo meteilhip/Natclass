@@ -180,7 +180,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .sr-name{ font-weight:800; color:var(--ink); margin-top:5px; font-size:1.02rem; }
 
 /* ---------- Academy quiz (searchable curriculum quizzes) ---------- */
-.quiz-wrap{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; background:linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%); padding:88px 14px 36px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; scroll-padding-top:88px; }
+.quiz-wrap{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; background:linear-gradient(160deg,#5E60CE 0%,#4EA8DE 100%); padding:176px 14px 36px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; scroll-padding-top:176px; }
 .qz-panel{ background:#fff; border:5px solid #FFD23F; border-radius:28px; width:min(880px,97%); max-width:97vw; padding:18px 22px; box-shadow:0 20px 50px rgba(0,0,0,0.3); box-sizing:border-box; margin:0 auto; }
 .qz-panel *{ overflow-wrap:break-word; }
 .qz-title{ font-size:1.45rem; font-weight:800; color:#2B2D42; text-align:center; line-height:1.25; }
@@ -260,7 +260,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #mission-icon{ width:34px; height:34px; }
   #mission-trick,#mission-speaker{ width:36px; height:36px; font-size:1.15rem; }
   #round-gems{ top:64px; gap:6px; } .gem{ width:17px; height:17px; }
-  .quiz-wrap{ padding:112px 8px 56px; scroll-padding-bottom:56px; }
+  .quiz-wrap{ padding:184px 8px 56px; scroll-padding-top:184px; scroll-padding-bottom:56px; }
   .qz-panel{ padding:13px 12px; border-radius:20px; border-width:4px; }
   .qz-title{ font-size:1.18rem; } .qz-q{ font-size:1.12rem; }
   .qz-a{ font-size:clamp(0.9rem,3.6vw,1.02rem); padding:12px 8px; min-height:48px; border-radius:16px; border-width:3px; }
@@ -358,7 +358,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   #mission-text{ font-size:0.78rem; line-height:1.15; }
   #mission-subject{ font-size:0.54rem; padding:3px 5px; max-width:30%; }
   #mission-trick,#mission-speaker{ width:30px; height:30px; font-size:0.95rem; }
-  .quiz-wrap{ padding:104px 4px 48px; scroll-padding-bottom:48px; }
+  .quiz-wrap{ padding:196px 4px 48px; scroll-padding-top:196px; scroll-padding-bottom:48px; }
   .qz-panel{ padding:9px 7px; border-radius:14px; border-width:3px; max-width:100%; }
   .qz-title{ font-size:1rem; } .qz-q{ font-size:0.96rem; }
   .qz-answers{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
@@ -1075,7 +1075,7 @@ const Parent = {
       '<div class="pp-bars">' + bars + '</div><div style="height:16px"></div>' +
       '<h3>🎓 ' + T('Ce que votre enfant a appris', 'What your child learned') + '</h3>' +
       '<div class="pp-row">' +
-      '<div class="pp-stat">👑 ' + crowns + '/' + tot + ' ' + T('îles maîtrisées', 'islands mastered') + ' (' + (GRADES[blob.grade || 0] ? GRADES[blob.grade || 0].code : '') + ')</div>' +
+      '<div class="pp-stat">👑 ' + crowns + '/' + tot + ' ' + T('couronnes (îles maîtrisées)', 'crowns (islands mastered)') + ' (' + (GRADES[blob.grade || 0] ? GRADES[blob.grade || 0].code : '') + ')</div>' +
       '<div class="pp-stat">📝 ' + T('Examens : ', 'Exams: ') + (exSummary || T('pas encore passés', 'not taken yet')) + '</div>' +
       '<div class="pp-stat">🛂 ' + Object.keys(((blob.passportByGrade || {})[bGrade]) || blob.passport || {}).length + '/49 ' + T('pays', 'countries') + '</div>' +
       '<div class="pp-stat">🎬 ' + ((blob.cartoons || []).length) + ' ' + T('dessins animés créés', 'cartoons made') + '</div></div>' +
@@ -1654,7 +1654,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.75.0';
+const APP_VERSION = '1.76.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2116,16 +2116,24 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
         }
       } else if (dA <= 2) {
         // SIL/CP text: 9 + 5, count on 10, 11, 12, 13, 14.
+        // V1.76 (retest item 2): BOTH groups from step 0, like Maternelle —
+        // the step-0 text already states the whole problem ("9 + 5"), so
+        // the picture must show 9 AND 5 from the start. (Round 5 fixed and
+        // verified only the Maternelle apples branch; the staged reveal
+        // survived here and in the CE+ branch below.)
         for (let i = 0; i < 9; i++) dot9(66 + i * 33, 106, '#4CC9F0');
-        if (stepIdx >= 1) for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
+        for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
         if (stepIdx >= 2) {
           for (let i = 0; i < 5; i++) lbl9(66 + i * 33, 138, String(10 + i), 16, '#E8590C');
           lbl9(196, 224, '9 + 5 = 14 !', 28, '#2B8A3E');
         }
       } else {
         // CE+ text: 8 + 7 by bridging — 2 dots complete the ten, then + 5.
+        // V1.76 (retest item 2): the 7 orange dots are on stage from step 0
+        // (the step-0 text states "8 + 7"); step 2 still performs the
+        // bridge — 2 of them move up to complete the ten-frame.
         for (let i = 0; i < 8; i++) dot9(66 + i * 33, 106, '#4CC9F0');
-        if (stepIdx === 1) for (let i = 0; i < 7; i++) dot9(66 + i * 33, 164, '#FF922B');
+        if (stepIdx <= 1) for (let i = 0; i < 7; i++) dot9(66 + i * 33, 164, '#FF922B');
         if (stepIdx >= 2) {
           dot9(66 + 8 * 33, 106, '#FF922B'); dot9(66 + 9 * 33, 106, '#FF922B');
           for (let i = 0; i < 5; i++) dot9(66 + i * 33, 164, '#FF922B');
@@ -2626,13 +2634,23 @@ function zoneComplete() {
   const newCrown = !wasZoneDone && Mastery.zoneDone(z);
   // D1: passing an activity moves the cartoon buddy to the next level
   let compUp = 0;
-  if (save.companion && save.companion.kind) { save.companion.level = (save.companion.level || 1) + 1; compUp = save.companion.level; }
+  if (save.companion && save.companion.kind) {
+    // V1.76 (retest item 7): the level still grows with every passed
+    // activity (D1 design), but the "passe au niveau N !" line fires only
+    // on a REAL change from a level the buddy actually held — a record
+    // whose stored level was missing announced "niveau 2" to a profile
+    // already displaying Niv. 2.
+    const prevLv9 = save.companion.level || 0;
+    save.companion.level = (save.companion.level || 1) + 1;
+    if (prevLv9 >= 1) compUp = save.companion.level;
+  }
   // PARENT JOURNAL: every finished activity is logged with its time, shown in the Parent Space
+  let aLbl9 = '';
   try {
     const zz9 = ZONES.find(x9 => x9.key === z);
     const aId9 = ZoneAct.cur || '';
     const men9 = (ZONE_MENUS[z] ? ZONE_MENUS[z](D()) : []).find(m9 => m9.id === aId9);
-    const aLbl9 = aId9 === '_final' ? T('Grand Défi', 'Grand Challenge') : aId9 === '_lesson' ? T('Leçon', 'Lesson') : (men9 ? T(men9.fr, men9.en) : (aId9 || (zz9 ? T(zz9.fr, zz9.en) : T('Activité', 'Activity'))));
+    aLbl9 = aId9 === '_final' ? T('Grand Défi', 'Grand Challenge') : aId9 === '_lesson' ? T('Leçon', 'Lesson') : (men9 ? T(men9.fr, men9.en) : (aId9 || (zz9 ? T(zz9.fr, zz9.en) : T('Activité', 'Activity'))));
     save.pNews = save.pNews || [];
     save.pNews.unshift({ t: Date.now(), z: zz9 ? T(zz9.fr, zz9.en) : z, a: aLbl9, s: stars });
     save.pNews = save.pNews.slice(0, 25);
@@ -2650,13 +2668,17 @@ function zoneComplete() {
   const zObj = ZONES.find(x => x.key === z);
   let sub2 = document.getElementById('cheer-lesson');
   if (!sub2) { sub2 = document.createElement('div'); sub2.id = 'cheer-lesson'; sub2.style.cssText = 'margin-top:6px;font-weight:800;color:#2E9E5B;font-size:1.02rem;'; $('cheer-title').after(sub2); }
-  if (zObj) { const lvPair = zLv(zObj, D()); sub2.textContent = '\u2705 ' + T('Leçon maîtrisée : ', 'Lesson mastered: ') + T(lvPair[0], lvPair[1]); } else sub2.textContent = '';
+  // V1.76 (retest item 7): the line below names the chapter ACTUALLY
+  // completed (aLbl9, the label the parent journal records) — it used to
+  // print the zone's grade-band lesson (zLv), so finishing Rivière Ch3
+  // "Pierres à syllabes" celebrated the Ch2-band lesson name instead.
+  if (zObj) { const lvPair = zLv(zObj, D()); sub2.textContent = '\u2705 ' + T('Leçon maîtrisée : ', 'Lesson mastered: ') + ((ZoneAct.cur && ZoneAct.cur !== '_lesson' && aLbl9) ? aLbl9 : T(lvPair[0], lvPair[1])); } else sub2.textContent = '';
   let sub3 = document.getElementById('cheer-progress');
   if (!sub3) { sub3 = document.createElement('div'); sub3.id = 'cheer-progress'; sub3.style.cssText = 'margin-top:4px;font-weight:800;color:#5E60CE;font-size:0.98rem;'; sub2.after(sub3); }
   try {
     const chaps9 = Mastery.zoneActs(z);
     const done9 = chaps9.filter(a9 => Mastery.has(z, a9.id)).length;
-    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('îles', 'islands') + ' (' + GRADES[save.grade].code + ')';
+    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('couronnes', 'crowns') + ' (' + GRADES[save.grade].code + ')';
   } catch (e) { sub3.textContent = ''; }
   let sub4 = document.getElementById('cheer-companion');
   if (!sub4) { sub4 = document.createElement('div'); sub4.id = 'cheer-companion'; sub4.style.cssText = 'margin-top:4px;font-weight:800;color:#E58E09;font-size:0.98rem;'; sub3.after(sub4); }
@@ -2675,7 +2697,14 @@ function zoneComplete() {
     const chaps = Mastery.zoneActs(z);
     if (chaps.length > 1) {
       const reg = chaps.filter(a => a.id !== '_final');
-      const nxt = chaps.find(a => !Mastery.has(z, a.id) && (a.id === '_final' ? reg.every(r => Mastery.has(z, r.id)) : (reg.indexOf(a) === 0 || Mastery.has(z, reg[reg.indexOf(a) - 1].id))));
+      // V1.76 (retest item 7): offer the next unmastered chapter AFTER the
+      // one just finished — the old scan restarted from the top of the
+      // menu, so finishing Ch3 with Ch1 still open offered "Chapitre 1" as
+      // the NEXT chapter. The earliest-available scan remains the fallback
+      // when nothing follows the finished chapter.
+      const ji9 = chaps.findIndex(a => a.id === ZoneAct.cur);
+      let nxt = ji9 >= 0 ? chaps.slice(ji9 + 1).find(a => !Mastery.has(z, a.id) && (a.id !== '_final' || reg.every(r => Mastery.has(z, r.id)))) : null;
+      if (!nxt) nxt = chaps.find(a => !Mastery.has(z, a.id) && (a.id === '_final' ? reg.every(r => Mastery.has(z, r.id)) : (reg.indexOf(a) === 0 || Mastery.has(z, reg[reg.indexOf(a) - 1].id))));
       if (nxt) zoneComplete._next = { key: z, act: nxt.id, fr: nxt.fr, en: nxt.en, final: nxt.id === '_final', num: chaps.indexOf(nxt) + 1 };
     }
   }
@@ -2689,9 +2718,9 @@ function zoneComplete() {
   try { paintCompanionChip(); paintGameBuddy(); } catch (e) {}
   $('cheer-card').classList.add('on');
   const lvPair9 = zObj ? zLv(zObj, D()) : ['', ''];
-  const lvTxt = lvPair9[0] ? T(lvPair9[0], lvPair9[1]) : '';
+  const lvTxt = (ZoneAct.cur && ZoneAct.cur !== '_lesson' && aLbl9) ? aLbl9 : (lvPair9[0] ? T(lvPair9[0], lvPair9[1]) : '');
   if (classNow) say('INCROYABLE ! Tu as terminé toute la classe ' + GRADES[save.grade].code + ' ! Retourne sur la carte pour ta surprise !', 'INCREDIBLE! You finished the whole ' + GRADES[save.grade].code + ' class! Go back to the map for your surprise!');
-  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class!');
+  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' couronnes sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' crowns out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class!');
   else say('Bravo ! Tu as gagné ' + stars + ' étoiles !' + (lvTxt ? ' Leçon maîtrisée : ' + lvTxt + ' !' : ''), 'Amazing! You earned ' + stars + ' stars!' + (lvTxt ? ' Lesson mastered: ' + lvTxt + '!' : ''));
 }
 $('cheer-x').addEventListener('click', ev => {
@@ -3086,9 +3115,15 @@ function buildTrailMap(host) {
   // class mastery progress pill
   const mc = Mastery.classCount();
   const pg = S('g', { transform: `translate(${W / 2},446)` }, svg);
-  S('rect', { x: -195, y: -34, width: 390, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
-  drawCrown(pg, -150, -2, 0.78);
-  S('text', { x: 18, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('îles', 'islands') }, pg);
+  S('rect', { x: -235, y: -40, width: 470, height: 80, rx: 40, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
+  drawCrown(pg, -190, -8, 0.78);
+  // V1.76 (retest item 4): the pill names its unit — COURONNES — and says
+  // where they come from, on the counter itself: one crown per island
+  // finished COMPLETELY (chapters + lesson + Grand Défi). "2 chapters and
+  // two perfect exams = 0 crowns" is correct mastery logic, but nothing
+  // used to explain it.
+  S('text', { x: 18, y: 2, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('couronnes', 'crowns') }, pg);
+  S('text', { x: 18, y: 30, 'text-anchor': 'middle', 'font-size': 16.5, 'font-weight': 800, fill: '#5C6784', 'font-family': 'inherit', text: T('Une 👑 par île terminée en entier — Grand Défi inclus !', 'One 👑 per island finished completely — Grand Challenge included!') }, pg);
   if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
@@ -3449,7 +3484,14 @@ const ZONE_MENUS = {
   ].filter(Boolean),
   puzzle: d => [
     d <= 2 && { id: 'formes', fr: 'Formes magiques', en: 'Magic shapes', ic: '⭐' },
-    { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
+    // V1.76 (retest item 8): the images chapter is gated to d >= 1 — the
+    // builder's own mode rule (and its demo rule) already resolve MAT
+    // 'images' to the formes sorter, so the MAT card promised a picture
+    // jigsaw and delivered Ch1's shapes game a second time. The card now
+    // only exists where the jigsaw really plays (the same single-chapter
+    // pattern as Lagune at MAT). A DISTINCT Maternelle Ch2 game is a build
+    // decision for the owner (no-repeated-games rule) — not silently fixed.
+    d >= 1 && { id: 'images', fr: d <= 4 ? 'Puzzles images' : 'Puzzles 4 pièces', en: d <= 4 ? 'Picture jigsaws' : '4-piece jigsaws', ic: '🧩' },
     d >= 2 && { id: 'cross', fr: 'Mots croisés junior', en: 'Crossword junior', ic: '\u271A' }
   ].filter(Boolean)
 };
@@ -4715,7 +4757,8 @@ function enterZone2(key, act) {
   currentTrick = TRICKS[key] ? TRICKS[key](D()) : null;
   const menu = ZONE_MENUS[key] ? ZONE_MENUS[key](D()) : null;
   const fab = $('act-fab');
-  if (menu && menu.length > 1 && !act) {
+  const forceMenu9 = !!window.__forceMenu; window.__forceMenu = false; // V1.76: set only by the Chapitres button (retest item 10)
+  if (menu && (menu.length > 1 || forceMenu9) && !act) {
     ZoneAct.cur = null;
     fab.classList.remove('on');
     showActMenu(host, z, menu);
@@ -5057,8 +5100,23 @@ ZONE_BUILDERS.bubbles = function (host) {
     say('Super !', 'Great job!');
     if (Rounds.gem()) setTimeout(zoneComplete, 900); else setTimeout(nextRound, 1100);
   }
+  // V1.76 (retest item 11): a round's PARAMETERS (target, kind, colour,
+  // mystery number) are a pure function of (chapter progress key, round
+  // index) — never a fresh roll on rebuild. Resume restores the round
+  // index (the resume law) but nextRound used to re-roll the target, so a
+  // resumed round came back as a different mission ("Attrape 4 poissons"
+  // → "Attrape 3"). The seeded rolls below make the resumed round the
+  // SAME round; bubble spawn randomness (positions, values) stays live.
+  function roundRng9() {
+    let s9 = 2166136261;
+    const k9 = (Rounds._pk || 'bubbles') + '#' + Rounds.idx;
+    for (let i9 = 0; i9 < k9.length; i9++) { s9 ^= k9.charCodeAt(i9); s9 = Math.imul(s9, 16777619); }
+    const nx9 = () => { s9 = (Math.imul(s9, 1664525) + 1013904223) >>> 0; return s9 / 4294967296; };
+    return { f: nx9, ri: (a, b) => a + Math.floor(nx9() * (b - a + 1)) };
+  }
   function nextRound() {
     caught = 0; sum = 0; netShow(); layer.innerHTML = ''; alive = [];
+    const rng9 = roundRng9();
     const d = D();
     sumMode = ZoneAct.cur ? ZoneAct.cur === 'sum' : d >= 3;
     missMode = ZoneAct.cur === 'missing';
@@ -5077,9 +5135,9 @@ ZONE_BUILDERS.bubbles = function (host) {
       // "12 + ? = 20" (CM1) / "6 × ? = 42" (CM2): pop ONLY the bubbles holding the mystery number
       need = 3 + Rounds.ramp();
       caught = 0;
-      const useMult = d >= 5 && Math.random() < 0.5;
-      if (useMult) { const a2 = ri(3, 9); missAns = ri(3, 9); eqTxt = [a2 + ' × ? = ' + (a2 * missAns), a2 + ' × ? = ' + (a2 * missAns)]; }
-      else { const a2 = ri(5, 30); missAns = ri(2, 9); eqTxt = [a2 + ' + ? = ' + (a2 + missAns), a2 + ' + ? = ' + (a2 + missAns)]; }
+      const useMult = d >= 5 && rng9.f() < 0.5;
+      if (useMult) { const a2 = rng9.ri(3, 9); missAns = rng9.ri(3, 9); eqTxt = [a2 + ' × ? = ' + (a2 * missAns), a2 + ' × ? = ' + (a2 * missAns)]; }
+      else { const a2 = rng9.ri(5, 30); missAns = rng9.ri(2, 9); eqTxt = [a2 + ' + ? = ' + (a2 + missAns), a2 + ' + ? = ' + (a2 + missAns)]; }
       bigNum.setAttribute('font-size', 86); bigNum.setAttribute('x', 0);
       bigNum.textContent = '?'; drawDots(0);
       let eq = board.querySelector('.eqline'); if (eq) eq.remove();
@@ -5088,16 +5146,16 @@ ZONE_BUILDERS.bubbles = function (host) {
       mission('PLONGÉE DU NOMBRE MYSTÈRE : ' + eqTxt[0] + ' — attrape ' + need + ' bulles qui portent le nombre caché, et SEULEMENT elles !',
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
     } else if (sumMode) {
-      target = (d >= 5 ? ri(12, 20) : ri(6, 10)) + Rounds.ramp(2);
+      target = (d >= 5 ? rng9.ri(12, 20) : rng9.ri(6, 10)) + Rounds.ramp(2);
       bigNum.setAttribute('font-size', 38); bigNum.setAttribute('x', 0); // "Reste : 14" must fit INSIDE the 190-wide board — measured 211px wide at 50 (and ~360 at the original 86), 38 fits with margin
       bigNum.textContent = T('Reste : ', 'Left: ') + target; drawDots(0);
       let pvx2 = board.querySelector('.pv'); if (pvx2) pvx2.remove();
       let eqx2 = board.querySelector('.eqline'); if (eqx2) eqx2.remove();
       mission('Attrape des bulles pour faire ' + target + ' !', 'Pop bubbles to make ' + target + '!', g => { ZONE_ICONS.bubbles(g); });
     } else {
-      need = (d === 0 ? ri(2, 3) : (d === 1 ? ri(3, 5) : ri(4, 6))) + Rounds.ramp();
-      wantKind = (d >= 3 && Math.random() < 0.35) ? 'star' : 'fish';
-      wantColor = (d >= 1 && !planPlain) ? COLORS[ri(0, COLORS.length - 1)] : null; // D3 round 1: pure counting, no colour trap
+      need = (d === 0 ? rng9.ri(2, 3) : (d === 1 ? rng9.ri(3, 5) : rng9.ri(4, 6))) + Rounds.ramp();
+      wantKind = (d >= 3 && rng9.f() < 0.35) ? 'star' : 'fish';
+      wantColor = (d >= 1 && !planPlain) ? COLORS[rng9.ri(0, COLORS.length - 1)] : null; // D3 round 1: pure counting, no colour trap
       let eqx3 = board.querySelector('.eqline'); if (eqx3) eqx3.remove();
       bigNum.setAttribute('font-size', 56); bigNum.setAttribute('x', -18);
       bigNum.textContent = need; drawDots(need);
@@ -6338,7 +6396,12 @@ ZONE_BUILDERS.splash = function (host) {
     // V1.75: the little ones (the observe chapters, now predicting first
     // too) get toddler wording for the same flow — no "hypothesis" jargon.
     const young9 = d <= 3;
-    const title = S('g', { transform: `translate(${PT(750, 425)},${BY - 136})` }, btnLayer);
+    // V1.76 (retest item 5a): the pill moves to the empty band ABOVE the
+    // shelf objects — at BY − 136 it covered the judged object itself
+    // (the spoon showed only its handle; stone and key were half-hidden).
+    // Landscape band y 78–132 clears the object tops (≈155); portrait
+    // band y 220–274 clears theirs (≈315).
+    const title = S('g', { transform: `translate(${PT(750, 425)},${PT(108, 250)})` }, btnLayer);
     S('rect', { x: -210, y: -30, width: 420, height: 54, rx: 27, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 5 }, title);
     S('text', { x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#B4654A', 'font-family': 'inherit', text: young9 ? T('🔮 À TON AVIS !', '🔮 YOUR GUESS!') : T('🧪 Ton HYPOTHÈSE d’abord !', '🧪 Your HYPOTHESIS first!') }, title);
     const go = pred => {
@@ -9976,34 +10039,96 @@ const QUIZ_TOPICS = [
       ['Think about the map of Africa…', 'Cameroon is in Central Africa.', 'It is: ' + b.good[1] + '!']);
   } },
   { id: 'addition', f: 'Addition', e: 'Addition', sub: 'm', lo: 1, hi: 2, kw: ['addition', 'ajouter', 'plus', 'somme', 'add', 'sum', 'calcul mental', 'mental math'], gen(d) {
-    if (d <= 1) { const a = ri(2, 9), b = ri(1, 9); return nQ(`${a} + ${b} = ?`, `${a} + ${b} = ?`, a + b,
-      ['Garde le grand nombre dans ta tête : ' + Math.max(a, b) + '.', 'Compte en avant avec tes doigts : +1, +2…', `${a} + ${b} = ${a + b} !`],
-      ['Keep the bigger number in your head: ' + Math.max(a, b) + '.', 'Count on with your fingers: +1, +2…', `${a} + ${b} = ${a + b}!`]); }
+    // V1.76 (retest item 3): the four arithmetic topics served BARE formulas
+    // 4–5 times in 10. They now speak in little STORIES, like 'ajouter' and
+    // the geometry topics: a bank of pictured frames, each with its own tpl
+    // so the anti-repeat memory rotates them. The bare written formula
+    // survives as ONE frame of six, sharing the tpl 'arith_bare' with
+    // soustraction / tables / division — the exam's template memory then
+    // admits at most ONE bare formula per test across all four operations.
+    const FR9 = [
+      ['add_mangues', (a, b) => 'Nia a ramassé ' + a + ' mangues. Elle en ramasse encore ' + b + '. Combien de mangues a-t-elle en tout ?', (a, b) => 'Nia picked ' + a + ' mangoes. She picks ' + b + ' more. How many mangoes does she have in all?'],
+      ['add_billes', (a, b) => 'Kofi a ' + a + ' billes. Son ami lui en donne ' + b + '. Combien de billes Kofi a-t-il maintenant ?', (a, b) => 'Kofi has ' + a + ' marbles. His friend gives him ' + b + ' more. How many marbles does Kofi have now?'],
+      ['add_eleves', (a, b) => 'Dans la cour de l’école, ' + a + ' élèves jouent. ' + b + ' autres élèves arrivent. Combien d’élèves y a-t-il en tout ?', (a, b) => 'In the schoolyard, ' + a + ' pupils are playing. ' + b + ' more pupils arrive. How many pupils are there in all?'],
+      ['add_pages', (a, b) => 'Aïcha a lu ' + a + ' pages de son livre. Elle lit encore ' + b + ' pages. Combien de pages a-t-elle lues en tout ?', (a, b) => 'Aïcha read ' + a + ' pages of her book. She reads ' + b + ' more pages. How many pages has she read in all?'],
+      ['add_poissons', (a, b) => 'Le pêcheur a attrapé ' + a + ' poissons le matin et ' + b + ' poissons le soir. Combien de poissons a-t-il attrapés en tout ?', (a, b) => 'The fisherman caught ' + a + ' fish in the morning and ' + b + ' fish in the evening. How many fish did he catch in all?'],
+      ['arith_bare', () => null, () => null]
+    ];
+    const fr9 = FR9[ri(0, FR9.length - 1)], qf9 = fr9[1](0, 0);
+    if (d <= 1) { const a = ri(2, 9), b = ri(1, 9);
+      const sf = ['Garde le grand nombre dans ta tête : ' + Math.max(a, b) + '.', 'Compte en avant avec tes doigts : +1, +2…', `${a} + ${b} = ${a + b} !`];
+      const se = ['Keep the bigger number in your head: ' + Math.max(a, b) + '.', 'Count on with your fingers: +1, +2…', `${a} + ${b} = ${a + b}!`];
+      const q9 = qf9 ? nQ(fr9[1](a, b), fr9[2](a, b), a + b, ['L’histoire demande : ' + a + ' + ' + b + ' = ?'].concat(sf), ['The story asks: ' + a + ' + ' + b + ' = ?'].concat(se))
+        : nQ(`${a} + ${b} = ?`, `${a} + ${b} = ?`, a + b, sf, se);
+      q9.tpl = fr9[0]; return q9; }
     const a = ri(15, 78), b = ri(6, 21), t = Math.floor(b / 10) * 10, u = b % 10;
-    return nQ(`Calcul mental : ${a} + ${b} = ?`, `Mental math: ${a} + ${b} = ?`, a + b,
-      [`Ajoute d’abord les dizaines : ${a} + ${t} = ${a + t}.`, `Puis les unités : ${a + t} + ${u} = ${a + b}.`, 'Astuce : toujours les dizaines d’abord, les unités ensuite !'],
-      [`Add the tens first: ${a} + ${t} = ${a + t}.`, `Then the ones: ${a + t} + ${u} = ${a + b}.`, 'Trick: always tens first, then ones!']);
+    const sf = [`Ajoute d’abord les dizaines : ${a} + ${t} = ${a + t}.`, `Puis les unités : ${a + t} + ${u} = ${a + b}.`, 'Astuce : toujours les dizaines d’abord, les unités ensuite !'];
+    const se = [`Add the tens first: ${a} + ${t} = ${a + t}.`, `Then the ones: ${a + t} + ${u} = ${a + b}.`, 'Trick: always tens first, then ones!'];
+    const q9 = qf9 ? nQ(fr9[1](a, b), fr9[2](a, b), a + b, ['L’histoire demande : ' + a + ' + ' + b + ' = ?'].concat(sf), ['The story asks: ' + a + ' + ' + b + ' = ?'].concat(se))
+      : nQ(`Calcul mental : ${a} + ${b} = ?`, `Mental math: ${a} + ${b} = ?`, a + b, sf, se);
+    q9.tpl = fr9[0]; return q9;
   } },
   { id: 'soustraction', f: 'Soustraction', e: 'Subtraction', sub: 'm', lo: 2, hi: 3, kw: ['soustraction', 'moins', 'enlever', 'subtract', 'minus', 'différence'], gen(d) {
-    if (d <= 2) { const a = ri(8, 20), b = ri(2, 7); return nQ(`${a} − ${b} = ?`, `${a} − ${b} = ?`, a - b,
-      ['Pars de ' + a + ' et recule de ' + b + ' pas.', 'Compte à rebours : ' + a + ', ' + (a - 1) + '…', `${a} − ${b} = ${a - b} !`],
-      ['Start at ' + a + ' and go back ' + b + ' steps.', 'Count backwards: ' + a + ', ' + (a - 1) + '…', `${a} − ${b} = ${a - b}!`]); }
+    // V1.76 (retest item 3): story frames, same mechanism as 'addition' —
+    // five stories + the bare formula on the shared 'arith_bare' tpl.
+    const FR9 = [
+      ['sub_mangues', (a, b) => 'Maman a ' + a + ' mangues à vendre au marché. Elle en vend ' + b + '. Combien de mangues lui reste-t-il ?', (a, b) => 'Mum has ' + a + ' mangoes to sell at the market. She sells ' + b + '. How many mangoes does she have left?'],
+      ['sub_bonbons', (a, b) => 'Tu as ' + a + ' bonbons. Tu en donnes ' + b + ' à ton ami. Combien de bonbons te reste-t-il ?', (a, b) => 'You have ' + a + ' sweets. You give ' + b + ' to your friend. How many sweets do you have left?'],
+      ['sub_oiseaux', (a, b) => a + ' oiseaux sont posés sur l’arbre. ' + b + ' oiseaux s’envolent. Combien d’oiseaux reste-t-il sur l’arbre ?', (a, b) => a + ' birds are sitting in the tree. ' + b + ' birds fly away. How many birds are left in the tree?'],
+      ['sub_pieces', (a, b) => 'Papa a ' + a + ' pièces. Au marché, il dépense ' + b + ' pièces. Combien de pièces lui reste-t-il ?', (a, b) => 'Dad has ' + a + ' coins. At the market, he spends ' + b + ' coins. How many coins does he have left?'],
+      ['sub_eleves', (a, b) => a + ' élèves sont en classe. ' + b + ' élèves sortent dans la cour. Combien d’élèves reste-t-il en classe ?', (a, b) => a + ' pupils are in class. ' + b + ' pupils go out to the yard. How many pupils are left in class?'],
+      ['arith_bare', () => null, () => null]
+    ];
+    const fr9 = FR9[ri(0, FR9.length - 1)], qf9 = fr9[1](0, 0);
+    if (d <= 2) { const a = ri(8, 20), b = ri(2, 7);
+      const sf = ['Pars de ' + a + ' et recule de ' + b + ' pas.', 'Compte à rebours : ' + a + ', ' + (a - 1) + '…', `${a} − ${b} = ${a - b} !`];
+      const se = ['Start at ' + a + ' and go back ' + b + ' steps.', 'Count backwards: ' + a + ', ' + (a - 1) + '…', `${a} − ${b} = ${a - b}!`];
+      const q9 = qf9 ? nQ(fr9[1](a, b), fr9[2](a, b), a - b, ['L’histoire demande : ' + a + ' − ' + b + ' = ?'].concat(sf), ['The story asks: ' + a + ' − ' + b + ' = ?'].concat(se))
+        : nQ(`${a} − ${b} = ?`, `${a} − ${b} = ?`, a - b, sf, se);
+      q9.tpl = fr9[0]; return q9; }
     const a = ri(35, 99), b = ri(11, 29), t = Math.floor(b / 10) * 10, u = b % 10;
-    return nQ(`Calcul mental : ${a} − ${b} = ?`, `Mental math: ${a} − ${b} = ?`, a - b,
-      [`Enlève d’abord les dizaines : ${a} − ${t} = ${a - t}.`, `Puis les unités : ${a - t} − ${u} = ${a - b}.`, 'Astuce : découpe le nombre en dizaines et unités !'],
-      [`Take away the tens first: ${a} − ${t} = ${a - t}.`, `Then the ones: ${a - t} − ${u} = ${a - b}.`, 'Trick: split the number into tens and ones!']);
+    const sf = [`Enlève d’abord les dizaines : ${a} − ${t} = ${a - t}.`, `Puis les unités : ${a - t} − ${u} = ${a - b}.`, 'Astuce : découpe le nombre en dizaines et unités !'];
+    const se = [`Take away the tens first: ${a} − ${t} = ${a - t}.`, `Then the ones: ${a - t} − ${u} = ${a - b}.`, 'Trick: split the number into tens and ones!'];
+    const q9 = qf9 ? nQ(fr9[1](a, b), fr9[2](a, b), a - b, ['L’histoire demande : ' + a + ' − ' + b + ' = ?'].concat(sf), ['The story asks: ' + a + ' − ' + b + ' = ?'].concat(se))
+      : nQ(`Calcul mental : ${a} − ${b} = ?`, `Mental math: ${a} − ${b} = ?`, a - b, sf, se);
+    q9.tpl = fr9[0]; return q9;
   } },
   { id: 'tables', f: 'Tables de multiplication', e: 'Times tables', sub: 'm', lo: 3, hi: 4, kw: ['multiplication', 'tables', 'fois', 'times', 'multiplier'], gen(d) {
+    // V1.76 (retest item 3): story frames, same mechanism as 'addition'.
+    const FR9 = [
+      ['tab_paniers', (t, k) => 'On prépare ' + k + ' paniers de ' + t + ' mangues. Combien de mangues y a-t-il en tout ?', (t, k) => 'We prepare ' + k + ' baskets of ' + t + ' mangoes. How many mangoes are there in all?'],
+      ['tab_rangees', (t, k) => 'La classe a ' + k + ' rangées de ' + t + ' chaises. Combien de chaises y a-t-il en tout ?', (t, k) => 'The classroom has ' + k + ' rows of ' + t + ' chairs. How many chairs are there in all?'],
+      ['tab_crayons', (t, k) => 'Sur la table, ' + k + ' boîtes de ' + t + ' crayons. Combien de crayons y a-t-il en tout ?', (t, k) => 'On the table, ' + k + ' boxes of ' + t + ' pencils. How many pencils are there in all?'],
+      ['tab_equipes', (t, k) => 'Pour le match, on forme ' + k + ' équipes de ' + t + ' joueurs. Combien de joueurs y a-t-il en tout ?', (t, k) => 'For the match, we make ' + k + ' teams of ' + t + ' players. How many players are there in all?'],
+      ['tab_bouquets', (t, k) => 'La fleuriste fait ' + k + ' bouquets de ' + t + ' fleurs. Combien de fleurs utilise-t-elle en tout ?', (t, k) => 'The florist makes ' + k + ' bunches of ' + t + ' flowers. How many flowers does she use in all?'],
+      ['arith_bare', () => null, () => null]
+    ];
+    const fr9 = FR9[ri(0, FR9.length - 1)];
     const t = d <= 3 ? ri(2, 5) : ri(6, 9), k = ri(2, 9), r = t * k;
-    return nQ(`${t} × ${k} = ?`, `${t} × ${k} = ?`, r,
-      [`${t} × ${k}, c’est ${t} ajouté ${k} fois : la multiplication est une addition répétée.`, `Astuce : ${t} × ${k} = ${k} × ${t} — choisis la table la plus facile !`, `${t} × ${k} = ${r}.`],
-      [`${t} × ${k} means ${t} added ${k} times: multiplication is repeated addition.`, `Trick: ${t} × ${k} = ${k} × ${t} — pick the easier table!`, `${t} × ${k} = ${r}.`]);
+    const sf = [`${t} × ${k}, c’est ${t} ajouté ${k} fois : la multiplication est une addition répétée.`, `Astuce : ${t} × ${k} = ${k} × ${t} — choisis la table la plus facile !`, `${t} × ${k} = ${r}.`];
+    const se = [`${t} × ${k} means ${t} added ${k} times: multiplication is repeated addition.`, `Trick: ${t} × ${k} = ${k} × ${t} — pick the easier table!`, `${t} × ${k} = ${r}.`];
+    const q9 = fr9[1](t, k) ? nQ(fr9[1](t, k), fr9[2](t, k), r, ['L’histoire demande : ' + k + ' groupes de ' + t + ' — c’est ' + t + ' × ' + k + ' = ?'].concat(sf), ['The story asks: ' + k + ' groups of ' + t + ' — that is ' + t + ' × ' + k + ' = ?'].concat(se))
+      : nQ(`${t} × ${k} = ?`, `${t} × ${k} = ?`, r, sf, se);
+    q9.tpl = fr9[0]; return q9;
   } },
   { id: 'division', f: 'Division', e: 'Division', sub: 'm', lo: 4, hi: 5, kw: ['division', 'diviser', 'partager', 'divide', 'share'], gen() {
+    // V1.76 (retest item 3): story frames, same mechanism as 'addition' —
+    // sharing AND grouping stories, plus the bare formula on 'arith_bare'.
+    const FR9 = [
+      ['div_bonbons', (n, a) => n + ' bonbons sont partagés en parts égales entre ' + a + ' enfants. Combien de bonbons chaque enfant reçoit-il ?', (n, a) => n + ' sweets are shared equally between ' + a + ' children. How many sweets does each child get?'],
+      ['div_paniers', (n, a) => 'On range ' + n + ' mangues dans des paniers de ' + a + ' mangues. Combien de paniers faut-il ?', (n, a) => 'We pack ' + n + ' mangoes into baskets of ' + a + ' mangoes. How many baskets do we need?'],
+      ['div_equipes', (n, a) => n + ' élèves forment des équipes de ' + a + ' élèves. Combien d’équipes y a-t-il ?', (n, a) => n + ' pupils make teams of ' + a + ' pupils. How many teams are there?'],
+      ['div_billes', (n, a) => n + ' billes sont partagées également entre ' + a + ' amis. Combien de billes chaque ami reçoit-il ?', (n, a) => n + ' marbles are shared equally between ' + a + ' friends. How many marbles does each friend get?'],
+      ['div_pages', (n, a) => 'Un livre a ' + n + ' pages. On lit ' + a + ' pages par jour. Combien de jours faut-il pour finir le livre ?', (n, a) => 'A book has ' + n + ' pages. We read ' + a + ' pages a day. How many days to finish the book?'],
+      ['arith_bare', () => null, () => null]
+    ];
+    const fr9 = FR9[ri(0, FR9.length - 1)];
     const a = ri(2, 9), b = ri(2, 9), n = a * b;
-    return nQ(`${n} ÷ ${a} = ?`, `${n} ÷ ${a} = ?`, b,
-      [`Cherche : ${a} × ? = ${n}.`, `Dans la table de ${a} : ${a} × ${b} = ${n}.`, `Donc ${n} ÷ ${a} = ${b}. La division est l’inverse de la multiplication !`],
-      [`Ask: ${a} × ? = ${n}.`, `In the ${a} times table: ${a} × ${b} = ${n}.`, `So ${n} ÷ ${a} = ${b}. Division is multiplication in reverse!`]);
+    const sf = [`Cherche : ${a} × ? = ${n}.`, `Dans la table de ${a} : ${a} × ${b} = ${n}.`, `Donc ${n} ÷ ${a} = ${b}. La division est l’inverse de la multiplication !`];
+    const se = [`Ask: ${a} × ? = ${n}.`, `In the ${a} times table: ${a} × ${b} = ${n}.`, `So ${n} ÷ ${a} = ${b}. Division is multiplication in reverse!`];
+    const q9 = fr9[1](n, a) ? nQ(fr9[1](n, a), fr9[2](n, a), b, ['L’histoire demande : ' + n + ' ÷ ' + a + ' = ?'].concat(sf), ['The story asks: ' + n + ' ÷ ' + a + ' = ?'].concat(se))
+      : nQ(`${n} ÷ ${a} = ?`, `${n} ÷ ${a} = ?`, b, sf, se);
+    q9.tpl = fr9[0]; return q9;
   } },
   { id: 'perimetre', f: 'Périmètre', e: 'Perimeter', sub: 'm', lo: 4, hi: 6, kw: ['périmètre', 'perimeter', 'tour', 'rectangle', 'carré', 'géométrie', 'geometry'], gen() {
     const mode = ri(0, 2);
@@ -11371,7 +11496,9 @@ ZONE_BUILDERS.academy = function (host) {
       if (score >= PASS_SCORE) {
         const dip = H('div', { class: 'qz-diploma', style: 'margin:12px 0;padding:12px;background:rgba(255,215,0,0.12);border:2px dashed #E5252A;border-radius:16px;text-align:center;' }, p);
         dip.innerHTML = '<div style="font-size:18px;font-weight:900;color:#E5252A;">🎓 DIPLÔME OFFICIEL DE RÉUSSITE</div>' +
-          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + T('Décerné à l’élève pour sa réussite au test : ', 'Awarded to the student for passing the test: ') + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
+          // V1.76 (retest item 9): the diploma carries the ACTIVE pupil's
+          // first name (CUR_KID) — it used to read "Décerné à l'élève".
+          '<div style="font-size:13px;font-weight:700;margin:4px 0;">' + (CUR_KID ? T('Décerné à ', 'Awarded to ') + '<b>' + CUR_KID + '</b>' + T(' pour sa réussite au test : ', ' for passing the test: ') : T('Décerné à l’élève pour sa réussite au test : ', 'Awarded to the student for passing the test: ')) + '<b>' + sessTitle + '</b> (' + gradeName + ')</div>' +
           '<div style="font-size:12px;opacity:0.85;">' + T('Mention : ', 'Honors: ') + T(mention[0], mention[1]) + ' · Note : ' + score + '/' + QN + '</div>';
       }
       records.forEach((r, i2) => {
@@ -13367,9 +13494,15 @@ ZONE_BUILDERS.puzzle = function (host) {
         Rounds.miss(); sfx.bad();
         fxWobble(sel.pc);
         const wrongK = sel.k, holeK = k2;
+        // V1.76 (retest item 6): the explanation is VISIBLE in the panel
+        // (o.note), not only spoken — and French contracts: "celui du
+        // carré", never "celui de le carré" (shape names carry their
+        // article: le / la / l' / les).
+        const duNom9 = fr9 => fr9.startsWith('le ') ? 'du ' + fr9.slice(3) : fr9.startsWith('les ') ? 'des ' + fr9.slice(4) : 'de ' + fr9;
         missChoices({
+          note: ['Tu tiens ' + SHAPES[wrongK].fr + ' — ce trou est celui ' + duNom9(SHAPES[holeK].fr) + ' ! ' + SHAPE_TIP[wrongK][0], 'You are holding ' + SHAPES[wrongK].en + ' — this hole is for ' + SHAPES[holeK].en + '! ' + SHAPE_TIP[wrongK][1]],
           steps: [
-            ['Tu tiens ' + SHAPES[wrongK].fr + ' — mais ce trou est celui de ' + SHAPES[holeK].fr + ' !', 'You are holding ' + SHAPES[wrongK].en + ' — but this hole belongs to ' + SHAPES[holeK].en + '!'],
+            ['Tu tiens ' + SHAPES[wrongK].fr + ' — mais ce trou est celui ' + duNom9(SHAPES[holeK].fr) + ' !', 'You are holding ' + SHAPES[wrongK].en + ' — but this hole belongs to ' + SHAPES[holeK].en + '!'],
             [SHAPE_TIP[wrongK][0], SHAPE_TIP[wrongK][1]],
             ['Cherche le trou qui a EXACTEMENT la même forme que ' + SHAPES[wrongK].fr + ', puis touche-le !', 'Find the hole with EXACTLY the same shape as ' + SHAPES[wrongK].en + ', then tap it!']
           ],
@@ -13517,41 +13650,55 @@ ZONE_BUILDERS.puzzle = function (host) {
         const [sx9, sy9] = toSt(ev0);
         const ox9 = cx9 - sx9, oy9 = cy9 - sy9;
         const mv9 = ev9 => { const [mx9, my9] = toSt(ev9); cx9 = mx9 + ox9; cy9 = my9 + oy9; pc.setAttribute('transform', `translate(${cx9},${cy9})`); };
+        const wrongDrop9 = () => {
+          sfx.bad();
+          const fx9 = cx9, fy9 = cy9;
+          tween(360, kk => { const e = easeOut(kk); cx9 = fx9 + (px2 - fx9) * e; cy9 = fy9 + (py2 - fy9) * e; pc.setAttribute('transform', `translate(${cx9},${cy9})`); });
+          // V1.72 MISS LAW: a wrong drop is a miss, not a shrug — the piece
+          // springs back AND the 3 choices appear (it can never strand).
+          Rounds.miss();
+          missChoices({
+            steps: [
+              ['Regarde le CADRE : l’image fantôme montre où chaque morceau va.', 'Look at the FRAME: the ghost picture shows where each piece goes.'],
+              ['Compare les COULEURS et la FORME de ton morceau avec sa place : l’image doit se continuer, sans cassure !', 'Compare the COLOURS and SHAPE of your piece with its spot: the picture must continue, with no break!'],
+              ['Attrape le morceau et GLISSE-le doucement jusqu’à SA place dans le cadre — s’il n’est pas à sa place, il REVIENT tout seul dans le plateau !', 'Grab the piece and DRAG it slowly to ITS place in the frame — if it is in the wrong place, it COMES BACK to the tray by itself!']
+            ],
+            skip: () => {
+              slots.forEach(pc9 => { if (!pc9.dataset.gone) { pc9.dataset.gone = '1'; pc9.style.pointerEvents = 'none'; pc9.setAttribute('transform', `translate(${tx},${ty})`); } });
+              placed = nSlices;
+              sfx.good(); confetti(20);
+              setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 900);
+            }
+          });
+        };
         const up9 = () => {
           window.removeEventListener('pointermove', mv9);
           window.removeEventListener('pointerup', up9);
           window.removeEventListener('pointercancel', up9);
-          if (Math.hypot(cx9 - tx, cy9 - ty) < Math.max(90, sliceW * 0.55)) {
-            pc.dataset.gone = '1';
-            pc.setAttribute('transform', `translate(${tx},${ty})`);
-            sfx.pop(); fxPop(pc);
-            placed++;
-            say(placed + ' !', placed + '!');
-            if (placed >= nSlices) {
-              sfx.good(); confetti(20); fxPop(boardG);
-              say('Puzzle terminé ! Tu as placé chaque morceau toi-même, comme un vrai puzzle !', 'Puzzle finished! You placed every piece yourself, like a real jigsaw!');
-              setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 1500);
-            }
-          } else {
-            sfx.bad();
-            const fx9 = cx9, fy9 = cy9;
-            tween(360, kk => { const e = easeOut(kk); cx9 = fx9 + (px2 - fx9) * e; cy9 = fy9 + (py2 - fy9) * e; pc.setAttribute('transform', `translate(${cx9},${cy9})`); });
-            // V1.72 MISS LAW: a wrong drop is a miss, not a shrug — the piece
-            // springs back AND the 3 choices appear (it can never strand).
-            Rounds.miss();
-            missChoices({
-              steps: [
-                ['Regarde le CADRE : l’image fantôme montre où chaque morceau va.', 'Look at the FRAME: the ghost picture shows where each piece goes.'],
-                ['Compare les COULEURS et la FORME de ton morceau avec sa place : l’image doit se continuer, sans cassure !', 'Compare the COLOURS and SHAPE of your piece with its spot: the picture must continue, with no break!'],
-                ['Attrape le morceau et GLISSE-le doucement jusqu’à SA place dans le cadre — s’il n’est pas à sa place, il REVIENT tout seul dans le plateau !', 'Grab the piece and DRAG it slowly to ITS place in the frame — if it is in the wrong place, it COMES BACK to the tray by itself!']
-              ],
-              skip: () => {
-                slots.forEach(pc9 => { if (!pc9.dataset.gone) { pc9.dataset.gone = '1'; pc9.setAttribute('transform', `translate(${tx},${ty})`); } });
-                placed = nSlices;
-                sfx.good(); confetti(20);
-                setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 900);
+          // V1.76 (retest item 1): a correct drop books its credit FIRST and
+          // schedules the advance BEFORE any cosmetic call, so no visual
+          // effect can ever eat the step credit; the snap tolerance is 0.75
+          // of a slice (a drop on the NEIGHBOURING slot, 1.0 away, still
+          // misses); a placed piece stops taking pointer events so it can
+          // never swallow a later grab; and ANY failure in the drop path
+          // falls back to the miss law — a piece can never strand.
+          try {
+            if (Math.hypot(cx9 - tx, cy9 - ty) < Math.max(110, sliceW * 0.75)) {
+              pc.dataset.gone = '1';
+              pc.style.pointerEvents = 'none';
+              pc.setAttribute('transform', `translate(${tx},${ty})`);
+              placed++;
+              if (placed >= nSlices) setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else imagesRound(); }, 1500);
+              sfx.pop(); fxPop(pc);
+              say(placed + ' !', placed + '!');
+              if (placed >= nSlices) {
+                sfx.good(); confetti(20); fxPop(boardG);
+                say('Puzzle terminé ! Tu as placé chaque morceau toi-même, comme un vrai puzzle !', 'Puzzle finished! You placed every piece yourself, like a real jigsaw!');
               }
-            });
+            } else wrongDrop9();
+          } catch (e) {
+            try { pc.setAttribute('transform', `translate(${px2},${py2})`); cx9 = px2; cy9 = py2; } catch (e2) {}
+            try { wrongDrop9(); } catch (e3) {}
           }
         };
         window.addEventListener('pointermove', mv9);
@@ -14074,14 +14221,16 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => {
   if (!activeZone) return;
   sfx.tap();
-  // V1.73: the Chapitres button must SHOW the chapters, everywhere. In a
-  // multi-chapter island enterZone already opens the chapter menu; in a
-  // single-chapter island (Lagune at MAT) it silently rebuilt the game —
-  // the retest read that as "Chapitres restarts the game". There, re-open
-  // the island intro screen (its chapter card + demo) instead, through the
-  // exact map-entry path; progress is restored by the resume law as usual.
+  // V1.76 (retest item 10): the Chapitres button SHOWS THE CHAPTER LIST in
+  // every island that has chapters — Rivière and Lagon already landed on
+  // the list, but in a single-chapter island (Lagune at MAT/SIL) the V1.73
+  // behaviour re-opened the island INTRO instead, which reads as a wrong
+  // destination. The button now forces enterZone2's menu branch (map entry
+  // is unchanged); only islands with no chapter menu at all keep the
+  // intro fallback.
   const menu9 = ZONE_MENUS[activeZone] ? ZONE_MENUS[activeZone](D()) : null;
-  if (!menu9 || menu9.length <= 1) { try { save.seenIntro = save.seenIntro || {}; delete save.seenIntro['g' + save.grade + ':' + activeZone]; } catch (e) {} }
+  if (menu9 && menu9.length >= 1) { window.__forceMenu = true; enterZone(activeZone); return; }
+  try { save.seenIntro = save.seenIntro || {}; delete save.seenIntro['g' + save.grade + ':' + activeZone]; } catch (e) {}
   enterZone(activeZone);
 });
 // V1.73: a device browser can kill the page at any moment (tab discard,
