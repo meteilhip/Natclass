@@ -1702,7 +1702,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.80.0';
+const APP_VERSION = '1.81.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1893,7 +1893,7 @@ function getChapterDemoSteps(z, actId) {
     // without this branch it would fall through to the formes steps and
     // teach the wrong game.
     if (actId === 'manque') return [
-      ['EXEMPLE : regarde le LION… il lui manque une OREILLE ! En bas, trois pièces : je touche la bonne — l’oreille — et elle VOLE à sa place !', 'EXAMPLE: look at the LION… it is missing an EAR! Below, three pieces: I tap the right one — the ear — and it FLIES into place!', '🧩🦁'],
+      ['EXEMPLE : regarde la MAISON… il lui manque son TOIT ! En bas, trois pièces : je touche la bonne — le toit — et il VOLE à sa place !', 'EXAMPLE: look at the HOUSE… it is missing its ROOF! Below, three pieces: I tap the right one — the roof — and it FLIES into place!', '🧩🏠'],
       ['TOI, tu regardes bien l’image : QUELLE pièce manque ? Puis tu touches la bonne pièce, en bas !', 'YOU look closely at the picture: WHICH piece is missing? Then tap the right piece, below!', '👆🔍'],
       ['L’astuce : l’espace vide te montre la FORME de la pièce qui manque — cherche la pièce qui a la même forme !', 'The trick: the empty space shows you the SHAPE of the missing piece — find the piece with the same shape!', '💡']
     ];
@@ -2516,7 +2516,11 @@ const Rounds = {
     try {
       if (!this.zone || !this._pk) return;
       save.progress = save.progress || {};
-      if (this.idx > 0 || this.mistakes > 0) save.progress[this._pk] = { i: this.idx, m: this.mistakes };
+      if (this.idx > 0 || this.mistakes > 0) {
+        const prev9 = save.progress[this._pk];
+        save.progress[this._pk] = { i: this.idx, m: this.mistakes };
+        if (prev9 && prev9.done) save.progress[this._pk].done = prev9.done; // V1.81: never drop the splash done-list on rewrite (item 6)
+      }
       persist();
     } catch (e) {}
   },
@@ -2767,6 +2771,7 @@ function zoneComplete() {
   const stars = Rounds.stars();
   const z = Rounds.zone;
   try { if (save.progress && Rounds._pk) delete save.progress[Rounds._pk]; } catch (e) {} // chapter finished: its resume point is spent
+  try { if (Rounds._pk) { save.runs = save.runs || {}; save.runs[Rounds._pk] = (save.runs[Rounds._pk] || 0) + 1; persist(); } } catch (e) {} // V1.81: a finished chapter's next play-through is a NEW run — the splash deal re-seeds (item 6)
   save.stars[z] = Math.max(save.stars[z] || 0, stars);
   save.done[z] = (save.done[z] || 0) + 1;
   const wasZoneDone = Mastery.zoneDone(z);
@@ -2908,7 +2913,7 @@ const ZONES = [
   { key: 'river', fr: 'Rivière de Fela', en: "Fela's River", color: '#57CC57', mx: 550, my: 295, px: 610, py: 405,
     lv: [['Premiers sons', 'First sounds'], ['Syllabes', 'Syllables'], ['Mots 3 syllabes', '3-syllable words']],
     subject: { fr: 'LECTURE & SONS', dens: '1', en: 'READING & PHONICS', color: '#4CC9F0' },
-    topics: ['lecture', 'reading', 'syllabes', 'syllables', 'sons', 'sounds', 'phonics', 'lettres', 'letters', 'mots', 'words', 'français', 'french', 'anglais', 'english', 'prononciation', 'pronunciation'] },
+    topics: ['lecture', 'reading', 'syllabes', 'syllables', 'sons', 'sounds', 'phonics', 'lettres', 'letters', 'mots', 'words', 'français', 'french', 'anglais', 'english', 'prononciation', 'pronunciation', 'homophones', 'homophone', 'a ou à', 'a ou a'] },
   { key: 'parrot', fr: 'Perroquet Coco', en: 'Coco the Parrot', color: '#0CA678', mx: 750, my: 295, px: 0, py: 0,
     lv: [['Écoute et montre', 'Listen and point'], ['Sons + lecture syllabes', 'Sounds + syllable reading'], ['Lecture FR+EN au micro', 'FR+EN reading with mic']],
     subject: { fr: 'PRONONCIATION', en: 'PRONUNCIATION', color: '#0CA678' },
@@ -3188,7 +3193,9 @@ const TRICKS = {
 // ACT_TRICKS is keyed zone:chapter and wins over the zone trick; the zone
 // trick remains the fallback for chapters not listed here.
 const ACT_TRICKS = {
-  'orchard:ligne': () => ['Astuce de la grenouille : fais d\u2019abord les GRANDS sauts de 10, puis les PETITS sauts de 1, et atterris PILE sur le drapeau !', 'Frog trick: take the BIG jumps of 10 first, then the LITTLE jumps of 1, and land EXACTLY on the flag!'],
+  'orchard:ligne': d => d <= 2
+    ? ['Astuce de la grenouille : fais des PETITS sauts de 1, un par un, et atterris PILE sur le drapeau !', 'Frog trick: take LITTLE jumps of 1, one by one, and land EXACTLY on the flag!']
+    : ['Astuce de la grenouille : fais d\u2019abord les GRANDS sauts de 10, puis les PETITS sauts de 1, et atterris PILE sur le drapeau !', 'Frog trick: take the BIG jumps of 10 first, then the LITTLE jumps of 1, and land EXACTLY on the flag!'],
   'orchard:add': () => ['Astuce : cherche les compl\u00e9ments \u00e0 dix ! Sept plus trois, six plus quatre... dix arrive plus vite !', 'Trick: look for number bonds to ten! Seven plus three, six plus four... ten comes faster!'],
   'orchard:frachv': () => ['Astuce : coupe la r\u00e9colte en parts \u00c9GALES d\u2019abord : 12 mangues en 4 parts = 4 parts de 3 !', 'Trick: split the harvest into EQUAL parts first: 12 mangoes in 4 parts = 4 parts of 3!'],
   'paint:zebra': () => ['Astuce : \u00e9coute bien la PARTIE du corps ET la couleur avant de peindre : \u00ab la t\u00eate en rouge \u00bb !', 'Trick: listen for the body PART AND the colour before painting: "the head in red"!'],
@@ -3314,7 +3321,8 @@ function buildTrailMap(host) {
     S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
     S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
     S('text', { x: 0, y: 30, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 800, fill: '#FFE9A8', 'font-family': 'inherit', text: T('Passe en ' + GRADES[save.grade + 1].code + ' \u2192', 'Move up to ' + GRADES[save.grade + 1].code + ' \u2192') }, nb);
-    mlPulse(nb, 10);
+    // V1.81 (round-11 item 5): NO mlPulse here — its opacity dip to 0.22 made
+    // the class banner read as DISABLED. The banner stays at full strength.
     nb.addEventListener('click', () => { sfx.boing(); nextClass(); });
   }
   // the winding golden path
@@ -3460,9 +3468,9 @@ function buildMap() {
   if ((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbl = S('g', { transform: `translate(0,${titleCy + 92})`, class: 'grab' }, svg);
     nbl.setAttribute('transform', `translate(${W / 2},${titleCy + 92})`);
-    S('rect', { x: -210, y: -34, width: 420, height: 68, rx: 34, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 5 }, nbl);
+    S('rect', { x: -210, y: -34, width: 420, height: 68, rx: 34, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 5, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nbl);
     S('text', { x: 0, y: 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('Passe en ' + GRADES[save.grade + 1].code + ' \u2192', 'Move up to ' + GRADES[save.grade + 1].code + ' \u2192') }, nbl);
-    mlPulse(nbl, 10);
+    // V1.81 (round-11 item 5): NO mlPulse here either — full-strength banner (see the portrait banner above).
     nbl.addEventListener('click', () => { sfx.boing(); nextClass(); });
   }
   // stations with SUBJECT pills
@@ -5078,6 +5086,11 @@ ZONE_BUILDERS.bubbles = function (host) {
     return w2;
   }
   const KINDS = { fish: ['le poisson', 'the fish'], star: ["l'étoile de mer", 'the starfish'], jelly: ['la méduse', 'the jellyfish'] };
+  // V1.81 (round-11 item 3): French colour agreement — after a feminine kind
+  // (l'étoile de mer, la méduse) the colour takes its feminine singular form:
+  // "cherche l'étoile de mer BLEUE", never "bleu".
+  const FEMS9 = { bleu: 'bleue', vert: 'verte', violet: 'violette' };
+  const colKind9 = (c9, kind9) => (kind9 === 'star' || kind9 === 'jelly') ? (FEMS9[c9[1]] || c9[1]) : c9[1];
   let need = 0, caught = 0, sumMode = false, missMode = false, missAns = 0, eqTxt = ['', ''], target = 0, sum = 0, alive = [], spawnTimer = null, roundLive = false, watchTimer = null, demoDone = false;
   let wantKind = 'fish', wantColor = null;
   if (Rounds.idx > 0 || Rounds._resumed) demoDone = true; // V1.72: a resumed chapter never replays its demo
@@ -5233,12 +5246,12 @@ ZONE_BUILDERS.bubbles = function (host) {
         Rounds.miss(); sfx.bad();
         const kn = KINDS[ob.kind] || KINDS.fish;
         const cn = COLORS.find(c3 => c3[0] === ob.color);
-        if (!okKind) say('Ça, c\u2019est ' + kn[0] + ' ! Cherche ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : '') + ' !', 'That is ' + kn[1] + '! Look for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '!');
-        else say('Celui-là est ' + (cn ? cn[1] : 'd\u2019une autre couleur') + '... cherche ' + KINDS[wantKind][0] + ' ' + wantColor[1] + ' !', 'That one is ' + (cn ? cn[2] : 'another color') + '... look for the ' + wantColor[2] + ' ' + KINDS[wantKind][1].replace('the ', '') + '!');
+        if (!okKind) say('Ça, c\u2019est ' + kn[0] + ' ! Cherche ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : '') + ' !', 'That is ' + kn[1] + '! Look for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : '') + '!');
+        else say((ob.kind === 'fish' ? 'Celui-là' : 'Celle-là') + ' est ' + (cn ? colKind9(cn, ob.kind) : 'd\u2019une autre couleur') + '... cherche ' + KINDS[wantKind][0] + ' ' + colKind9(wantColor, wantKind) + ' !', 'That one is ' + (cn ? cn[2] : 'another color') + '... look for the ' + wantColor[2] + ' ' + KINDS[wantKind][1].replace('the ', '') + '!');
         // MISS LAW: the 3 choices, with the worked example for THIS hunt
         missChoices({
           steps: [
-            ['La mission : attrape ' + need + ' × ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : ' \u2014 de n\u2019importe quelle couleur') + '.', 'The mission: catch ' + need + ' × ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '.'],
+            ['La mission : attrape ' + need + ' × ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : ' \u2014 de n\u2019importe quelle couleur') + '.', 'The mission: catch ' + need + ' × ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '.'],
             ['Regarde le panneau : tu en as déjà ' + caught + ' sur ' + need + '.', 'Look at the board: you already have ' + caught + ' of ' + need + '.'],
             ['Compare CHAQUE bulle avec le panneau avant de toucher : même animal' + (wantColor ? ', même couleur' : '') + ' !', 'Check EVERY bubble against the board before tapping: same animal' + (wantColor ? ', same colour' : '') + '!']
           ],
@@ -5291,7 +5304,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     let g, val;
     if (missMode) { val = missAns; g = demoBubble(val); say('Regarde d\u2019abord : ' + eqTxt[0] + ' — le nombre caché est ' + missAns + ' ! Je touche SA bulle…', 'Watch first: ' + eqTxt[1] + ' — the hidden number is ' + missAns + '! I tap ITS bubble…', 0.8); }
     else if (sumMode) { val = Math.max(1, Math.min(4, target - 1)); g = demoBubble(val); say('Regarde d\u2019abord : but ' + target + ' ! Je touche la bulle ' + val + ' et le compteur RESTE descend…', 'Watch first: goal ' + target + '! I tap the ' + val + ' bubble and the LEFT counter goes down…', 0.8); }
-    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + wantColor[1] : ' \u2014 de n\u2019importe quelle couleur') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '! I tap THE RIGHT bubble…', 0.8); }
+    else { g = demoBubble(null, wantKind, wantColor ? wantColor[0] : COLORS[0][0]); say('Regarde d\u2019abord : la mission demande ' + KINDS[wantKind][0] + (wantColor ? ' ' + colKind9(wantColor, wantKind) : ' \u2014 de n\u2019importe quelle couleur') + ' ! Je touche LA BONNE bulle…', 'Watch first: the mission asks for ' + KINDS[wantKind][1] + (wantColor ? ' in ' + wantColor[2] : ' \u2014 any colour') + '! I tap THE RIGHT bubble…', 0.8); }
     // SKIP LAW (owner): the demo can be skipped at any moment, straight to play
     let demoSkipped = false;
     showDemoSkip(() => { demoSkipped = true; try { g.remove(); } catch (e) {} say('À TOI !', 'YOUR TURN!', 0.9); beginPlay(); });
@@ -5299,7 +5312,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       if (demoSkipped || activeZone !== 'bubbles' || !g.isConnected) return;
       hideDemoSkip();
       sfx.pop();
-      const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', 'pointer-events': 'none', text: missMode || sumMode ? String(val) : '+1' }, svg);
+      const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', 'pointer-events': 'none', text: missMode || sumMode ? String(val) : 'POP !' }, svg); // V1.81 (round-11 item 7): the demo bubble is an EXAMPLE, not a score — a '+1' floater here made the counter read one pop behind for the whole round (the counter itself updates on the very pop that earns it, in play)
       try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-90px)' }], { duration: 900 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 900); }
       g.remove();
       if (sumMode) bigNum.textContent = T('Reste : ', 'Left: ') + (target - val);
@@ -5626,14 +5639,25 @@ function buildLigne(ST) {
   S('rect', { y: SH - PT(120, 160), width: SW, height: PT(120, 160), fill: 'url(#gGrass)' }, svg);
   const lay = S('g', {}, svg);
   const LY = PT(478, 800);
+  let firstRound9 = true;
   function nextRound() {
     lay.innerHTML = '';
-    const sub = d >= 5 && Rounds.idx % 2 === 1;
+    let sub = d >= 5 && Rounds.idx % 2 === 1;
     let a, b;
-    if (d <= 2) { a = ri(4, 9); b = ri(4, 9); }
-    else if (d <= 4) { a = ri(14, 55); b = ri(7, 28); }
-    else { a = ri(25, 70); b = ri(12, 29); }
-    if (sub) { const t9 = a + b; a = t9; } // subtraction: start at a, hop DOWN by b
+    // V1.81 (round-11 item 9): a RESUMED build replays the problem that was
+    // in progress when the child left (stored per progress key below) —
+    // the round is restored, never re-dealt.
+    const fk9 = Rounds._pk || 'ligne';
+    const last9 = (save.frogLast || {})[fk9];
+    const reused9 = firstRound9 && Rounds._resumed && last9 && last9.i === Rounds.idx && typeof last9.a === 'number';
+    if (reused9) { a = last9.a; b = last9.b; sub = !!last9.sub; }
+    else {
+      if (d <= 2) { a = ri(4, 9); b = ri(4, 9); }
+      else if (d <= 4) { a = ri(14, 55); b = ri(7, 28); }
+      else { a = ri(25, 70); b = ri(12, 29); }
+      if (sub) { const t9 = a + b; a = t9; } // subtraction: start at a, hop DOWN by b
+    }
+    firstRound9 = false;
     let target = sub ? a - b : a + b;
     // V1.79 (retest item 1): WINNABILITY INVARIANT — the drawn problem must
     // ALWAYS be winnable: start AND answer on the line, flag on the answer
@@ -5650,6 +5674,25 @@ function buildLigne(ST) {
     const hi9 = lo9 + span9;
     let guard9 = 0;
     while ((target < lo9 || target > hi9 || a < lo9 || a > hi9) && guard9++ < 40 && b > 1) { b--; target = sub ? a - b : a + b; }
+    // V1.81 (round-11 item 9): NEVER RE-DEAL THE PROBLEM JUST SOLVED. The
+    // draw is pure chance — at CP only 36 (a,b) pairs exist, so a repeat is
+    // common (the retest saw round 1's exact 9+8 again in round 2, with the
+    // round-1 gem correctly filled: progress storage was NOT at fault). The
+    // last problem is kept per progress key; an identical draw is re-rolled
+    // to a neighbouring b that still fits the SAME window, so the
+    // winnability invariant above is preserved.
+    try {
+      save.frogLast = save.frogLast || {};
+      if (!reused9 && last9 && last9.a === a && last9.b === b && last9.sub === sub) {
+        const range9 = d <= 2 ? [4, 9] : (d <= 4 ? [7, 28] : [12, 29]);
+        for (let b2 = range9[0]; b2 <= range9[1]; b2++) {
+          const t2 = sub ? a - b2 : a + b2;
+          if (b2 !== b && t2 >= lo9 && t2 <= hi9) { b = b2; target = t2; break; }
+        }
+      }
+      save.frogLast[fk9] = { a, b, sub, i: Rounds.idx };
+      persist();
+    } catch (e) {}
     const N9 = hi9 - lo9;
     const X9 = v9 => PT(160, 86) + (v9 - lo9) / N9 * (SW - PT(320, 172));
     // the line
@@ -5705,8 +5748,8 @@ function buildLigne(ST) {
       if (pos === target) {
         done9 = true;
         sfx.fanfare(); confetti(22);
-        say('ATTERRISSAGE PARFAIT sur ' + target + ' ! ' + (sub ? a + ' moins ' + b : a + ' plus ' + b) + ', ça fait ' + target + ' ! L’astuce de la grenouille : d’abord les GRANDS sauts de 10, puis les petits sauts de 1 !',
-            'PERFECT LANDING on ' + target + '! ' + (sub ? a + ' minus ' + b : a + ' plus ' + b) + ' makes ' + target + '! The frog trick: BIG jumps of 10 first, then little jumps of 1!', 0.75);
+        say('ATTERRISSAGE PARFAIT sur ' + target + ' ! ' + (sub ? a + ' moins ' + b : a + ' plus ' + b) + ', ça fait ' + target + ' ! ' + (d <= 2 ? 'L’astuce de la grenouille : compte tes PETITS sauts de 1, un par un !' : 'L’astuce de la grenouille : d’abord les GRANDS sauts de 10, puis les petits sauts de 1 !'),
+            'PERFECT LANDING on ' + target + '! ' + (sub ? a + ' minus ' + b : a + ' plus ' + b) + ' makes ' + target + '! ' + (d <= 2 ? 'The frog trick: count your LITTLE jumps of 1, one by one!' : 'The frog trick: BIG jumps of 10 first, then little jumps of 1!'), 0.75);
         setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else nextRound(); }, 2800);
       } else if ((sub && pos < target) || (!sub && pos > target)) {
         Rounds.miss(); sfx.bad();
@@ -5739,12 +5782,21 @@ function buildLigne(ST) {
     }
     say(sub
       ? 'La grenouille est sur ' + a + '. Elle doit RECULER de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord !'
-      : 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord, petits sauts de un ensuite !',
+      : (d <= 2
+        ? 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Petits sauts de 1, un par un, compte bien !'
+        : 'La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau ! Grands sauts de dix d’abord, petits sauts de un ensuite !'),
       sub
       ? 'The frog is on ' + a + '. It must hop BACK by ' + b + ' to reach the flag! Big ten-jumps first!'
-      : 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Big ten-jumps first, little one-jumps after!', 0.74);
+      : (d <= 2
+        ? 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Little jumps of 1, one by one — count carefully!'
+        : 'The frog is on ' + a + '. It must move forward by ' + b + ' to reach the flag! Big ten-jumps first, little one-jumps after!'), 0.74);
   }
-  mission('La grenouille des nombres : saute de 10 en 10, puis de 1 en 1, et atterris PILE sur le drapeau !', 'The number frog: jump by 10s, then by 1s, and land EXACTLY on the flag!', ZONE_ICONS.orchard);
+  mission(d <= 2
+    ? 'La grenouille des nombres : saute de 1 en 1, compte bien, et atterris PILE sur le drapeau !'
+    : 'La grenouille des nombres : saute de 10 en 10, puis de 1 en 1, et atterris PILE sur le drapeau !',
+    d <= 2
+    ? 'The number frog: jump by 1s, count carefully, and land EXACTLY on the flag!'
+    : 'The number frog: jump by 10s, then by 1s, and land EXACTLY on the flag!', ZONE_ICONS.orchard);
   nextRound();
 }
 
@@ -6736,6 +6788,16 @@ ZONE_BUILDERS.splash = function (host) {
     });
   }
   function finishItem(it) {
+    // V1.81 (round-11 item 6): record WHICH object was completed, by name,
+    // in the chapter's progress entry — the resume rebuild below restores
+    // exactly those objects into the water. The count alone (Rounds.idx)
+    // could not say which ones they were once the deal is stable.
+    try {
+      save.progress = save.progress || {};
+      const pr9 = save.progress[Rounds._pk] = save.progress[Rounds._pk] || { i: Rounds.idx, m: Rounds.mistakes };
+      pr9.done = pr9.done || [];
+      if (!pr9.done.includes(it.o.fr)) { pr9.done.push(it.o.fr); persist(); }
+    } catch (e) {}
     // V1.75: this raw timer used to fire sayPick() even after the child had
     // left for the map — the stale Lagon caption on the map (retest item 9b).
     setTimeout(() => { if (activeZone !== 'splash') return; if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
@@ -6837,7 +6899,22 @@ ZONE_BUILDERS.splash = function (host) {
     say(d >= 4 ? 'Choisis un objet et fais ton hypothèse !' : 'Touche un objet et devine : FLOTTE ou COULE ?',
         d >= 4 ? 'Pick an object and make your hypothesis!' : 'Tap an object and guess: does it FLOAT or SINK?');
   }
-  const roundItems = shuffle(OBJECTS).slice(0, 5);
+  // V1.81 (round-11 item 6): the 5 objects are dealt by a SEEDED shuffle
+  // (progress key + run number) — the same deal on every rebuild of the
+  // same play-through, so a resumed lagoon shows the same shelf the child
+  // left. A finished chapter bumps the run (zoneComplete), so the next
+  // play-through still gets a fresh deal. (Was: a Math.random shuffle on
+  // every entry — a completed duck could reappear on the shelf while an
+  // untested leaf stayed floating in the water.)
+  const roundItems = (() => {
+    let s9 = 2166136261;
+    const k9 = 'splash:' + (Rounds._pk || 'main') + '#' + ((save.runs || {})[Rounds._pk] || 0);
+    for (let i9 = 0; i9 < k9.length; i9++) { s9 ^= k9.charCodeAt(i9); s9 = Math.imul(s9, 16777619); }
+    const nx9 = () => { s9 = (Math.imul(s9, 1664525) + 1013904223) >>> 0; return s9 / 4294967296; };
+    const arr9 = OBJECTS.slice();
+    for (let i9 = arr9.length - 1; i9 > 0; i9--) { const j9 = Math.floor(nx9() * (i9 + 1)); const t9 = arr9[i9]; arr9[i9] = arr9[j9]; arr9[j9] = t9; }
+    return arr9.slice(0, 5);
+  })();
   roundItems.forEach((o, i) => {
     const hx = PT(260 + i * 240, 120 + i * 155), hy = PT(205, 380);
     const g = S('g', { transform: `translate(${hx},${hy})`, class: 'grab' }, svg);
@@ -6866,10 +6943,19 @@ ZONE_BUILDERS.splash = function (host) {
   // water (floaters bobbing, sinkers on the bottom) — the shelf only holds
   // what is left to try, so the child truly continues where they stopped.
   if (Rounds.idx > 0) {
-    const doneN = Math.min(Rounds.idx, items.length - 1);
-    items.slice(0, doneN).forEach((it, k9) => {
+    // V1.81 (round-11 item 6): restore exactly the objects the child
+    // completed (recorded by name in the progress entry) into the water —
+    // a completed object never reappears on the shelf, and no untested
+    // object floats in the water. Saves from before v1.81 carry no names,
+    // so they fall back to the first-idx objects, as before.
+    const pr9 = (save.progress || {})[Rounds._pk] || {};
+    const doneNames9 = Array.isArray(pr9.done) && pr9.done.length ? pr9.done : null;
+    let placed9 = 0;
+    items.forEach((it, i9) => {
+      const isDone9 = doneNames9 ? doneNames9.includes(it.o.fr) : i9 < Math.min(Rounds.idx, items.length - 1);
+      if (!isDone9) return;
       it.used = true;
-      const x = PT(300 + k9 * 260, 170 + k9 * 160);
+      const x = PT(300 + placed9 * 260, 170 + placed9 * 160); placed9++;
       if (it.o.floats) { it.g.setAttribute('transform', `translate(${x},${WATER_Y - 4})`); it.anim = bobAtSurface(it.g, x); }
       else it.g.setAttribute('transform', `translate(${x},${PT(700, 1050)}) rotate(20deg)`);
     });
@@ -8988,7 +9074,11 @@ function buildArchi(ST) {
   function expPhase() {
     lay.innerHTML = '';
     let m9 = 4, v9 = 4, plunges = 0;
-    const card = S('g', { transform: PT('translate(400,300)', 'translate(425,370)') }, lay);
+    // V1.81 (round-11 item 4): the card sits LOWER than before — its title
+    // ("🧪 TON objet mystère") was fully covered by the mission bar (desktop:
+    // the bar's full state; phone: even the folded pill). Landscape title top
+    // now clears the full bar; portrait clears the folded pill with margin.
+    const card = S('g', { transform: PT('translate(400,368)', 'translate(425,470)') }, lay);
     S('rect', { x: -240, y: -150, width: 480, height: 300, rx: 28, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 8 }, card);
     S('text', { y: -108, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T('\uD83E\uDDEA TON objet mystère', '\uD83E\uDDEA YOUR mystery object') }, card);
     const cube = S('rect', { x: -40, y: -70, width: 80, height: 80, rx: 14, fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 5 }, card);
@@ -9011,14 +9101,14 @@ function buildArchi(ST) {
       S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: lbl }, g);
       g.addEventListener('pointerdown', () => { sfx.tap(); cb(); paint9(); });
     };
-    const BY9 = PT(560, 620);
+    const BY9 = PT(616, 730); // V1.81: moved down with the card (item 4)
     S('text', { x: PT(255, 215), y: BY9 - 58, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: T('MASSE', 'MASS') }, lay);
     mini(PT(205, 150), BY9, '\u2212', () => { m9 = Math.max(1, m9 - 1); }, '#5C6784');
     mini(PT(305, 280), BY9, '+', () => { m9 = Math.min(9, m9 + 1); }, '#C2255C');
     S('text', { x: PT(545, 635), y: BY9 - 58, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: T('VOLUME', 'VOLUME') }, lay);
     mini(PT(495, 570), BY9, '\u2212', () => { v9 = Math.max(1, v9 - 1); }, '#5C6784');
     mini(PT(595, 700), BY9, '+', () => { v9 = Math.min(9, v9 + 1); }, '#1C7ED6');
-    const pb = S('g', { transform: PT('translate(400,700)', 'translate(425,790)'), class: 'grab' }, lay);
+    const pb = S('g', { transform: PT('translate(400,712)', 'translate(425,840)'), class: 'grab' }, lay); // V1.81: below the moved control row (item 4)
     S('rect', { x: -150, y: -46, width: 300, height: 92, rx: 26, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 6 }, pb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF0A ' + T('PLONGE !', 'PLUNGE!') }, pb);
     const expResG = S('g', { transform: `translate(${TX0 + TW2 / 2},${TY0 - 62})` }, lay);
