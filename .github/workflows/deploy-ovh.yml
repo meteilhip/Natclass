@@ -107,15 +107,16 @@ jobs:
 
           CADDY_ROUTE=/etc/caddy/nateiva-school-game.caddy
           CADDYFILE=/etc/caddy/Caddyfile
+          # Caddy isolation: this deploy owns ONLY its route file above. The
+          # import line for it lives in the School Add-On's own site file
+          # (/etc/caddy/sites/school-add-on.caddy), because the game is a path
+          # route on that app's hostname; this deploy never edits the shared
+          # Caddyfile or any other app's file. It only validates the shared
+          # config (read-only) before the reload further down, and the public
+          # route check at the end fails loud if the route is not served.
           sudo install -m 0644 "$OPS_DIR/nateiva-school-game.caddy" "$CADDY_ROUTE"
-          if ! sudo grep -Fqx '    import /etc/caddy/nateiva-school-game.caddy' "$CADDYFILE"; then
-            sudo cp -a "$CADDYFILE" "$CADDYFILE.nateiva-school-game.bak"
-            sudo sed -i '/^    reverse_proxy 127\.0\.0\.1:5101$/i\    import /etc/caddy/nateiva-school-game.caddy' "$CADDYFILE"
-          fi
           if ! sudo caddy validate --config "$CADDYFILE"; then
-            if [ -f "$CADDYFILE.nateiva-school-game.bak" ]; then
-              sudo cp "$CADDYFILE.nateiva-school-game.bak" "$CADDYFILE"
-            fi
+            echo "ERROR: the shared Caddy config does not validate; refusing to reload" >&2
             exit 1
           fi
           # Caddy is the front door for every site on this box: if it is stopped,
