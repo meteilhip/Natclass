@@ -136,6 +136,18 @@ jobs:
           printf '[Unit]\nDescription=Run the Caddy watchdog every 5 minutes\n\n[Timer]\nOnBootSec=2min\nOnUnitActiveSec=5min\nUnit=caddy-watchdog.service\n\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/caddy-watchdog.timer > /dev/null || true
           sudo systemctl daemon-reload || true
           sudo systemctl enable --now caddy-watchdog.timer || true
+          # Box-level prerequisite for NateivaNEMT OCR: its document OCR
+          # (ovh/ocr.cjs) shells out to the `tesseract` binary and to
+          # `pdftoppm` from poppler-utils; without them the app reports OCR
+          # unavailable. Installed from here because this deploy user has
+          # the sudo scope (same precedent as the Caddy watchdog above).
+          # Idempotent: installs only when one of the binaries is missing.
+          if ! command -v tesseract >/dev/null 2>&1 || ! command -v pdftoppm >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq tesseract-ocr poppler-utils
+          fi
+          echo "tesseract: $(tesseract --version 2>/dev/null | head -n 1)"
+          echo "pdftoppm: $(pdftoppm -v 2>&1 | head -n 1)"
           sudo systemctl reload caddy
           curl --fail --silent --show-error http://127.0.0.1:8091/arcade.html >/dev/null
           curl --fail --silent --show-error https://vps-6964d2a4.vps.ovh.us/school-game/arcade.html >/dev/null
