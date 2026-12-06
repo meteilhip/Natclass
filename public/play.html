@@ -5470,7 +5470,7 @@ ZONE_BUILDERS.river = function (host) {
   const padLayer = S('g', {}, svg);
   // V1.72: the phonics colour code is EXPLAINED where the tiles first appear —
   // red = vowels, blue = consonants (it was never written anywhere before).
-  const legG = S('g', { transform: PT('translate(150,58)', 'translate(128,110)') }, svg);
+  const legG = S('g', { transform: PT('translate(150,58)', 'translate(120,330)') }, svg); // V1.72: phone stage is centre-cropped + the mission bar covers the top — the legend sits below it, inside the visible band
   S('circle', { cx: 0, cy: 0, r: 13, fill: '#FF4D57', stroke: '#fff', 'stroke-width': 3 }, legG);
   S('text', { x: 22, y: 8, 'font-size': 25, 'font-weight': 800, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: '= ' + T('voyelles', 'vowels') }, legG);
   S('circle', { cx: 0, cy: 40, r: 13, fill: '#4CC9F0', stroke: '#fff', 'stroke-width': 3 }, legG);
@@ -8520,7 +8520,7 @@ ZONE_BUILDERS.words = function (host) {
   const slotG = S('g', { transform: `translate(${SLX},${SLY})` }, svg);
   const tileG = S('g', {}, svg);
   // V1.72: the letter colour code is explained where the tiles first appear.
-  const legW = S('g', { transform: PT('translate(1408,58)', 'translate(788,96)') }, svg);
+  const legW = S('g', { transform: PT('translate(1408,58)', 'translate(700,330)') }, svg); // V1.72: idem — below the mission bar, inside the visible band (788 was off-stage on cropped phones)
   S('circle', { cx: 0, cy: 0, r: 12, fill: '#FF4D57', stroke: '#fff', 'stroke-width': 3 }, legW);
   S('text', { x: -20, y: 7, 'text-anchor': 'end', 'font-size': 23, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: '= ' + T('voyelles', 'vowels') }, legW);
   S('circle', { cx: 0, cy: 36, r: 12, fill: '#1C7ED6', stroke: '#fff', 'stroke-width': 3 }, legW);
