@@ -10605,7 +10605,7 @@ ZONE_BUILDERS.academy = function (host) {
     // V1.72: same memory for TEMPLATES — the last tests' phrasings are seeded
     // as used, so a template cannot come back test after test either.
     const recTplKey9 = 'examtpl_' + save.grade + '_' + (subj || ('sess' + sessionNum));
-    try { const rt9 = (save.recent && save.recent[recTplKey9]) || []; rt9.forEach(w => usedTpls.add(w)); } catch (e) {}
+    try { const rt9 = (save.recent && save.recent[recTplKey9]) || []; rt9.slice(0, 20).forEach(w => usedTpls.add(w)); } catch (e) {} // templates: last ~2 tests (full-window template seeding starved small topics and piled test 3 onto the deepest bank); wordings above keep the full window
     let passageObj = null;
     const prebuilt = [];
     if (isFullOfficial) {
