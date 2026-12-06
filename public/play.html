@@ -206,9 +206,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .qz-chip .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; }
 .qz-q{ font-size:1.4rem; font-weight:800; color:#2B2D42; text-align:center; line-height:1.35; margin-top:4px; }
 .qz-dots{ font-size:1.9rem; text-align:center; letter-spacing:4px; margin-top:6px; }
-.qz-dots2{ display:flex; align-items:stretch; justify-content:center; gap:8px; flex-wrap:nowrap; }
-.qz-group{ flex:0 1 auto; min-width:0; border:3px dashed #5E60CE; border-radius:14px; padding:4px 8px; background:rgba(255,255,255,0.7); white-space:nowrap; overflow:hidden; }
-.qz-vs{ align-self:center; font-weight:900; color:#5E60CE; font-size:1.4rem; }
+.qz-dots2{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:3px dashed #5E60CE; border-radius:14px; background:rgba(255,255,255,0.7); padding:8px 10px; }
+.qz-group{ text-align:center; white-space:normal; }
 .qz-answers{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(56px,auto); gap:14px; margin-top:16px; }
 .qz-a{ min-width:0; border:4px solid #C9D3EE; background:#FBFCFF; border-radius:20px; padding:14px 12px; min-height:54px; font-family:inherit; font-size:clamp(0.95rem,2.8vw,1.24rem); font-weight:800; color:#2B2D42; cursor:pointer; transition:border-color 0.15s, background-color 0.15s, box-shadow 0.15s; overflow-wrap:break-word; word-break:break-word; }
 .qz-a:hover:not(:disabled){ border-color:#5E60CE; background:#F3F5FF; box-shadow:0 6px 14px rgba(94,96,206,0.18); }
@@ -414,7 +413,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 
 /* V1.71.0 — MISS LAW (owner rule): after a wrong answer the child always gets
    THREE choices — see how it is done / skip / retry — in one friendly bar. */
-#miss-bar{ position:fixed; left:50%; bottom:118px; transform:translateX(-50%) translateY(24px); z-index:97; display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.97); border:3px solid #FFD23F; border-radius:999px; padding:8px 10px; box-shadow:0 12px 30px rgba(27,31,75,0.35); max-width:96vw; }
+#miss-bar{ position:fixed; left:50%; bottom:118px; transform:translateX(-50%) translateY(24px); z-index:97; display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.97); border:3px solid #FFD23F; border-radius:999px; padding:8px 10px; box-shadow:0 12px 30px rgba(27,31,75,0.35); max-width:96vw; flex-wrap:wrap; justify-content:center; }
+#mb-note{ display:none; flex:1 1 100%; text-align:center; font-weight:800; font-size:0.95rem; color:#2B2D42; padding:2px 6px 0; }
 #miss-bar.on{ display:flex; animation:missBarIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
 @keyframes missBarIn{ to{ transform:translateX(-50%) translateY(0); } }
 #miss-bar .mb-face{ font-size:1.5rem; line-height:1; }
@@ -482,7 +482,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   <div id="ver-tag"></div>
   <div id="act-fab" title="Retour aux chapitres">📚 Chapitres</div>
   <div id="game-buddy"><span id="game-buddy-say"></span><span id="game-buddy-art"></span><span class="gb-name" id="game-buddy-name"></span></div>
-  <div id="miss-bar"><span class="mb-face">🤔</span><button id="mb-see">👀 Voir comment faire</button><button id="mb-skip">⏭ Passer</button><button id="mb-retry">🔁 Réessayer</button></div>
+  <div id="miss-bar"><span id="mb-note"></span><span class="mb-face">🤔</span><button id="mb-see">👀 Voir comment faire</button><button id="mb-skip">⏭ Passer</button><button id="mb-retry">🔁 Réessayer</button></div>
   <button id="demo-skip">🎮 Jouer direct ▶</button>
   <div id="confetti-layer"></div>
   <div id="search-overlay">
@@ -1654,7 +1654,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.74.0';
+const APP_VERSION = '1.75.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1733,7 +1733,7 @@ const CH_DEMO = {
   music: [['EXEMPLE : la mélodie fait DO... RÉ... MI. Regarde la partition : les points MONTENT, les sons montent aussi !', 'EXAMPLE: the melody goes DO... RE... MI. Look at the score: the dots go UP, the sounds go up too!', '🎵🎼'], ['TOI, tu retouches les mêmes lames, dans le même ordre : DO, RÉ, MI !', 'YOU tap the same bars again, in the same order: DO, RE, MI!', '👆🎶'], ['L’astuce : plus la lame est COURTE, plus le son est AIGU. DO grave est la plus longue, à gauche !', 'The trick: the SHORTER the bar, the HIGHER the sound. Low DO is the longest, on the left!', '💡']],
   chess: [['EXEMPLE : la TOUR glisse tout droit. Depuis sa case, elle peut monter, descendre, aller à gauche ou à droite — jamais en biais !', 'EXAMPLE: the ROOK slides straight. From its square it can go up, down, left or right — never diagonally!', '♜🏁'], ['TOI, tu touches la case de l’ÉTOILE ⭐ — mais seulement si ta pièce peut y aller en UN coup !', 'YOU tap the STAR’s square ⭐ — but only if your piece can reach it in ONE move!', '👆⭐'], ['L’astuce : suis la direction de la pièce avec ton doigt, case par case, jusqu’à l’étoile !', 'The trick: follow the piece’s direction with your finger, square by square, up to the star!', '💡']],
   paint: [['EXEMPLE : ROUGE + JAUNE... mélange... ça fait ORANGE ! Comme un coucher de soleil !', 'EXAMPLE: RED + YELLOW... mix... makes ORANGE! Like a sunset!', '🎨🟠'], ['TOI, tu touches les deux couleurs de la consigne, puis le pot de MÉLANGE !', 'YOU tap the two colours in the instruction, then the MIXING pot!', '👆🎨'], ['L’astuce : BLEU + JAUNE = VERT, ROUGE + BLEU = VIOLET, ROUGE + JAUNE = ORANGE !', 'The trick: BLUE + YELLOW = GREEN, RED + BLUE = PURPLE, RED + YELLOW = ORANGE!', '💡']],
-  splash: [['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE en haut : elle FLOTTE ! La PIERRE tombe AU FOND : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS on top: it FLOATS! The STONE falls to the BOTTOM: it SINKS!', '🧪🍃'], ['TOI, tu jettes l’objet dans l’eau, tu REGARDES où il s’arrête, puis tu touches FLOTTE ou COULE !', 'YOU toss the object in the water, WATCH where it stops, then tap FLOATS or SINKS!', '👆🌊'], ['L’astuce : léger et plein d’air → ça flotte. Lourd et compact → ça coule !', 'The trick: light and full of air → floats. Heavy and solid → sinks!', '💡']],
+  splash: [['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE en haut : elle FLOTTE ! La PIERRE tombe AU FOND : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS on top: it FLOATS! The STONE falls to the BOTTOM: it SINKS!', '🧪🍃'], ['TOI, tu DEVINES d’abord : touche FLOTTE ou COULE AVANT de jeter l’objet — puis tu regardes si tu as vu juste !', 'YOU GUESS first: tap FLOATS or SINKS BEFORE tossing the object — then watch whether you were right!', '🔮🌊'], ['L’astuce : léger et plein d’air → ça flotte. Lourd et compact → ça coule !', 'The trick: light and full of air → floats. Heavy and solid → sinks!', '💡']],
   garden: [['EXEMPLE : la plante a SOIF : sa bulle montre 💧. On touche le NUAGE 3 fois : 1, 2, 3 — la jauge d’eau est pleine !', 'EXAMPLE: the plant is THIRSTY: its bubble shows 💧. Tap the CLOUD 3 times: 1, 2, 3 — the water meter is full!', '🌱💧'], ['TOI, tu regardes la BULLE de la plante, puis tu touches le NUAGE (eau) ou le SOLEIL (lumière), juste ce qu’il faut !', 'YOU look at the plant’s BUBBLE, then tap the CLOUD (water) or the SUN (light), just enough!', '👆☀️'], ['L’astuce : les jauges montrent combien il faut : EAU pleine et SOLEIL plein = la plante GRANDIT !', 'The trick: the meters show how much is needed: WATER full and SUN full = the plant GROWS!', '💡']],
   safari: [['EXEMPLE : on cherche le CAMEROUN. Sa forme est dessinée sur la petite carte. Sur la grande carte, il est au centre, au bord de la mer !', 'EXAMPLE: we are looking for CAMEROON. Its shape is drawn on the little card. On the big map it sits in the middle, by the sea!', '🎈🗺'], ['TOI, tu touches le pays sur la carte : Léo vole jusqu’à lui avec son ballon !', 'YOU tap the country on the map: Leo flies to it in his balloon!', '👆🎈'], ['L’astuce : compare la FORME du pays sur la carte-indice avec les formes de la grande carte !', 'The trick: compare the country’s SHAPE on the clue card with the shapes on the big map!', '💡']],
   pets: [['EXEMPLE : Biscuit a 3 taches de boue. On touche chaque tache : 1... 2... 3... propre !', 'EXAMPLE: Biscuit has 3 mud spots. Tap each spot: 1... 2... 3... clean!', '🐶🫧'], ['TOI, tu donnes le soin que l’animal demande : laver, soigner le bobo... et attraper sa nourriture dans le bol !', 'YOU give the care the pet asks for: wash, bandage the ouchie... and catch its food in the bowl!', '👆❤️'], ['L’astuce : pour nourrir, GLISSE le bol sous la nourriture qui tombe — jamais sous les pierres grises !', 'The trick: to feed, SLIDE the bowl under the falling food — never under the grey stones!', '💡']],
@@ -1792,7 +1792,7 @@ function getChapterDemoSteps(z, actId) {
     // V1.72: little ones get the same science SHOWN, not formula'd — heavy sinks, light floats.
     return [
       ['EXEMPLE : la FEUILLE tombe sur l’eau et RESTE tout en haut : elle FLOTTE ! La PIERRE tombe tout au fond : elle COULE !', 'EXAMPLE: the LEAF lands on the water and STAYS right on top: it FLOATS! The STONE falls to the very bottom: it SINKS!', '🧪🍃'],
-      ['TOI, tu jettes un objet dans l’eau, tu REGARDES où il s’arrête, puis tu touches FLOTTE ou COULE !', 'YOU toss an object into the water, WATCH where it stops, then tap FLOATS or SINKS!', '👆🌊'],
+      ['TOI, tu DEVINES d’abord : touche FLOTTE ou COULE AVANT de jeter l’objet — puis tu regardes si tu as vu juste !', 'YOU GUESS first: tap FLOATS or SINKS BEFORE tossing the object — then watch whether you were right!', '🔮🌊'],
       ['L’astuce : LÉGER comme la feuille et le ballon → ça FLOTTE ! LOURD comme la pierre et la clé → ça COULE !', 'The trick: LIGHT like the leaf and the ball → it FLOATS! HEAVY like the stone and the key → it SINKS!', '💡']
     ];
   }
@@ -1840,6 +1840,18 @@ function getChapterDemoSteps(z, actId) {
     ['Pour trouver le nombre caché, fais le calcul à l\u2019envers : 9 − 4 = 5. Le nombre caché est 5 !', 'To find the hidden number, work backwards: 9 − 4 = 5. The hidden number is 5!', '🔍'],
     ['Vérifie toujours : 5 + 4 = 9 ✓. Touche la bulle 5… POP ! À TOI de trouver les autres !', 'Always check: 5 + 4 = 9 ✓. Tap the 5 bubble… POP! YOUR TURN to find the others!', '💡']
   ];
+  if (z.key === 'puzzle') {
+    // V1.75: the demo must match the game that FOLLOWS it. The builder's own
+    // rule resolves the mode — 'images' only from SIL (d >= 1); everywhere
+    // else (and for the 'formes' chapter at any level) the shapes sorter
+    // plays, so its demo teaches the shapes, not the lion jigsaw.
+    const imgDemo9 = (actId === 'images' && D() >= 1) || (actId !== 'formes' && actId !== 'images' && D() >= 2);
+    if (!imgDemo9) return [
+      ['EXEMPLE : le ROND tout rond va dans le trou ROND, et le CARRÉ à 4 côtés va dans le trou CARRÉ !', 'EXAMPLE: the all-round CIRCLE goes in the ROUND hole, and the 4-sided SQUARE goes in the SQUARE hole!', '🧩🔷'],
+      ['TOI, tu touches une forme colorée pour la CHOISIR, puis tu touches SON trou — le trou de la même forme !', 'YOU tap a coloured shape to CHOOSE it, then tap ITS hole — the hole with the same shape!', '👆🧩'],
+      ['L’astuce : compte les COINS ! Rond = 0 coin, triangle = 3 coins, carré = 4 coins !', 'The trick: count the CORNERS! Circle = 0 corners, triangle = 3 corners, square = 4 corners!', '💡']
+    ];
+  }
   return CH_DEMO[z.key] || null;
 }
 function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
@@ -1921,15 +1933,32 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     S('rect', { x: 130, y: 118, width: 260, height: 126, rx: 6, fill: 'rgba(51,154,240,0.42)', stroke: '#1C7ED6', 'stroke-width': 3.5 }, svg);
     S('polygon', { points: '390,72 420,96 420,264 390,244', fill: 'rgba(28,126,214,0.32)', stroke: '#1C7ED6', 'stroke-width': 2.5 }, svg);
     S('rect', { x: 130, y: 72, width: 260, height: 172, rx: 6, fill: 'none', stroke: '#1864AB', 'stroke-width': 3.5 }, svg);
-    // Floating 3D wood block vs sinking 3D steel sphere
+    // Floating object vs sinking object — V1.75: for the little ones the
+    // scene must depict ITS OWN text ("la feuille FLOTTE… la pierre COULE"):
+    // a leaf and a stone, drawn with the game's own object paths. Older
+    // children keep the wood block / steel sphere of the density lesson.
     const wood = S('g', {}, svg);
-    isoCube(wood, 205, 114, 56, 26, 24, '#E8B567', '#C58F5A', '#8A5A33');
+    if (D() < 5) {
+      const leaf = S('g', { transform: 'translate(205,116) scale(1.25)' }, wood);
+      S('path', { d: 'M 0 -26 Q 30 -8 0 26 Q -30 -8 0 -26 Z', fill: '#57CC57', stroke: '#2C6B2A', 'stroke-width': 3 }, leaf);
+      S('path', { d: 'M 0 -20 L 0 20', stroke: '#2C6B2A', 'stroke-width': 2.4 }, leaf);
+    } else {
+      isoCube(wood, 205, 114, 56, 26, 24, '#E8B567', '#C58F5A', '#8A5A33');
+    }
     S('text', { x: 205, y: 88, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#2E9E5B', 'font-family': 'inherit', text: D() >= 5 ? 'd = 0,6 (<1) ⬆️' : '⬆️ FLOTTE !' }, wood); // V1.72: no density formula for the little ones — shown, not formula'd
     try { wood.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 1700, iterations: Infinity, easing: 'ease-in-out' }); } catch (e) {}
-    if (stepIdx >= 1) {
+    {
+      // V1.75: the sinking object is on stage from step 0 too — the step-0
+      // text already names BOTH objects ("la feuille FLOTTE… la pierre
+      // COULE"), so the picture must show both from the first frame.
       const ball = S('g', {}, svg);
-      S('circle', { cx: 325, cy: 218, r: 22, fill: '#868E96', stroke: '#343A40', 'stroke-width': 3 }, ball);
-      S('circle', { cx: 318, cy: 210, r: 6, fill: '#DEE2E6' }, ball);
+      if (D() < 5) {
+        const stone = S('g', { transform: 'translate(325,218) scale(1.2)' }, ball);
+        S('path', { d: 'M -26 10 Q -30 -16 -6 -22 Q 22 -28 28 -4 Q 32 16 10 22 Q -14 28 -26 10 Z', fill: '#8D99AE', stroke: '#5C6784', 'stroke-width': 3 }, stone);
+      } else {
+        S('circle', { cx: 325, cy: 218, r: 22, fill: '#868E96', stroke: '#343A40', 'stroke-width': 3 }, ball);
+        S('circle', { cx: 318, cy: 210, r: 6, fill: '#DEE2E6' }, ball);
+      }
       S('text', { x: 325, y: 184, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#C92A2A', 'font-family': 'inherit', text: D() >= 5 ? 'd = 2,5 (>1) ⬇️' : '⬇️ COULE !' }, ball); // V1.72: same age rule as the wood label
       try { ball.animate([{ transform: 'translateY(-95px)' }, { transform: 'translateY(0)' }], { duration: 1300, easing: 'ease-in' }); } catch (e) {}
     }
@@ -1944,14 +1973,23 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
   if (zKey === 'parrot' || zKey === 'river' || zKey === 'words' || zKey === 'themes') {
     S('rect', { width: 520, height: 290, fill: '#E6FCF5' }, svg);
     S('polygon', { points: '0,218 520,218 520,290 0,290', fill: '#63E6BE' }, svg);
-    // Coco 3D character on studio perch
-    const coco = S('g', { transform: 'translate(105,165)' }, svg);
-    S('rect', { x: -40, y: 42, width: 80, height: 10, rx: 5, fill: '#8A5A33' }, coco);
-    S('ellipse', { cx: 0, cy: 6, rx: 32, ry: 42, fill: '#0CA678', stroke: '#087F5B', 'stroke-width': 3 }, coco);
-    S('circle', { cx: 4, cy: -30, r: 26, fill: '#12B886', stroke: '#087F5B', 'stroke-width': 3 }, coco);
-    S('path', { d: 'M 24 -34 L 50 -24 L 24 -12 Z', fill: '#FF9F1C', stroke: '#E8590C', 'stroke-width': 2.5 }, coco);
-    S('circle', { cx: 8, cy: -34, r: 5, fill: '#fff' }, coco); S('circle', { cx: 9, cy: -34, r: 2.5, fill: '#2B2D42' }, coco);
-    fxBob(coco, 7, 1600);
+    // V1.75: the RIVIÈRE demo teaches the word BANANE — its picture must BE
+    // a banana (a big banana on the perch, the BA·NA·NE cubes beside it).
+    // Coco stays for the Studio / Fabrique / Thèmes scenes.
+    if (zKey === 'river') {
+      S('rect', { x: 55, y: 210, width: 100, height: 10, rx: 5, fill: '#8A5A33' }, svg);
+      const bn = S('text', { x: 105, y: 202, 'text-anchor': 'middle', 'font-size': 98, 'font-family': 'inherit', text: '🍌' }, svg);
+      try { bn.animate([{ transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-4deg)' }], { duration: 1700, iterations: Infinity, easing: 'ease-in-out' }); } catch (e) {}
+    } else {
+      // Coco 3D character on studio perch
+      const coco = S('g', { transform: 'translate(105,165)' }, svg);
+      S('rect', { x: -40, y: 42, width: 80, height: 10, rx: 5, fill: '#8A5A33' }, coco);
+      S('ellipse', { cx: 0, cy: 6, rx: 32, ry: 42, fill: '#0CA678', stroke: '#087F5B', 'stroke-width': 3 }, coco);
+      S('circle', { cx: 4, cy: -30, r: 26, fill: '#12B886', stroke: '#087F5B', 'stroke-width': 3 }, coco);
+      S('path', { d: 'M 24 -34 L 50 -24 L 24 -12 Z', fill: '#FF9F1C', stroke: '#E8590C', 'stroke-width': 2.5 }, coco);
+      S('circle', { cx: 8, cy: -34, r: 5, fill: '#fff' }, coco); S('circle', { cx: 9, cy: -34, r: 2.5, fill: '#2B2D42' }, coco);
+      fxBob(coco, 7, 1600);
+    }
     // Animated 3D acoustic waves
     [0, 1, 2].forEach(w0 => {
       const wv = S('path', { d: `M ${168 + w0 * 22} ${122 - w0 * 12} Q ${186 + w0 * 26} 142 ${168 + w0 * 22} ${162 + w0 * 12}`, fill: 'none', stroke: '#0CA678', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
@@ -2066,11 +2104,12 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
       const dA = D();
       if (dA <= 0) {
         // MAT text: "4 pommes + 3 pommes… compte : 5, 6, 7 !" — APPLES.
+        // V1.75: BOTH groups are on stage from step 0 — the step-0 text
+        // already states the whole problem ("4 pommes + 3 pommes"), so the
+        // picture must show 4 AND 3 from the start, not 4 alone.
         for (let i = 0; i < 4; i++) S('text', { x: 88 + i * 50, y: 132, 'text-anchor': 'middle', 'font-size': 40, text: '🍎' }, svg);
-        if (stepIdx >= 1) {
-          lbl9(306, 130, '+', 40, '#E5252A');
-          for (let i = 0; i < 3; i++) S('text', { x: 348 + i * 50, y: 132, 'text-anchor': 'middle', 'font-size': 40, text: '🍎' }, svg);
-        }
+        lbl9(306, 130, '+', 40, '#E5252A');
+        for (let i = 0; i < 3; i++) S('text', { x: 348 + i * 50, y: 132, 'text-anchor': 'middle', 'font-size': 40, text: '🍎' }, svg);
         if (stepIdx >= 2) {
           for (let i = 0; i < 3; i++) lbl9(348 + i * 50, 86, String(5 + i), 22, '#2B8A3E');
           lbl9(262, 200, '4 + 3 = 7 !', 30, '#2B8A3E');
@@ -2143,6 +2182,57 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
       if (stepIdx >= 2) lbl9(260, 274, '4 🍌 !', 24, '#2B8A3E');
     }
     const leoO = drawCompanionAt(svg, 88, 180, 0.62); fxBob(leoO, 6, 1900);
+    return;
+  }
+  // 5b) PUZZLES — V1.75: the demo text speaks of the LION jigsaw ("le
+  // morceau avec l'oreille du lion va EN HAUT"), so the scene shows the
+  // lion picture in its frame, the ear piece and its place at the top —
+  // not the generic companion + cubes scene every other island used.
+  // The scene follows the SAME rule as the demo steps (getChapterDemoSteps):
+  // the lion belongs to the picture jigsaw only — the formes chapter gets
+  // a shapes scene (pieces + their silhouettes), never the lion.
+  if (zKey === 'puzzle') {
+    const lionDemo9 = (actId === 'images' && D() >= 1) || (actId !== 'formes' && actId !== 'images' && D() >= 2);
+    if (!lionDemo9) {
+      S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
+      S('polygon', { points: '20,238 500,238 520,290 0,290', fill: '#FFE8A3' }, svg);
+      // the silhouettes (dashed) above, the coloured pieces below
+      S('circle', { cx: 196, cy: 88, r: 40, fill: 'rgba(43,45,66,0.10)', stroke: '#2B2D42', 'stroke-width': 3.5, 'stroke-dasharray': '8 6' }, svg);
+      S('rect', { x: 292, y: 48, width: 80, height: 80, fill: 'rgba(43,45,66,0.10)', stroke: '#2B2D42', 'stroke-width': 3.5, 'stroke-dasharray': '8 6' }, svg);
+      S('circle', { cx: 196, cy: 198, r: 34, fill: '#FF6B6B', stroke: '#C92A2A', 'stroke-width': 3.5 }, svg);
+      S('rect', { x: 298, y: 164, width: 68, height: 68, fill: '#4CC9F0', stroke: '#1971C2', 'stroke-width': 3.5 }, svg);
+      if (stepIdx >= 1) {
+        // the chosen piece and ITS hole light up together
+        S('circle', { cx: 196, cy: 198, r: 42, fill: 'none', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
+        S('circle', { cx: 196, cy: 88, r: 47, fill: 'none', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
+      }
+      if (stepIdx >= 2) {
+        // the counting trick: the square's 4 corners
+        [[298, 164], [366, 164], [298, 232], [366, 232]].forEach(([cx9, cy9]) => S('circle', { cx: cx9, cy: cy9, r: 6, fill: '#FFD23F', stroke: '#B87718', 'stroke-width': 2.5 }, svg));
+        S('text', { x: 332, y: 262, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#B87718', 'font-family': 'inherit', text: T('4 coins !', '4 corners!') }, svg);
+      }
+      const heroF = drawCompanionAt(svg, 82, 196, 0.66); fxBob(heroF, 6, 1900);
+      return;
+    }
+    S('rect', { width: 520, height: 290, fill: '#FFF9DB' }, svg);
+    S('polygon', { points: '20,238 500,238 520,290 0,290', fill: '#FFE8A3' }, svg);
+    S('rect', { x: 150, y: 48, width: 220, height: 176, rx: 10, fill: '#fff', stroke: '#8A5A33', 'stroke-width': 5 }, svg);
+    const pic = S('g', { transform: 'translate(260,138) scale(0.88)' }, svg);
+    (PICT.lion || (() => {}))(pic);
+    S('line', { x1: 260, y1: 48, x2: 260, y2: 224, stroke: '#8A5A33', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, svg);
+    S('line', { x1: 150, y1: 136, x2: 370, y2: 136, stroke: '#8A5A33', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, svg);
+    if (stepIdx >= 1) {
+      const hl = S('rect', { x: 150, y: 48, width: 110, height: 88, fill: 'rgba(255,210,63,0.35)', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '8 5' }, svg);
+      try { hl.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 900, iterations: Infinity }); } catch (e) {}
+    }
+    if (stepIdx >= 2) {
+      const pc = S('g', { transform: 'translate(205,24)' }, svg);
+      S('rect', { x: -34, y: -22, width: 68, height: 44, rx: 8, fill: '#F2A93B', stroke: '#B87718', 'stroke-width': 3.5 }, pc);
+      S('circle', { cx: -15, cy: -8, r: 11, fill: '#F6C453', stroke: '#B87718', 'stroke-width': 3 }, pc);
+      S('circle', { cx: -15, cy: -8, r: 5, fill: '#D9822B' }, pc);
+      S('text', { x: 316, y: 30, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: '#B87718', 'font-family': 'inherit', text: T('👂 l’oreille → EN HAUT !', '👂 the ear → AT THE TOP!') }, svg);
+    }
+    const hero = drawCompanionAt(svg, 82, 196, 0.66); fxBob(hero, 6, 1900);
     return;
   }
   // 6) 3D GLOBE, NATURE & ENGINEERING SIMULATOR (safari, garden, marche, builder, griot, theatre, chess, puzzle, seek, pets)
@@ -2326,7 +2416,7 @@ const Rounds = {
 function clearCaption() {
   try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) { lc.classList.remove('on'); lc.textContent = ''; } } catch (e) {}
 }
-function hideMissBar() { const b = $('miss-bar'); if (b) b.classList.remove('on'); clearTimeout(missChoices._t); try { _rawCT(mission._mini); mission._mini = _rawST(() => { const mb = $('mission-bar'); if (mb) mb.classList.add('mini'); }, 5000); } catch (e) {} }
+function hideMissBar() { const b = $('miss-bar'); if (b) b.classList.remove('on'); clearTimeout(missChoices._t); try { const nt9 = $('mb-note'); if (nt9) { nt9.textContent = ''; nt9.style.display = 'none'; } } catch (e) {} try { _rawCT(mission._mini); mission._mini = _rawST(() => { const mb = $('mission-bar'); if (mb) mb.classList.add('mini'); }, 5000); } catch (e) {} }
 /* The worked-solution viewer: steps are [fr, en] pairs, shown one at a time,
    narrated slowly, with the companion on screen. onDone fires at the end. */
 function showStepsPanel(steps, onDone) {
@@ -2364,18 +2454,20 @@ function showStepsPanel(steps, onDone) {
   // (retest item 7a). The step's own narration simply follows.
   show();
 }
-/* V1.73: a question's dot groups render as TWO clearly separated zones.
-   The comparison generator packs both groups into one string ("● ● ● ● |
-   ● ● ● ●") inside a single centred div — on a phone the line WRAPPED and
-   the groups interleaved, so 4 vs 4 could look like 6 vs 2 while the grade
-   said otherwise (retest item 7). Each group now gets its own dashed zone
-   that can never wrap into the other. */
+/* A question's dot groups: the comparison generator packs both groups into
+   one string ("● ● ● ● | ● ● ● ●"). History: one centred line wrapped and
+   interleaved the groups (v1.72 and earlier); two side-by-side dashed boxes
+   with a "|" divider read as two unrelated pictures (v1.73–74). V1.75: ONE
+   shared dashed zone, the groups as two stacked rows inside it. */
 function dotsEl(q) {
   const parts = String((q && q.dots) || '').split('|');
   if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
+    // V1.75 (retest item 5): ONE shared zone — the two groups are two ROWS
+    // inside a single dashed box, no "|" divider and no separate boxes
+    // (the side-by-side boxes read as two unrelated pictures, and a wrapped
+    // row once interleaved the groups). Rows can never interleave.
     const wrap = H('div', { class: 'qz-dots qz-dots2' });
     H('div', { class: 'qz-group', text: parts[0].trim() }, wrap);
-    H('div', { class: 'qz-vs', text: '|' }, wrap);
     H('div', { class: 'qz-group', text: parts[1].trim() }, wrap);
     return wrap;
   }
@@ -2389,6 +2481,10 @@ function missChoices(o) {
   $('mb-see').textContent = '👀 ' + T('Voir comment faire', 'See how to do it');
   $('mb-skip').textContent = '⏭ ' + T('Passer', 'Skip');
   $('mb-retry').textContent = '🔁 ' + T('Réessayer', 'Try again');
+  // V1.75: an optional VISIBLE correction line inside the bar (o.note) —
+  // a miss explanation must be readable in the panel, not speech-only
+  // (retest item 9c: the Rivière panel showed only 🤔 and the 3 buttons).
+  try { const nt9 = $('mb-note'); if (nt9) { if (o.note) { nt9.textContent = T(o.note[0], o.note[1]); nt9.style.display = 'block'; } else { nt9.textContent = ''; nt9.style.display = 'none'; } } } catch (e) {}
   bar.classList.add('on');
   // V1.72: the question stays VISIBLE next to the choices — the mission bar
   // unfolds while the child decides (it folds again when the bar hides).
@@ -2560,7 +2656,7 @@ function zoneComplete() {
   try {
     const chaps9 = Mastery.zoneActs(z);
     const done9 = chaps9.filter(a9 => Mastery.has(z, a9.id)).length;
-    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('îles', 'islands');
+    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('îles', 'islands') + ' (' + GRADES[save.grade].code + ')';
   } catch (e) { sub3.textContent = ''; }
   let sub4 = document.getElementById('cheer-companion');
   if (!sub4) { sub4 = document.createElement('div'); sub4.id = 'cheer-companion'; sub4.style.cssText = 'margin-top:4px;font-weight:800;color:#E58E09;font-size:0.98rem;'; sub3.after(sub4); }
@@ -2571,7 +2667,7 @@ function zoneComplete() {
   sub5.textContent = '⭐ +' + stars + ' ' + T('étoiles gagnées !', 'stars earned!') + ' • ' + T('Total', 'Total') + ' : ' + updateStarPill() + ' ⭐';
   sub4.textContent = compUp ? '\uD83C\uDF89 ' + companionName() + T(' passe au niveau ', ' reaches level ') + compUp + ' !' : '';
   if (classNow) { $('cheer-title').textContent = '\uD83C\uDF93 ' + T('CLASSE ' + GRADES[save.grade].code + ' TERMINÉE !', GRADES[save.grade].code + ' CLASS COMPLETE!'); sub2.textContent = '\uD83D\uDC51 ' + T('Tu as maîtrisé toutes les îles de ta classe ! Une surprise t\u2019attend sur la carte...', 'You mastered every island of your class! A surprise awaits on the map...'); }
-  else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ')'; }
+  else if (newCrown) { sub2.textContent = '\uD83D\uDC51 ' + T('ÎLE MAÎTRISÉE ! Toutes les activités réussies !', 'ISLAND MASTERED! All activities complete!') + ' (' + Mastery.classCount() + '/' + visibleZones().length + ' · ' + GRADES[save.grade].code + ')'; }
   const cs = $('cheer-stars'); cs.innerHTML = '';
   for (let i = 0; i < 3; i++) cs.appendChild(iconSvg(svg => drawStarIcon(svg, 1.9, i < stars ? '#FFD23F' : '#E3E6F0'), '0 0 46 46'));
   zoneComplete._next = null;
@@ -2586,11 +2682,16 @@ function zoneComplete() {
   $('cheer-btn').textContent = zoneComplete._next
     ? (zoneComplete._next.final ? '\uD83C\uDFC6 ' + T('GRAND DÉFI ➡', 'GRAND CHALLENGE ➡') : T('Chapitre ' + zoneComplete._next.num + ' ➡ ' + zoneComplete._next.fr, 'Chapter ' + zoneComplete._next.num + ' ➡ ' + zoneComplete._next.en))
     : T("Retour à l'île", 'Back to the island');
+  // V1.75 (retest item 9a): one last header sync in the same breath as the
+  // card appearing — star total, companion chip and buddy all show the NEW
+  // values while the award is on screen, never a beat behind.
+  updateStarPill();
+  try { paintCompanionChip(); paintGameBuddy(); } catch (e) {}
   $('cheer-card').classList.add('on');
   const lvPair9 = zObj ? zLv(zObj, D()) : ['', ''];
   const lvTxt = lvPair9[0] ? T(lvPair9[0], lvPair9[1]) : '';
   if (classNow) say('INCROYABLE ! Tu as terminé toute la classe ' + GRADES[save.grade].code + ' ! Retourne sur la carte pour ta surprise !', 'INCREDIBLE! You finished the whole ' + GRADES[save.grade].code + ' class! Go back to the map for your surprise!');
-  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + visibleZones().length + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + visibleZones().length + '!');
+  else if (newCrown) say('Bravo ! Île maîtrisée, tu gagnes une couronne ! ' + Mastery.classCount() + ' îles sur ' + visibleZones().length + ' dans ta classe ' + GRADES[save.grade].code + ' !', 'Amazing! Island mastered, you win a crown! ' + Mastery.classCount() + ' islands out of ' + visibleZones().length + ' in your ' + GRADES[save.grade].code + ' class!');
   else say('Bravo ! Tu as gagné ' + stars + ' étoiles !' + (lvTxt ? ' Leçon maîtrisée : ' + lvTxt + ' !' : ''), 'Amazing! You earned ' + stars + ' stars!' + (lvTxt ? ' Lesson mastered: ' + lvTxt + '!' : ''));
 }
 $('cheer-x').addEventListener('click', ev => {
@@ -2811,7 +2912,7 @@ const ZONE_LV_7 = {
   ],
   puzzle: [
     ['Encastre 3 formes simples', 'Fit 3 simple shapes'], ['Formes tournées & couleurs', 'Rotated shapes & colours'],
-    ['Puzzle 3 pièces & mini mots croisés', '3-piece jigsaw & mini crossword'], ['Puzzle 4 pièces & vocabulaire', '4-piece jigsaw & vocabulary'],
+    ['Puzzle 3 pièces & mini mots croisés', '3-piece jigsaw & mini crossword'], ['Puzzle 3 pièces & vocabulaire', '3-piece jigsaw & vocabulary'],
     ['Logique spatiale & périmètres', 'Spatial logic & perimeters'], ['Mots croisés bilingues CM1', 'CM1 bilingual crosswords'],
     ['Défis spatiaux, aires & mots croisés CM2', 'CM2 spatial, area & crossword challenges']
   ],
@@ -2874,7 +2975,7 @@ const TRICKS = {
     : ['Astuce : découpe le mot en syllabes en frappant des mains : BA-NA-NE, trois syllabes !', 'Trick: clap the word into syllables: BA-NA-NA, three syllables!'],
   paint: d => d <= 2 ? ['Astuce : écoute bien la couleur ET la partie du corps avant de peindre !', 'Trick: listen for the color AND the body part before painting!']
     : ['Astuce : un triangle a trois côtés, un carré a quatre côtés égaux, un cercle est tout rond !', 'Trick: a triangle has three sides, a square has four equal sides, a circle is perfectly round!'],
-  splash: d => d <= 2 ? ['Astuce : regarde d\u2019abord ce que fait l\u2019objet dans l\u2019eau, puis range-le !', 'Trick: first watch what the object does in the water, then sort it!']
+  splash: d => d <= 2 ? ['Astuce : DEVINE avant de jeter : léger comme la feuille → FLOTTE, lourd comme la pierre → COULE !', 'Trick: GUESS before you toss: light like the leaf → FLOATS, heavy like the stone → SINKS!']
     : d <= 4 ? ['Astuce : les objets lourds pour leur taille coulent, les objets légers pour leur taille flottent. C\u2019est la densité !', 'Trick: things heavy for their size sink, things light for their size float. That is density!']
     : ['Astuce d\u2019Archimède : un objet flotte quand l\u2019eau qu\u2019il pousse pèse plus lourd que lui !', 'Archimedes\u2019 trick: an object floats when the water it pushes away weighs more than it does!'],
   garden: d => d <= 2 ? ['Astuce : la plante a soif ET besoin de lumière : un peu d\u2019eau, un peu de soleil !', 'Trick: the plant is thirsty AND needs light: some water, some sunshine!']
@@ -3121,7 +3222,12 @@ function buildMap() {
   const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)` }, tg);
   S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
   drawCrown(pgl, -72, 0, 0.5);
-  S('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length }, pgl);
+  // V1.75 (retest item 7): the count is PER CLASS by design (mastery,
+  // class-complete gating and the next-class unlock all key on the current
+  // class) — but the bare pill read as lost progress on a class switch.
+  // Label it with the class it counts: "0 / 23 · CP" is a fresh class,
+  // not vanished crowns.
+  S('text', { x: 18, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length + ' · ' + GRADES[save.grade].code }, pgl);
   if ((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbl = S('g', { transform: `translate(0,${titleCy + 92})`, class: 'grab' }, svg);
     nbl.setAttribute('transform', `translate(${W / 2},${titleCy + 92})`);
@@ -4794,13 +4900,17 @@ ZONE_BUILDERS.bubbles = function (host) {
   }
   function popAt(g, x, y, ob) {
     sfx.pop();
-    // big visible feedback at the exact tap point
-    const fb = S('text', { x, y, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', text: missMode || sumMode ? String(ob.val) : '+1' }, svg);
+    // big visible feedback at the exact tap point — V1.75: the feedback is
+    // pointer-events:none AND its animation can never throw. It used to
+    // paint OVER the sea at the tap point for ~900 ms with hit-testing on,
+    // so a fast follow-up tap landed on the "+1" text / droplets instead of
+    // the next fish: the fish swam on uncounted (retest: 3 fast taps, 0/5).
+    const fb = S('text', { x, y, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', 'pointer-events': 'none', text: missMode || sumMode ? String(ob.val) : '+1' }, svg);
     try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-90px)' }], { duration: 900 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 900); }
     for (let i = 0; i < 8; i++) {
-      const d = S('circle', { cx: x, cy: y, r: rnd(4, 9), fill: 'rgba(200,240,255,0.9)' }, svg);
+      const d = S('circle', { cx: x, cy: y, r: rnd(4, 9), fill: 'rgba(200,240,255,0.9)', 'pointer-events': 'none' }, svg);
       const a = rnd(0, Math.PI * 2), dist = rnd(30, 90);
-      d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px)`, opacity: 0 }], { duration: 500 }).onfinish = () => d.remove();
+      try { d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist}px)`, opacity: 0 }], { duration: 500 }).onfinish = () => d.remove(); } catch (e) { setTimeout(() => d.remove(), 500); }
     }
     g.remove();
     if (missMode) {
@@ -4831,7 +4941,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       if (sum === target) { recordTopicStat('addition', true); finishRound(); }
       else if (sum > target) {
         sum -= ob.val; sfx.bad();
-        const warn = S('text', { x: clamp(x, 220, SW - 220), y: Math.max(140, y - 20), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, 'font-family': 'inherit', fill: '#FFE066', stroke: '#C92A2A', 'stroke-width': 6, 'paint-order': 'stroke', text: T('Trop grand ! Il reste ' + (target - sum), 'Too big! Need ' + (target - sum)) }, svg);
+        const warn = S('text', { x: clamp(x, 220, SW - 220), y: Math.max(140, y - 20), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, 'font-family': 'inherit', fill: '#FFE066', stroke: '#C92A2A', 'stroke-width': 6, 'paint-order': 'stroke', 'pointer-events': 'none', text: T('Trop grand ! Il reste ' + (target - sum), 'Too big! Need ' + (target - sum)) }, svg);
         setTimeout(() => warn.remove(), 1400);
         say('Trop grand ! ' + ob.val + ' dépasse : il te reste ' + (target - sum) + ' à trouver !', 'Too big! ' + ob.val + ' goes over: you still need ' + (target - sum) + '!', 0.88);
         // V1.72 MISS LAW: going over the goal IS a wrong answer — the 3 choices,
@@ -4931,7 +5041,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       if (demoSkipped || activeZone !== 'bubbles' || !g.isConnected) return;
       hideDemoSkip();
       sfx.pop();
-      const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', text: missMode || sumMode ? String(val) : '+1' }, svg);
+      const fb = S('text', { x: SW / 2, y: SH * 0.52, 'text-anchor': 'middle', 'font-size': 54, 'font-weight': 800, 'font-family': 'inherit', fill: '#FFF3B0', stroke: '#1C7ED6', 'stroke-width': 7, 'paint-order': 'stroke', 'pointer-events': 'none', text: missMode || sumMode ? String(val) : '+1' }, svg);
       try { fb.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-90px)' }], { duration: 900 }).onfinish = () => fb.remove(); } catch (e) { setTimeout(() => fb.remove(), 900); }
       g.remove();
       if (sumMode) bigNum.textContent = T('Reste : ', 'Left: ') + (target - val);
@@ -5801,17 +5911,20 @@ ZONE_BUILDERS.river = function (host) {
           const sink = g.animate([{ transform: `translate(${m.e}px,${m.f}px)` }, { transform: `translate(${m.e}px,${m.f + 26}px)` }, { transform: `translate(${m.e}px,${m.f}px)` }], { duration: 700 });
           say('Écoute bien : ' + current, 'Listen: ' + current);
           // MISS LAW: the word is rebuilt sound by sound, then the child chooses
-          openMiss();
+          openMiss(syl);
         }
       });
       pads.push(g);
     });
   }
-  function openMiss() {
+  function openMiss(tappedSyl) {
     // factored out (V1.73): the wrong-tap handler AND the language-switch
     // restore open the exact same panel for the exact same question.
+    // V1.75: the correction is also VISIBLE in the panel (note), not
+    // speech-only (retest item 9c).
     const current = targetSeq[seqIdx];
     missChoices({
+      note: tappedSyl ? ['Ça, c’est « ' + tappedSyl + ' » ! Le son qui manque est « ' + current + ' » !', 'That is "' + tappedSyl + '"! The missing sound is "' + current + '"!'] : ['Le son qui manque est « ' + current + ' » !', 'The missing sound is "' + current + '"!'],
       steps: [
         ['Le mot se construit son par son : ' + targetSeq.join(' · ') + '.', 'The word is built sound by sound: ' + targetSeq.join(' · ') + '.'],
         ['Les sons déjà trouvés sont en VERT en haut. Le son qui MANQUE est « ' + current + ' ».', 'The sounds already found are GREEN at the top. The MISSING sound is "' + current + '".'],
@@ -6149,7 +6262,11 @@ ZONE_BUILDERS.splash = function (host) {
     g.addEventListener('pointerdown', ev => { ev.stopPropagation(); cb(g); });
     return g;
   }
-  const BX1 = PT(540, 228), BX2 = PT(960, 622), BY = PT(315, 500);
+  // V1.75: the answer buttons get real clearance from the shelf — their top
+  // edge used to sit 1–2 units under the shelf's bottom edge, so any
+  // rescale read as an overlap (retest item 9d). BY 315→340 / 500→520
+  // keeps a clear gap to the shelf above and the water below, always.
+  const BX1 = PT(540, 228), BX2 = PT(960, 622), BY = PT(340, 520);
   let items = [], phase = 'pick', tries = 0;
   function plunge(it, after) {
     phase = 'anim';
@@ -6169,11 +6286,13 @@ ZONE_BUILDERS.splash = function (host) {
         S('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T('densité ' + it.o.dens, 'density ' + it.o.dens.replace(',', '.')) }, lab);
         fxPop(lab); setTimeout(() => lab.remove(), 2800);
       }
-      setTimeout(after, 800); // V1.73: the answer buttons come promptly after the splash (was 1500 ms of dead time)
+      setTimeout(() => { if (activeZone === 'splash') after(); }, 800); // V1.73: the answer buttons come promptly after the splash (was 1500 ms of dead time). V1.75: never fire into another scene.
     });
   }
   function finishItem(it) {
-    setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
+    // V1.75: this raw timer used to fire sayPick() even after the child had
+    // left for the map — the stale Lagon caption on the map (retest item 9b).
+    setTimeout(() => { if (activeZone !== 'splash') return; if (Rounds.gem()) setTimeout(zoneComplete, 900); else { phase = 'pick'; sayPick(); } }, 900);
   }
   function judge(saidFloat, it, btnG) {
     const ok = saidFloat === it.o.floats;
@@ -6199,6 +6318,7 @@ ZONE_BUILDERS.splash = function (host) {
             ['S’il reste EN HAUT sur l’eau, il FLOTTE. S’il est tombé EN BAS, il COULE.', 'If it stays ON TOP of the water, it FLOATS. If it fell to the BOTTOM, it SINKS.'],
             [it.o.fr + (it.o.floats ? ' reste SUR l’eau : il FLOTTE !' : ' est tombé AU FOND : il COULE !'), it.o.en + (it.o.floats ? ' stays ON the water: it FLOATS!' : ' sank to the BOTTOM: it SINKS!')]
           ],
+          explain: () => say('Alors, ' + it.o.fr + '... il FLOTTE ou il COULE ?', 'So, ' + it.o.en + '... does it FLOAT or SINK?'),
           skip: () => { btnLayer.innerHTML = ''; finishItem(it); }
         });
       }
@@ -6215,29 +6335,42 @@ ZONE_BUILDERS.splash = function (host) {
   function askPredict(it) {
     phase = 'predict';
     svg.appendChild(btnLayer); // buttons above the shelf objects (same law as askAnswer)
+    // V1.75: the little ones (the observe chapters, now predicting first
+    // too) get toddler wording for the same flow — no "hypothesis" jargon.
+    const young9 = d <= 3;
     const title = S('g', { transform: `translate(${PT(750, 425)},${BY - 136})` }, btnLayer);
     S('rect', { x: -210, y: -30, width: 420, height: 54, rx: 27, fill: '#FFF8E1', stroke: '#FFD23F', 'stroke-width': 5 }, title);
-    S('text', { x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#B4654A', 'font-family': 'inherit', text: T('🧪 Ton HYPOTHÈSE d’abord !', '🧪 Your HYPOTHESIS first!') }, title);
+    S('text', { x: 0, y: 8, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 800, fill: '#B4654A', 'font-family': 'inherit', text: young9 ? T('🔮 À TON AVIS !', '🔮 YOUR GUESS!') : T('🧪 Ton HYPOTHÈSE d’abord !', '🧪 Your HYPOTHESIS first!') }, title);
     const go = pred => {
       btnLayer.innerHTML = '';
       plunge(it, () => {
         const ok = pred === it.o.floats;
-        if (ok) { sfx.good(); confetti(16); say('Hypothèse JUSTE, petit scientifique ! ' + it.o.fr + (it.o.floats ? ' flotte !' : ' coule !'), 'RIGHT hypothesis, little scientist! ' + it.o.en + (it.o.floats ? ' floats!' : ' sinks!')); finishItem(it); }
+        if (ok) { sfx.good(); confetti(16); say(young9 ? 'BRAVO, tu as deviné ! ' + it.o.fr + (it.o.floats ? ' flotte !' : ' coule !') : 'Hypothèse JUSTE, petit scientifique ! ' + it.o.fr + (it.o.floats ? ' flotte !' : ' coule !'), young9 ? 'WELL GUESSED! ' + it.o.en + (it.o.floats ? ' floats!' : ' sinks!') : 'RIGHT hypothesis, little scientist! ' + it.o.en + (it.o.floats ? ' floats!' : ' sinks!')); finishItem(it); }
         else {
           Rounds.miss(); sfx.bad();
-          say('Hypothèse fausse... et c’est comme ça que les scientifiques apprennent ! ' + it.o.fr + (it.o.floats ? ' flotte.' : ' coule.'), 'Wrong hypothesis... and that is how scientists learn! ' + it.o.en + (it.o.floats ? ' floats.' : ' sinks.'));
+          say(young9 ? 'Pas tout à fait… regarde : ' + it.o.fr + (it.o.floats ? ' reste SUR l’eau : il FLOTTE !' : ' tombe AU FOND : il COULE !') : 'Hypothèse fausse... et c’est comme ça que les scientifiques apprennent ! ' + it.o.fr + (it.o.floats ? ' flotte.' : ' coule.'), young9 ? 'Not quite… look: ' + it.o.en + (it.o.floats ? ' stays ON the water: it FLOATS!' : ' sank to the BOTTOM: it SINKS!') : 'Wrong hypothesis... and that is how scientists learn! ' + it.o.en + (it.o.floats ? ' floats.' : ' sinks.'));
           // V1.72 MISS LAW: even a scientist's wrong guess offers the 3 choices —
           // watch the worked answer, skip the object, or put it back and retry.
+          // V1.75: after the solution the caption returns to the LIVE question
+          // (explain re-says the outcome, the retry re-asks about THIS object)
+          // — never the generic pick line (retest item 9b).
           missChoices({
-            steps: [
+            steps: young9 ? [
+              ['Regarde ' + it.o.fr + ' dans l’eau : où est-il ?', 'Watch ' + it.o.en + ' in the water: where is it?'],
+              ['S’il reste EN HAUT sur l’eau, il FLOTTE. S’il tombe EN BAS, il COULE.', 'If it stays ON TOP of the water, it FLOATS. If it falls to the BOTTOM, it SINKS.'],
+              [it.o.fr + (it.o.floats ? ' reste EN HAUT : il FLOTTE !' : ' tombe EN BAS : il COULE !'), it.o.en + (it.o.floats ? ' stays ON TOP: it FLOATS!' : ' fell to the BOTTOM: it SINKS!')]
+            ] : [
               ['Regarde ' + it.o.fr + ' dans l’eau : où est-il arrivé ?', 'Watch ' + it.o.en + ' in the water: where did it end up?'],
               ['LÉGER et plein d’air → il FLOTTE. LOURD et compact → il COULE.', 'LIGHT and full of air → it FLOATS. HEAVY and solid → it SINKS.'],
               [it.o.fr + (it.o.floats ? ' est léger : il FLOTTE !' : ' est lourd : il COULE !'), it.o.en + (it.o.floats ? ' is light: it FLOATS!' : ' is heavy: it SINKS!')]
             ],
+            explain: () => say(it.o.fr + (it.o.floats ? ' reste SUR l’eau : il FLOTTE ! Regarde bien !' : ' est tombé AU FOND : il COULE ! Regarde bien !'), it.o.en + (it.o.floats ? ' stays ON the water: it FLOATS! Look closely!' : ' sank to the BOTTOM: it SINKS! Look closely!')),
             retry: () => {
               try { if (it.anim) it.anim.cancel(); } catch (e) {}
               it.g.setAttribute('transform', `translate(${it.home[0]},${it.home[1]})`);
-              it.used = false; phase = 'pick'; sayPick();
+              it.used = false; phase = 'pick';
+              if (young9) say('Encore une fois : touche ' + it.o.fr + ' et devine AVANT de le jeter !', 'Once more: tap ' + it.o.en + ' and guess BEFORE tossing it!');
+              else sayPick();
             },
             skip: () => finishItem(it)
           });
@@ -6247,11 +6380,11 @@ ZONE_BUILDERS.splash = function (host) {
     const flip = Math.random() < 0.5;
     bigBtn(flip ? BX2 : BX1, BY, 'FLOTTE ?', 'FLOATS?', '#1C7ED6', () => { if (phase === 'predict') go(true); });
     bigBtn(flip ? BX1 : BX2, BY, 'COULE ?', 'SINKS?', '#30346B', () => { if (phase === 'predict') go(false); });
-    say('Hypothèse de scientifique : ' + it.o.fr + '... flotte ou coule ? Choisis AVANT de voir !', 'Scientist hypothesis: ' + it.o.en + '... float or sink? Choose BEFORE you see!');
+    say(young9 ? 'À ton avis : ' + it.o.fr + '... il FLOTTE ou il COULE ? Choisis AVANT de le jeter dans l’eau !' : 'Hypothèse de scientifique : ' + it.o.fr + '... flotte ou coule ? Choisis AVANT de voir !', young9 ? 'Your guess: ' + it.o.en + '... does it FLOAT or SINK? Choose BEFORE tossing it in the water!' : 'Scientist hypothesis: ' + it.o.en + '... float or sink? Choose BEFORE you see!');
   }
   function sayPick() {
-    say(d >= 4 ? 'Choisis un objet et fais ton hypothèse !' : 'Touche un objet pour le jeter dans l’eau !',
-        d >= 4 ? 'Pick an object and make your hypothesis!' : 'Tap an object to toss it into the water!');
+    say(d >= 4 ? 'Choisis un objet et fais ton hypothèse !' : 'Touche un objet et devine : il FLOTTE ou il COULE ?',
+        d >= 4 ? 'Pick an object and make your hypothesis!' : 'Tap an object and guess: does it FLOAT or SINK?');
   }
   const roundItems = shuffle(OBJECTS).slice(0, 5);
   roundItems.forEach((o, i) => {
@@ -6267,14 +6400,16 @@ ZONE_BUILDERS.splash = function (host) {
       if (phase !== 'pick' || it.used) return;
       it.used = true;
       say(it.o.fr, it.o.en);
-      const hypo = ZoneAct.cur ? ZoneAct.cur === 'hypo' : d >= 4;
-      if (hypo) askPredict(it);
-      else plunge(it, () => askAnswer(it));
+      // V1.75 (retest item 8): EVERY chapter predicts FIRST. The observe
+      // chapters used to plunge the object and only then ask — the anchor
+      // was already at the bottom when the question came. askPredict asks
+      // while the object is still on the shelf, then plunges to verify.
+      askPredict(it);
     });
   });
   if (ZoneAct.cur === 'hypo' || (!ZoneAct.cur && d >= 4)) mission('Mode scientifique : touche un objet, annonce ton HYPOTHÈSE (flotte ou coule ?), puis vérifie la DENSITÉ !', 'Scientist mode: tap an object, state your HYPOTHESIS (float or sink?), then verify DENSITY!', ZONE_ICONS.splash);
-  else if (d <= 1) mission('Lagon des tout-petits : touche un jouet, regarde : il FLOTTE ou il COULE ?', 'Toddler lagoon: tap a toy, watch: does it FLOAT or SINK?', ZONE_ICONS.splash);
-  else if (d <= 3) mission('Expérience du lagon : touche un objet, observe bien : il FLOTTE ou il COULE ?', 'Lagoon experiment: tap an object, watch closely: does it FLOAT or SINK?', ZONE_ICONS.splash);
+  else if (d <= 1) mission('Lagon des tout-petits : touche un jouet, devine d’abord : il FLOTTE ou il COULE ? Puis regarde dans l’eau !', 'Toddler lagoon: tap a toy, guess first: does it FLOAT or SINK? Then watch in the water!', ZONE_ICONS.splash);
+  else if (d <= 3) mission('Expérience du lagon : touche un objet, devine d’abord : il FLOTTE ou il COULE ? Puis vérifie dans l’eau !', 'Lagoon experiment: tap an object, guess first: does it FLOAT or SINK? Then check in the water!', ZONE_ICONS.splash);
   else mission('Observation avancée CM : touche un objet et analyse sa flottabilité !', 'Advanced CM observation: tap an object and analyze buoyancy!', ZONE_ICONS.splash);
   // V1.72 RESUME: objects already tested before leaving are already IN the
   // water (floaters bobbing, sinkers on the bottom) — the shelf only holds
@@ -7337,10 +7472,13 @@ function buildABC(host, ST) {
     else S('text', { y: PT(26, 30), 'text-anchor': 'middle', 'font-size': PT(72, 80), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: L }, picG);
     fxPop(picG);
   }
-  function openMiss() {
+  function openMiss(tappedEntry) {
     // factored out (V1.73): the wrong-tap handler AND the language-switch
     // restore open the exact same panel for the exact same question.
+    // V1.75: the correction is also VISIBLE in the panel (note), not
+    // speech-only (retest item 9c).
     missChoices({
+      note: tappedEntry ? ['Ça, c’est la lettre « ' + tappedEntry[0] + ' » ! On cherche « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'That is the letter "' + tappedEntry[0] + '"! We are looking for "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'] : ['On cherche la lettre « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'We are looking for the letter "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'],
       steps: [
         ['On cherche la lettre « ' + target[0] + ' » : ' + target[0] + ' comme ' + target[1] + ' !', 'We are looking for the letter "' + target[0] + '": ' + target[0] + ' is for ' + target[1] + '!'],
         ['Regarde sa FORME : ' + target[0] + (target[0] === target[0].toUpperCase() ? ' en grande lettre capitale.' : '.'), 'Look at its SHAPE: ' + target[0] + '.'],
@@ -7412,7 +7550,7 @@ function buildABC(host, ST) {
           bg.setAttribute('stroke', '#E5252A');
           bg.setAttribute('opacity', '0.55'); // V1.73: the wrong mark STAYS for the round (it used to fade after 900 ms)
           say('Ça, c’est la lettre ' + entry[0] + ' ! On cherche ' + target[0] + ' : ' + target[0] + ' comme ' + target[1] + ' !', 'That is the letter ' + entry[0] + '! We are looking for ' + target[0] + ': ' + target[0] + ' is for ' + target[1] + '!', 0.72, LANG);
-          openMiss();
+          openMiss(entry);
         }
       });
     });
@@ -7593,7 +7731,7 @@ function buildMemoryMatch(host, ST) {
   const x0 = PT(750, 425) - ((COLS - 1) / 2) * (CW + 14), y0 = PT(300, 560) - ((deck.length / COLS - 1) / 2) * (CH + 14);
   let open = [], lockB = false, myPairs = 0, botPairs = 0, seen = {}, turn = 0;
   const hud = S('text', { x: PT(750, 425), y: PT(80, 160), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
-  function hudUpd(msg) { hud.textContent = '🦁 ' + myPairs + '  —  🤖 Memo-' + tier + ' : ' + botPairs + (msg ? '  · ' + msg : ''); }
+  function hudUpd(msg) { hud.textContent = '🪙 ' + myPairs + '  —  🤖 Memo-' + tier + ' : ' + botPairs + (msg ? '  · ' + msg : ''); }
   const cards = deck.map((c, i) => {
     const x = x0 + (i % COLS) * (CW + 14), y = y0 + Math.floor(i / COLS) * (CH + 14);
     const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, svg);
@@ -9637,14 +9775,18 @@ const QUIZ_TOPICS = [
     if (kind === 2) { b = a; } else if (b === a) b = a + 1;
     const dots = (o[2] + ' ').repeat(a).trim() + '      |      ' + (o[2] + ' ').repeat(b).trim();
     if (kind === 0) {
-      const q9 = { qf: 'Regarde les deux groupes. Où y a-t-il le PLUS ' + o[3] + ' ?', qe: 'Look at the two groups. Where are there MORE ' + o[1] + '?',
+      // V1.75: a second phrasing rotates in, so the wording pool is not one
+      // fixed sentence per kind (the steps below fit both phrasings).
+      const alt9 = ri(0, 1) === 1;
+      const q9 = { qf: alt9 ? 'Voici deux groupes ' + o[3] + '. Dans lequel y en a-t-il le PLUS ?' : 'Regarde les deux groupes. Où y a-t-il le PLUS ' + o[3] + ' ?', qe: alt9 ? 'Here are two groups of ' + o[1] + '. Which one has MORE?' : 'Look at the two groups. Where are there MORE ' + o[1] + '?',
         dots, ch: [['⬅ à gauche', '⬅ on the left'], ['à droite ➡', 'on the right ➡']], ci: a > b ? 0 : 1,
         sf: ['Compte le groupe de gauche : ' + a + ' ' + o[0] + '.', 'Compte le groupe de droite : ' + b + ' ' + o[0] + '.', 'Le plus grand nombre gagne : ' + Math.max(a, b) + ' !'],
         se: ['Count the left group: ' + a + ' ' + o[1] + '.', 'Count the right group: ' + b + ' ' + o[1] + '.', 'The bigger number wins: ' + Math.max(a, b) + '!'] };
       q9.tpl = 'comparer_plus'; return q9;
     }
     if (kind === 1) {
-      const q9 = { qf: 'Et maintenant, cherche le groupe où il y a le MOINS ' + o[3] + ' !', qe: 'Now find the group with FEWER ' + o[1] + '!',
+      const alt9 = ri(0, 1) === 1;
+      const q9 = { qf: alt9 ? 'Voici deux groupes ' + o[3] + '. Dans lequel y en a-t-il le MOINS ?' : 'Et maintenant, cherche le groupe où il y a le MOINS ' + o[3] + ' !', qe: alt9 ? 'Here are two groups of ' + o[1] + '. Which one has FEWER?' : 'Now find the group with FEWER ' + o[1] + '!',
         dots, ch: [['⬅ à gauche', '⬅ on the left'], ['à droite ➡', 'on the right ➡']], ci: a < b ? 0 : 1,
         sf: ['Compte le groupe de gauche : ' + a + ' ' + o[0] + '.', 'Compte le groupe de droite : ' + b + ' ' + o[0] + '.', 'Le plus PETIT nombre gagne : ' + Math.min(a, b) + ' !'],
         se: ['Count the left group: ' + a + ' ' + o[1] + '.', 'Count the right group: ' + b + ' ' + o[1] + '.', 'The SMALLER number wins: ' + Math.min(a, b) + '!'] };
@@ -9658,21 +9800,34 @@ const QUIZ_TOPICS = [
   } },
   { id: 'formes_q', f: 'Formes', e: 'Shapes', sub: 'm', lo: 0, hi: 2, kw: ['formes', 'shapes', 'triangle', 'carré', 'rond', 'géométrie'], gen() {
     const BANK = [
-      { qf: 'Combien de côtés a un TRIANGLE ?', qe: 'How many sides does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']], ci: 0, sf: ['TRI-angle : « tri » veut dire TROIS !', 'Compte les côtés du triangle : 1, 2, 3.', 'Un triangle a 3 côtés.'], se: ['TRI-angle: “tri” means THREE!', 'Count the triangle’s sides: 1, 2, 3.', 'A triangle has 3 sides.'] },
+      { fam: 'sides', qf: 'Combien de côtés a un TRIANGLE ?', qe: 'How many sides does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']], ci: 0, sf: ['TRI-angle : « tri » veut dire TROIS !', 'Compte les côtés du triangle : 1, 2, 3.', 'Un triangle a 3 côtés.'], se: ['TRI-angle: “tri” means THREE!', 'Count the triangle’s sides: 1, 2, 3.', 'A triangle has 3 sides.'] },
       { qf: 'Quelle forme est toute RONDE, sans aucun coin ?', qe: 'Which shape is all ROUND, with no corners?', opts: [['🔴 le cercle', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle'], ['🟥 le rectangle', '🟥 the rectangle']], ci: 0, sf: ['Le cercle roule comme une roue !', 'Il n’a ni coin ni côté droit.', 'C’est le cercle.'], se: ['The circle rolls like a wheel!', 'It has no corners and no straight sides.', 'It is the circle.'] },
-      { qf: 'Combien de coins a un CARRÉ ?', qe: 'How many corners does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Compte les coins du carré : 1, 2, 3, 4.', 'Un carré a 4 coins et 4 côtés égaux.', 'Réponse : 4.'], se: ['Count the square’s corners: 1, 2, 3, 4.', 'A square has 4 corners and 4 equal sides.', 'Answer: 4.'] },
+      { fam: 'sides', qf: 'Combien de coins a un CARRÉ ?', qe: 'How many corners does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Compte les coins du carré : 1, 2, 3, 4.', 'Un carré a 4 coins et 4 côtés égaux.', 'Réponse : 4.'], se: ['Count the square’s corners: 1, 2, 3, 4.', 'A square has 4 corners and 4 equal sides.', 'Answer: 4.'] },
       { qf: 'Quelle forme a 4 côtés égaux ?', qe: 'Which shape has 4 equal sides?', opts: [['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['4 côtés tous pareils…', 'Et 4 coins bien droits.', 'C’est le carré !'], se: ['4 sides all the same…', 'And 4 nice straight corners.', 'It is the square!'] },
-      { qf: 'Combien de côtés a un CARRÉ ?', qe: 'How many sides does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['5', '5'], ['2', '2']], ci: 0, sf: ['Dessine un carré dans ta tête : haut, droite, bas, gauche…', 'Ça fait 4 côtés !', 'Un carré a 4 côtés.'], se: ['Picture a square: top, right, bottom, left…', 'That makes 4 sides!', 'A square has 4 sides.'] },
+      { fam: 'sides', qf: 'Combien de côtés a un CARRÉ ?', qe: 'How many sides does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['5', '5'], ['2', '2']], ci: 0, sf: ['Dessine un carré dans ta tête : haut, droite, bas, gauche…', 'Ça fait 4 côtés !', 'Un carré a 4 côtés.'], se: ['Picture a square: top, right, bottom, left…', 'That makes 4 sides!', 'A square has 4 sides.'] },
       { qf: 'Quelle forme a exactement 3 côtés ?', qe: 'Which shape has exactly 3 sides?', opts: [['🔺 le triangle', '🔺 the triangle'], ['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['🟥 le rectangle', '🟥 the rectangle']], ci: 0, sf: ['TRI veut dire trois !', 'La forme à 3 côtés et 3 coins…', 'C’est le triangle !'], se: ['TRI means three!', 'The shape with 3 sides and 3 corners…', 'It is the triangle!'] },
-      { qf: 'Combien de coins a un TRIANGLE ?', qe: 'How many corners does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Pointe chaque coin du triangle : 1, 2, 3 !', 'Autant de coins que de côtés.', 'Un triangle a 3 coins.'], se: ['Point at each corner of the triangle: 1, 2, 3!', 'As many corners as sides.', 'A triangle has 3 corners.'] },
+      { fam: 'sides', qf: 'Combien de coins a un TRIANGLE ?', qe: 'How many corners does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Pointe chaque coin du triangle : 1, 2, 3 !', 'Autant de coins que de côtés.', 'Un triangle a 3 coins.'], se: ['Point at each corner of the triangle: 1, 2, 3!', 'As many corners as sides.', 'A triangle has 3 corners.'] },
       { qf: 'Quelle forme roule comme une roue ?', qe: 'Which shape rolls like a wheel?', opts: [['🔴 le cercle', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle'], ['🟦 le carré', '🟦 the square'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['Une roue est toute ronde, sans coins qui bloquent !', 'Elle tourne et elle roule…', 'C’est le cercle !'], se: ['A wheel is all round, with no corners to stop it!', 'It turns and rolls…', 'It is the circle!'] },
-      { qf: 'Combien de côtés a un RECTANGLE ?', qe: 'How many sides does a RECTANGLE have?', opts: [['4', '4'], ['3', '3'], ['6', '6'], ['2', '2']], ci: 0, sf: ['Le rectangle est comme un carré étiré !', 'Compte : 2 longs côtés et 2 courts côtés.', 'Un rectangle a 4 côtés.'], se: ['A rectangle is like a stretched square!', 'Count: 2 long sides and 2 short sides.', 'A rectangle has 4 sides.'] },
-      { qf: 'Quelle forme a 5 pointes et brille dans le ciel ?', qe: 'Which shape has 5 points and shines in the sky?', opts: [['⭐ l’étoile', '⭐ the star'], ['🔴 le cercle', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle']], ci: 0, sf: ['Elle brille la nuit, tout en haut du ciel !', 'Compte ses pointes : 1, 2, 3, 4, 5 !', 'C’est l’étoile !'], se: ['It shines at night, high in the sky!', 'Count its points: 1, 2, 3, 4, 5!', 'It is the star!'] }
+      { fam: 'sides', qf: 'Combien de côtés a un RECTANGLE ?', qe: 'How many sides does a RECTANGLE have?', opts: [['4', '4'], ['3', '3'], ['6', '6'], ['2', '2']], ci: 0, sf: ['Le rectangle est comme un carré étiré !', 'Compte : 2 longs côtés et 2 courts côtés.', 'Un rectangle a 4 côtés.'], se: ['A rectangle is like a stretched square!', 'Count: 2 long sides and 2 short sides.', 'A rectangle has 4 sides.'] },
+      { qf: 'Quelle forme a 5 pointes et brille dans le ciel ?', qe: 'Which shape has 5 points and shines in the sky?', opts: [['⭐ l’étoile', '⭐ the star'], ['🔴 le cercle', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle']], ci: 0, sf: ['Elle brille la nuit, tout en haut du ciel !', 'Compte ses pointes : 1, 2, 3, 4, 5 !', 'C’est l’étoile !'], se: ['It shines at night, high in the sky!', 'Count its points: 1, 2, 3, 4, 5!', 'It is the star!'] },
+      // V1.75 (retest item 5): the bank was 10 wordings, 5 of them bare
+      // sides/corners counting — the exam's anti-repeat fallbacks kept
+      // landing here. Six more, with PICTURES and real-world objects, so
+      // counting questions become the minority of the topic.
+      { qf: 'Regarde bien : 🟦 ! Quelle est cette forme ?', qe: 'Look carefully: 🟦! What shape is it?', opts: [['le carré', 'the square'], ['le rond', 'the circle'], ['le triangle', 'the triangle'], ['l’étoile', 'the star']], ci: 0, sf: ['Cette forme a 4 côtés tous pareils.', 'Et 4 coins bien droits.', 'C’est le carré !'], se: ['This shape has 4 sides, all the same.', 'And 4 nice straight corners.', 'It is the square!'] },
+      { qf: 'La roue d’une voiture 🚗 est toute ronde. Quelle forme a-t-elle ?', qe: 'A car wheel 🚗 is all round. What shape is it?', opts: [['🔴 le rond', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle'], ['🟥 le rectangle', '🟥 the rectangle']], ci: 0, sf: ['Une roue tourne et roule sans s’arrêter !', 'Elle n’a aucun coin.', 'C’est le rond — le cercle !'], se: ['A wheel turns and rolls without stopping!', 'It has no corners at all.', 'It is the circle!'] },
+      { qf: 'Le toit de la maison 🏠 pointe vers le ciel. Quelle forme a-t-il ?', qe: 'The roof of the house 🏠 points at the sky. What shape is it?', opts: [['🔺 le triangle', '🔺 the triangle'], ['🟦 le carré', '🟦 the square'], ['🔴 le rond', '🔴 the circle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['Le toit a une pointe tout en haut…', 'Et 3 côtés en tout.', 'C’est le triangle !'], se: ['The roof has a point right at the top…', 'And 3 sides in all.', 'It is the triangle!'] },
+      { fam: 'sides', qf: 'Compte les pointes de cette étoile : ⭐. Combien en a-t-elle ?', qe: 'Count the points of this star: ⭐. How many does it have?', opts: [['5', '5'], ['4', '4'], ['3', '3'], ['6', '6']], ci: 0, sf: ['Pointe chaque pointe avec ton doigt : 1, 2, 3, 4, 5 !', 'Une étoile dessinée a 5 pointes.', 'Réponse : 5 !'], se: ['Point at each point with your finger: 1, 2, 3, 4, 5!', 'A drawn star has 5 points.', 'Answer: 5!'] },
+      { qf: 'Qui a le PLUS de côtés : le triangle 🔺 ou le carré 🟦 ?', qe: 'Which has MORE sides: the triangle 🔺 or the square 🟦?', opts: [['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle'], ['ils sont égaux', 'they are equal']], ci: 0, sf: ['Le triangle a 3 côtés.', 'Le carré a 4 côtés.', '4 est plus que 3 : c’est le carré !'], se: ['The triangle has 3 sides.', 'The square has 4 sides.', '4 is more than 3: it is the square!'] },
+      { qf: 'La porte 🚪 est longue : elle a 4 côtés, deux longs et deux courts. Quelle forme a-t-elle ?', qe: 'The door 🚪 is long: it has 4 sides, two long and two short. What shape is it?', opts: [['🟥 le rectangle', '🟥 the rectangle'], ['🟦 le carré', '🟦 the square'], ['🔴 le rond', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle']], ci: 0, sf: ['Le carré a 4 côtés ÉGAUX — la porte, non !', 'La porte est comme un carré étiré.', 'C’est le rectangle !'], se: ['A square has 4 EQUAL sides — a door does not!', 'The door is like a stretched square.', 'It is the rectangle!'] }
     ];
     const bi9 = ri(0, BANK.length - 1);
     const b = BANK[bi9];
     const q9 = listQ(b.qf, b.qe, b.opts, b.ci, b.sf, b.se);
-    q9.tpl = 'formes_' + bi9; // V1.72: template-tagged like the other topics, so the anti-repeat memory spaces the wordings
+    // V1.75: the sides/corners/points COUNTING entries share one family
+    // template — the anti-repeat memory then spaces them as a single
+    // template, so they can no longer pile up inside one test.
+    q9.tpl = b.fam ? 'formes_' + b.fam : 'formes_' + bi9; // V1.72: template-tagged like the other topics, so the anti-repeat memory spaces the wordings
     return q9;
   } },
   { id: 'reconnaitre', f: 'Reconnaître les nombres', e: 'Number recognition', sub: 'm', lo: 0, hi: 1, kw: ['reconnaître', 'après', 'avant', 'nombre', 'number', 'after', 'before'], gen(d) {
@@ -9680,13 +9835,15 @@ const QUIZ_TOPICS = [
     const kind = ri(0, 2);
     if (kind === 0) {
       const n = d <= 0 ? ri(2, 9) : ri(3, 19);
-      const q9 = nQ('Quel nombre vient juste APRÈS ' + (n - 1) + ' ?', 'Which number comes right AFTER ' + (n - 1) + '?', n,
+      // V1.75 (retest item 5): at Maternelle no BARE number questions — the
+      // numbers count real things, like the arithmetic stories.
+      const q9 = nQ('Momo compte ses mangues à voix haute : 1, 2, 3… il vient de dire ' + (n - 1) + '. Quel nombre dit-il ENSUITE ?', 'Momo counts his mangoes out loud: 1, 2, 3… he just said ' + (n - 1) + '. Which number does he say NEXT?', n,
         ['Compte dans ta tête : … ' + (n - 2) + ', ' + (n - 1) + ', …', 'Le nombre qui suit ' + (n - 1) + '…', 'C’est ' + n + ' !'], ['Count in your head: … ' + (n - 2) + ', ' + (n - 1) + ', …', 'The number after ' + (n - 1) + '…', 'It is ' + n + '!']);
       q9.tpl = 'reconnaitre_apres'; return q9;
     }
     if (kind === 1) {
       const n = d <= 0 ? ri(2, 9) : ri(3, 19);
-      const q9 = nQ('Quel nombre vient juste AVANT ' + (n + 1) + ' ?', 'Which number comes right BEFORE ' + (n + 1) + '?', n,
+      const q9 = nQ('Nana compte ses billes à REBOURS depuis ' + (n + 1) + ' : ' + (n + 1) + '… quel nombre vient juste AVANT ' + (n + 1) + ' ?', 'Nana counts her marbles BACKWARDS from ' + (n + 1) + ': ' + (n + 1) + '… which number comes right BEFORE ' + (n + 1) + '?', n,
         ['Compte à rebours depuis ' + (n + 1) + ' : ' + (n + 1) + ', …', 'Le nombre juste avant ' + (n + 1) + '…', 'C’est ' + n + ' !'], ['Count back from ' + (n + 1) + ': ' + (n + 1) + ', …', 'The number right before ' + (n + 1) + '…', 'It is ' + n + '!']);
       q9.tpl = 'reconnaitre_avant'; return q9;
     }
@@ -9702,15 +9859,16 @@ const QUIZ_TOPICS = [
     const kind = ri(0, 2);
     if (kind === 2) {
       const a = d <= 0 ? ri(1, 7) : ri(3, 16);
-      const q9 = nQ('Quel nombre se cache ENTRE ' + a + ' et ' + (a + 2) + ' ?', 'Which number hides BETWEEN ' + a + ' and ' + (a + 2) + '?', a + 1,
-        ['Dis les nombres dans l’ordre : ' + a + ', …, ' + (a + 2) + '.', 'Celui du milieu…', 'C’est ' + (a + 1) + ' !'], ['Say the numbers in order: ' + a + ', …, ' + (a + 2) + '.', 'The one in the middle…', 'It is ' + (a + 1) + '!']);
+      // V1.75 (retest item 5): a story, not a bare number riddle.
+      const q9 = nQ('La maison de Momo est ENTRE la maison ' + a + ' et la maison ' + (a + 2) + '. Quel est le numéro de sa maison ?', 'Momo’s house is BETWEEN house ' + a + ' and house ' + (a + 2) + '. What is his house number?', a + 1,
+        ['Dis les numéros dans l’ordre : ' + a + ', …, ' + (a + 2) + '.', 'Celui du milieu…', 'C’est ' + (a + 1) + ' !'], ['Say the numbers in order: ' + a + ', …, ' + (a + 2) + '.', 'The one in the middle…', 'It is ' + (a + 1) + '!']);
       q9.tpl = 'ranger_entre'; return q9;
     }
     const mx = d <= 0 ? 9 : 20;
     const set = new Set(); while (set.size < 3) set.add(ri(1, mx));
     const nums = [...set];
     const target = kind === 0 ? Math.max(...nums) : Math.min(...nums);
-    const q9 = listQ('Quel nombre est le ' + (kind === 0 ? 'PLUS GRAND' : 'PLUS PETIT') + ' : ' + nums.join(', ') + ' ?', 'Which number is the ' + (kind === 0 ? 'BIGGEST' : 'SMALLEST') + ': ' + nums.join(', ') + '?',
+    const q9 = listQ('Momo a ' + nums[0] + ' billes, Nana en a ' + nums[1] + ' et Léo en a ' + nums[2] + '. Quel nombre est le ' + (kind === 0 ? 'PLUS GRAND' : 'PLUS PETIT') + ' ?', 'Momo has ' + nums[0] + ' marbles, Nana has ' + nums[1] + ' and Leo has ' + nums[2] + '. Which number is the ' + (kind === 0 ? 'BIGGEST' : 'SMALLEST') + '?',
       nums.map(v => [String(v), String(v)]), nums.indexOf(target),
       ['Compare les nombres un par un.', kind === 0 ? 'Le plus grand gagne !' : 'Le plus petit gagne !', 'C’est ' + target + ' !'], ['Compare the numbers one by one.', kind === 0 ? 'The biggest one wins!' : 'The smallest one wins!', 'It is ' + target + '!']);
     q9.tpl = kind === 0 ? 'ranger_grand' : 'ranger_petit'; return q9;
@@ -9722,7 +9880,14 @@ const QUIZ_TOPICS = [
         { seq: '🍎 🍌 🍎 🍌 🍎', next: '🍌', opts: [['🍌', '🍌'], ['🍎', '🍎'], ['⭐', '⭐']], tpl: 'suites_ab' },
         { seq: '⭐ ⭐ 🌙 ⭐ ⭐ 🌙 ⭐', next: '⭐', opts: [['⭐', '⭐'], ['🌙', '🌙'], ['🍎', '🍎']], tpl: 'suites_aab' },
         { seq: '🔴 🔵 🔵 🔴 🔵 🔵 🔴', next: '🔵', opts: [['🔵', '🔵'], ['🔴', '🔴'], ['🟢', '🟢']], tpl: 'suites_abb' },
-        { seq: '🐶 🐶 🐱 🐶 🐶 🐱 🐶', next: '🐶', opts: [['🐶', '🐶'], ['🐱', '🐱'], ['🐰', '🐰']], tpl: 'suites_aab2' }
+        { seq: '🐶 🐶 🐱 🐶 🐶 🐱 🐶', next: '🐶', opts: [['🐶', '🐶'], ['🐱', '🐱'], ['🐰', '🐰']], tpl: 'suites_aab2' },
+        // V1.75 (retest item 5): only 4 picture patterns existed — the same
+        // "pattern template" came back 4 times in 30 questions. Four more,
+        // including a 3-object rhythm and a growing one.
+        { seq: '🔴 🟡 🔵 🔴 🟡 🔵 🔴', next: '🟡', opts: [['🟡', '🟡'], ['🔵', '🔵'], ['🔴', '🔴']], tpl: 'suites_abc' },
+        { seq: '🍌 🍌 🍎 🍌 🍌 🍎 🍌', next: '🍌', opts: [['🍌', '🍌'], ['🍎', '🍎'], ['⭐', '⭐']], tpl: 'suites_aab3' },
+        { seq: '🐢 🐇 🐢 🐇 🐢', next: '🐇', opts: [['🐇', '🐇'], ['🐢', '🐢'], ['🦁', '🦁']], tpl: 'suites_ab2' },
+        { seq: '⭐ ⭐⭐ ⭐⭐⭐', next: '⭐⭐⭐⭐', opts: [['⭐⭐⭐⭐', '⭐⭐⭐⭐'], ['⭐⭐', '⭐⭐'], ['⭐', '⭐']], tpl: 'suites_grow' }
       ];
       const p = PATS[ri(0, PATS.length - 1)];
       const q9 = listQ('Complète la suite : ' + p.seq + ' … Qu’est-ce qui vient ENSUITE ?', 'Complete the pattern: ' + p.seq + ' … What comes NEXT?', p.opts, 0,
@@ -10403,7 +10568,10 @@ ZONE_BUILDERS.market = function (host) {
   });
   // tokens
   const tok = [S('g', {}, svg), S('g', {}, svg)];
-  drawLeo(tok[0], 0, 0, PT(0.42, 0.5));
+  // V1.75 (retest item 9e): the player's token is the CHILD'S OWN chosen
+  // companion (drawCompanionAt falls back to Léo only when none is set) —
+  // a child who picked Fela the frog was playing as a lion.
+  drawCompanionAt(tok[0], 0, 0, PT(0.42, 0.5));
   const rg = tok[1];
   S('rect', { x: -16, y: -20, width: 32, height: 30, rx: 8, fill: '#9BB7D4', stroke: '#5E60CE', 'stroke-width': 3 }, rg);
   [[-7, -8], [7, -8]].forEach(([x, y]) => S('circle', { cx: x, cy: y, r: 4, fill: '#2B2D42' }, rg));
@@ -10426,7 +10594,7 @@ ZONE_BUILDERS.market = function (host) {
   let pos = [0, 0], coins = [60, 60], owner = Array(16).fill(-1), laps = [0, 0], turn = 0, busy = false, over = false;
   function stallsOf(p) { return owner.filter(o => o === p).length; }
   function hudUpd() {
-    hudL.textContent = '🦁 ' + coins[0] + '¢ · ' + stallsOf(0) + ' 🏪';
+    hudL.textContent = '🪙 ' + coins[0] + '¢ · ' + stallsOf(0) + ' 🏪';
     hudR.textContent = '🤖 ' + coins[1] + '¢ · ' + stallsOf(1) + ' 🏪';
   }
   function tokUpd(p, instant) {
@@ -11164,6 +11332,9 @@ ZONE_BUILDERS.academy = function (host) {
         save.pNews.unshift({ t: Date.now(), z: T('Académie', 'Academy') + ' (' + gradeName + ')', a: sessTitle + ' — ' + score + '/' + QN, s: st9 });
         save.pNews = save.pNews.slice(0, 25);
         updateStarPill();
+        // V1.75 (retest item 9a): the header's companion chip and in-game
+        // buddy refresh in the same breath as the award — never a beat behind.
+        try { paintCompanionChip(); paintGameBuddy(); } catch (e) {}
         try { fxPop($('star-pill')); } catch (e) {}
       }
       // V1.72: remember the last tests' wordings AND templates (from the real
@@ -11271,7 +11442,13 @@ ZONE_BUILDERS.academy = function (host) {
     // as the games (retest item 6: it started cold, question 1 immediately).
     // demoIntro's per-exam memory shows it at the first sitting of each exam
     // and its "Jouer direct" button always skips it.
+    // V1.75 (retest item 6): it ALSO played on chapter entry — the entry demo
+    // is keyed by the chapter ('revision'), the exam demo by the exam, so the
+    // child sat through the same demo twice in one visit. One play per entry
+    // flow: if this visit's chapter demo already ran, go straight in.
     if (opts && opts.fastSmoke) { ask(); return; }
+    save.demoSeen = save.demoSeen || {};
+    if (save.demoSeen[save.grade + ':academy:' + (ZoneAct.cur || '')]) { ask(); return; }
     demoIntro(ZONES.find(zz => zz.key === 'academy'), subj ? 'examT' : 'exam' + sessionNum, () => { if (activeZone === 'academy') ask(); });
   }
   Academy._exam = (sessId = 1, subj = null, opts = { fastSmoke: true }) => playExam(sessId, subj, opts);
@@ -13137,12 +13314,68 @@ ZONE_BUILDERS.puzzle = function (host) {
     const keys2 = shuffle(Object.keys(SHAPES)).slice(0, n2);
     const holes = [];
     S('rect', { x: PT(330, 95), y: PT(190, 440), width: PT(840, 660), height: PT(330, 520), rx: 30, fill: '#C68B59', stroke: '#8A5A33', 'stroke-width': 8 }, boardG);
+    // V1.75 REAL MISS STATE for the sorter: a piece used to fly to its own
+    // hole by itself, so a wrong placement was IMPOSSIBLE. Now the child
+    // CHOOSES a piece, then taps a hole — the right hole places it, a WRONG
+    // hole bounces it back with the standard miss law (3 choices, steps
+    // specific to the shape in hand), like every other mechanic.
+    const SHAPE_TIP = {
+      circle: ['Le rond est TOUT rond : aucun coin, aucun côté droit !', 'The circle is ALL round: no corners, no straight sides!'],
+      square: ['Le carré a 4 côtés ÉGAUX et 4 coins bien droits.', 'The square has 4 EQUAL sides and 4 nice straight corners.'],
+      triangle: ['Le triangle a 3 coins POINTUS et 3 côtés.', 'The triangle has 3 POINTY corners and 3 sides.'],
+      star: ['L’étoile a 5 pointes qui brillent.', 'The star has 5 shiny points.'],
+      heart: ['Le cœur a deux bosses en haut et une pointe en bas.', 'The heart has two bumps on top and one point at the bottom.'],
+      moon: ['La lune est un croissant : ronde dehors, creusée dedans.', 'The moon is a crescent: round outside, scooped inside.']
+    };
+    let sel = null; // the piece in the child's hand: { k, pc, px, py, ring }
+    function selectPiece(pc9, k9, px9, py9) {
+      if (sel && sel.ring) sel.ring.remove();
+      const ring = S('circle', { r: PT(68, 82), fill: 'none', stroke: '#FFD23F', 'stroke-width': 6, 'stroke-dasharray': '10 7' }, pc9);
+      sel = { k: k9, pc: pc9, px: px9, py: py9, ring };
+      sfx.tap(); fxPop(pc9);
+      say(T('Tu as choisi ' + SHAPES[k9].fr + ' ! Touche SON trou !', 'You picked ' + SHAPES[k9].en + '! Tap ITS hole!'));
+    }
+    function placePiece() {
+      const s9 = sel; if (!s9) return;
+      const h2 = holes.find(o => o.k === s9.k && !o.filled);
+      if (!h2) return;
+      if (s9.ring) s9.ring.remove();
+      sel = null;
+      const pc9 = s9.pc, px9 = s9.px, py9 = s9.py, k9 = s9.k;
+      pc9.dataset.gone = '1'; h2.filled = true;
+      sfx.whoosh();
+      tween(520, kk => { const e = easeOut(kk); pc9.setAttribute('transform', `translate(${px9 + (h2.x - px9) * e},${py9 + (h2.y - py9) * e - Math.sin(kk * Math.PI) * 130})`); }, () => {
+        sfx.pop(); fxPop(pc9);
+        say(T(SHAPES[k9].fr, SHAPES[k9].en) + ' !', null);
+        placed++;
+        if (placed >= n2) { sfx.good(); confetti(16); setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else formesRound(); }, 1100); }
+      });
+    }
     keys2.forEach((k2, i) => {
       const cols = n2 <= 3 ? 3 : 3;
       const hx2 = PT(460 + (i % 3) * 290, 205 + (i % 3) * 215), hy2 = PT(280 + Math.floor(i / 3) * 160, 560 + Math.floor(i / 3) * 230);
       const hole = S('g', { transform: `translate(${hx2},${hy2})` }, boardG);
+      S('circle', { r: PT(62, 76), fill: 'rgba(255,255,255,0.001)' }, hole);
       shapeEl(k2, 'rgba(0,0,0,0.35)', PT(1, 1.15), hole);
       holes.push({ k: k2, x: hx2, y: hy2, filled: false, hole });
+      hole.addEventListener('pointerdown', () => {
+        const h9 = holes.find(o => o.k === k2);
+        if (!h9 || h9.filled) return;
+        if (!sel) { say('Touche d’abord une forme COLORÉE, en bas !', 'Tap a COLOURED shape first, at the bottom!'); return; }
+        if (sel.k === k2) { placePiece(); return; }
+        // WRONG HOLE: the piece stays in the child's hand — miss law.
+        Rounds.miss(); sfx.bad();
+        fxWobble(sel.pc);
+        const wrongK = sel.k, holeK = k2;
+        missChoices({
+          steps: [
+            ['Tu tiens ' + SHAPES[wrongK].fr + ' — mais ce trou est celui de ' + SHAPES[holeK].fr + ' !', 'You are holding ' + SHAPES[wrongK].en + ' — but this hole belongs to ' + SHAPES[holeK].en + '!'],
+            [SHAPE_TIP[wrongK][0], SHAPE_TIP[wrongK][1]],
+            ['Cherche le trou qui a EXACTEMENT la même forme que ' + SHAPES[wrongK].fr + ', puis touche-le !', 'Find the hole with EXACTLY the same shape as ' + SHAPES[wrongK].en + ', then tap it!']
+          ],
+          skip: () => formesRound()
+        });
+      });
     });
     let placed = 0;
     const rows9 = Math.ceil(n2 / 3);
@@ -13166,20 +13399,11 @@ ZONE_BUILDERS.puzzle = function (host) {
       S('g', { fill: 'rgba(255,255,255,0.35)' }, pc);
       pc.addEventListener('pointerdown', () => {
         if (pc.dataset.gone) return;
-        const h2 = holes.find(o => o.k === k2 && !o.filled);
-        if (!h2) return;
-        pc.dataset.gone = '1'; h2.filled = true;
-        sfx.whoosh();
-        tween(520, kk => { const e = easeOut(kk); pc.setAttribute('transform', `translate(${px2 + (h2.x - px2) * e},${py2 + (h2.y - py2) * e - Math.sin(kk * Math.PI) * 130})`); }, () => {
-          sfx.pop(); fxPop(pc);
-          say(T(SHAPES[k2].fr, SHAPES[k2].en) + ' !', null);
-          placed++;
-          if (placed >= n2) { sfx.good(); confetti(16); setTimeout(() => { if (Rounds.gem()) setTimeout(zoneComplete, 900); else formesRound(); }, 1100); }
-        });
+        selectPiece(pc, k2, px2, py2);
       });
     });
-    if (d <= 1) mission('Formes des tout-petits : range chaque silhouette dans sa maison !', 'Toddler shapes: put each silhouette in its home!', ZONE_ICONS.puzzle);
-    else if (d <= 3) mission('Puzzles de géométrie : associe chaque forme colorée à son ombre !', 'Geometry puzzles: match each colored shape to its shadow!', ZONE_ICONS.puzzle);
+    if (d <= 1) mission('Formes des tout-petits : touche une forme colorée, puis touche SON trou pour la ranger !', 'Toddler shapes: tap a coloured shape, then tap ITS hole to put it away!', ZONE_ICONS.puzzle);
+    else if (d <= 3) mission('Puzzles de géométrie : touche une forme colorée, puis touche son ombre — la même forme !', 'Geometry puzzles: tap a coloured shape, then tap its shadow — the same shape!', ZONE_ICONS.puzzle);
     else mission('Tangram des maîtres : reconstitue la figure avec les pièces géométriques !', 'Master tangram: assemble the figure with geometric pieces!', ZONE_ICONS.puzzle);
     handHint(svg, PT(300, 120), PT(680, 1180));
   }
@@ -13198,7 +13422,43 @@ ZONE_BUILDERS.puzzle = function (host) {
     const FX = PT(750, 425);
     let FY = PT(330, 620);
     if (FY + FH / 2 > visB9 - FH - 24) FY = Math.max(visT9 + FH / 2 + 8, visB9 - FH * 1.5 - 24);
-    const trayY9 = Math.min(PT(700, 1230), visB9 - FH / 2 - 16);
+    // V1.75 (retest item 4): the frame must clear the instruction pill in
+    // BOTH orientations, and the tray must stay off the bottom edge. The
+    // pill's height varies (its text wraps), so measure its REAL on-screen
+    // bottom — unfolded, as a miss would show it — convert it to stage
+    // units through the screen CTM, and fit frame + tray into the band
+    // that remains: frameTop = pillBottom + 16, and the tray formula
+    // (trayY = visB - FH/2 - 20, pieces FH tall around it) then needs
+    // 2*FH <= visB - pillBottom - 52 for the frame's bottom to clear the
+    // tray's top. If the pill cannot be measured, keep the base geometry.
+    try {
+      // the builder sets this round's mission text at the END of
+      // imagesRound — after the geometry — so on round 1 the pill is still
+      // empty here. Set the same text first (the builder's own call below
+      // re-sets it identically) so the pill can be measured for real.
+      const mt9 = $('mission-text');
+      if (mt9 && !/VRAI puzzle|REAL jigsaw/.test(mt9.textContent || '')) mission('VRAI puzzle : attrape chaque morceau avec ton doigt et GLISSE-le à sa place dans le cadre !', 'REAL jigsaw: grab each piece with your finger and DRAG it into its place in the frame!', ZONE_ICONS.puzzle);
+      const mb9 = $('mission-bar');
+      const wasMini9 = mb9.classList.contains('mini');
+      const prevTr9 = mb9.style.transition;
+      mb9.style.transition = 'none'; // measure the pill at its final size, not mid-pop-in
+      if (wasMini9) mb9.classList.remove('mini');
+      const mbR9 = mb9.getBoundingClientRect();
+      if (wasMini9) mb9.classList.add('mini');
+      mb9.style.transition = prevTr9;
+      const ctm9 = svg.getScreenCTM();
+      if (mbR9.height > 0 && ctm9 && ctm9.d) {
+        const pillBot9 = (mbR9.bottom + 10 - ctm9.f) / ctm9.d;
+        // cap A: tray parked at the visible bottom (trayY = visB - FH/2 - 20)
+        // cap B: tray parked at its PT anchor (trayY = PT(700,1230))
+        const fhCap9 = Math.min(
+          Math.floor((visB9 - pillBot9 - 64) / 2),
+          Math.floor((PT(700, 1230) - pillBot9 - 40) * 2 / 3)
+        );
+        if (fhCap9 >= 120) { FH = Math.min(FH, fhCap9); FY = pillBot9 + 16 + FH / 2; }
+      }
+    } catch (e) {}
+    const trayY9 = Math.min(PT(700, 1230), visB9 - FH / 2 - 20);
     S('rect', { x: FX - FW / 2 - 16, y: FY - FH / 2 - 16, width: FW + 32, height: FH + 32, rx: 24, fill: '#fff', stroke: '#3B5BDB', 'stroke-width': 7 }, boardG);
     const sliceW = FW / nSlices;
     for (let i = 1; i < nSlices; i++) S('path', { d: `M ${FX - FW / 2 + i * sliceW} ${FY - FH / 2} L ${FX - FW / 2 + i * sliceW} ${FY + FH / 2}`, stroke: '#C9D3EE', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, boardG);
@@ -13283,7 +13543,7 @@ ZONE_BUILDERS.puzzle = function (host) {
               steps: [
                 ['Regarde le CADRE : l’image fantôme montre où chaque morceau va.', 'Look at the FRAME: the ghost picture shows where each piece goes.'],
                 ['Compare les COULEURS et la FORME de ton morceau avec sa place : l’image doit se continuer, sans cassure !', 'Compare the COLOURS and SHAPE of your piece with its spot: the picture must continue, with no break!'],
-                ['Attrape le morceau et GLISSE-le doucement jusqu’au cadre — il se colle tout seul au bon endroit !', 'Grab the piece and DRAG it slowly to the frame — it snaps in by itself in the right place!']
+                ['Attrape le morceau et GLISSE-le doucement jusqu’à SA place dans le cadre — s’il n’est pas à sa place, il REVIENT tout seul dans le plateau !', 'Grab the piece and DRAG it slowly to ITS place in the frame — if it is in the wrong place, it COMES BACK to the tray by itself!']
               ],
               skip: () => {
                 slots.forEach(pc9 => { if (!pc9.dataset.gone) { pc9.dataset.gone = '1'; pc9.setAttribute('transform', `translate(${tx},${ty})`); } });
