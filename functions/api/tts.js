@@ -46,6 +46,7 @@ export async function onRequestGet(context) {
   const dbg = url.searchParams.get('dbg');
   try {
   const gec = await secMsGec();
+  if (dbg === 'pre') return new Response(JSON.stringify({ dbg: 'pre', gecLen: gec.length, textLen: text.length, lang }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   const wsUrl = 'https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1'
     + '?TrustedClientToken=' + TRUSTED + '&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=1-130.0.2849.68'
     + '&ConnectionId=' + reqId();
