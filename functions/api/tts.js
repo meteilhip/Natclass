@@ -31,7 +31,7 @@ export async function onRequestGet(context) {
   if (url.searchParams.get('ping')) {
     return new Response(JSON.stringify({ ok: true, service: 'natclass-tts', runtime: 'cloudflare-pages', tEcho: url.searchParams.get('t'), all: [...url.searchParams.keys()].join(',') }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
-  const text = (url.searchParams.get('t') || '').slice(0, 600);
+  const text = (url.searchParams.get('t') || url.searchParams.get('q') || '').slice(0, 600); // q = alias (some fetchers strip bare 't')
   const lang = url.searchParams.get('l') === 'en' ? 'en' : 'fr';
   const voice = url.searchParams.get('v') || VOICES[lang];
   const rate = url.searchParams.get('r') || '-10%';
