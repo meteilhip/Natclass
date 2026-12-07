@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.63.0 — Owner asks (Natclass): the BLOCK METHOD, the pure Miss Law, the named companion, island sum-ups, typo-proof codes
+
+- **🧱 The block method** (`blockSolve`): every maths question can open a 1-2-3-4 numbered STEP STRIP — each step highlighted as it happens, narrated in sync at a slow warm pace, one tap per step, always skippable. The visual tool is inferred from the topic + the question's own numbers: ten-frame for additions, number line for subtraction, Singapore BAR MODEL for fractions/percent (the block approach), equal groups for ×/÷, part-whole box for equations, aligned-comma column for decimals. Reached from the 🧱 BLOCS button on exam/training questions and from every miss.
+- **The MISS LAW, pure**: on any miss the child chooses — 👀 VOIR COMMENT (blocks) / 🔁 RÉESSAYER / ⏭ PASSER — wired into the Grand Défi race (same question re-asked after see-how or retry; the answer is only revealed if the child chooses to skip) and the Théâtre quiz (the automatic two-miss reveal is gone). One miss is logged once for the corrections sheet, however many retries follow; a retried success earns praise, never a hidden score.
+- **The companion is the child's**: first map visit offers 4 friends (🐵🦁🐸🦉) to pick AND name; demos star the chosen friend with its name — and from CE2 (d≥4) it steps back (smaller, unnamed).
+- **Island sum-up**: the Grand Défi win sheet now opens with "📜 Tu sais maintenant :" naming the topics mastered on that island.
+- **Typo-proof family codes**: the 10-character sync code now ends in a check digit (mod-32 polynomial): 4,000 simulated single-letter typos produced 0 false accepts — a typo can never open another family.
+- **docs/OWNER-ASKS.md** published: the owner's own asks, item by item with status, carried into every future brief and test report (Dec 6 rule); TEST-LAWS references it.
+- Four-configuration gate (incl. 250×540) ALL CLEAR.
+
 ## v1.62.0 — Cross-device family sync on YOUR OVH server (no third party)
 
 - **Family sync via OVH**: new `ops/ovh-school-game/sync/` service — Node 22 + built-in SQLite (zero dependencies), Docker-isolated in the existing nateiva-school-game compose project, loopback-only on port 8092 behind Caddy at `/school-game-sync/*`. Stores one blob per FAMILY CODE; no accounts, no passwords, no e-mails server-side. Figures: blob cap 200 KB (a full family save is ~30–60 KB); rate limit 120 requests / 10 min / IP (a device syncs at most every 25 s). Tested end-to-end locally: healthz, write, read, newer-write-wins, bad-code and bad-route rejections.

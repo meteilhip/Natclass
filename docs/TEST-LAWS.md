@@ -28,3 +28,5 @@ Every release MUST pass `node scripts/world-smoke.mjs` in **all four configurati
 - **Release guard**: `APP_VERSION`, `package.json` and both `sw.js` cache names must match before push; live `sw.js` is fetched after deploy to confirm.
 
 *Added 1 Dec 2026 on Noah's order: the 250px no-overflow/no-overlap/no-overshadow test is a permanent, documented release gate.*
+
+**Owner-asks gate**: every test report also checks `docs/OWNER-ASKS.md` item by item (Dec 6 rule).

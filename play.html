@@ -901,7 +901,7 @@ const Parent = {
     });
     const sjB = ov.querySelector('#pp-syncjoin'); if (sjB) sjB.addEventListener('click', async () => {
       const v9 = (ov.querySelector('#pp-synccode').value || '').trim().toUpperCase();
-      if (!/^[A-Z2-9]{8,12}$/.test(v9)) { ov.querySelector('#pp-synccode').value = ''; ov.querySelector('#pp-synccode').placeholder = '\u274C 10 lettres/chiffres'; return; }
+      if (!SYNC.okCode(v9)) { ov.querySelector('#pp-synccode').value = ''; ov.querySelector('#pp-synccode').placeholder = '\u274C ' + T('code mal tapé — vérifie !', 'typo in the code — check!'); return; }
       SYNC.setCode(v9); SYNC.lastAt = 0; await SYNC.run();
       ov.classList.remove('on'); this.panel(viewKid);
     });
@@ -1238,7 +1238,7 @@ function iconSvg(builder, vb = '0 0 24 24') {
   return svg;
 }
 
-const APP_VERSION = '1.62.0';
+const APP_VERSION = '1.63.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1296,7 +1296,12 @@ function showGdCorrections(list9) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'gd-corr'; document.body.appendChild(ov); }
   ov.style.cssText = 'position:fixed;inset:0;z-index:118;background:rgba(27,31,75,0.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;';
   const nOk9 = list9.filter(w9 => w9[4]).length;
-  ov.innerHTML = '<div class="pp-panel" style="max-width:560px;border-color:#E64980">' +
+  let sum9 = '';
+  try { // 📜 island sum-up: name what was learned, in plain words
+    const tops9 = (arguments[1] || []).map(id9 => QUIZ_TOPICS.find(t9 => t9.id === id9)).filter(Boolean).slice(0, 5);
+    if (tops9.length) sum9 = '<div class="pp-weak" style="background:#EDF5FF;border-color:#A5C8F5"><b>\uD83D\uDCDC ' + T('Tu sais maintenant :', 'You now know:') + '</b><br>' + tops9.map(t9 => '\u2705 ' + T(t9.f, t9.e)).join('<br>') + '</div>';
+  } catch (e) {}
+  ov.innerHTML = '<div class="pp-panel" style="max-width:560px;border-color:#E64980">' + sum9 +
     '<h2>\uD83D\uDCDD ' + T('Toutes tes réponses (' + list9.length + ')', 'All your answers (' + list9.length + ')') + (nOk9 ? ' — \u2705 ' + nOk9 + ' ' + T('justes', 'right') : '') + '</h2>' +
     list9.map((w9, i9) => w9[4]
       ? '<div class="pp-weak" style="background:#F0FFF4;border-color:#B2F2BB"><b>Q' + (i9 + 1) + '.</b> ' + w9[0] + '<br>\u2705 ' + T('Ta réponse : ', 'Your answer: ') + '<b>' + (w9[2] || w9[1]) + '</b> — ' + T('juste !', 'right!') + '</div>'
@@ -1335,6 +1340,127 @@ const CH_DEMO = {
   marche: [['Comment ça marche ? La pluie, le pain, l’électricité...', 'How does it work? Rain, bread, electricity...', '⚙\u{1F327}'], ['TOI, tu regardes l’histoire, tu la remets dans l’ordre, tu réponds', 'YOU watch the story, put it in order, then answer', '\u{1F440}\u{1F522}'], ['L’astuce : chaque étape pousse la suivante — cherche ce qui vient AVANT !', 'The trick: each step pushes the next — ask what comes BEFORE!', '\u{1F4A1}']]
 };
 /* every chapter opens with this 3-step acted intro: numbered, tap-to-advance, pointer, trick named */
+/* ================= THE BLOCK METHOD (Natclass owner ask) =================
+   Adapted from the teaching tools the top-rated apps document: the Singapore
+   BAR MODEL (the "block approach"), the TEN-FRAME, the NUMBER LINE and the
+   PART-WHOLE box — rendered as a 1-2-3-4 STEP STRIP: numbered, highlighted as
+   it happens, narrated in sync, a beat between steps, always skippable. */
+function inferTool(topic9, qf9) {
+  const nums9 = (String(qf9).match(/\d+(?:[.,]\d+)?/g) || []).map(s9 => parseFloat(String(s9).replace(',', '.')));
+  const t9 = String(topic9 || '');
+  if (/fraction/.test(t9)) return { kind: 'bar', nums: nums9 };
+  if (/pourcent/.test(t9)) return { kind: 'bar100', nums: nums9 };
+  if (/addition|sommes|compter/.test(t9)) return { kind: 'tenframe', nums: nums9 };
+  if (/soustraction/.test(t9)) return { kind: 'numberline', nums: nums9, sub: true };
+  if (/tables|division|multipl/.test(t9)) return { kind: 'groups', nums: nums9 };
+  if (/equation/.test(t9)) return { kind: 'partwhole', nums: nums9 };
+  if (/decimaux/.test(t9)) return { kind: 'column', nums: nums9 };
+  return { kind: 'steps', nums: nums9 };
+}
+function drawTool(sv9, tool9, k9, nSteps9) {
+  sv9.innerHTML = '';
+  const prog9 = (k9 + 1) / nSteps9; // how much of the model is revealed at this step
+  const N9 = tool9.nums || [];
+  const a9 = N9[0] || 3, b9 = N9[1] || 2;
+  if (tool9.kind === 'tenframe') { // TEN-FRAME: two colours of counters fill a 2x5 frame
+    for (let i9 = 0; i9 < 10; i9++) S('rect', { x: 60 + (i9 % 5) * 62, y: 60 + Math.floor(i9 / 5) * 62, width: 56, height: 56, rx: 10, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 3 }, sv9);
+    const nA9 = Math.min(10, Math.round(a9)), nB9 = Math.min(10 - nA9, Math.round(b9));
+    const showA9 = k9 >= 0 ? nA9 : 0, showB9 = k9 >= 1 ? Math.round(nB9 * Math.min(1, prog9 + 0.34)) : 0;
+    for (let i9 = 0; i9 < showA9; i9++) S('circle', { cx: 88 + (i9 % 5) * 62, cy: 88 + Math.floor(i9 / 5) * 62, r: 21, fill: '#1C7ED6' }, sv9);
+    for (let i9 = 0; i9 < showB9; i9++) { const j9 = nA9 + i9; S('circle', { cx: 88 + (j9 % 5) * 62, cy: 88 + Math.floor(j9 / 5) * 62, r: 21, fill: '#E5252A' }, sv9); }
+    S('text', { x: 440, y: 130, 'font-size': 44, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: k9 >= nSteps9 - 1 ? a9 + ' + ' + b9 + ' = ' + (a9 + b9) : a9 + (k9 >= 1 ? ' + ' + b9 : '') }, sv9);
+  } else if (tool9.kind === 'numberline') { // NUMBER LINE: hop the blocks backward or forward
+    S('rect', { x: 40, y: 150, width: 440, height: 6, rx: 3, fill: '#2B2D42' }, sv9);
+    const max9 = Math.max(a9 + 2, 10), u9 = 440 / max9;
+    for (let i9 = 0; i9 <= max9; i9 += Math.ceil(max9 / 10)) { S('rect', { x: 40 + i9 * u9, y: 142, width: 3, height: 22, fill: '#2B2D42' }, sv9); S('text', { x: 40 + i9 * u9, y: 190, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: i9 }, sv9); }
+    const hops9 = Math.min(Math.round(b9), 12), shown9 = k9 >= 1 ? Math.max(1, Math.round(hops9 * prog9)) : 0;
+    for (let i9 = 0; i9 < shown9; i9++) { const x19 = 40 + (a9 - (tool9.sub ? i9 : -i9)) * u9, x29 = 40 + (a9 - (tool9.sub ? i9 + 1 : -(i9 + 1))) * u9; S('path', { d: 'M ' + x19 + ' 148 Q ' + ((x19 + x29) / 2) + ' 95 ' + x29 + ' 148', fill: 'none', stroke: '#F77F00', 'stroke-width': 5 }, sv9); }
+    S('text', { x: 40 + a9 * u9, y: 120, 'text-anchor': 'middle', 'font-size': 30, 'font-family': 'inherit', text: '\u{1F438}' }, sv9);
+    S('text', { x: 440, y: 60, 'text-anchor': 'end', 'font-size': 36, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: a9 + (tool9.sub ? ' − ' : ' + ') + b9 + (k9 >= nSteps9 - 1 ? ' = ' + (tool9.sub ? a9 - b9 : a9 + b9) : '') }, sv9);
+  } else if (tool9.kind === 'bar' || tool9.kind === 'bar100') { // BAR MODEL: the block approach itself
+    const den9 = tool9.kind === 'bar100' ? 10 : Math.max(2, Math.min(12, Math.round(N9[1] || 4)));
+    const num9 = Math.max(1, Math.min(den9, Math.round(N9[0] || 1)));
+    const w9 = 440 / den9;
+    for (let i9 = 0; i9 < den9; i9++) S('rect', { x: 40 + i9 * w9, y: 90, width: w9 - 4, height: 70, rx: 8, fill: (k9 >= 1 && i9 < Math.round(num9 * Math.min(1, prog9 + 0.34))) ? '#E5252A' : '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, sv9);
+    S('text', { x: 260, y: 60, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T('Le bloc entier, coupé en ' + den9 + ' parts égales', 'The whole block, cut into ' + den9 + ' equal parts') }, sv9);
+    S('text', { x: 260, y: 205, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#C2255C', 'font-family': 'inherit', text: tool9.kind === 'bar100' ? (N9[0] || 25) + ' % = ' + (N9[0] || 25) + ' sur 100' : num9 + '/' + den9 }, sv9);
+  } else if (tool9.kind === 'groups') { // equal groups of blocks (x and ÷)
+    const g9 = Math.max(2, Math.min(9, Math.round(a9))), per9 = Math.max(1, Math.min(9, Math.round(b9)));
+    for (let i9 = 0; i9 < g9; i9++) {
+      S('rect', { x: 36 + i9 * (450 / g9), y: 70, width: 450 / g9 - 10, height: 110, rx: 12, fill: '#FFF8E1', stroke: '#F77F00', 'stroke-width': 3 }, sv9);
+      if (k9 >= 1 && i9 < Math.ceil(g9 * Math.min(1, prog9 + 0.2))) for (let j9 = 0; j9 < per9; j9++) S('circle', { cx: 36 + i9 * (450 / g9) + 20 + (j9 % 3) * 22, cy: 95 + Math.floor(j9 / 3) * 24, r: 9, fill: '#1C7ED6' }, sv9);
+    }
+    S('text', { x: 260, y: 215, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: g9 + ' × ' + per9 + (k9 >= nSteps9 - 1 ? ' = ' + g9 * per9 : '') }, sv9);
+  } else if (tool9.kind === 'partwhole') { // PART-WHOLE box for x + a = b
+    S('rect', { x: 110, y: 40, width: 300, height: 60, rx: 10, fill: '#D0BFFF', stroke: '#5E60CE', 'stroke-width': 3 }, sv9);
+    S('text', { x: 260, y: 80, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, 'font-family': 'inherit', text: T('TOUT = ' + (N9[1] || 10), 'WHOLE = ' + (N9[1] || 10)) }, sv9);
+    S('rect', { x: 110, y: 110, width: 150, height: 60, rx: 10, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, sv9);
+    S('rect', { x: 260, y: 110, width: 150, height: 60, rx: 10, fill: k9 >= 1 ? '#B2F2BB' : '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, sv9);
+    S('text', { x: 185, y: 150, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, 'font-family': 'inherit', text: (N9[0] || 3) }, sv9);
+    S('text', { x: 335, y: 150, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#0CA678', 'font-family': 'inherit', text: k9 >= nSteps9 - 1 ? String((N9[1] || 10) - (N9[0] || 3)) : '?' }, sv9);
+    S('text', { x: 260, y: 215, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#5E60CE', 'font-family': 'inherit', text: T('part ? = TOUT − l’autre part', 'part ? = WHOLE − the other part') }, sv9);
+  } else if (tool9.kind === 'column') { // decimals in column, commas aligned
+    S('text', { x: 300, y: 85, 'text-anchor': 'end', 'font-size': 44, 'font-weight': 800, fill: '#E5252A', 'font-family': 'inherit', text: String(N9[0] || 3.5).replace('.', ',') }, sv9);
+    S('text', { x: 300, y: 140, 'text-anchor': 'end', 'font-size': 44, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '+ ' + String(N9[1] || 6.1).replace('.', ',') }, sv9);
+    S('rect', { x: 170, y: 155, width: 150, height: 5, fill: '#2B2D42' }, sv9);
+    if (k9 >= 1) S('rect', { x: 252, y: 45, width: 10, height: 160, fill: '#FFD23F', opacity: 0.6 }, sv9);
+    if (k9 >= nSteps9 - 1) S('text', { x: 300, y: 205, 'text-anchor': 'end', 'font-size': 44, 'font-weight': 800, fill: '#0CA678', 'font-family': 'inherit', text: String(Math.round(((N9[0] || 3.5) + (N9[1] || 6.1)) * 100) / 100).replace('.', ',') }, sv9);
+  } else { // plain step blocks
+    S('text', { x: 260, y: 130, 'text-anchor': 'middle', 'font-size': 66, 'font-family': 'inherit', text: ['\u{1F4D6}', '\u{1F9F1}', '✏️', '✅'][Math.min(3, k9)] }, sv9);
+  }
+}
+function blockSolve(opts9) { // { topic, qf, steps:[fr,...], stepsEn:[...], onDone }
+  try { if (document.getElementById('bs-ov')) document.getElementById('bs-ov').remove(); } catch (e) {}
+  const sF9 = (opts9.steps || []).slice(0, 4), sE9 = (opts9.stepsEn || opts9.steps || []).slice(0, 4);
+  const n9 = Math.max(1, sF9.length);
+  const tool9 = inferTool(opts9.topic, opts9.qf || '');
+  const ov9 = document.createElement('div');
+  ov9.id = 'bs-ov';
+  ov9.style.cssText = 'position:fixed;inset:0;z-index:135;background:rgba(27,31,75,0.72);display:flex;align-items:center;justify-content:center;padding:10px;';
+  ov9.innerHTML = '<div class="pp-panel" style="max-width:560px;width:96vw;text-align:center;border-color:#FFD23F">' +
+    '<h2 style="margin:2px 0">\u{1F9F1} ' + T('La méthode en blocs', 'The block method') + '</h2>' +
+    '<div id="bs-strip" style="display:flex;gap:8px;justify-content:center;margin:8px 0"></div>' +
+    '<div style="perspective:700px"><svg id="bs-stage" viewBox="0 0 520 240" style="width:100%;max-height:220px;background:#F8FAFF;border-radius:14px;border:3px solid #E3E8F7"></svg></div>' +
+    '<div id="bs-txt" class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:1rem;min-height:46px"></div>' +
+    '<div class="pp-row" style="justify-content:center;flex-wrap:wrap"><button class="pp-close" id="bs-next"></button>' +
+    '<button class="pp-close" id="bs-skip" style="background:#5E60CE">⏭ ' + T('Passer', 'Skip') + '</button></div></div>';
+  document.body.appendChild(ov9);
+  const strip9 = ov9.querySelector('#bs-strip');
+  for (let i9 = 0; i9 < n9; i9++) { const c9 = document.createElement('div'); c9.style.cssText = 'width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border:3px solid #C9D3EE;background:#fff;color:#5E60CE;'; c9.textContent = String(i9 + 1); strip9.appendChild(c9); }
+  const stage9 = ov9.querySelector('#bs-stage');
+  let k9 = -1;
+  const show9 = () => {
+    k9++;
+    if (k9 >= n9) { ov9.remove(); opts9.onDone && opts9.onDone(true); return; }
+    [...strip9.children].forEach((c9, i9) => { c9.style.background = i9 < k9 ? '#B2F2BB' : i9 === k9 ? '#FFD23F' : '#fff'; c9.style.borderColor = i9 === k9 ? '#F77F00' : '#C9D3EE'; try { if (i9 === k9) c9.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 420 }); } catch (e) {} });
+    drawTool(stage9, tool9, k9, n9);
+    try { stage9.animate([{ transform: 'rotateY(48deg)', opacity: 0.4 }, { transform: 'rotateY(0)', opacity: 1 }], { duration: 450 }); } catch (e) {}
+    ov9.querySelector('#bs-txt').textContent = (k9 + 1) + '. ' + T(sF9[k9] || '', sE9[k9] || sF9[k9] || '');
+    ov9.querySelector('#bs-next').textContent = k9 + 1 < n9 ? '▶ ' + T('Étape ', 'Step ') + (k9 + 2) : '✅ ' + T('J’ai compris !', 'Got it!');
+    say(sF9[k9] || '', sE9[k9] || null, 0.72); // slow, warm, in sync with the highlight
+  };
+  ov9.querySelector('#bs-next').addEventListener('click', () => { sfx.tap(); show9(); });
+  ov9.querySelector('#bs-skip').addEventListener('click', () => { sfx.tap(); ov9.remove(); opts9.onDone && opts9.onDone(false); });
+  show9();
+}
+/* ============ THE MISS LAW: on a miss the CHILD chooses — never forced ============ */
+function missChoice(opts9) { // { onSee, onRetry, onSkip }
+  try { if (document.getElementById('mc-ov')) document.getElementById('mc-ov').remove(); } catch (e) {}
+  const ov9 = document.createElement('div');
+  ov9.id = 'mc-ov';
+  ov9.style.cssText = 'position:fixed;inset:0;z-index:134;background:rgba(27,31,75,0.66);display:flex;align-items:center;justify-content:center;padding:12px;';
+  ov9.innerHTML = '<div class="pp-panel" style="max-width:420px;text-align:center">' +
+    '<h2 style="margin:4px 0">\u{1F9E1} ' + T('Pas grave ! Tu veux faire quoi ?', 'No problem! What do you want to do?') + '</h2>' +
+    '<div class="pp-row" style="flex-direction:column;gap:9px;align-items:stretch">' +
+    '<button class="pp-close" id="mc-see" style="background:linear-gradient(145deg,#9B5DE5,#5E60CE)">\u{1F440} ' + T('VOIR COMMENT faire (blocs 1-2-3)', 'SEE HOW to do it (blocks 1-2-3)') + '</button>' +
+    '<button class="pp-close" id="mc-retry" style="background:linear-gradient(145deg,#F77F00,#E5252A)">\u{1F501} ' + T('RÉESSAYER tout seul', 'RETRY on my own') + '</button>' +
+    '<button class="pp-close" id="mc-skip" style="background:#5C6784">⏭ ' + T('PASSER cette question', 'SKIP this question') + '</button></div></div>';
+  document.body.appendChild(ov9);
+  say('Pas grave ! Tu veux voir comment faire, réessayer, ou passer ?', 'No problem! Want to see how, retry, or skip?', 0.8);
+  ov9.querySelector('#mc-see').addEventListener('click', () => { sfx.tap(); ov9.remove(); opts9.onSee && opts9.onSee(); });
+  ov9.querySelector('#mc-retry').addEventListener('click', () => { sfx.tap(); ov9.remove(); opts9.onRetry && opts9.onRetry(); });
+  ov9.querySelector('#mc-skip').addEventListener('click', () => { sfx.tap(); ov9.remove(); opts9.onSkip && opts9.onSkip(); });
+}
 /* what each island's demo ACTS OUT: the items enter one by one, counted and tapped */
 const DEMO_SEQ = {
   orchard: ['\u{1F96D}', '\u{1F96D}', '\u{1F96D}'], bubbles: ['1', '2', '3'], river: ['BA', 'NA', 'NE'],
@@ -1347,6 +1473,48 @@ const DEMO_SEQ = {
   create: ['\u{1F3A8}', '\u25B6\uFE0F', '\u{1F4BE}'], themes: ['\u{1F34C}', '\u{1F96D}', '\u{1F34A}'],
   mathlab: ['\u00BC', '\u00BD', '\u00BE'], market: ['\u{1FA99}', '\u{1FA99}', '\u{1FA99}'], academy: ['\u2B50', '\u2B50', '\u2B50']
 };
+const COMPANIONS = [
+  { k: 'monkey', ic: '\u{1F435}', fr: 'Momo le singe', en: 'Momo the monkey', nm: 'Momo' },
+  { k: 'lion', ic: '\u{1F981}', fr: 'Léo le lion', en: 'Leo the lion', nm: 'Léo' },
+  { k: 'frog', ic: '\u{1F438}', fr: 'Fela la grenouille', en: 'Fela the frog', nm: 'Fela' },
+  { k: 'owl', ic: '\u{1F989}', fr: 'Sage le hibou', en: 'Sage the owl', nm: 'Sage' }
+];
+function drawCompanion(parent9, x9, y9, s9) {
+  const k9 = (save.companion && save.companion.k) || 'monkey';
+  try {
+    if (k9 === 'lion') return drawLeo(parent9, x9, y9, s9);
+    if (k9 === 'frog') return drawFrog(parent9, x9, y9, s9);
+    if (k9 === 'owl') { const g9 = S('g', { transform: `translate(${x9},${y9}) scale(${s9})` }, parent9); S('text', { 'text-anchor': 'middle', y: 18, 'font-size': 64, 'font-family': 'inherit', text: '\u{1F989}' }, g9); return g9; }
+    return drawMonkey(parent9, x9, y9, s9);
+  } catch (e) { const g9 = S('g', { transform: `translate(${x9},${y9})` }, parent9); S('text', { 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: '\u{1F435}' }, g9); return g9; }
+}
+function companionPick() { // the CHILD chooses the friend and gives it a name (owner ask)
+  if (document.getElementById('cp-ov')) return;
+  const ov9 = document.createElement('div');
+  ov9.id = 'cp-ov';
+  ov9.style.cssText = 'position:fixed;inset:0;z-index:132;background:rgba(27,31,75,0.72);display:flex;align-items:center;justify-content:center;padding:12px;';
+  ov9.innerHTML = '<div class="pp-panel" style="max-width:440px;text-align:center">' +
+    '<h2>\uD83E\uDD1D ' + T('Choisis TON compagnon d\u2019aventure !', 'Choose YOUR adventure companion!') + '</h2>' +
+    '<div class="pp-row" style="justify-content:center">' + COMPANIONS.map((c9, i9) => '<button class="pp-day" data-cp="' + i9 + '" style="min-width:86px;font-size:2rem;padding:8px">' + c9.ic + '<div style="font-size:0.66rem">' + T(c9.fr, c9.en).split(' ')[0] + '</div></button>').join('') + '</div>' +
+    '<h3 style="margin:8px 0 2px">\u270F\uFE0F ' + T('Donne-lui SON nom :', 'Give it ITS name:') + '</h3>' +
+    '<input id="cp-nm" maxlength="14" style="width:70%;text-align:center;font-size:1.2rem;padding:8px;border-radius:12px;border:3px solid #C9D3EE">' +
+    '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cp-ok">\u2705 ' + T('C\u2019est mon ami !', 'That\u2019s my friend!') + '</button></div></div>';
+  document.body.appendChild(ov9);
+  let pick9 = 0;
+  const nm9 = ov9.querySelector('#cp-nm');
+  nm9.value = COMPANIONS[0].nm;
+  const paint9 = () => ov9.querySelectorAll('[data-cp]').forEach((b9, i9) => b9.style.borderColor = i9 === pick9 ? '#E5252A' : '');
+  paint9();
+  ov9.querySelectorAll('[data-cp]').forEach(b9 => b9.addEventListener('click', () => { sfx.tap(); pick9 = +b9.getAttribute('data-cp'); if (!nm9._touched) nm9.value = COMPANIONS[pick9].nm; paint9(); say(COMPANIONS[pick9].fr + ' ! Donne-lui son nom !', COMPANIONS[pick9].en + '! Give it its name!', 0.82); }));
+  nm9.addEventListener('input', () => { nm9._touched = true; });
+  ov9.querySelector('#cp-ok').addEventListener('click', () => {
+    save.companion = { k: COMPANIONS[pick9].k, name: (nm9.value || COMPANIONS[pick9].nm).trim().slice(0, 14) };
+    persist(); sfx.good(); confetti(16);
+    say(save.companion.name + ' est ton compagnon ! En route !', save.companion.name + ' is your companion! Let\u2019s go!', 0.82);
+    ov9.remove();
+  });
+  say('Choisis ton compagnon d\u2019aventure, et donne-lui son nom !', 'Choose your adventure companion, and give it its name!', 0.8);
+}
 function demoIntro(z, actId, cb) {
   const key9 = save.grade + ':' + z.key + ':' + actId;
   save.demoSeen = save.demoSeen || {};
@@ -1393,7 +1561,9 @@ function demoIntro(z, actId, cb) {
   S('path', { d: 'M 170 210 L 350 210 L 460 290 L 60 290 Z', fill: '#C9A86A', opacity: 0.8 }, scene9);
   const shadow9 = S('ellipse', { cx: 150, cy: 236, rx: 30, ry: 8, fill: 'rgba(0,0,0,0.25)' }, scene9);
   const hero9 = S('g', {}, scene9);
-  try { drawMonkey(hero9, 0, 0, 1); } catch (e) { S('text', { 'font-size': 60, 'font-family': 'inherit', text: '\u{1F435}' }, hero9); }
+  const big9 = D() < 4; // the companion steps back in CE2–CM2 (owner ask)
+  try { drawCompanion(hero9, 0, 0, big9 ? 1 : 0.62); } catch (e) { S('text', { 'font-size': 60, 'font-family': 'inherit', text: '\u{1F435}' }, hero9); }
+  if (big9 && save.companion && save.companion.name) S('text', { y: 56, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: save.companion.name }, hero9);
   const propG9 = S('g', { transform: 'translate(372,150)' }, scene9);
   const ptr9 = S('text', { 'font-size': 38, 'font-family': 'inherit', text: '\u{1F449}', opacity: 0 }, scene9);
   const show9 = () => {
@@ -2029,6 +2199,7 @@ function showMap() {
   speechSynthesis && speechSynthesis.cancel();
   $('mission-bar').classList.remove('on');
   $('mission-bar').classList.remove('mini'); // .mini sets transform:none, which kept the pill visible over the map
+  if (!save.companion && CUR_KID) setTimeout(() => { if (!activeZone) companionPick(); }, 1100);
   clearTimeout(mission._mini);
   $('round-gems').innerHTML = '';
   buildMap();
@@ -3043,33 +3214,54 @@ function gdRace(host, z, pool) {
           g.innerHTML = '';
           for (let k = 0; k < 8; k++) S('circle', { cx: rnd(-40, 40), cy: rnd(-40, 40), r: rnd(4, 9), fill: col }, g);
           setTimeout(() => { try { g.remove(); } catch (e) {} }, 500);
-          confetti(16); sfx.good(); Rounds.gem();
-          allQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, '', true]);
+          confetti(16); sfx.good();
+          if (!qNow._logged) { Rounds.gem(); allQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, '', true]); }
+          else say('Bravo, tu l\u2019as eue cette fois !', 'Well done, you got it this time!');
           say(['POP ! Bonne réponse !', 'POP ! Exact !', 'POP ! Champion !'][ri(0, 2)], ['POP! Correct!', 'POP! Exact!', 'POP! Champion!'][ri(0, 2)]);
         } else {
-          statTopic(tNow.id, false);
-          missed.push(tNow);
-          wrongQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, ((isEN() ? qNow.se : qNow.sf) || [])[1] || ((isEN() ? qNow.se : qNow.sf) || [])[0] || '']);
-          allQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, ((isEN() ? qNow.se : qNow.sf) || [])[1] || ((isEN() ? qNow.se : qNow.sf) || [])[0] || '', false]);
-          Rounds.miss(); sfx.bad(); fxWobble(g);
-          say('Pas ce ballon-là ! La bonne réponse était ' + qNow.ch[qNow.ci][0] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 'Not that balloon! The answer was ' + qNow.ch[qNow.ci][1] + '. ' + ((isEN() ? qNow.se : qNow.sf)[0] || ''), 0.84);
+          if (!qNow._logged) { // one wrong answer is logged ONCE, however many retries follow
+            qNow._logged = true;
+            statTopic(tNow.id, false);
+            missed.push(tNow);
+            wrongQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, ((isEN() ? qNow.se : qNow.sf) || [])[1] || ((isEN() ? qNow.se : qNow.sf) || [])[0] || '']);
+            allQ.push([T(qNow.qf, qNow.qe), T(qNow.ch[qNow.ci][0], qNow.ch[qNow.ci][1]), o.txt, ((isEN() ? qNow.se : qNow.sf) || [])[1] || ((isEN() ? qNow.se : qNow.sf) || [])[0] || '', false]);
+            Rounds.miss();
+          }
+          sfx.bad(); fxWobble(g);
+          say('Pas ce ballon-là !', 'Not that balloon!', 0.9);
+          // THE MISS LAW: see-how / retry / skip — the child decides, never the clock
+          const fq9 = { t: tNow, q: qNow };
+          const sf9 = (isEN() ? qNow.se : qNow.sf) || [], se9 = qNow.se || qNow.sf || [];
+          setTimeout(() => { if (activeZone !== z.key) return; missChoice({
+            onSee: () => blockSolve({ topic: tNow.id, qf: qNow.qf, steps: qNow.sf || sf9, stepsEn: se9, onDone: () => { if (activeZone === z.key) ask(fq9); } }),
+            onRetry: () => { if (activeZone === z.key) ask(fq9); },
+            onSkip: () => {
+              say('La bonne réponse était ' + qNow.ch[qNow.ci][0] + '.', 'The answer was ' + qNow.ch[qNow.ci][1] + '.', 0.84);
+              qi++;
+              setTimeout(() => { if (activeZone !== z.key) return; if (qi < QN) ask(); else finish(); }, 1600);
+            }
+          }); }, 700);
+          return;
         }
         qi++;
-        setTimeout(() => { if (activeZone !== z.key) return; if (qi < QN) ask(); else finish(); }, o.ok ? 1400 : 3200);
+        setTimeout(() => { if (activeZone !== z.key) return; if (qi < QN) ask(); else finish(); }, 1400);
       });
     });
   }
-  function ask() {
-    const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
-    const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
-    tNow = cand[ri(0, cand.length - 1)];
-    usedT[tNow.id] = (usedT[tNow.id] || 0) + 1;
-    qNow = freshQ(tNow.id, d, tNow.gen);
-    { // no duplicate questions in one Défi (the tester got "relire" twice)
-      ask._seen = ask._seen || {};
-      let tries9 = 0;
-      while (ask._seen[qNow.qf] && tries9 < 8) { qNow = freshQ(tNow.id, d, tNow.gen); tries9++; }
-      ask._seen[qNow.qf] = 1;
+  function ask(forceQ) {
+    if (forceQ) { tNow = forceQ.t; qNow = forceQ.q; }
+    else {
+      const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
+      const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
+      tNow = cand[ri(0, cand.length - 1)];
+      usedT[tNow.id] = (usedT[tNow.id] || 0) + 1;
+      qNow = freshQ(tNow.id, d, tNow.gen);
+      { // no duplicate questions in one Défi (the tester got "relire" twice)
+        ask._seen = ask._seen || {};
+        let tries9 = 0;
+        while (ask._seen[qNow.qf] && tries9 < 8) { qNow = freshQ(tNow.id, d, tNow.gen); tries9++; }
+        ask._seen[qNow.qf] = 1;
+      }
     }
     scoreTxt.textContent = T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + (score ? '  \u2B50 ' + score : '');
     qCard.innerHTML = '';
@@ -3103,7 +3295,7 @@ function gdRace(host, z, pool) {
     qCard.innerHTML = ''; // clean end screen: no question card left behind
     if (score >= 4) {
       confetti(50); sfx.fanfare(); say('COURSE GAGNÉE, ' + score + ' sur 5 ! La couronne est à toi !', 'RACE WON, ' + score + ' out of 5! The crown is yours!');
-      if (allQ.length) showGdCorrections(allQ); // review on WIN too — every answer, Q1..Q5
+      if (allQ.length) showGdCorrections(allQ, Object.keys(usedT)); // review + island SUM-UP on win
       setTimeout(zoneComplete, 1800);
     }
     else {
@@ -5024,12 +5216,18 @@ ZONE_BUILDERS.theatre = function (host) {
         } else {
           Rounds.miss(); sfx.bad(); fxWobble(g);
           askQuestion._miss = (askQuestion._miss || 0) + 1;
-          if (askQuestion._miss >= 2) { // full correction after two tries — never just confetti or silence
-            const okG9 = [...answerG.children].find(gg9 => gg9._ok);
-            if (okG9) { okG9.querySelector('rect').setAttribute('stroke', '#57CC57'); try { fxPop(okG9); } catch (e) {} }
-            const c9 = story.corr || { fr: 'La bonne réponse est entourée en VERT !', en: 'The right answer is ringed in GREEN!' };
-            subtitle('\uD83D\uDCA1 ' + T(c9.fr, c9.en));
-            say(c9.fr, c9.en, 0.78);
+          if (askQuestion._miss >= 2) { // THE MISS LAW: the child chooses — see-how, retry alone, or skip
+            missChoice({
+              onSee: () => {
+                const okG9 = [...answerG.children].find(gg9 => gg9._ok);
+                if (okG9) { okG9.querySelector('rect').setAttribute('stroke', '#57CC57'); try { fxPop(okG9); } catch (e) {} }
+                const c9 = story.corr || { fr: 'La bonne réponse est entourée en VERT !', en: 'The right answer is ringed in GREEN!' };
+                subtitle('\uD83D\uDCA1 ' + T(c9.fr, c9.en));
+                say(c9.fr, c9.en, 0.78);
+              },
+              onRetry: () => say('Réécoute l\u2019histoire dans ta tête, et choisis !', 'Replay the story in your head, and choose!', 0.82),
+              onSkip: () => { answerG.innerHTML = ''; subtitle(''); nextRound(); }
+            });
           } else say('Regarde encore la scène, et réécoute l\u2019histoire !', 'Look at the scene again, and listen to the story again!');
         }
       });
@@ -7954,6 +8152,11 @@ ZONE_BUILDERS.academy = function (host) {
       let answered = false;
       hintBtn.style.opacity = '0.45';
       let preHints = 0;
+      { // 🧱 the BLOCK METHOD: ten-frame / number line / bar model, step by step
+        const bb9 = H('button', { class: 'qz-hintbtn', text: '\uD83E\uDDF1 ' + T('BLOCS 1-2-3', 'BLOCKS 1-2-3') }, row);
+        bb9.style.cssText = 'border-color:#9B5DE5;color:#5E60CE;font-weight:800;';
+        bb9.addEventListener('click', () => { sfx.tap(); blockSolve({ topic: t.id, qf: q.qf, steps: q.sf || [], stepsEn: q.se || q.sf || [] }); });
+      }
       const preBox = H('div', {}, row.parentNode);
       preBox.style.cssText = 'display:none;background:#F3F0FF;border:3px solid #D0BFFF;border-radius:14px;padding:10px 12px;font-weight:800;color:#4A3AA8;margin:6px 0;text-align:left;';
       hintBtn.addEventListener('click', () => {
@@ -10286,7 +10489,10 @@ const SYNC = {
   base: localStorage.getItem('nateiva_sync_url') || 'https://vps-6964d2a4.vps.ovh.us/school-game-sync',
   code() { try { return localStorage.getItem('nateiva_sync_code') || ''; } catch (e) { return ''; } },
   setCode(c9) { try { localStorage.setItem('nateiva_sync_code', c9); } catch (e) {} },
-  mkCode() { const A9 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c9 = ''; for (let i9 = 0; i9 < 10; i9++) c9 += A9[Math.floor(Math.random() * A9.length)]; return c9; },
+  A32: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+  chk(b9) { let s9 = 0; for (let i9 = 0; i9 < b9.length; i9++) s9 = (s9 * 7 + this.A32.indexOf(b9[i9]) + 1) % 32; return this.A32[s9]; },
+  okCode(c9) { c9 = String(c9 || '').toUpperCase(); return c9.length === 10 && [...c9].every(x9 => this.A32.includes(x9)) && this.chk(c9.slice(0, 9)) === c9[9]; },
+  mkCode() { let b9 = ''; for (let i9 = 0; i9 < 9; i9++) b9 += this.A32[Math.floor(Math.random() * 32)]; return b9 + this.chk(b9); }, // last char = check digit: one wrong letter is refused, never someone else's family
   lastAt: 0, lastOk: null,
   collect() {
     const kids9 = {};
