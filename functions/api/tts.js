@@ -43,6 +43,8 @@ export async function onRequestGet(context) {
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
+  const dbg = url.searchParams.get('dbg');
+  try {
   const gec = await secMsGec();
   const wsUrl = 'https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1'
     + '?TrustedClientToken=' + TRUSTED + '&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=1-130.0.2849.68'
@@ -55,6 +57,10 @@ export async function onRequestGet(context) {
     }
   });
   const ws = upgrade.webSocket;
+  if (dbg) {
+    let bodyTxt = ''; try { if (!ws) bodyTxt = (await upgrade.text()).slice(0, 300); } catch (e) {}
+    if (!ws) return new Response(JSON.stringify({ dbg: true, upgradeStatus: upgrade.status, hasWS: false, body: bodyTxt }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
   if (!ws) return new Response(JSON.stringify({ ok: false, reason: 'ws-refused', status: upgrade.status }), { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   ws.accept();
 
@@ -98,6 +104,10 @@ export async function onRequestGet(context) {
       'Access-Control-Allow-Origin': '*'
     }
   });
+  if (dbg) return new Response(JSON.stringify({ dbg: true, ok: true, bytes: total }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   context.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, caught: String(e && e.message || e) }), { status: dbg ? 200 : 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
 }
