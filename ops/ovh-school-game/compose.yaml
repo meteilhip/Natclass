@@ -28,6 +28,15 @@ services:
       - "127.0.0.1:${SYNC_PORT:-8092}:8092"
     volumes:
       - sync-data:/data
+    environment:
+      # payments (v1.76): set these in /opt/nateiva-school-game/ops/ovh-school-game/.env.production — never in the repo
+      ADMIN_KEY: ${ADMIN_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      CINETPAY_APIKEY: ${CINETPAY_APIKEY:-}
+      CINETPAY_SITE_ID: ${CINETPAY_SITE_ID:-}
+      PAY_PUBLIC_BASE: ${PAY_PUBLIC_BASE:-https://natclass.pages.dev/api/pay}
+      PAY_TEST: ${PAY_TEST:-}
     networks:
       - nateiva-school-game-private
     security_opt:

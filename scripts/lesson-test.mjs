@@ -31,6 +31,8 @@ window.eval(readFileSync(join(root, 'africa-data.js'), 'utf8'));
 window.eval([...window.document.querySelectorAll('script')].map(s => s.textContent).join('\n'));
 await new Promise(r => setTimeout(r, 60));
 const W = window.__WORLD__;
+W.save.companion = { kind: 'coco', name: 'Coco', level: 1 }; W.save.countryChosen = 1; // a returning player: no first-launch welcome talking over the checks
+await new Promise(r => setTimeout(r, 1500)); { const o = window.document.getElementById('hero-ov'); if (o) o.remove(); }
 const NS = 'http://www.w3.org/2000/svg';
 const fails = [];
 const F = m => { if (fails.length < 400) fails.push(m); };

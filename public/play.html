@@ -461,6 +461,43 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-
 body.cheering #scene-game{ pointer-events:none; }
 #more-pop{ position:absolute; top:calc(var(--r1h) + 4px); right:10px; display:none; flex-direction:column; gap:8px; background:#fff; border:3px solid rgba(17,24,39,0.24); border-radius:20px; padding:10px; z-index:60; box-shadow:var(--shadow); }
 #more-pop.on{ display:flex; }
+.pay-plan{ display:grid; grid-template-columns:1fr auto; grid-template-areas:'b i' 's s'; gap:2px 8px; width:100%; text-align:left; border-radius:16px; border:2px solid rgba(17,24,39,0.16); background:#F6F8FD; padding:10px 12px; margin:6px 0; cursor:pointer; font-family:inherit; color:#2B2D42; }
+.pay-plan b{ grid-area:b; font-size:0.98rem; } .pay-plan i{ grid-area:i; font-style:normal; font-weight:900; color:#0CA678; white-space:nowrap; } .pay-plan span{ grid-area:s; font-size:0.78rem; color:#5C6784; font-weight:700; }
+.pay-plan.on{ border-color:#0CA678; background:#F0FFF6; box-shadow:0 0 0 3px rgba(12,166,120,0.25); }
+#race-card.wide{ width:min(760px,96vw); }
+.adm-chk{ display:block; font-weight:800; margin:6px 0; color:#2B2D42; }
+.adm-prices{ display:flex; flex-direction:column; gap:4px; }
+.adm-row{ display:grid; grid-template-columns:minmax(120px,1.6fr) 1fr 0.8fr 0.9fr; gap:6px; align-items:center; font-size:0.8rem; font-weight:800; }
+.adm-row .rc-in{ margin:0; min-height:38px; padding:4px 6px; font-size:0.85rem; }
+@media (max-width:520px){ .adm-row{ grid-template-columns:1fr 1fr 1fr; } .adm-row span{ grid-column:1 / -1; } }
+.sv-sum{ display:flex; align-items:center; gap:10px; background:#F6F8FD; border-radius:18px; padding:8px; margin:6px 0; }
+.sv-sum > svg{ width:72px; height:84px; flex:none; }
+.sv-facts{ display:flex; flex-direction:column; gap:2px; font-weight:800; font-size:0.85rem; color:#2B2D42; min-width:0; overflow-wrap:anywhere; }
+#saved-badge{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 84px); transform:translate(-50%,20px); opacity:0; z-index:140; background:#0CA678; color:#fff; font-weight:900; padding:8px 16px; border-radius:999px; border:2px solid #fff; box-shadow:0 8px 18px rgba(0,0,0,0.25); pointer-events:none; transition:opacity 0.25s, transform 0.25s; }
+#saved-badge.on{ opacity:1; transform:translate(-50%,0); }
+#hero-ov{ position:fixed; inset:0; z-index:125; background:rgba(27,31,75,0.85); display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:10px 8px; }
+#hero-card{ width:min(560px,96vw); box-sizing:border-box; background:#fff; border-radius:24px; border:3px solid #FFD23F; padding:12px; margin:auto 0; box-shadow:0 18px 40px rgba(0,0,0,0.35); }
+#hero-card h2{ text-align:center; margin:2px 0 6px; font-size:1.2rem; color:#2B2D42; overflow-wrap:anywhere; }
+.hero-step{ text-align:center; font-weight:900; color:#E5252A; font-size:0.8rem; }
+.hero-pv{ display:flex; justify-content:center; background:linear-gradient(160deg,#E7F5FF,#FFF8E1); border-radius:18px; border:2px solid #FFD23F; margin-bottom:8px; }
+.hero-pv svg{ width:auto; height:min(30vh,220px); max-width:100%; }
+.hero-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
+.hero-t{ flex:none; display:flex; flex-direction:column; align-items:center; min-width:56px; min-height:52px; border-radius:14px; border:2px solid rgba(17,24,39,0.16); background:#F4F6FF; font-family:inherit; font-weight:800; font-size:0.7rem; cursor:pointer; padding:4px 6px; color:#2B2D42; }
+.hero-t b{ font-size:1.2rem; line-height:1.1; }
+.hero-t.on{ border-color:#E5252A; background:#FFF1F1; }
+.hero-body{ min-height:90px; margin:8px 0; }
+.hero-lbl{ font-weight:800; color:#5E60CE; font-size:0.82rem; margin:6px 0 4px; }
+.hero-sw{ display:flex; flex-wrap:wrap; gap:8px; }
+.hero-c{ width:38px; height:38px; border-radius:50%; border:3px solid rgba(17,24,39,0.2); cursor:pointer; }
+.hero-c.on{ border-color:#E5252A; box-shadow:0 0 0 3px #FFD23F; }
+.hero-ch{ display:flex; flex-wrap:wrap; gap:6px; }
+.hero-o{ min-height:40px; border-radius:999px; border:2px solid rgba(17,24,39,0.16); background:#F6F8FD; font-family:inherit; font-weight:800; padding:4px 12px; cursor:pointer; color:#2B2D42; font-size:0.85rem; }
+.hero-o.on{ border-color:#E5252A; background:#FFF1F1; }
+.hero-presets{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+.hero-p{ border-radius:16px; border:2px solid rgba(17,24,39,0.16); background:#F6F8FD; cursor:pointer; padding:4px; font-family:inherit; font-weight:800; font-size:0.72rem; color:#2B2D42; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.hero-p svg{ width:64px; height:84px; }
+.hero-p.on{ border-color:#E5252A; background:#FFF1F1; }
+.hero-cty{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; }
 #race-ov{ position:fixed; inset:0; z-index:118; background:rgba(27,31,75,0.82); display:flex; align-items:flex-start; justify-content:center; padding:10px 8px; overflow-y:auto; }
 #race-card{ position:relative; width:min(560px,96vw); box-sizing:border-box; background:#fff; border-radius:24px; border:3px solid #FFD23F; padding:14px; margin:auto 0; box-shadow:0 18px 40px rgba(0,0,0,0.35); }
 #race-card h2{ margin:0 34px 6px; font-size:1.2rem; color:#2B2D42; text-align:center; overflow-wrap:anywhere; }
@@ -482,7 +519,24 @@ body.cheering #scene-game{ pointer-events:none; }
 .rc-q{ font-size:1.12rem; font-weight:800; text-align:center; margin:8px 0; color:#2B2D42; line-height:1.35; overflow-wrap:anywhere; }
 .rc-ch{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .rc-ch button{ min-height:56px; border-radius:16px; border:2px solid #C9D3EE; background:#F6F8FD; font-family:inherit; font-weight:800; font-size:1rem; cursor:pointer; color:#2B2D42; padding:6px; overflow-wrap:anywhere; }
-.rc-ch button.ok{ background:#D3F9D8; border-color:#2F9E44; } .rc-ch button.no{ background:#FFE3E3; border-color:#E5252A; }
+.rc-ch button.ok{ background:#D3F9D8; border-color:#2F9E44; } .rc-ch button.try{ background:#F1F3F9; border-style:dashed; color:#8A93AD; }
+.rc-btn.invite{ background:linear-gradient(135deg,#25D366,#0CA678); font-size:1.15rem; min-height:58px; box-shadow:0 8px 18px rgba(12,166,120,0.35); }
+#rc-sheet{ margin:8px 0; padding:10px; border-radius:18px; background:#F0FFF6; border:2px solid #0CA678; }
+.rc-share{ display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px; margin-top:6px; }
+.rc-sh{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:64px; border-radius:16px; background:#fff; border:2px solid rgba(17,24,39,0.14); text-decoration:none; color:#2B2D42; font-weight:800; font-size:0.85rem; padding:6px; text-align:center; }
+.rc-sh b{ font-size:1.5rem; line-height:1; }
+.rc-link{ margin-top:8px; font-size:0.75rem; color:#5C6784; overflow-wrap:anywhere; text-align:center; }
+.rc-mini{ flex:none; width:40px; height:40px; border-radius:50%; border:2px solid #0CA678; background:#F0FFF6; font-size:1.1rem; cursor:pointer; }
+.rc-mid{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.rc-mid .rc-bar{ flex:none; width:100%; }
+.rc-st{ font-size:0.72rem; font-weight:700; color:#5C6784; overflow-wrap:anywhere; }
+.rc-rule{ font-size:0.78rem; font-weight:800; color:#0CA678; text-align:center; margin:4px 0; }
+.rc-rules{ background:#FFF8E1; border:2px solid #FFD23F; border-radius:16px; padding:10px 12px; margin:8px 0; font-size:0.86rem; font-weight:700; color:#2B2D42; line-height:1.45; }
+.rc-rules b{ display:block; margin-bottom:4px; color:#7A4E00; }
+.rc-enc{ margin-top:6px; color:#0CA678; font-weight:800; }
+.rc-small{ font-size:0.72rem; color:#5C6784; text-align:center; margin:4px 0; line-height:1.35; }
+.rc-fb{ text-align:center; font-weight:800; font-size:0.95rem; margin:8px 0; min-height:1.4em; line-height:1.35; overflow-wrap:anywhere; }
+.rc-fb.good{ color:#2F9E44; } .rc-fb.try{ color:#B7791F; } .rc-fb.learn{ color:#5E60CE; }
 .rc-top{ display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:800; color:#5E60CE; font-size:0.85rem; flex-wrap:wrap; }
 .rc-gift{ text-align:center; font-size:3rem; line-height:1.1; }
 .rc-shelf{ display:flex; flex-wrap:wrap; gap:6px; font-size:1.6rem; justify-content:center; }
@@ -1860,6 +1914,7 @@ const COMPANIONS = [
   { kind: 'fela', fr: 'Fela la grenouille', en: 'Fela the frog', defFr: 'Fela', defEn: 'Fela', vb: '-56 -36 112 96', drawAt: (p, x, y, s) => drawFrog(p, x, y, s) },
   { kind: 'coco', fr: 'Coco le perroquet', en: 'Coco the parrot', defFr: 'Coco', defEn: 'Coco', vb: '-78 -84 156 200', drawAt: (p, x, y, s) => drawCoco(p, x, y, s) },
   { kind: 'gloup', fr: 'Gloup le monstre', en: 'Gloup the monster', defFr: 'Gloup', defEn: 'Gloup', vb: '-64 -70 128 140', drawAt: (p, x, y, s) => { const g9 = S('g', { transform: `translate(${x},${y}) scale(${s})` }, p); drawGloup(g9, 1); return g9; } },
+  { kind: 'hero', fr: 'Mon héros', en: 'My hero', defFr: 'Héros', defEn: 'Hero', vb: '-80 -128 160 210', drawAt: (p, x, y, s) => drawHeroAt(p, x, y - 20 * s, s * 0.85, save.hero) },
   { kind: 'sage', fr: 'Sage le hibou', en: 'Sage the owl', defFr: 'Sage', defEn: 'Sage', vb: '-44 -47 88 96', drawAt: (p, x, y, s) => { const g9 = S('g', { transform: `translate(${x},${y}) scale(${s})` }, p); drawOwl(g9, 1); return g9; } }
 ];
 function companionDef() { const c = save.companion; if (!c || !c.kind) return null; return COMPANIONS.find(x9 => x9.kind === c.kind) || null; }
@@ -1883,18 +1938,18 @@ function showCompanionPicker() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'cp-overlay'; document.body.appendChild(ov); }
   ov.classList.add('on');
   const cur = companionDef();
-  let sel = cur ? cur.kind : null;
+  let sel = cur && cur.kind !== 'hero' ? cur.kind : null;
   const nameOf = k9 => { const d9 = COMPANIONS.find(x9 => x9.kind === k9); return d9 ? T(d9.defFr, d9.defEn) : ''; };
   ov.innerHTML = '<div class="pp-panel" style="max-width:460px;text-align:center">' +
     '<h2>\uD83C\uDF88 ' + T('Choisis ton copain cartoon !', 'Choose your cartoon buddy!') + '</h2>' +
     '<p style="font-weight:700;color:#5E60CE;margin:4px 0 2px">' + T('Il joue avec toi partout — et il grandit à chaque jeu réussi !', 'He plays with you everywhere — and grows with every game you pass!') + '</p>' +
-    '<div class="cp-grid">' + COMPANIONS.map(c9 => '<button class="cp-card' + (sel === c9.kind ? ' sel' : '') + '" data-cp="' + c9.kind + '"><span class="cp-art" data-art="' + c9.kind + '"></span><br>' + T(c9.fr, c9.en) + '</button>').join('') + '</div>' +
+    '<div class="cp-grid">' + COMPANIONS.filter(c9 => c9.kind !== 'hero').map(c9 => '<button class="cp-card' + (sel === c9.kind ? ' sel' : '') + '" data-cp="' + c9.kind + '"><span class="cp-art" data-art="' + c9.kind + '"></span><br>' + T(c9.fr, c9.en) + '</button>').join('') + '</div>' +
     '<h3>\u270F\uFE0F ' + T('Comment s\u2019appelle-t-il ?', 'What is his name?') + '</h3>' +
     '<input id="cp-name" maxlength="14" value="' + (cur ? companionName().replace(/"/g, '&quot;') : '') + '" placeholder="' + T('Son prénom', 'His name') + '">' +
-    '<div class="cp-names">' + COMPANIONS.map(c9 => '<button data-nm="' + T(c9.defFr, c9.defEn) + '">' + T(c9.defFr, c9.defEn) + '</button>').join('') + '</div>' +
+    '<div class="cp-names">' + COMPANIONS.filter(c9 => c9.kind !== 'hero').map(c9 => '<button data-nm="' + T(c9.defFr, c9.defEn) + '">' + T(c9.defFr, c9.defEn) + '</button>').join('') + '</div>' +
     '<div class="pp-row" style="justify-content:center"><button class="pp-close" id="cp-ok">\u2705 ' + T('C\u2019est parti !', 'Let\u2019s go!') + '</button>' +
     (cur ? '<button class="pp-close" id="cp-x" style="background:#5E60CE">' + T('Annuler', 'Cancel') + '</button>' : '') + '</div></div>';
-  COMPANIONS.forEach(c9 => { const host9 = ov.querySelector('[data-art="' + c9.kind + '"]'); if (host9) host9.appendChild(iconSvg(svg => { c9.drawAt(svg, 0, 0, 1); }, c9.vb)); });
+  COMPANIONS.filter(c9 => c9.kind !== 'hero').forEach(c9 => { const host9 = ov.querySelector('[data-art="' + c9.kind + '"]'); if (host9) host9.appendChild(iconSvg(svg => { c9.drawAt(svg, 0, 0, 1); }, c9.vb)); });
   ov.querySelectorAll('[data-cp]').forEach(b9 => b9.addEventListener('click', () => {
     sel = b9.dataset.cp; sfx.tap();
     ov.querySelectorAll('[data-cp]').forEach(x9 => x9.classList.toggle('sel', x9.dataset.cp === sel));
@@ -1918,7 +1973,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.75.0';
+const APP_VERSION = '1.76.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3056,6 +3111,7 @@ const Mastery = {
   classDone() { return this.classCount() >= visibleZones().length; }
 };
 function zoneComplete() {
+  try { _rawST(() => { savedBadge(); autoSave(); }, 600); } catch (e) {}
   if (Rounds.over) return; // idempotent: a finished activity completes exactly once
   Rounds.over = true;
   document.body.classList.add('cheering');
@@ -3783,7 +3839,7 @@ function showMap() {
   speechSynthesis && speechSynthesis.cancel();
   $('mission-bar').classList.remove('on');
   $('mission-bar').classList.remove('mini'); // .mini sets transform:none, which kept the pill visible over the map
-  if ((!save.companion || !save.companion.kind) && CUR_KID) setTimeout(() => { if (!activeZone && !document.getElementById('cp-ov')) try { showCompanionPicker(); } catch (e) {} }, 1100);
+  if ((!save.companion || !save.companion.kind) && CUR_KID) setTimeout(() => { if (!activeZone && !document.getElementById('cp-ov') && !document.getElementById('hero-ov')) try { firstRun(); } catch (e) {} }, 1100);
   clearTimeout(mission._mini);
   $('round-gems').innerHTML = '';
   buildMap();
@@ -5523,6 +5579,7 @@ function showIslandIntro(host, z, done) {
     'Welcome to ' + z.en + '! ' + GRADES[save.grade].code + ' goal: ' + lvP2[1] + '! ' + companionName() + ' is with you. Let\u2019s go!');
 }
 function enterZone(key, act) {
+  if (typeof Pay !== 'undefined' && !Pay.allowed('play')) { Pay.wall('play'); return; } // v1.76: free trial over → a parent unlocks (off unless the Super Admin enables payment)
   syncGradeBuckets();
   updateStarPill();
   activeZone = key;
@@ -14201,12 +14258,14 @@ function buildHudIcons() {
   $('btn-sound').appendChild(iconSvg(svg => { S('path', { d: 'M 4 10 L 8 10 L 13 5 L 13 19 L 8 14 L 4 14 Z', fill: '#7A4E00' }, svg); S('path', { d: 'M 16 9 Q 19 12 16 15 M 18 6 Q 23 12 18 18', stroke: '#7A4E00', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, svg); }));
   $('star-art').appendChild(iconSvg(svg => drawStarIcon(svg, 1.05), '0 0 24 24'));
 }
-/* ================= v1.75 GROUP RACE — a class or group plays the SAME questions =================
-   A teacher, parent or child creates a race (name, class, number of questions, the gift) and
-   gets a 6-letter code. Children join with the code, play the same seeded questions, and see a
-   live leaderboard: most points first, then who finished first. Parents and teachers watch live
-   with the code. At the end everyone gets a gift (gold/silver/bronze + the promised prize for
-   the podium, a sticker for every finisher). Offline: a same-tablet race (code starts with L). */
+/* ================= v1.76 GROUP RACE — anyone creates groups, invites in one tap, everyone plays the SAME questions =================
+   Scoring ENCOURAGES, it never punishes: a miss costs nothing, it opens a second try.
+     ✅ right first try +100 · ⚡ speed up to +50 · 🔥 streak +10 per answer in a row (max +40)
+     💪 found on the 2nd try +50 · ✨ effort +10 when we show the answer together
+   Leaderboard: ⭐ most points, then 🏁 who finished first. Category trophies so many kids can win:
+   🏆 podium · ⚡ fastest · 🔥 longest streak · 💪 most persevering · 🎯 most precise.
+   Invite: WhatsApp, SMS, the phone's share sheet or a copied link (…?join=CODE opens the group).
+   Offline: a same-tablet race (code starts with L). */
 const Race = {
   base: null,
   bases() { let o = ''; try { o = localStorage.getItem('nateiva_race_url') || ''; } catch (e) {} return (o ? [o] : []).concat(['api/race', SYNC.base + '/v1/race']); },
@@ -14220,7 +14279,7 @@ const Race = {
         if (t) _rawCT(t);
         if (!/json/.test((r.headers && r.headers.get && r.headers.get('content-type')) || '')) continue;
         const j = await r.json();
-        if (j && j.reason === 'route') continue;
+        if (j && (j.reason === 'route' || j.reason === 'origin-down')) continue;
         this.base = b;
         return j;
       } catch (e) {}
@@ -14235,7 +14294,7 @@ const Race = {
     const all = this.local();
     let c;
     do { c = 'L' + Array.from({ length: 5 }, () => SYNC.A32[Math.floor(Math.random() * 32)]).join(''); } while (all[c]);
-    const race = Object.assign({}, o, { created: Date.now(), v: 1 });
+    const race = Object.assign({}, o, { created: Date.now(), v: 2 });
     all[c] = { race, members: {} };
     this.saveLocal(all);
     return { code: c, race, online: false };
@@ -14247,23 +14306,25 @@ const Race = {
     const j = await this.call('/' + code);
     if (j && j.ok) return Object.assign(j, { online: true });
     if (j && j.reason === 'not-found') return { ok: false, notFound: true };
-    return null; // network problem
+    return null;
   },
   async post(code, m) {
     if (code[0] === 'L') { const all = this.local(); if (all[code]) { all[code].members[m.id] = Object.assign({}, m, { updated: Date.now() }); this.saveLocal(all); } return true; }
     const j = await this.call('/' + code + '/member', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
     return !!(j && j.ok);
   },
-  /* the same questions in the same order on every device: every generator runs on a seeded random */
+  /* the same questions in the same order on every device and in every country: seeded generators,
+     and the race's own country for the few country-dependent questions */
   questions(race) {
     let a = (race.seed >>> 0) || 1;
     const rnd = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const d = race.grade;
     const pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && (d <= 2 || t.id !== 'compter'));
     const subs = ['m', 'l', 's', 'g'];
-    const orig = Math.random;
+    const orig = Math.random, origC = save.country;
     const out = [];
     Math.random = rnd;
+    if (race.country && COUNTRIES[race.country]) save.country = race.country;
     try {
       for (let i = 0, guard = 0; out.length < race.n && guard < race.n * 12; i++, guard++) {
         let cand = pool.filter(t => t.sub === subs[i % 4]);
@@ -14271,22 +14332,34 @@ const Race = {
         const t = cand[Math.floor(rnd() * cand.length)];
         try { const q = t.gen(d); if (q && q.ch && q.ci != null && q.ch[q.ci] && !out.some(o => o.qf === q.qf)) out.push(Object.assign({ topic: t.id }, q)); } catch (e) {}
       }
-    } finally { Math.random = orig; }
+    } finally { Math.random = orig; save.country = origC; }
     return out;
   },
-  rank(members) {
-    return members.slice().sort((x, y) => (y.pts - x.pts) || ((y.finished ? 1 : 0) - (x.finished ? 1 : 0)) || ((x.ms || 9e9) - (y.ms || 9e9)));
+  rank(members) { return members.slice().sort((x, y) => ((y.pts || 0) - (x.pts || 0)) || ((y.finished ? 1 : 0) - (x.finished ? 1 : 0)) || ((x.ms || 9e9) - (y.ms || 9e9))); },
+  /* category trophies: several kinds of winner, only for children who finished and scored */
+  awards(members) {
+    const fin = members.filter(m => m.finished && ((m.first || 0) + (m.second || 0)) > 0);
+    const best = (key, min) => { const top = fin.slice().sort((x, y) => ((y[key] || 0) - (x[key] || 0)) || ((x.ms || 9e9) - (y.ms || 9e9)))[0]; return top && (top[key] || 0) >= (min || 1) ? top.id : null; };
+    return { speed: best('speed', 10), streak: best('best', 3), persevere: best('second', 1), precise: best('first', 1) };
   },
+  link(code) { return location.origin + location.pathname + '?join=' + code; },
   myId() { save.raceId = save.raceId || Array.from({ length: 10 }, () => SYNC.A32[Math.floor(Math.random() * 32)]).join(''); persist(); return save.raceId; },
-  myName() { return (typeof CUR_KID !== 'undefined' && CUR_KID) || save.raceName || ''; }
+  myName() { return (save.hero && save.hero.name) || (typeof CUR_KID !== 'undefined' && CUR_KID) || save.raceName || ''; }
 };
 const RACE_GIFTS = [['🥇', 'Trophée d’or', 'Gold trophy'], ['🥈', 'Médaille d’argent', 'Silver medal'], ['🥉', 'Médaille de bronze', 'Bronze medal']];
+const RACE_CATS = {
+  speed: ['⚡', 'Le plus rapide', 'The fastest'],
+  streak: ['🔥', 'La plus longue série', 'The longest streak'],
+  persevere: ['💪', 'Le plus persévérant', 'The most persevering'],
+  precise: ['🎯', 'Le plus précis', 'The most precise']
+};
 function raceShell(title, sub) {
   let ov = document.getElementById('race-ov');
   if (!ov) {
     ov = H('div', { id: 'race-ov' }, document.body);
     ov.addEventListener('click', e9 => { if (e9.target === ov) closeRace(); });
   }
+  _rawCT(Race._poll); Race._poll = null;
   ov.innerHTML = '';
   const card = H('div', { id: 'race-card' }, ov);
   const x = H('button', { class: 'rc-x', 'aria-label': T('Fermer', 'Close') }, card); x.textContent = '✕';
@@ -14298,26 +14371,81 @@ function raceShell(title, sub) {
 }
 function closeRace() { _rawCT(Race._poll); Race._poll = null; const ov = document.getElementById('race-ov'); if (ov) ov.remove(); }
 function rcBtn(card, txt, cls, fn) { const b = H('button', { class: 'rc-btn' + (cls ? ' ' + cls : '') }, card); b.textContent = txt; b.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); fn(); }); return b; }
+/* ONE TAP to invite: the biggest button on every group screen */
+function rcInvite(card, code, race) {
+  const b = rcBtn(card, '📣 ' + T('INVITER des amis', 'INVITE friends'), 'invite', () => raceShare(code, race));
+  return b;
+}
+function raceShare(code, race) {
+  const link = Race.link(code);
+  const msg = T('Viens jouer avec moi sur Natclass ! Groupe « ', 'Come and play with me on Natclass! Group “') + race.name + T(' » · code ', '” · code ') + code + ' 👉 ' + link;
+  if (code[0] === 'L') { say('Cette course est sur cette tablette. Passe la tablette à ton ami !', 'This race is on this tablet. Pass the tablet to your friend!'); return; }
+  if (navigator.share) { navigator.share({ title: 'Natclass', text: msg, url: link }).catch(() => raceShareSheet(code, race, msg, link)); return; }
+  raceShareSheet(code, race, msg, link);
+}
+function raceShareSheet(code, race, msg, link) {
+  let sh = document.getElementById('rc-sheet'); if (sh) sh.remove();
+  sh = H('div', { id: 'rc-sheet' }, document.getElementById('race-card') || document.body);
+  H('div', { class: 'rc-lbl' }, sh).textContent = T('Inviter avec…', 'Invite with…');
+  const row = H('div', { class: 'rc-share' }, sh);
+  const add = (ic, lb, href, fn) => { const a = H('a', { class: 'rc-sh', href: href || '#', target: href && /^https/.test(href) ? '_blank' : '', rel: 'noopener' }, row); a.innerHTML = '<b>' + ic + '</b><span></span>'; a.querySelector('span').textContent = lb; if (fn) a.addEventListener('click', ev => { ev.preventDefault(); fn(a); }); return a; };
+  add('🟢', 'WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(msg));
+  add('💬', 'SMS', 'sms:?&body=' + encodeURIComponent(msg));
+  add('✉️', 'E-mail', 'mailto:?subject=' + encodeURIComponent('Natclass · ' + race.name) + '&body=' + encodeURIComponent(msg));
+  add('🔗', T('Copier le lien', 'Copy link'), null, a => {
+    const ok = () => { a.querySelector('span').textContent = T('Copié !', 'Copied!'); sfx.good(); };
+    try { navigator.clipboard.writeText(link).then(ok, () => { window.prompt(T('Copie ce lien :', 'Copy this link:'), link); }); } catch (e) { window.prompt(T('Copie ce lien :', 'Copy this link:'), link); }
+  });
+  const ln = H('div', { class: 'rc-link' }, sh); ln.textContent = link;
+}
+function rcStats(m) { return '✅ ' + (m.first || 0) + ' · 💪 ' + (m.second || 0) + ' · 🔥 ' + (m.best || 0) + ' · ⚡ ' + (m.speed || 0); }
 function rcBoard(host, info, meId, max) {
   host.innerHTML = '';
   const n = info.race.n;
   const list = Race.rank(info.members || []);
-  if (!list.length) { H('p', { class: 'rc-sub' }, host).textContent = T('Personne n’a encore rejoint. Partage le code !', 'Nobody has joined yet. Share the code!'); return list; }
+  const rule = H('div', { class: 'rc-rule' }, host);
+  rule.textContent = T('Classement : ⭐ le plus de points, puis 🏁 le premier arrivé', 'Ranking: ⭐ most points, then 🏁 first to finish');
+  if (!list.length) { H('p', { class: 'rc-sub' }, host).textContent = T('Personne n’a encore rejoint. Invite tes amis !', 'Nobody has joined yet. Invite your friends!'); return list; }
+  const aw = Race.awards(list);
   list.slice(0, max || 60).forEach((m, i) => {
     const row = H('div', { class: 'rc-row' + (m.id === meId ? ' me' : '') }, host);
-    H('span', { class: 'rc-rank' }, row).textContent = m.finished && i < 3 && m.pts > 0 ? RACE_GIFTS[i][0] : String(i + 1);
-    H('span', { class: 'rc-name' }, row).textContent = (m.finished ? '🏁 ' : '') + m.name;
-    const bar = H('span', { class: 'rc-bar' }, row); const fill = H('i', {}, bar); fill.style.width = Math.round((100 * (m.done || 0)) / n) + '%';
-    H('span', { class: 'rc-pts' }, row).textContent = (m.pts || 0) + ' pts';
+    H('span', { class: 'rc-rank' }, row).textContent = m.finished && i < 3 && ((m.first || 0) + (m.second || 0)) > 0 ? RACE_GIFTS[i][0] : String(i + 1);
+    const mid = H('span', { class: 'rc-mid' }, row);
+    const cats = Object.keys(RACE_CATS).filter(k => aw[k] === m.id).map(k => RACE_CATS[k][0]).join('');
+    H('span', { class: 'rc-name' }, mid).textContent = (m.finished ? '🏁 ' : '') + m.name + (cats ? ' ' + cats : '');
+    H('span', { class: 'rc-st' }, mid).textContent = rcStats(m);
+    const bar = H('span', { class: 'rc-bar' }, mid); const fill = H('i', {}, bar); fill.style.width = Math.round((100 * (m.done || 0)) / n) + '%';
+    H('span', { class: 'rc-pts' }, row).textContent = '⭐ ' + (m.pts || 0);
   });
   return list;
 }
+function rcRules(card) {
+  const box = H('div', { class: 'rc-rules' }, card);
+  H('b', {}, box).textContent = T('Comment gagner des points', 'How to win points');
+  [['✅', 'Bonne réponse du 1er coup : +100', 'Right on the first try: +100'], ['⚡', 'Réponds vite : jusqu’à +50', 'Answer fast: up to +50'], ['🔥', 'Série de bonnes réponses : +10 par réponse d’affilée', 'Answers in a row: +10 each'],
+    ['💪', 'Trouvée au 2e essai : +50', 'Found on the 2nd try: +50'], ['✨', 'Effort : +10 quand on regarde la réponse ensemble', 'Effort: +10 when we look at the answer together']].forEach(([ic, fr, en]) => { const r = H('div', {}, box); r.textContent = ic + ' ' + T(fr, en); });
+  const enc = H('div', { class: 'rc-enc' }, box); enc.textContent = T('Une erreur ne fait jamais perdre de points : c’est une chance de chercher encore !', 'A mistake never loses points: it is a chance to look again!');
+  const tr = H('div', { class: 'rc-small' }, box); tr.textContent = T('Trophées : 🏆 podium · ⚡ le plus rapide · 🔥 la plus longue série · 💪 le plus persévérant · 🎯 le plus précis', 'Trophies: 🏆 podium · ⚡ fastest · 🔥 longest streak · 💪 most persevering · 🎯 most precise');
+}
 function openRace() {
-  closeRace();
-  const card = raceShell('🏁 ' + T('Course de groupe', 'Group race'), T('Toute la classe joue les mêmes questions. Le plus de points gagne, puis le plus rapide !', 'The whole class plays the same questions. Most points wins, then the fastest!'));
-  rcBtn(card, '➕ ' + T('Créer une course', 'Create a race'), '', raceCreate);
+  const card = raceShell('🏁 ' + T('Groupes et courses', 'Groups and races'), T('Crée ton groupe, invite qui tu veux, partout dans le monde. Tout le monde joue les mêmes questions.', 'Create your group, invite anyone, anywhere in the world. Everyone plays the same questions.'));
+  rcBtn(card, '➕ ' + T('Créer un groupe', 'Create a group'), '', raceCreate);
   rcBtn(card, '🔑 ' + T('Rejoindre avec un code', 'Join with a code'), 'alt', () => raceJoin(''));
-  rcBtn(card, '👀 ' + T('Suivre une course (parents, enseignants)', 'Watch a race (parents, teachers)'), 'ghost', () => raceAskCode(raceWatch));
+  rcBtn(card, '👀 ' + T('Suivre un groupe (parents, enseignants)', 'Watch a group (parents, teachers)'), 'ghost', () => raceAskCode(raceWatch));
+  const owned = Object.entries(save.racesOwned || {}).sort((a, b) => (b[1].date || 0) - (a[1].date || 0)).slice(0, 8);
+  if (owned.length) {
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Mes groupes', 'My groups');
+    owned.forEach(([code, r]) => {
+      const row = H('div', { class: 'rc-row' }, card);
+      H('span', { class: 'rc-rank' }, row).textContent = '👥';
+      H('span', { class: 'rc-name' }, row).textContent = r.name + ' · ' + code;
+      const inv = H('button', { class: 'rc-mini' }, row); inv.textContent = '📣';
+      inv.setAttribute('aria-label', T('Inviter', 'Invite'));
+      inv.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); raceShare(code, r); });
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', () => { sfx.tap(); raceWatch(code); });
+    });
+  }
   const mine = Object.entries(save.races || {}).sort((a, b) => (b[1].date || 0) - (a[1].date || 0)).slice(0, 6);
   if (mine.length) {
     H('div', { class: 'rc-lbl' }, card).textContent = T('Mes courses', 'My races');
@@ -14325,93 +14453,98 @@ function openRace() {
       const row = H('div', { class: 'rc-row' }, card);
       H('span', { class: 'rc-rank' }, row).textContent = r.medal || (r.rank ? String(r.rank) : '·');
       H('span', { class: 'rc-name' }, row).textContent = r.name + ' · ' + code;
-      H('span', { class: 'rc-pts' }, row).textContent = (r.pts || 0) + ' pts';
+      H('span', { class: 'rc-pts' }, row).textContent = '⭐ ' + (r.pts || 0);
       row.style.cursor = 'pointer';
       row.addEventListener('click', () => { sfx.tap(); raceResults(code); });
     });
   }
   const gifts = save.gifts || [];
   if (gifts.length) {
-    H('div', { class: 'rc-lbl' }, card).textContent = T('Mes cadeaux', 'My gifts');
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Mes cadeaux et trophées', 'My gifts and trophies');
     const shelf = H('div', { class: 'rc-shelf' }, card);
-    gifts.slice(-12).forEach(g => { const s9 = H('span', { title: T(g.fr, g.en) }, shelf); s9.textContent = g.icon; });
+    gifts.slice(-16).forEach(g => { const s9 = H('span', { title: T(g.fr, g.en) }, shelf); s9.textContent = g.icon; });
   }
 }
 function raceAskCode(next) {
-  const card = raceShell('🔑 ' + T('Le code de la course', 'The race code'), T('6 lettres, données par l’enseignant ou le parent.', '6 letters, given by the teacher or parent.'));
+  const card = raceShell('🔑 ' + T('Le code du groupe', 'The group code'), T('6 lettres ou chiffres, reçus dans l’invitation.', '6 letters or digits, from the invitation.'));
   const inp = H('input', { class: 'rc-in rc-codein', maxlength: '6', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'ABC123' }, card);
   const msg = H('p', { class: 'rc-sub' }, card);
   rcBtn(card, T('Continuer ▶', 'Continue ▶'), '', () => { const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { msg.textContent = T('Il faut 6 lettres ou chiffres.', 'It needs 6 letters or digits.'); return; } next(c); });
   rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
   try { inp.focus(); } catch (e) {}
 }
-function raceCreate() {
-  const card = raceShell('➕ ' + T('Nouvelle course', 'New race'), T('Pour une classe, un groupe d’amis ou la famille.', 'For a class, a group of friends or the family.'));
-  H('label', { class: 'rc-lbl' }, card).textContent = T('Nom de la course', 'Race name');
-  const nm = H('input', { class: 'rc-in', maxlength: '40' }, card); nm.value = T('Course ', 'Race ') + GRADES[save.grade].code;
+function raceCreate(prev) {
+  const card = raceShell('➕ ' + T('Nouveau groupe', 'New group'), T('Pour ta classe, tes amis, ta famille, ou des joueurs d’autres pays.', 'For your class, your friends, your family, or players from other countries.'));
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Nom du groupe', 'Group name');
+  const nm = H('input', { class: 'rc-in', maxlength: '40' }, card); nm.value = (prev && prev.name) || (T('Groupe de ', 'Group of ') + (Race.myName() || GRADES[save.grade].code));
   H('label', { class: 'rc-lbl' }, card).textContent = T('Classe', 'Class');
   const gr = H('select', { class: 'rc-in' }, card);
-  GRADES.forEach((g, i) => { const o = H('option', { value: String(i) }, gr); o.textContent = g.code + ' · ' + T(g.fr, g.en); if (i === save.grade) o.selected = true; });
+  GRADES.forEach((g, i) => { const o = H('option', { value: String(i) }, gr); o.textContent = g.code + ' · ' + T(g.fr, g.en); if (i === (prev ? prev.grade : save.grade)) o.selected = true; });
   H('label', { class: 'rc-lbl' }, card).textContent = T('Nombre de questions', 'Number of questions');
   const nq = H('select', { class: 'rc-in' }, card);
-  [5, 10, 15, 20].forEach(v => { const o = H('option', { value: String(v) }, nq); o.textContent = String(v); if (v === 10) o.selected = true; });
+  [5, 10, 15, 20].forEach(v => { const o = H('option', { value: String(v) }, nq); o.textContent = String(v); if (v === ((prev && prev.n) || 10)) o.selected = true; });
   H('label', { class: 'rc-lbl' }, card).textContent = T('Le cadeau du podium (optionnel)', 'The podium gift (optional)');
   const pz = H('input', { class: 'rc-in', maxlength: '60', placeholder: T('ex. un livre, une sortie au parc', 'e.g. a book, a trip to the park') }, card);
+  if (prev && prev.prize) pz.value = prev.prize;
   const msg = H('p', { class: 'rc-sub' }, card);
-  rcBtn(card, '🏁 ' + T('Créer et obtenir le code', 'Create and get the code'), '', async () => {
+  rcBtn(card, '🏁 ' + T('Créer le groupe', 'Create the group'), '', async () => {
     msg.textContent = T('Création…', 'Creating…');
-    const o = { name: nm.value.trim() || 'Course', grade: +gr.value, n: +nq.value, prize: pz.value.trim(), country: save.country || 'CM', lang: save.lang, seed: 1 + Math.floor(Math.random() * 2147483000) };
+    const o = { name: nm.value.trim() || 'Groupe', grade: +gr.value, n: +nq.value, prize: pz.value.trim(), country: save.country || 'CM', lang: save.lang, creator: Race.myId(), seed: 1 + Math.floor(Math.random() * 2147483000) };
     const r = await Race.create(o);
     raceCreated(r);
   });
   rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
 }
 function raceCreated(r) {
-  const card = raceShell('✅ ' + T('Course prête !', 'Race ready!'), r.online ? T('Donne ce code aux enfants. Ils le tapent dans ⋯ → Course de groupe → Rejoindre.', 'Give this code to the children. They type it in ⋯ → Group race → Join.') : T('Pas d’internet : course sur CETTE tablette. Les enfants jouent chacun leur tour.', 'No internet: a race on THIS tablet. Children take turns.'));
+  const card = raceShell('✅ ' + T('Groupe prêt !', 'Group ready!'), r.online ? T('Appuie sur INVITER : WhatsApp, SMS, e-mail ou lien. Ceux qui ouvrent le lien arrivent directement dans le groupe.', 'Tap INVITE: WhatsApp, SMS, e-mail or link. Whoever opens the link lands straight in the group.') : T('Pas d’internet : course sur CETTE tablette. Les enfants jouent chacun leur tour.', 'No internet: a race on THIS tablet. Children take turns.'));
   H('div', { class: 'rc-code' }, card).textContent = r.code;
   const info = H('p', { class: 'rc-sub' }, card);
   info.textContent = r.race.name + ' · ' + GRADES[r.race.grade].code + ' · ' + r.race.n + ' ' + T('questions', 'questions') + (r.race.prize ? ' · 🎁 ' + r.race.prize : '');
-  if (navigator.share && r.online) rcBtn(card, '📤 ' + T('Partager le code', 'Share the code'), 'ghost', () => { try { navigator.share({ title: 'Natclass', text: T('Rejoins ma course Natclass ! Code : ', 'Join my Natclass race! Code: ') + r.code }); } catch (e) {} });
+  if (r.online) rcInvite(card, r.code, r.race);
   rcBtn(card, '🎮 ' + T('Je joue aussi', 'I play too'), '', () => raceJoin(r.code));
   rcBtn(card, '👀 ' + T('Suivre en direct', 'Watch live'), 'alt', () => raceWatch(r.code));
-  (save.racesOwned = save.racesOwned || {})[r.code] = { name: r.race.name, date: Date.now() }; persist();
+  (save.racesOwned = save.racesOwned || {})[r.code] = { name: r.race.name, grade: r.race.grade, n: r.race.n, prize: r.race.prize, date: Date.now() }; persist();
 }
 async function raceJoin(code) {
   if (!code) { raceAskCode(raceJoin); return; }
-  const card = raceShell('🔑 ' + T('Rejoindre ', 'Join ') + code, T('Chargement…', 'Loading…'));
+  const card = raceShell('🔑 ' + T('Groupe ', 'Group ') + code, T('Chargement…', 'Loading…'));
   const info = await Race.get(code);
   if (!document.getElementById('race-card')) return;
   const sub = card.querySelector('.rc-sub');
   if (!info) { sub.textContent = T('Pas de connexion. Réessaie dans un instant.', 'No connection. Try again in a moment.'); rcBtn(card, T('Réessayer', 'Retry'), '', () => raceJoin(code)); rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace); return; }
   if (!info.ok) { sub.textContent = T('Ce code n’existe pas. Vérifie les lettres.', 'This code does not exist. Check the letters.'); rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', () => raceJoin('')); return; }
   const r = info.race;
-  sub.textContent = r.name + ' · ' + GRADES[r.grade].code + ' · ' + r.n + ' ' + T('questions', 'questions') + (r.prize ? ' · 🎁 ' + r.prize : '');
+  const cty = COUNTRIES[r.country] ? COUNTRIES[r.country].flag + ' ' : '';
+  sub.textContent = cty + r.name + ' · ' + GRADES[r.grade].code + ' · ' + r.n + ' ' + T('questions', 'questions') + (r.prize ? ' · 🎁 ' + r.prize : '');
   const me = (info.members || []).find(m => m.id === Race.myId());
   if (me && me.finished) { raceResults(code); return; }
   H('label', { class: 'rc-lbl' }, card).textContent = T('Ton prénom', 'Your first name');
   const nm = H('input', { class: 'rc-in', maxlength: '24' }, card); nm.value = (me && me.name) || Race.myName();
-  H('div', { class: 'rc-lbl' }, card).textContent = T('Déjà dans la course', 'Already in the race') + ' (' + (info.members || []).length + ')';
-  const board = H('div', {}, card); rcBoard(board, info, Race.myId(), 8);
+  rcRules(card);
   const msg = H('p', { class: 'rc-sub' }, card);
-  rcBtn(card, '🏁 ' + T('C’EST PARTI !', 'GO!'), '', () => {
+  rcBtn(card, '🏁 ' + T('C’EST PARTI !', 'GO!'), '', async () => {
     const name = nm.value.trim();
     if (!name) { msg.textContent = T('Écris ton prénom pour que tes amis te voient.', 'Type your first name so your friends can see you.'); return; }
     save.raceName = name; persist();
+    try { if (typeof Pay !== 'undefined' && !(await Pay.gate('race', { code, race: r }))) return; } catch (e) {}
     racePlay(code, info, name);
   });
+  if (info.online) rcInvite(card, code, r);
+  H('div', { class: 'rc-lbl' }, card).textContent = T('Déjà dans le groupe', 'Already in the group') + ' (' + (info.members || []).length + ')';
+  const board = H('div', {}, card); rcBoard(board, info, Race.myId(), 8);
 }
 function racePlay(code, info, name) {
   const r = info.race, qs = Race.questions(r), id = Race.myId();
   window.__raceQs = qs; // test hook: the seeded question list
-  const st = { i: 0, pts: 0, correct: 0, streak: 0, t0: Date.now(), qT: Date.now() };
-  const push = fin => Race.post(code, { id, name, avatar: (save.companion && save.companion.kind) || '', pts: st.pts, done: st.i, correct: st.correct, ms: Date.now() - st.t0, finished: !!fin });
+  const st = { i: 0, pts: 0, first: 0, second: 0, effort: 0, streak: 0, best: 0, speed: 0, t0: Date.now(), qT: Date.now() };
+  const push = fin => Race.post(code, { id, name, avatar: (save.hero && save.hero.preset) || (save.companion && save.companion.kind) || '', pts: st.pts, done: st.i, correct: st.first + st.second, first: st.first, second: st.second, effort: st.effort, best: st.best, speed: st.speed, ms: Date.now() - st.t0, finished: !!fin, country: save.country || '' });
   push(false);
   const card = raceShell('🏁 ' + r.name, '');
   const top = H('div', { class: 'rc-top' }, card);
   const prog = H('span', {}, top), score = H('span', {}, top);
   const qEl = H('div', { class: 'rc-q' }, card);
   const ch = H('div', { class: 'rc-ch' }, card);
-  const fb = H('p', { class: 'rc-sub' }, card);
+  const fb = H('p', { class: 'rc-fb' }, card);
   H('div', { class: 'rc-lbl' }, card).textContent = T('En direct', 'Live');
   const mini = H('div', {}, card);
   const poll = async () => { const inf = await Race.get(code); if (!document.getElementById('race-card')) return; if (inf && inf.ok) rcBoard(mini, inf, id, 4); Race._poll = _rawST(poll, 6000); };
@@ -14420,36 +14553,51 @@ function racePlay(code, info, name) {
     if (st.i >= qs.length) { finish(); return; }
     const q = qs[st.i];
     prog.textContent = T('Question ', 'Question ') + (st.i + 1) + ' / ' + qs.length;
-    score.textContent = '⭐ ' + st.pts + ' pts' + (st.streak >= 2 ? ' · 🔥 ×' + st.streak : '');
+    score.textContent = '⭐ ' + st.pts + (st.streak >= 2 ? ' · 🔥 ×' + st.streak : '');
     qEl.textContent = T(q.qf, q.qe);
     say(q.qf, q.qe);
-    ch.innerHTML = ''; fb.textContent = '';
+    ch.innerHTML = ''; fb.textContent = ''; fb.className = 'rc-fb';
     st.qT = Date.now();
-    let done = false;
+    let tries = 0, done = false;
+    const next = ms => { st.i++; push(st.i >= qs.length); _rawST(show, ms); };
     q.ch.forEach((c, k) => {
       const b = H('button', {}, ch); b.textContent = T(c[0], c[1]);
       b.addEventListener('click', () => {
-        if (done) return; done = true;
-        const ok = k === q.ci, sec = (Date.now() - st.qT) / 1000;
-        if (ok) {
-          st.streak++; st.correct++;
-          const gain = 100 + Math.max(0, Math.round(50 - sec * 2.5)) + Math.min(40, 10 * (st.streak - 1));
-          st.pts += gain; b.classList.add('ok'); fb.textContent = '✅ +' + gain + ' pts'; sfx.good();
+        if (done || b.disabled) return;
+        const ok = k === q.ci;
+        tries++;
+        if (ok && tries === 1) {
+          done = true;
+          const sec = (Date.now() - st.qT) / 1000, sp = Math.max(0, Math.round(50 - sec * 2.5));
+          st.streak++; st.best = Math.max(st.best, st.streak); st.first++; st.speed += sp;
+          const sb = Math.min(40, 10 * (st.streak - 1)), gain = 100 + sp + sb;
+          st.pts += gain; b.classList.add('ok'); sfx.good();
+          fb.className = 'rc-fb good'; fb.textContent = '✅ +100' + (sp ? ' · ⚡ +' + sp : '') + (sb ? ' · 🔥 +' + sb : '');
+          next(1000);
+        } else if (ok) {
+          done = true; st.second++; st.pts += 50; b.classList.add('ok'); sfx.good();
+          fb.className = 'rc-fb good'; fb.textContent = '💪 ' + T('Trouvé au 2e essai ! +50', 'Found on the 2nd try! +50');
+          next(1300);
+        } else if (tries === 1) {
+          st.streak = 0; b.disabled = true; b.classList.add('try'); sfx.boing();
+          const hint = (T(q.sf, q.se) || [])[0];
+          fb.className = 'rc-fb try'; fb.textContent = '🤔 ' + T('Presque ! Cherche encore, tu peux gagner +50 💪', 'Almost! Look again, you can still win +50 💪') + (hint ? ' · 💡 ' + hint : '');
+          say('Presque ! Cherche encore.', 'Almost! Look again.');
         } else {
-          st.streak = 0; b.classList.add('no'); ch.children[q.ci].classList.add('ok'); sfx.bad();
-          fb.textContent = T('La bonne réponse : ', 'The right answer: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]);
+          done = true; st.effort++; st.pts += 10; b.classList.add('try'); ch.children[q.ci].classList.add('ok');
+          const why = (T(q.sf, q.se) || []).slice(-1)[0];
+          fb.className = 'rc-fb learn'; fb.textContent = '✨ ' + T('On regarde ensemble : ', 'Let’s look together: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]) + (why ? ' — ' + why : '') + ' · +10 ' + T('d’effort', 'for effort');
+          next(3200);
         }
-        st.i++; push(st.i >= qs.length);
-        _rawST(show, ok ? 900 : 2200);
       });
     });
   };
   const finish = () => {
     sfx.fanfare();
     save.races = save.races || {};
-    save.races[code] = Object.assign(save.races[code] || {}, { name: r.name, grade: r.grade, pts: st.pts, correct: st.correct, n: qs.length, date: Date.now(), ms: Date.now() - st.t0 });
+    save.races[code] = Object.assign(save.races[code] || {}, { name: r.name, grade: r.grade, pts: st.pts, correct: st.first + st.second, first: st.first, second: st.second, best: st.best, n: qs.length, date: Date.now(), ms: Date.now() - st.t0 });
     save.gifts = save.gifts || [];
-    if (!save.gifts.some(g => g.race === code && g.kind === 'finisher')) save.gifts.push({ icon: '🎁', fr: 'Coureur de la course ' + r.name, en: 'Finisher of ' + r.name, race: code, kind: 'finisher', date: Date.now() });
+    if (!save.gifts.some(g => g.race === code && g.kind === 'finisher')) save.gifts.push({ icon: '🎁', fr: 'Coureur du groupe ' + r.name, en: 'Finisher in ' + r.name, race: code, kind: 'finisher', date: Date.now() });
     persist();
     raceResults(code, true);
   };
@@ -14459,31 +14607,40 @@ async function raceResults(code, justFinished) {
   const card = raceShell('🏆 ' + T('Résultats', 'Results') + ' · ' + code, justFinished ? T('Bravo, tu as fini ! Le classement bouge tant que les autres jouent.', 'Well done, you finished! The ranking moves while the others play.') : '');
   const gift = H('div', { class: 'rc-gift' }, card);
   const gtxt = H('p', { class: 'rc-sub' }, card);
+  const mine = H('div', { class: 'rc-shelf' }, card);
   const board = H('div', {}, card);
-  rcBtn(card, T('◀ Mes courses', '◀ My races'), 'ghost', openRace);
   const id = Race.myId();
+  let invAdded = false;
+  rcBtn(card, T('◀ Mes groupes', '◀ My groups'), 'ghost', openRace);
   if (justFinished) { try { const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 600 200'); svg.style.cssText = 'width:100%;height:90px;'; card.insertBefore(svg, gift); lsConfetti(svg, 300, 100); } catch (e) {} }
   const tick = async () => {
     const inf = await Race.get(code);
     if (!document.getElementById('race-card')) return;
     if (inf && inf.ok) {
+      if (!invAdded && inf.online) { invAdded = true; const ib = rcInvite(card, code, inf.race); card.insertBefore(ib, board); const again = rcBtn(card, '🔁 ' + T('Nouvelle course, même groupe', 'New race, same group'), 'alt', () => raceCreate(inf.race)); card.insertBefore(again, board); }
       const list = rcBoard(board, inf, id);
       const pos = list.findIndex(m => m.id === id);
       const allDone = list.length && list.every(m => m.finished);
       const closed = allDone || Date.now() - (inf.race.created || 0) > 3 * 3600000;
       if (pos >= 0) {
-        const medal = pos < 3 && list[pos].pts > 0 ? RACE_GIFTS[pos] : null; // a podium needs at least one right answer
-        gift.textContent = medal ? medal[0] : '🎁';
-        gtxt.textContent = (closed ? T('Classement final : ', 'Final ranking: ') : T('Pour l’instant : ', 'For now: ')) + (pos + 1) + ' / ' + list.length +
-          (medal ? ' · ' + T(medal[1], medal[2]) + (inf.race.prize ? T(' · Ton cadeau : ', ' · Your gift: ') + inf.race.prize : '') : ' · ' + T('Cadeau : un autocollant de coureur !', 'Gift: a runner sticker!'));
+        const meM = list[pos];
+        const medal = pos < 3 && ((meM.first || 0) + (meM.second || 0)) > 0 ? RACE_GIFTS[pos] : null; // a podium needs at least one answer found
+        const aw = Race.awards(list);
+        const myCats = Object.keys(RACE_CATS).filter(k => aw[k] === id);
+        gift.textContent = medal ? medal[0] : myCats.length ? RACE_CATS[myCats[0]][0] : '🎁';
+        gtxt.textContent = (closed ? T('Classement final : ', 'Final ranking: ') : T('Pour l’instant : ', 'For now: ')) + (pos + 1) + ' / ' + list.length + ' · ⭐ ' + (meM.pts || 0) +
+          (medal ? ' · ' + T(medal[1], medal[2]) + (inf.race.prize ? T(' · Ton cadeau : ', ' · Your gift: ') + inf.race.prize : '') : '') +
+          (myCats.length ? ' · ' + myCats.map(k => RACE_CATS[k][0] + ' ' + T(RACE_CATS[k][1], RACE_CATS[k][2])).join(' · ') : '') +
+          (!medal && !myCats.length ? ' · ' + T('Cadeau : un autocollant de coureur ! Continue, la prochaine fois tu peux gagner un trophée.', 'Gift: a runner sticker! Keep going, next time you can win a trophy.') : '');
+        mine.textContent = rcStats(meM);
         save.races = save.races || {};
         const rec = save.races[code] = Object.assign(save.races[code] || {}, { name: inf.race.name, rank: pos + 1, of: list.length, date: (save.races[code] || {}).date || Date.now() });
-        if (closed && medal && !rec.medal) {
-          rec.medal = medal[0];
+        if (closed && !rec.awarded) {
+          rec.awarded = 1;
           save.gifts = save.gifts || [];
-          save.gifts.push({ icon: medal[0], fr: medal[1] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), en: medal[2] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), race: code, kind: 'medal', date: Date.now() });
-          sfx.fanfare();
-          say('Bravo ! ' + medal[1] + ' !' + (inf.race.prize ? ' Ton cadeau : ' + inf.race.prize + '.' : ''), 'Well done! ' + medal[2] + '!' + (inf.race.prize ? ' Your gift: ' + inf.race.prize + '.' : ''));
+          if (medal) { rec.medal = medal[0]; save.gifts.push({ icon: medal[0], fr: medal[1] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), en: medal[2] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), race: code, kind: 'medal', date: Date.now() }); }
+          myCats.forEach(k => save.gifts.push({ icon: RACE_CATS[k][0], fr: RACE_CATS[k][1] + ' · ' + inf.race.name, en: RACE_CATS[k][2] + ' · ' + inf.race.name, race: code, kind: 'cat-' + k, date: Date.now() }));
+          if (medal || myCats.length) { sfx.fanfare(); say('Bravo ! ' + (medal ? medal[1] : RACE_CATS[myCats[0]][1]) + ' !' + (medal && inf.race.prize ? ' Ton cadeau : ' + inf.race.prize + '.' : ''), 'Well done! ' + (medal ? medal[2] : RACE_CATS[myCats[0]][2]) + '!' + (medal && inf.race.prize ? ' Your gift: ' + inf.race.prize + '.' : '')); }
         }
         persist();
       }
@@ -14496,8 +14653,11 @@ async function raceResults(code, justFinished) {
 async function raceWatch(code) {
   const card = raceShell('👀 ' + T('Suivi en direct', 'Live tracking') + ' · ' + code, T('Mise à jour toutes les 5 secondes.', 'Updates every 5 seconds.'));
   const head = H('p', { class: 'rc-sub' }, card);
-  const board = H('div', {}, card);
   const stats = H('p', { class: 'rc-sub' }, card);
+  const legend = H('p', { class: 'rc-small' }, card);
+  legend.textContent = T('✅ du 1er coup · 💪 trouvées au 2e essai · 🔥 meilleure série · ⚡ points de rapidité', '✅ first try · 💪 found on the 2nd try · 🔥 best streak · ⚡ speed points');
+  const board = H('div', {}, card);
+  let invAdded = false;
   rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
   const tick = async () => {
     const inf = await Race.get(code);
@@ -14506,15 +14666,598 @@ async function raceWatch(code) {
     else if (!inf.ok) { head.textContent = T('Ce code n’existe pas.', 'This code does not exist.'); return; }
     else {
       const r = inf.race;
+      if (!invAdded && inf.online) { invAdded = true; card.insertBefore(rcInvite(card, code, r), board); }
       head.textContent = r.name + ' · ' + GRADES[r.grade].code + ' · ' + r.n + ' questions' + (r.prize ? ' · 🎁 ' + r.prize : '');
       const list = rcBoard(board, inf, null);
       const fin = list.filter(m => m.finished).length;
-      const acc = list.reduce((a, m) => a + (m.done ? m.correct / m.done : 0), 0) / Math.max(1, list.filter(m => m.done).length);
-      stats.textContent = list.length + ' ' + T('joueurs', 'players') + ' · ' + fin + ' ' + T('ont fini', 'finished') + ' · ' + T('réussite moyenne ', 'average success ') + Math.round(acc * 100) + ' %';
+      const acc = list.reduce((a, m) => a + (m.done ? (m.first || 0) / m.done : 0), 0) / Math.max(1, list.filter(m => m.done).length);
+      stats.textContent = list.length + ' ' + T('joueurs', 'players') + ' · ' + fin + ' ' + T('ont fini', 'finished') + ' · ' + T('réussite du 1er coup ', 'first-try success ') + Math.round(acc * 100) + ' %';
     }
     Race._poll = _rawST(tick, 5000);
   };
   tick();
+}
+/* an invitation link (…?join=CODE) opens the group as soon as the child is ready */
+function raceDeepLink() {
+  let code = '';
+  try { code = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) {}
+  if (code.length !== 6) return;
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+  const go = n => { if (document.getElementById('hero-ov') || document.querySelector('#cp-overlay.on, #kp-overlay.on, #fs-overlay.on')) { if (n > 0) _rawST(() => go(n - 1), 1200); return; } raceJoin(code); };
+  _rawST(() => go(200), 1400);
+}
+
+/* ================= v1.76 MY HERO — a figure the child designs (not only animals) =================
+   Original drawn kid figures: skin, hair, outfit and colours, cape, cap/headband WITH THE CHILD'S
+   NAME, the country flag (in the hand, on the shirt or as the cape) and a prop. Every country has
+   its own ready-made heroes (football colours, cultural outfits) that the child then customises.
+   Chosen at the very first launch (country first, then hero) and editable any time. */
+const HERO_SKIN = ['#FBE3D1', '#F1C7A5', '#D9A27C', '#B97A54', '#8D5A3B', '#5C3A26'];
+const HERO_HAIR_C = ['#1F1A17', '#4A2E1F', '#8A5A33', '#E8C26A', '#C4502B', '#5E60CE'];
+const HERO_COL = ['#E5252A', '#1C7ED6', '#0CA678', '#FFD23F', '#9B5DE5', '#FF9F1C', '#F06595', '#2B2D42', '#FFFFFF'];
+const HERO_HAIR = [['short', 'Courts', 'Short'], ['curly', 'Afro', 'Afro'], ['puffs', 'Deux boules', 'Two puffs'], ['long', 'Longs', 'Long'], ['braids', 'Tresses', 'Braids'], ['bun', 'Chignon', 'Bun'], ['none', 'Rasé', 'Shaved']];
+const HERO_TOP = [['tee', 'T-shirt', 'T-shirt'], ['jersey', 'Maillot', 'Jersey'], ['hero', 'Super-héros', 'Superhero'], ['dress', 'Robe', 'Dress'], ['stripes', 'Rayures', 'Stripes'], ['pattern', 'Motifs', 'Pattern'], ['coat', 'Blouse', 'Lab coat'], ['space', 'Astronaute', 'Astronaut']];
+const HERO_HAT = [['none', 'Rien', 'None'], ['cap', 'Casquette', 'Cap'], ['band', 'Bandeau', 'Headband'], ['beret', 'Béret', 'Beret'], ['chef', 'Toque', 'Chef hat'], ['crown', 'Couronne', 'Crown']];
+const HERO_ACC = [['none', 'Rien', 'None'], ['ball', 'Ballon', 'Ball'], ['book', 'Livre', 'Book'], ['pencil', 'Crayon', 'Pencil'], ['drum', 'Tambour', 'Drum'], ['stick', 'Crosse', 'Hockey stick'], ['bat', 'Batte', 'Bat'], ['rocket', 'Fusée', 'Rocket']];
+const HERO_FLAGPOS = [['none', 'Pas de drapeau', 'No flag'], ['hand', 'Dans la main', 'In the hand'], ['shirt', 'Sur le maillot', 'On the shirt'], ['cape', 'En cape', 'As a cape']];
+/* simple, recognisable flags (drawn, no image files) */
+function heroFlag(g, k, x, y, w, h) {
+  const R = (xx, yy, ww, hh, c) => S('rect', { x: xx, y: yy, width: ww, height: hh, fill: c }, g);
+  const v3 = (a, b, c) => { R(x, y, w / 3, h, a); R(x + w / 3, y, w / 3, h, b); R(x + (2 * w) / 3, y, w / 3, h, c); };
+  switch (k) {
+    case 'FR': v3('#0055A4', '#FFFFFF', '#EF4135'); break;
+    case 'BE': v3('#000000', '#FDDA24', '#EF3340'); break;
+    case 'IT': v3('#009246', '#FFFFFF', '#CE2B37'); break;
+    case 'ES': R(x, y, w, h, '#AA151B'); R(x, y + h / 4, w, h / 2, '#F1BF00'); break;
+    case 'CH': R(x, y, w, h, '#DA291C'); R(x + w * 0.42, y + h * 0.18, w * 0.16, h * 0.64, '#fff'); R(x + w * 0.25, y + h * 0.4, w * 0.5, h * 0.2, '#fff'); break;
+    case 'QC': case 'ON': R(x, y, w, h, '#fff'); R(x, y, w / 4, h, '#D80621'); R(x + (3 * w) / 4, y, w / 4, h, '#D80621'); S('path', { d: `M ${x + w / 2} ${y + h * 0.18} L ${x + w * 0.6} ${y + h * 0.5} L ${x + w / 2} ${y + h * 0.82} L ${x + w * 0.4} ${y + h * 0.5} Z`, fill: '#D80621' }, g); break;
+    case 'US': for (let i = 0; i < 7; i++) R(x, y + (i * h) / 7, w, h / 14, '#B22234'); R(x, y, w * 0.45, h * 0.54, '#3C3B6E'); break;
+    default: v3('#007A5E', '#CE1126', '#FCD116'); S('path', { d: heroStar(x + w / 2, y + h / 2, h * 0.2), fill: '#FCD116' }, g);
+  }
+  S('rect', { x, y, width: w, height: h, fill: 'none', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1 }, g);
+}
+function heroStar(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? ' L ' : 'M ') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); } return d + ' Z'; }
+const FLAG_COLS = { CM: ['#007A5E', '#CE1126', '#FCD116'], FR: ['#0055A4', '#FFFFFF', '#EF4135'], BE: ['#000000', '#FDDA24', '#EF3340'], CH: ['#DA291C', '#FFFFFF', '#DA291C'], IT: ['#009246', '#FFFFFF', '#CE2B37'], ES: ['#AA151B', '#F1BF00', '#AA151B'], QC: ['#D80621', '#FFFFFF', '#D80621'], ON: ['#D80621', '#FFFFFF', '#D80621'], US: ['#3C3B6E', '#FFFFFF', '#B22234'] };
+function heroDefault(country, name) {
+  const fc = FLAG_COLS[country] || FLAG_COLS.CM;
+  return { v: 1, preset: 'foot', skin: HERO_SKIN[country === 'CM' ? 4 : 1], hair: 'short', hairC: HERO_HAIR_C[0], top: 'jersey', topC: fc[0], botC: '#2B2D42', cape: 'none', capeC: fc[1] === '#FFFFFF' ? fc[2] : fc[1], hat: 'cap', hatC: fc[2] === '#FFFFFF' ? fc[0] : fc[2], flag: 'hand', acc: 'ball', glasses: false, name: name || '', country: country || 'CM' };
+}
+/* country heroes: a starting point the child then changes as they like */
+function heroPresets(country) {
+  const fc = FLAG_COLS[country] || FLAG_COLS.CM, base = heroDefault(country);
+  const P = (id, fr, en, o) => ({ id, fr, en, h: Object.assign({}, base, { preset: id }, o) });
+  const universal = [
+    P('foot', 'Champion de foot', 'Football champion', { top: 'jersey', topC: fc[0], hat: 'cap', acc: 'ball', flag: 'hand' }),
+    P('super', 'Super-héros', 'Superhero', { top: 'hero', topC: '#1C7ED6', cape: 'flag', flag: 'cape', hat: 'band', hatC: '#E5252A', acc: 'none' }),
+    P('astro', 'Astronaute', 'Astronaut', { top: 'space', topC: '#FFFFFF', botC: '#C9D3EE', hat: 'none', flag: 'shirt', acc: 'rocket', hair: 'curly' }),
+    P('science', 'Scientifique', 'Scientist', { top: 'coat', topC: '#9B5DE5', hat: 'none', glasses: true, acc: 'book', flag: 'shirt', hair: 'puffs' })
+  ];
+  const local = {
+    CM: [P('toghu', 'Conteur en toghu', 'Storyteller in toghu', { top: 'pattern', topC: '#1F1A17', hat: 'none', acc: 'drum', flag: 'none', hair: 'curly' }), P('lion', 'Lionceau du foot', 'Little Lion footballer', { top: 'jersey', topC: '#007A5E', botC: '#CE1126', hat: 'cap', hatC: '#FCD116', acc: 'ball' })],
+    FR: [P('mariniere', 'Marinière et béret', 'Striped shirt and beret', { top: 'stripes', topC: '#0055A4', hat: 'beret', hatC: '#1F1A17', acc: 'pencil', flag: 'hand' }), P('cycliste', 'Cycliste du Tour', 'Tour cyclist', { top: 'jersey', topC: '#FFD23F', hat: 'cap', hatC: '#0055A4', acc: 'none', flag: 'shirt' })],
+    BE: [P('bd', 'Dessinateur de BD', 'Comic artist', { top: 'tee', topC: '#FDDA24', hat: 'beret', hatC: '#EF3340', acc: 'pencil', flag: 'shirt' }), P('diable', 'Footballeur rouge', 'Red footballer', { top: 'jersey', topC: '#EF3340', hat: 'band', hatC: '#000000', acc: 'ball' })],
+    CH: [P('ski', 'Skieur des Alpes', 'Alpine skier', { top: 'tee', topC: '#DA291C', botC: '#2B2D42', hat: 'band', hatC: '#FFFFFF', acc: 'none', flag: 'shirt', glasses: true }), P('alpes', 'Randonneur', 'Hiker', { top: 'stripes', topC: '#DA291C', hat: 'cap', hatC: '#0CA678', acc: 'book' })],
+    IT: [P('chef', 'Petit chef', 'Little chef', { top: 'coat', topC: '#009246', hat: 'chef', hatC: '#FFFFFF', acc: 'none', flag: 'shirt' }), P('azzurro', 'Footballeur bleu', 'Blue footballer', { top: 'jersey', topC: '#1C7ED6', hat: 'none', acc: 'ball' })],
+    ES: [P('flamenco', 'Danse flamenca', 'Flamenco dancer', { top: 'dress', topC: '#AA151B', hat: 'none', hair: 'bun', acc: 'none', flag: 'hand' }), P('roja', 'Footballeur rouge', 'Red footballer', { top: 'jersey', topC: '#AA151B', hat: 'band', hatC: '#F1BF00', acc: 'ball' })],
+    QC: [P('hockey', 'Joueur de hockey', 'Hockey player', { top: 'jersey', topC: '#1C7ED6', hat: 'none', acc: 'stick', flag: 'shirt' }), P('erable', 'Écharpe d’érable', 'Maple scarf', { top: 'stripes', topC: '#D80621', hat: 'band', hatC: '#D80621', acc: 'book' })],
+    ON: [P('hockey', 'Hockey player', 'Hockey player', { top: 'jersey', topC: '#D80621', hat: 'none', acc: 'stick', flag: 'shirt' }), P('erable', 'Maple scarf', 'Maple scarf', { top: 'stripes', topC: '#D80621', hat: 'band', hatC: '#D80621', acc: 'book' })],
+    US: [P('baseball', 'Joueur de baseball', 'Baseball player', { top: 'jersey', topC: '#3C3B6E', hat: 'cap', hatC: '#B22234', acc: 'bat', flag: 'shirt' }), P('nasa', 'Explorateur de l’espace', 'Space explorer', { top: 'space', topC: '#FFFFFF', hat: 'none', acc: 'rocket', flag: 'hand' })]
+  };
+  return (local[country] || local.CM).concat(universal);
+}
+function heroFit(txt, maxW, size) { let z = size; while (z > 6 && lsEstW(txt, z) > maxW) z -= 0.5; return z; }
+/* draws the hero centred at (x,y); about 150×210 units at s = 1 */
+function drawHeroAt(parent, x, y, s, h0) {
+  const h = Object.assign(heroDefault(save.country), h0 || save.hero || {});
+  const g = S('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
+  const nm = String(h.name || '').trim().slice(0, 12);
+  const fc = FLAG_COLS[h.country] || FLAG_COLS.CM;
+  // cape (behind)
+  if (h.cape && h.cape !== 'none') {
+    const capeD = 'M -30 -14 Q -54 40 -44 78 L 44 78 Q 54 40 30 -14 Z';
+    if (h.cape === 'flag' || h.flag === 'cape') {
+      const cg = S('g', {}, g);
+      const id = 'cp' + Math.random().toString(36).slice(2, 8);
+      const cl = S('clipPath', { id }, cg); S('path', { d: capeD }, cl);
+      const fg = S('g', { 'clip-path': `url(#${id})` }, cg); heroFlag(fg, h.country, -56, -16, 112, 96);
+      S('path', { d: capeD, fill: 'none', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2 }, cg);
+    } else S('path', { d: capeD, fill: h.capeC, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2 }, g);
+  }
+  // legs + shoes
+  if (h.top !== 'dress') { S('rect', { x: -19, y: 26, width: 15, height: 42, rx: 6, fill: h.botC }, g); S('rect', { x: 4, y: 26, width: 15, height: 42, rx: 6, fill: h.botC }, g); }
+  else { S('rect', { x: -15, y: 44, width: 10, height: 26, rx: 5, fill: h.skin }, g); S('rect', { x: 5, y: 44, width: 10, height: 26, rx: 5, fill: h.skin }, g); }
+  S('ellipse', { cx: -12, cy: 70, rx: 12, ry: 6, fill: '#2B2D42' }, g); S('ellipse', { cx: 12, cy: 70, rx: 12, ry: 6, fill: '#2B2D42' }, g);
+  // arms (behind the body edges)
+  S('rect', { x: -38, y: -12, width: 13, height: 40, rx: 6, fill: h.top === 'space' ? '#F1F3F9' : h.topC, stroke: 'rgba(0,0,0,0.15)', 'stroke-width': 1 }, g);
+  S('rect', { x: 25, y: -12, width: 13, height: 40, rx: 6, fill: h.top === 'space' ? '#F1F3F9' : h.topC, stroke: 'rgba(0,0,0,0.15)', 'stroke-width': 1 }, g);
+  S('circle', { cx: -31, cy: 30, r: 7, fill: h.skin }, g); S('circle', { cx: 31, cy: 30, r: 7, fill: h.skin }, g);
+  // torso by outfit
+  const torso = h.top === 'dress' ? 'M -24 -16 L 24 -16 L 34 50 L -34 50 Z' : 'M -26 -16 Q -27 30 -24 32 L 24 32 Q 27 30 26 -16 Z';
+  S('path', { d: torso, fill: h.top === 'space' ? '#F8F9FC' : h.top === 'coat' ? '#FFFFFF' : h.topC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g);
+  if (h.top === 'stripes') for (let i = 0; i < 4; i++) S('rect', { x: -25, y: -8 + i * 10, width: 50, height: 4, fill: '#FFFFFF', opacity: 0.95 }, g);
+  if (h.top === 'pattern') { for (let i = 0; i < 3; i++) S('path', { d: `M -24 ${-6 + i * 13} l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6`, stroke: [fc[0], fc[1], fc[2]][i] === '#FFFFFF' ? '#FFD23F' : [fc[1], fc[2], '#FF9F1C'][i], 'stroke-width': 3, fill: 'none' }, g); }
+  if (h.top === 'jersey') { S('path', { d: 'M -10 -16 L 0 -6 L 10 -16', stroke: fc[1] === h.topC ? fc[2] : fc[1], 'stroke-width': 4, fill: 'none' }, g); S('text', { x: 0, y: 22, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: h.topC === '#FFFFFF' || h.topC === '#FFD23F' ? '#2B2D42' : '#FFFFFF', 'font-family': 'inherit', text: '10' }, g); }
+  if (h.top === 'coat') { S('rect', { x: -8, y: -16, width: 16, height: 48, fill: h.topC }, g); S('path', { d: 'M -8 -16 L 0 0 L 8 -16', fill: '#fff' }, g); }
+  if (h.top === 'space') { S('rect', { x: -14, y: 2, width: 28, height: 16, rx: 4, fill: '#C9D3EE' }, g); S('circle', { cx: -7, cy: 10, r: 2.5, fill: '#E5252A' }, g); S('circle', { cx: 1, cy: 10, r: 2.5, fill: '#0CA678' }, g); S('circle', { cx: 9, cy: 10, r: 2.5, fill: '#FFD23F' }, g); }
+  if (h.top === 'hero') { S('path', { d: 'M -14 -6 L 14 -6 L 18 4 L 0 24 L -18 4 Z', fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2 }, g); S('text', { x: 0, y: 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#E5252A', 'font-family': 'inherit', text: (nm[0] || 'N').toUpperCase() }, g); }
+  if (h.flag === 'shirt') heroFlag(S('g', {}, g), h.country, h.top === 'hero' ? 8 : 6, -12, 14, 10);
+  S('rect', { x: -26, y: 26, width: 52, height: 6, fill: 'rgba(0,0,0,0.18)' }, g);
+  // head
+  S('rect', { x: -7, y: -24, width: 14, height: 10, fill: h.skin }, g);
+  if (h.hair === 'long' || h.hair === 'braids') { S('path', { d: 'M -34 -70 Q -40 -20 -28 -6 L 28 -6 Q 40 -20 34 -70 Z', fill: h.hairC }, g); }
+  if (h.hair === 'braids') { S('rect', { x: -38, y: -40, width: 8, height: 44, rx: 4, fill: h.hairC }, g); S('rect', { x: 30, y: -40, width: 8, height: 44, rx: 4, fill: h.hairC }, g); }
+  if (h.hair === 'curly') for (let i = 0; i < 9; i++) { const a = Math.PI + (i * Math.PI) / 8; S('circle', { cx: 34 * Math.cos(a), cy: -58 + 30 * Math.sin(a), r: 12, fill: h.hairC }, g); }
+  if (h.hair === 'puffs') { S('circle', { cx: -34, cy: -78, r: 14, fill: h.hairC }, g); S('circle', { cx: 34, cy: -78, r: 14, fill: h.hairC }, g); }
+  if (h.hair === 'bun') S('circle', { cx: 0, cy: -96, r: 13, fill: h.hairC }, g);
+  S('circle', { cx: -31, cy: -54, r: 6, fill: h.skin }, g); S('circle', { cx: 31, cy: -54, r: 6, fill: h.skin }, g);
+  S('circle', { cx: 0, cy: -56, r: 31, fill: h.skin, stroke: 'rgba(0,0,0,0.12)', 'stroke-width': 1.5 }, g);
+  if (h.hair !== 'none') S('path', { d: h.hair === 'curly' ? 'M -31 -60 Q 0 -96 31 -60 Q 20 -74 0 -74 Q -20 -74 -31 -60 Z' : 'M -31 -58 Q -30 -90 0 -89 Q 30 -90 31 -58 Q 18 -72 0 -70 Q -16 -72 -31 -58 Z', fill: h.hairC }, g);
+  // face
+  S('ellipse', { cx: -11, cy: -54, rx: 5, ry: 6, fill: '#fff' }, g); S('ellipse', { cx: 11, cy: -54, rx: 5, ry: 6, fill: '#fff' }, g);
+  S('circle', { cx: -10, cy: -53, r: 3, fill: '#2B2D42' }, g); S('circle', { cx: 12, cy: -53, r: 3, fill: '#2B2D42' }, g);
+  S('circle', { cx: -9, cy: -54.5, r: 1, fill: '#fff' }, g); S('circle', { cx: 13, cy: -54.5, r: 1, fill: '#fff' }, g);
+  S('circle', { cx: -19, cy: -43, r: 4.5, fill: '#FF8FA3', opacity: 0.5 }, g); S('circle', { cx: 19, cy: -43, r: 4.5, fill: '#FF8FA3', opacity: 0.5 }, g);
+  S('path', { d: 'M -9 -40 Q 0 -31 9 -40', stroke: '#7A1015', 'stroke-width': 2.6, fill: '#fff', 'stroke-linecap': 'round' }, g);
+  if (h.glasses) { S('circle', { cx: -11, cy: -54, r: 8, fill: 'rgba(255,255,255,0.15)', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); S('circle', { cx: 11, cy: -54, r: 8, fill: 'rgba(255,255,255,0.15)', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); S('path', { d: 'M -3 -54 L 3 -54', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); }
+  // hat — with the child's NAME on it
+  const nameOn = (y0, maxW, col) => { if (!nm) return; S('text', { x: 0, y: y0, 'text-anchor': 'middle', 'font-size': heroFit(nm, maxW, 11), 'font-weight': 900, fill: col, 'font-family': 'inherit', text: nm }, g); };
+  const dark = c => ['#FFFFFF', '#FFD23F', '#FDDA24', '#F1BF00', '#FCD116'].includes(c) ? '#2B2D42' : '#FFFFFF';
+  if (h.hat === 'cap') { S('path', { d: 'M -32 -66 Q -30 -96 0 -96 Q 30 -96 32 -66 Z', fill: h.hatC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g); S('path', { d: 'M 6 -68 Q 34 -72 46 -64 Q 30 -60 6 -64 Z', fill: h.hatC, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1.5 }, g); nameOn(-74, 46, dark(h.hatC)); }
+  if (h.hat === 'band') { S('rect', { x: -32, y: -82, width: 64, height: 14, rx: 7, fill: h.hatC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g); nameOn(-71.5, 54, dark(h.hatC)); }
+  if (h.hat === 'beret') { S('ellipse', { cx: -2, cy: -84, rx: 32, ry: 11, fill: h.hatC }, g); S('circle', { cx: -2, cy: -96, r: 3, fill: h.hatC }, g); }
+  if (h.hat === 'chef') { S('rect', { x: -22, y: -100, width: 44, height: 22, fill: '#FFFFFF', stroke: '#C9D3EE', 'stroke-width': 1.5 }, g); [-14, 0, 14].forEach(dx => S('circle', { cx: dx, cy: -104, r: 12, fill: '#FFFFFF', stroke: '#C9D3EE', 'stroke-width': 1.5 }, g)); nameOn(-83, 40, '#2B2D42'); }
+  if (h.hat === 'crown') { S('path', { d: 'M -24 -80 L -24 -102 L -12 -90 L 0 -106 L 12 -90 L 24 -102 L 24 -80 Z', fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2 }, g); S('circle', { cx: 0, cy: -90, r: 3, fill: '#E5252A' }, g); }
+  if (nm && (h.hat === 'none' || h.hat === 'beret' || h.hat === 'crown')) { // the name still shows: a badge on the chest
+    S('rect', { x: -21, y: 34, width: 42, height: 13, rx: 6, fill: '#FFFFFF', stroke: '#2B2D42', 'stroke-width': 1.2 }, g);
+    S('text', { x: 0, y: 44, 'text-anchor': 'middle', 'font-size': heroFit(nm, 38, 9.5), 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: nm }, g);
+  }
+  // props (right hand) and flag (left hand)
+  const ac = S('g', { transform: 'translate(31,30)' }, g);
+  if (h.acc === 'ball') { S('circle', { cx: 12, cy: 8, r: 11, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 2 }, ac); S('path', { d: heroStar(12, 8, 5), fill: '#2B2D42' }, ac); }
+  if (h.acc === 'book') { S('rect', { x: 2, y: -6, width: 20, height: 24, rx: 2, fill: '#1C7ED6', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('rect', { x: 5, y: -3, width: 14, height: 3, fill: '#fff' }, ac); }
+  if (h.acc === 'pencil') { S('rect', { x: 2, y: -26, width: 7, height: 34, fill: '#FFD23F', stroke: '#2B2D42', 'stroke-width': 1.2, transform: 'rotate(20)' }, ac); }
+  if (h.acc === 'drum') { S('rect', { x: 0, y: 0, width: 24, height: 22, rx: 4, fill: '#8A5A33', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('ellipse', { cx: 12, cy: 0, rx: 12, ry: 4, fill: '#F4E3C3', stroke: '#2B2D42', 'stroke-width': 1.2 }, ac); }
+  if (h.acc === 'stick') { S('path', { d: 'M 2 -34 L 6 26 L 24 30', stroke: '#8A5A33', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, ac); }
+  if (h.acc === 'bat') { S('path', { d: 'M 0 6 L 22 -30', stroke: '#C58F5A', 'stroke-width': 7, 'stroke-linecap': 'round' }, ac); }
+  if (h.acc === 'rocket') { S('path', { d: 'M 10 -20 Q 18 -8 16 10 L 4 10 Q 2 -8 10 -20 Z', fill: '#E5252A', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('circle', { cx: 10, cy: -4, r: 3, fill: '#A5D8FF' }, ac); }
+  if (h.flag === 'hand') { const fg2 = S('g', { transform: 'translate(-31,30)' }, g); S('rect', { x: -3, y: -50, width: 3, height: 54, fill: '#8A5A33' }, fg2); heroFlag(S('g', {}, fg2), h.country, -31, -50, 28, 19); }
+  return g;
+}
+/* the editor: presets of the chosen country + tabs to change everything; the name goes on the cap */
+function heroEditor(opts) {
+  opts = opts || {};
+  let ov = document.getElementById('hero-ov'); if (ov) ov.remove();
+  ov = H('div', { id: 'hero-ov' }, document.body);
+  const h = Object.assign(heroDefault(save.country, Race.myName()), save.hero || {});
+  h.country = save.country || h.country;
+  if (!h.name) h.name = (typeof CUR_KID !== 'undefined' && CUR_KID) || '';
+  const card = H('div', { id: 'hero-card' }, ov);
+  if (opts.step) H('div', { class: 'hero-step' }, card).textContent = opts.step;
+  H('h2', {}, card).textContent = opts.title || ('🦸 ' + T('Crée ton héros !', 'Design your hero!'));
+  const pv = H('div', { class: 'hero-pv' }, card);
+  const tabs = H('div', { class: 'hero-tabs' }, card);
+  const body = H('div', { class: 'hero-body' }, card);
+  const paint = () => { pv.innerHTML = ''; pv.appendChild(iconSvg(svg => drawHeroAt(svg, 0, 0, 1, h), '-80 -128 160 210')); };
+  const swatches = (key, list) => { const row = H('div', { class: 'hero-sw' }, body); list.forEach(c => { const b = H('button', { class: 'hero-c' + (h[key] === c ? ' on' : ''), 'aria-label': c }, row); b.style.background = c; b.addEventListener('click', () => { h[key] = c; sfx.tap(); paint(); row.querySelectorAll('.hero-c').forEach(x => x.classList.toggle('on', x === b)); }); }); };
+  const choices = (key, list, after) => { const row = H('div', { class: 'hero-ch' }, body); list.forEach(([id, fr, en]) => { const b = H('button', { class: 'hero-o' + (h[key] === id ? ' on' : '') }, row); b.textContent = T(fr, en); b.addEventListener('click', () => { h[key] = id; sfx.tap(); paint(); row.querySelectorAll('.hero-o').forEach(x => x.classList.toggle('on', x === b)); if (after) after(id); }); }); };
+  const label = t => { H('div', { class: 'hero-lbl' }, body).textContent = t; };
+  const TABS = [
+    ['⭐', T('Modèles', 'Ready-made'), () => {
+      const grid = H('div', { class: 'hero-presets' }, body);
+      heroPresets(h.country).forEach(p => {
+        const b = H('button', { class: 'hero-p' + (h.preset === p.id ? ' on' : '') }, grid);
+        b.appendChild(iconSvg(svg => drawHeroAt(svg, 0, 0, 1, Object.assign({}, p.h, { name: h.name, skin: h.skin, hair: h.hair, hairC: h.hairC })), '-80 -128 160 210'));
+        H('span', {}, b).textContent = T(p.fr, p.en);
+        b.addEventListener('click', () => { Object.assign(h, p.h, { name: h.name, skin: h.skin, hair: h.hair, hairC: h.hairC, country: h.country }); sfx.tap(); paint(); grid.querySelectorAll('.hero-p').forEach(x => x.classList.toggle('on', x === b)); });
+      });
+    }],
+    ['🙂', T('Visage', 'Face'), () => { h.glassesK = h.glasses ? 'yes' : 'no'; label(T('Couleur de peau', 'Skin colour')); swatches('skin', HERO_SKIN); label(T('Lunettes', 'Glasses')); choices('glassesK', [['no', 'Sans', 'None'], ['yes', 'Avec', 'With']], v => { h.glasses = v === 'yes'; paint(); }); }],
+    ['💇', T('Cheveux', 'Hair'), () => { choices('hair', HERO_HAIR); label(T('Couleur', 'Colour')); swatches('hairC', HERO_HAIR_C); }],
+    ['👕', T('Tenue', 'Outfit'), () => { choices('top', HERO_TOP); label(T('Couleur du haut', 'Top colour')); swatches('topC', HERO_COL.concat(FLAG_COLS[h.country] || [])); label(T('Couleur du bas', 'Bottom colour')); swatches('botC', HERO_COL); }],
+    ['🦸', T('Cape', 'Cape'), () => { choices('cape', [['none', 'Sans cape', 'No cape'], ['color', 'Cape couleur', 'Colour cape'], ['flag', 'Cape drapeau', 'Flag cape']], v => { if (v === 'flag') h.flag = 'cape'; else if (h.flag === 'cape') h.flag = 'hand'; paint(); }); label(T('Couleur de la cape', 'Cape colour')); swatches('capeC', HERO_COL); }],
+    ['🧢', T('Chapeau', 'Hat'), () => { choices('hat', HERO_HAT); label(T('Couleur', 'Colour')); swatches('hatC', HERO_COL); }],
+    ['🚩', T('Drapeau', 'Flag'), () => { choices('flag', HERO_FLAGPOS, v => { if (v === 'cape') h.cape = 'flag'; else if (h.cape === 'flag') h.cape = 'none'; paint(); }); }],
+    ['🎒', T('Objet', 'Prop'), () => { choices('acc', HERO_ACC); }],
+    ['✏️', T('Nom', 'Name'), () => { label(T('Ton prénom (sur ta casquette, ton bandeau ou ton badge)', 'Your first name (on your cap, headband or badge)')); const inp = H('input', { class: 'rc-in', maxlength: '12' }, body); inp.value = h.name || ''; inp.addEventListener('input', () => { h.name = inp.value.replace(/[<>]/g, ''); paint(); }); try { inp.focus(); } catch (e) {} }]
+  ];
+  let tab = opts.tab || 0;
+  const showTab = k => { tab = k; body.innerHTML = ''; tabs.querySelectorAll('.hero-t').forEach((b, i) => b.classList.toggle('on', i === k)); TABS[k][2](); };
+  TABS.forEach(([ic, lb], k) => { const b = H('button', { class: 'hero-t' }, tabs); b.innerHTML = '<b>' + ic + '</b><span></span>'; b.querySelector('span').textContent = lb; b.addEventListener('click', () => { sfx.tap(); showTab(k); }); });
+  paint(); showTab(tab);
+  const nav = H('div', { class: 'hero-nav' }, card);
+  const ok = H('button', { class: 'rc-btn' }, nav); ok.textContent = '✅ ' + T('C’est mon héros !', 'That’s my hero!');
+  ok.addEventListener('click', () => {
+    if (!String(h.name || '').trim()) { showTab(TABS.length - 1); say('Écris ton prénom : il va sur ta casquette !', 'Type your first name: it goes on your cap!'); return; }
+    h.name = String(h.name).trim().slice(0, 12);
+    save.hero = h;
+    const prev = save.companion || {};
+    save.companion = { kind: 'hero', name: h.name, level: prev.level || 1 };
+    save.raceName = save.raceName || h.name;
+    persist(); ov.remove(); paintCompanionChip();
+    try { if (activeZone == null) showMap(); } catch (e) {}
+    sfx.fanfare(); try { confetti(30); } catch (e) {}
+    say('Super ! Voici ' + h.name + ', ton héros ! Il t’accompagne partout !', 'Great! Here is ' + h.name + ', your hero! Your hero goes everywhere with you!');
+    if (opts.done) opts.done();
+  });
+  const animals = H('button', { class: 'rc-btn ghost' }, nav); animals.textContent = '🐾 ' + T('Plutôt un animal ?', 'An animal instead?');
+  animals.addEventListener('click', () => { sfx.tap(); ov.remove(); showCompanionPicker(); if (opts.done) { const t9 = _rawSI(() => { if (!document.querySelector('#cp-overlay.on')) { _rawCI(t9); opts.done(); } }, 600); } });
+  if (!opts.first) { const x = H('button', { class: 'rc-btn ghost' }, nav); x.textContent = T('Annuler', 'Cancel'); x.addEventListener('click', () => { sfx.tap(); ov.remove(); }); }
+}
+/* FIRST LAUNCH: 1 · the country (class names, curriculum, language) → 2 · design the hero */
+function firstRun() {
+  if (companionDef()) return;
+  if (!save.countryChosen) showWelcome(); else heroEditor({ first: true });
+}
+function showWelcome() {
+  let ov = document.getElementById('hero-ov'); if (ov) ov.remove();
+  ov = H('div', { id: 'hero-ov' }, document.body);
+  const card = H('div', { id: 'hero-card' }, ov);
+  H('div', { class: 'hero-step' }, card).textContent = T('Étape 1 sur 2', 'Step 1 of 2');
+  H('h2', {}, card).textContent = '🌍 ' + T('Bienvenue ! Choisis ton pays', 'Welcome! Choose your country');
+  H('p', { class: 'rc-sub' }, card).textContent = T('Tes classes et tes leçons suivent le programme de ton pays. Tu pourras changer quand tu veux.', 'Your classes and lessons follow your country’s curriculum. You can change any time.');
+  const grid = H('div', { class: 'hero-cty' }, card);
+  COUNTRY_ORDER.forEach(k => {
+    const c = COUNTRIES[k];
+    const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, grid);
+    b.innerHTML = '<span class="fl">' + c.flag + '</span><span></span>';
+    b.lastChild.textContent = T(c.fr, c.en);
+    b.addEventListener('click', () => {
+      sfx.tap();
+      save.country = k; save.countryChosen = 1;
+      if (c.lang && c.lang !== save.lang) { save.lang = c.lang; try { paintLang(); } catch (e) {} }
+      applyCountry(); persist(); buildGradeDock();
+      ov.remove();
+      heroEditor({ first: true, step: T('Étape 2 sur 2', 'Step 2 of 2'), title: '🦸 ' + T('Crée ton héros !', 'Design your hero!'), done: () => { try { buildMap(); } catch (e) {} } });
+    });
+  });
+  say('Bienvenue ! Choisis ton pays.', 'Welcome! Choose your country.');
+}
+/* CHANGE COUNTRY ANY TIME — progress is kept per country: come back and find everything again */
+const COUNTRY_SHARED = ['lang', 'sound', 'music', 'companion', 'hero', 'raceId', 'raceName', 'races', 'racesOwned', 'gifts', 'demoSeen', 'seenIntro', 'country', 'countryChosen', 'cslots', 'pay', '_ts'];
+function switchCountry(k) {
+  const from = save.country || 'CM';
+  if (k === from || !COUNTRIES[k]) return false;
+  save.cslots = save.cslots || {};
+  const prog = {};
+  Object.keys(save).forEach(key => { if (!COUNTRY_SHARED.includes(key)) prog[key] = save[key]; });
+  save.cslots[from] = JSON.parse(JSON.stringify(prog));
+  const back = save.cslots[k];
+  Object.keys(prog).forEach(key => { delete save[key]; });
+  Object.assign(save, back ? JSON.parse(JSON.stringify(back)) : { grade: prog.grade || 0, stars: {}, starsByGrade: {}, passportByGrade: {}, topicStatsByGrade: {}, done: {}, acts: {} });
+  delete save.cslots[k];
+  save.country = k;
+  if (save.hero) save.hero.country = k;
+  persist();
+  return true;
+}
+
+/* ================= v1.76 MA SAUVEGARDE — the child's own save, visible and portable =================
+   Progress saves itself on the device after every action. Here the child (or a parent) can:
+   ☁️ save to the cloud and get a personal save code (send it to the parents in one tap),
+   📥 get the save back on any device with that code (or the …?restore=CODE link),
+   📄 download the save as a file, and 📂 open a save file (works fully offline). */
+function saveSummary(sv) {
+  const stars = Object.values(sv.stars || {}).reduce((a, b) => a + (+b || 0), 0) + Object.values(sv.starsByGrade || {}).reduce((a, g) => a + Object.values(g || {}).reduce((x, y) => x + (+y || 0), 0), 0) / 2;
+  const acts = Object.keys(sv.acts || {}).length + Object.keys(sv.done || {}).length;
+  return { stars: Math.round(stars), acts, cartoons: (sv.cartoons || []).length, gifts: (sv.gifts || []).length, countries: 1 + Object.keys(sv.cslots || {}).length };
+}
+function saveFileName() { const n = String((save.hero && save.hero.name) || (typeof CUR_KID !== 'undefined' && CUR_KID) || 'natclass').replace(/[^A-Za-z0-9À-ÿ _-]/g, '').trim() || 'natclass'; return 'natclass-sauvegarde-' + n + '-' + new Date().toISOString().slice(0, 10) + '.json'; }
+function openSavePanel() {
+  persist();
+  const card = raceShell('💾 ' + T('Ma sauvegarde', 'My save'), T('Sauvegarde automatique : ta progression est gardée sur cet appareil après chaque action, et copiée dans le cloud après chaque activité réussie.', 'Autosave: your progress is kept on this device after every action, and copied to the cloud after every activity you finish.'));
+  const sum = saveSummary(save);
+  const pv = H('div', { class: 'sv-sum' }, card);
+  try { pv.appendChild(companionIcon(0.9)); } catch (e) {}
+  const facts = H('div', { class: 'sv-facts' }, pv);
+  [[curCountry().flag, T(curCountry().fr, curCountry().en)], ['⭐', sum.stars + ' ' + T('étoiles', 'stars')], ['📚', sum.acts + ' ' + T('chapitres joués', 'chapters played')], ['🎬', sum.cartoons + ' ' + T('dessins animés', 'cartoons')], ['🏆', sum.gifts + ' ' + T('trophées et cadeaux', 'trophies and gifts')], ['🌍', sum.countries + ' ' + T('pays avec progression', 'countries with progress')]]
+    .forEach(([ic, t]) => { const r = H('div', {}, facts); r.textContent = ic + ' ' + t; });
+  const code = SYNC.code();
+  const st = H('p', { class: 'rc-sub' }, card);
+  if (code) {
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Mon code de sauvegarde', 'My save code');
+    H('div', { class: 'rc-code' }, card).textContent = code.slice(0, 5) + '-' + code.slice(5);
+    const last = SYNC.lastOk ? T('Dernière sauvegarde dans le cloud : ', 'Last cloud save: ') + new Date(SYNC.lastOk).toLocaleTimeString() : T('Pas encore envoyé dans le cloud.', 'Not sent to the cloud yet.');
+    st.textContent = last;
+  }
+  rcBtn(card, '☁️ ' + (code ? T('Sauvegarder maintenant', 'Save now') : T('Sauvegarder dans le cloud', 'Save to the cloud')), 'invite', async () => {
+    if (!SYNC.code()) SYNC.setCode(SYNC.mkCode());
+    st.textContent = '⏳ ' + T('Envoi…', 'Sending…');
+    SYNC.lastAt = 0; await SYNC.run(true);
+    if (SYNC.lastOk && Date.now() - SYNC.lastOk < 20000) { sfx.good(); openSavePanel(); }
+    else st.textContent = '📴 ' + T('Le cloud ne répond pas pour l’instant. Rien n’est perdu : c’est gardé sur cet appareil. Tu peux aussi télécharger le fichier.', 'The cloud is not answering right now. Nothing is lost: it is kept on this device. You can also download the file.');
+  });
+  if (code) rcBtn(card, '📣 ' + T('Envoyer mon code à mes parents', 'Send my code to my parents'), 'alt', () => {
+    const link = location.origin + location.pathname + '?restore=' + code;
+    const msg = T('Ma sauvegarde Natclass : code ', 'My Natclass save: code ') + code + ' 👉 ' + link;
+    if (navigator.share) navigator.share({ title: 'Natclass', text: msg, url: link }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  });
+  rcBtn(card, '📥 ' + T('Récupérer ma sauvegarde (code)', 'Get my save back (code)'), 'ghost', () => restoreAsk());
+  rcBtn(card, '📄 ' + T('Télécharger ma sauvegarde (fichier)', 'Download my save (file)'), 'ghost', () => {
+    persist();
+    const blob = new Blob([JSON.stringify(Object.assign({ natclass: 'save', at: Date.now(), app: APP_VERSION }, SYNC.collect()), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = saveFileName(); document.body.appendChild(a); a.click(); _rawST(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    st.textContent = '✅ ' + T('Fichier téléchargé : garde-le bien !', 'File downloaded: keep it safe!');
+  });
+  const fileIn = H('input', { type: 'file', accept: '.json,application/json', style: 'display:none' }, card);
+  rcBtn(card, '📂 ' + T('Ouvrir un fichier de sauvegarde', 'Open a save file'), 'ghost', () => fileIn.click());
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files && fileIn.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const j = JSON.parse(String(rd.result || ''));
+        if (!j || j.natclass !== 'save' || typeof j.kids !== 'object') throw new Error('not a save');
+        SYNC.merge(j, true);
+        window.__RESETTING__ = true; // the opened save must not be overwritten by a pending autosave before the restart
+        st.textContent = '✅ ' + T('Sauvegarde ouverte ! Le jeu redémarre…', 'Save opened! The game restarts…');
+        _rawST(() => { try { location.reload(); } catch (e) {} }, 1200);
+      } catch (e) { st.textContent = '❌ ' + T('Ce fichier n’est pas une sauvegarde Natclass.', 'This file is not a Natclass save.'); }
+    };
+    rd.readAsText(f);
+  });
+}
+function restoreAsk(pre) {
+  const card = raceShell('📥 ' + T('Récupérer ma sauvegarde', 'Get my save back'), T('Tape le code de sauvegarde (10 lettres). Ta progression revient sur cet appareil.', 'Type the save code (10 letters). Your progress comes back on this device.'));
+  const inp = H('input', { class: 'rc-in rc-codein', maxlength: '11', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'ABCDE-FGHJK' }, card);
+  if (pre) inp.value = pre;
+  const msg = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, T('Récupérer ▶', 'Get it back ▶'), '', async () => {
+    const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!SYNC.okCode(v)) { msg.textContent = '❌ ' + T('Code mal tapé : vérifie chaque lettre.', 'Typo in the code: check every letter.'); return; }
+    msg.textContent = '⏳';
+    // an explicit restore TAKES the cloud copy (never uploads this device over it first)
+    let r9 = null;
+    try { r9 = await fetch(SYNC.base + '/v1/blob/' + v, { cache: 'no-store' }); } catch (e) {}
+    if (r9 && r9.status === 200) {
+      const j9 = await r9.json();
+      SYNC.setCode(v); SYNC.merge(j9.payload, true); SYNC.lastOk = Date.now(); SYNC.lastAt = Date.now();
+      window.__RESETTING__ = true;
+      msg.textContent = '✅ ' + T('Sauvegarde récupérée ! Le jeu redémarre…', 'Save recovered! The game restarts…');
+      _rawST(() => { try { location.reload(); } catch (e) {} }, 1200);
+    } else if (r9 && r9.status === 404) msg.textContent = '❌ ' + T('Aucune sauvegarde avec ce code.', 'No save with this code.');
+    else msg.textContent = '📴 ' + T('Le cloud ne répond pas. Réessaie plus tard, ou ouvre un fichier de sauvegarde.', 'The cloud is not answering. Try later, or open a save file.');
+  });
+  rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openSavePanel);
+}
+function saveDeepLink() {
+  let code = '';
+  try { code = (new URLSearchParams(location.search).get('restore') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) {}
+  if (!SYNC.okCode(code)) return;
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+  _rawST(() => restoreAsk(code), 1600);
+}
+/* AUTOSAVE: every action is saved on the device at once; after each completed activity the save
+   is also backed up to the cloud automatically (a personal save code is created silently the first
+   time — shown in ⋯ → Ma sauvegarde), and again whenever the app is hidden or closed. */
+function autoSave() {
+  try { persist(); } catch (e) {}
+  if (window.__RESETTING__) return;
+  try {
+    if (!SYNC.code()) SYNC.setCode(SYNC.mkCode());
+    if (Date.now() - (SYNC.lastAt || 0) > 8000) { SYNC.lastAt = 0; SYNC.run(true).then(() => { if (SYNC.lastOk && Date.now() - SYNC.lastOk < 15000) savedBadge(true); }).catch(() => {}); }
+  } catch (e) {}
+}
+function savedBadge(cloud) {
+  try {
+    let b = document.getElementById('saved-badge');
+    if (!b) { b = document.createElement('div'); b.id = 'saved-badge'; document.body.appendChild(b); }
+    b.textContent = (cloud ? '☁️ ' : '💾 ') + T('Sauvegardé', 'Saved') + (cloud ? ' ' + T('dans le cloud', 'in the cloud') : '') + ' ✅';
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    _rawCT(savedBadge._t); savedBadge._t = _rawST(() => b.classList.remove('on'), 2200);
+  } catch (e) {}
+}
+
+/* ================= v1.76 PAYMENTS (client) — free trial, then a parent unlocks =================
+   Off until the Super Admin switches it on. Children never see prices: when the trial is over they
+   get a friendly card that sends them to a grown-up. The parent screen (behind the family PIN or a
+   grown-up question) lists what the Super Admin enabled for this country — per child, group
+   creator (invited players free), race entry, school licence — paid by Mobile Money or card.
+   Super Admin console: play.html?admin=1 (password = the server's ADMIN_KEY). */
+const Pay = {
+  base: null, cfg: null, st: null, at: 0,
+  bases() { let o = ''; try { o = localStorage.getItem('nateiva_pay_url') || ''; } catch (e) {} return (o ? [o] : []).concat(['api/pay', SYNC.base + '/v1/pay']); },
+  async call(path, opts) {
+    const list = this.base ? [this.base] : this.bases();
+    for (const b of list) {
+      try {
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const t = ctl ? _rawST(() => ctl.abort(), 9000) : null;
+        const r = await fetch(b + path, Object.assign({ cache: 'no-store' }, ctl ? { signal: ctl.signal } : {}, opts || {}));
+        if (t) _rawCT(t);
+        if (!/json/.test((r.headers && r.headers.get && r.headers.get('content-type')) || '')) continue;
+        const j = await r.json();
+        if (j && (j.reason === 'route' || j.reason === 'origin-down')) continue;
+        this.base = b;
+        return j;
+      } catch (e) {}
+    }
+    return null;
+  },
+  async refresh(force) {
+    if (!force && this.cfg && Date.now() - this.at < 120000) return;
+    save.pay = save.pay || {};
+    if (!save.pay.first) save.pay.first = Date.now();
+    const c = await this.call('/config');
+    if (c && c.ok) { this.cfg = c; save.pay.cfg = c; } else if (save.pay.cfg) this.cfg = save.pay.cfg;
+    if (this.cfg && this.cfg.enabled) {
+      const s = await this.call('/status?id=' + Race.myId());
+      if (s && s.ok) { this.st = s; save.pay.st = s; } else if (save.pay.st) this.st = save.pay.st;
+    }
+    this.at = Date.now();
+    persist();
+  },
+  trialEnds() { const c = this.cfg || {}; const s = this.st || {}; return s.trialEnds || ((save.pay && save.pay.first) || Date.now()) + (c.trialDays || 0) * 86400000; },
+  allowed(kind, ctx) {
+    const c = this.cfg;
+    if (!c || !c.enabled) return true;
+    const s = this.st || {};
+    if (s.active && s.until > Date.now()) return true;
+    if (kind === 'race' && ctx && (ctx.sponsored || ctx.paid)) return true;
+    return Date.now() < this.trialEnds();
+  },
+  async gate(kind, ctx) {
+    await this.refresh();
+    if (!this.cfg || !this.cfg.enabled) return true;
+    if (kind === 'race' && ctx && ctx.code) {
+      const s = await this.call('/status?id=' + Race.myId() + '&race=' + ctx.code);
+      if (s && s.ok && (s.sponsored || s.race)) return true;
+    }
+    if (this.allowed(kind, ctx)) return true;
+    this.wall(kind, ctx);
+    return false;
+  },
+  wall(kind, ctx) {
+    const card = raceShell('🎟️ ' + T('Ta période d’essai est finie', 'Your free trial is over'), T('Tu as bien joué ! Pour continuer l’aventure, demande à un parent ou à ton enseignant de débloquer Natclass.', 'You played well! To keep going, ask a parent or your teacher to unlock Natclass.'));
+    const pv = H('div', { class: 'sv-sum' }, card); try { pv.appendChild(companionIcon(0.9)); } catch (e) {} H('div', { class: 'sv-facts' }, pv).textContent = '⭐ ' + saveSummary(save).stars + ' ' + T('étoiles gardées — rien n’est perdu !', 'stars kept — nothing is lost!');
+    rcBtn(card, '👨‍👩‍👧 ' + T('Un parent débloque', 'A parent unlocks'), 'invite', () => this.grownUp(() => this.parent(kind, ctx)));
+    rcBtn(card, '🏫 ' + T('J’ai un code école', 'I have a school code'), 'ghost', () => this.redeemAsk());
+    say('Ta période d’essai est finie. Demande à un parent de débloquer Natclass. Tes étoiles sont gardées !', 'Your free trial is over. Ask a parent to unlock Natclass. Your stars are kept!');
+  },
+  /* grown-up check: the family PIN when there is one, otherwise a question a young child cannot answer */
+  grownUp(next) {
+    const card = raceShell('🔒 ' + T('Espace parents', 'Parents only'), '');
+    const pin = (typeof FAM !== 'undefined' && FAM && FAM.pin) ? String(FAM.pin) : '';
+    const a = 6 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 7);
+    H('p', { class: 'rc-sub' }, card).textContent = pin ? T('Tape le code PIN de la famille.', 'Type the family PIN.') : T('Question pour les grands : combien font ', 'Grown-ups question: what is ') + a + ' × ' + b + ' ?';
+    const inp = H('input', { class: 'rc-in rc-codein', inputmode: 'numeric', maxlength: '4', autocomplete: 'off' }, card);
+    const msg = H('p', { class: 'rc-sub' }, card);
+    rcBtn(card, T('Continuer ▶', 'Continue ▶'), '', () => { const v = inp.value.trim(); if (pin ? v === pin : +v === a * b) next(); else { msg.textContent = '❌'; inp.value = ''; } });
+  },
+  price(model) { const c = this.cfg || {}; const P = (c.prices || {})[save.country || 'CM'] || {}; return P[model] || ((c.prices || {}).CM || {})[model] || null; },
+  fmt(p) { if (!p) return ''; const per = { week: T('/ semaine', '/ week'), month: T('/ mois', '/ month'), year: T('/ an', '/ year'), once: '' }[p.period] || ''; let n; try { n = new Intl.NumberFormat(isEN() ? 'en' : 'fr', { style: 'currency', currency: p.currency, maximumFractionDigits: ['XAF', 'XOF'].includes(p.currency) ? 0 : 2 }).format(p.amount); } catch (e) { n = p.amount + ' ' + p.currency; } return n + ' ' + per; },
+  parent(kind, ctx) {
+    const c = this.cfg || {};
+    const card = raceShell('💳 ' + T('Débloquer Natclass', 'Unlock Natclass'), T('Choisissez une formule. Paiement sécurisé par le prestataire (Mobile Money ou carte).', 'Choose a plan. Secure payment by the provider (Mobile Money or card).') + (c.testMode ? ' 🧪 ' + T('MODE TEST : aucun argent réel.', 'TEST MODE: no real money.') : ''));
+    const MODEL_TXT = { child: ['👧 Abonnement enfant', '👧 Child subscription', 'Tout le jeu pour cet enfant, groupes compris.', 'The whole game for this child, groups included.'], creator: ['👥 Créateur de groupes', '👥 Group creator', 'Vos groupes sont gratuits pour les invités.', 'Your groups are free for the invited players.'], race: ['🏁 Entrée de course', '🏁 Race entry', 'Pour jouer cette course de groupe.', 'To play this group race.'], school: ['🏫 Licence école', '🏫 School licence', 'Un code pour tous les élèves de la classe ou de l’école.', 'One code for all the pupils of the class or school.'] };
+    let method = c.methods && c.methods.mobile && (save.country || 'CM') === 'CM' ? 'mobile' : 'card';
+    const list = H('div', {}, card);
+    const avail = Object.keys(MODEL_TXT).filter(m => c.models && c.models[m] && this.price(m) && (m !== 'race' || (ctx && ctx.code)));
+    let chosen = avail.includes(kind === 'race' ? 'race' : 'child') ? (kind === 'race' ? 'race' : 'child') : avail[0] || null;
+    avail.forEach(m => {
+      const b = H('button', { class: 'pay-plan' + (m === chosen ? ' on' : ''), 'data-m': m }, list);
+      b.innerHTML = '<b></b><span></span><i></i>';
+      b.querySelector('b').textContent = T(MODEL_TXT[m][0], MODEL_TXT[m][1]);
+      b.querySelector('span').textContent = T(MODEL_TXT[m][2], MODEL_TXT[m][3]);
+      b.querySelector('i').textContent = this.fmt(this.price(m));
+      b.addEventListener('click', () => { chosen = m; sfx.tap(); list.querySelectorAll('.pay-plan').forEach(x => x.classList.toggle('on', x === b)); });
+    });
+    if (!chosen) { H('p', { class: 'rc-sub' }, card).textContent = T('Aucune formule n’est ouverte pour ce pays pour l’instant.', 'No plan is open for this country yet.'); return; }
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Moyen de paiement', 'Payment method');
+    const mrow = H('div', { class: 'hero-ch' }, card);
+    [['mobile', '📱 Mobile Money (MTN, Orange…)', '📱 Mobile Money (MTN, Orange…)'], ['card', '💳 Carte bancaire', '💳 Card']].filter(([k]) => c.methods && c.methods[k]).forEach(([k, fr, en]) => {
+      const b = H('button', { class: 'hero-o' + (method === k ? ' on' : '') }, mrow); b.textContent = T(fr, en);
+      b.addEventListener('click', () => { method = k; sfx.tap(); mrow.querySelectorAll('.hero-o').forEach(x => x.classList.toggle('on', x === b)); });
+    });
+    if (!mrow.children.length) { H('p', { class: 'rc-sub' }, card).textContent = T('Le paiement n’est pas encore configuré.', 'Payment is not set up yet.'); return; }
+    if (![...mrow.children].some(b => b.classList.contains('on'))) { mrow.children[0].classList.add('on'); method = (c.methods.mobile ? 'mobile' : 'card'); }
+    const msg = H('p', { class: 'rc-sub' }, card);
+    rcBtn(card, '🔐 ' + T('Payer en toute sécurité', 'Pay securely'), 'invite', async () => {
+      msg.textContent = '⏳';
+      const r = await this.call('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Race.myId(), country: save.country || 'CM', model: chosen, method, race: ctx && ctx.code, lang: save.lang, returnUrl: location.origin + location.pathname }) });
+      if (r && r.ok && r.url) { save.pay = save.pay || {}; save.pay.pending = r.ref; persist(); location.href = r.url; }
+      else msg.textContent = '📴 ' + T('Le paiement ne répond pas pour l’instant. Réessayez dans un moment.', 'Payment is not answering right now. Please try again in a moment.');
+    });
+    rcBtn(card, '🏫 ' + T('J’ai un code école', 'I have a school code'), 'ghost', () => this.redeemAsk());
+  },
+  redeemAsk() {
+    const card = raceShell('🏫 ' + T('Code école', 'School code'), T('8 caractères, donnés par l’école (commence par S).', '8 characters, given by the school (starts with S).'));
+    const inp = H('input', { class: 'rc-in rc-codein', maxlength: '8', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'SABC2345' }, card);
+    const msg = H('p', { class: 'rc-sub' }, card);
+    rcBtn(card, T('Valider ▶', 'Confirm ▶'), '', async () => {
+      const code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const r = await this.call('/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Race.myId(), code }) });
+      if (r && r.ok) { await this.refresh(true); sfx.fanfare(); msg.textContent = '✅ ' + T('Natclass est débloqué ! Bon jeu !', 'Natclass is unlocked! Have fun!'); _rawST(closeRace, 1500); }
+      else msg.textContent = '❌ ' + (r && r.reason === 'full' ? T('Ce code a déjà toutes ses places.', 'This code has no seats left.') : T('Code inconnu ou expiré.', 'Unknown or expired code.'));
+    });
+  },
+  /* back from the provider: …?paid=REF — wait for the provider's confirmation (never trust the URL) */
+  async onReturn() {
+    let ref = '', cancel = '';
+    try { const u = new URLSearchParams(location.search); ref = u.get('paid') || ''; cancel = u.get('payCancel') || ''; } catch (e) {}
+    if (!ref && !cancel) return;
+    try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+    if (cancel) { netToast(T('Paiement annulé : rien n’a été débité.', 'Payment cancelled: nothing was charged.'), '#6C757D'); return; }
+    const card = raceShell('⏳ ' + T('Confirmation du paiement…', 'Confirming the payment…'), T('Nous attendons la confirmation du prestataire.', 'Waiting for the provider’s confirmation.'));
+    for (let i = 0; i < 30; i++) {
+      const r = await this.call('/payment/' + encodeURIComponent(ref));
+      if (r && r.ok && r.status === 'paid') {
+        await this.refresh(true);
+        const c2 = raceShell('🎉 ' + T('Merci ! Natclass est débloqué', 'Thank you! Natclass is unlocked'), T('Bon jeu ! Toute la progression est gardée.', 'Have fun! All progress is kept.'));
+        if (r.code) { H('div', { class: 'rc-lbl' }, c2).textContent = T('Code école à donner aux élèves', 'School code for the pupils'); H('div', { class: 'rc-code' }, c2).textContent = r.code; rcBtn(c2, '📣 ' + T('Partager le code', 'Share the code'), 'invite', () => { const m = T('Code école Natclass : ', 'Natclass school code: ') + r.code + ' 👉 ' + location.origin + location.pathname; if (navigator.share) navigator.share({ title: 'Natclass', text: m }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener'); }); }
+        rcBtn(c2, '🎮 ' + T('Jouer', 'Play'), '', closeRace);
+        sfx.fanfare();
+        return;
+      }
+      await new Promise(res => _rawST(res, 2000));
+      if (!document.getElementById('race-card')) return;
+    }
+    card.querySelector('.rc-sub').textContent = T('Pas encore de confirmation. Si vous avez payé, elle arrivera dans quelques minutes : rouvrez le jeu.', 'No confirmation yet. If you paid, it will arrive in a few minutes: reopen the game.');
+  }
+};
+/* ---------- SUPER ADMIN console (play.html?admin=1) ---------- */
+async function payAdmin() {
+  let key = ''; try { key = sessionStorage.getItem('nateiva_admin') || ''; } catch (e) {}
+  const login = msg => {
+    const card = raceShell('🛡️ Super Admin', msg || T('Mot de passe administrateur (ADMIN_KEY du serveur).', 'Administrator password (the server’s ADMIN_KEY).'));
+    const inp = H('input', { class: 'rc-in', type: 'password', autocomplete: 'off' }, card);
+    rcBtn(card, T('Entrer ▶', 'Enter ▶'), '', () => { key = inp.value; try { sessionStorage.setItem('nateiva_admin', key); } catch (e) {} payAdmin(); });
+  };
+  if (!key) { login(); return; }
+  const r = await Pay.call('/admin', { headers: { 'X-Admin-Key': key } });
+  if (!r || !r.ok) { try { sessionStorage.removeItem('nateiva_admin'); } catch (e) {} login(r && r.reason === 'admin-not-configured' ? T('ADMIN_KEY n’est pas encore défini sur le serveur.', 'ADMIN_KEY is not set on the server yet.') : r ? '❌ ' + T('Mauvais mot de passe.', 'Wrong password.') : '📴 ' + T('Serveur injoignable.', 'Server unreachable.')); return; }
+  const c = JSON.parse(JSON.stringify(r.config));
+  const card = raceShell('🛡️ Super Admin · ' + T('Paiements', 'Payments'), '');
+  card.classList.add('wide');
+  const st = r.stats || {};
+  H('p', { class: 'rc-sub' }, card).textContent = T('30 derniers jours : ', 'Last 30 days: ') + (st.paid30d || 0) + T(' paiements · ', ' payments · ') + Object.entries(st.revenue30d || {}).map(([k, v]) => v + ' ' + k).join(' + ') + ' · ' + (st.activeChildren || 0) + T(' enfants abonnés · ', ' subscribed children · ') + (st.activeCreators || 0) + T(' créateurs · ', ' creators · ') + (st.schools || 0) + T(' écoles', ' schools');
+  const keys = r.keys || {};
+  H('p', { class: 'rc-small' }, card).textContent = 'Stripe ' + (keys.stripe ? '✅' : '❌') + ' · Webhook Stripe ' + (keys.stripeWebhook ? '✅' : '❌') + ' · CinetPay ' + (keys.cinetpay ? '✅' : '❌') + ' · Webhooks : ' + location.origin + '/api/pay/webhook/stripe · ' + location.origin + '/api/pay/notify/cinetpay';
+  const chk = (label, get, set) => { const l = H('label', { class: 'adm-chk' }, card); const i = H('input', { type: 'checkbox' }, l); i.checked = !!get(); i.addEventListener('change', () => set(i.checked)); l.appendChild(document.createTextNode(' ' + label)); return i; };
+  chk(T('Paiement ACTIVÉ (sinon tout est gratuit)', 'Payment ON (otherwise everything is free)'), () => c.enabled, v => { c.enabled = v; });
+  chk(T('Mode test (aucun argent réel)', 'Test mode (no real money)'), () => c.testMode, v => { c.testMode = v; });
+  const num = (label, get, set) => { const l = H('label', { class: 'rc-lbl' }, card); l.textContent = label; const i = H('input', { class: 'rc-in', type: 'number', min: '0' }, card); i.value = get(); i.addEventListener('input', () => set(+i.value)); };
+  num(T('Essai gratuit (jours)', 'Free trial (days)'), () => c.trialDays, v => { c.trialDays = v; });
+  num(T('Places par licence école', 'Seats per school licence'), () => c.schoolSeats, v => { c.schoolSeats = v; });
+  H('div', { class: 'rc-lbl' }, card).textContent = T('Ce qui est payant', 'What is paid for');
+  const ML = { child: T('Abonnement par enfant', 'Subscription per child'), creator: T('Le créateur du groupe paie (invités gratuits)', 'Group creator pays (invited players free)'), race: T('Entrée par course', 'Entry per race'), school: T('Licence école', 'School licence') };
+  Object.keys(ML).forEach(m => chk(ML[m], () => c.models[m], v => { c.models[m] = v; drawPrices(); }));
+  H('div', { class: 'rc-lbl' }, card).textContent = T('Moyens de paiement', 'Payment methods');
+  chk('📱 Mobile Money (CinetPay)', () => c.methods.mobile, v => { c.methods.mobile = v; });
+  chk('💳 ' + T('Carte (Stripe)', 'Card (Stripe)'), () => c.methods.card, v => { c.methods.card = v; });
+  H('div', { class: 'rc-lbl' }, card).textContent = T('Prix par pays', 'Price per country');
+  const tbl = H('div', { class: 'adm-prices' }, card);
+  const CUR = ['XAF', 'XOF', 'EUR', 'CHF', 'CAD', 'USD', 'GBP', 'NGN', 'KES', 'GHS'];
+  const PER = [['week', T('semaine', 'week')], ['month', T('mois', 'month')], ['year', T('an', 'year')], ['once', T('une fois', 'once')]];
+  function drawPrices() {
+    tbl.innerHTML = '';
+    COUNTRY_ORDER.forEach(k => {
+      Object.keys(ML).filter(m => c.models[m]).forEach(m => {
+        c.prices[k] = c.prices[k] || {};
+        const p = c.prices[k][m] = c.prices[k][m] || { amount: 0, currency: (c.prices.CM && c.prices.CM[m] && k === 'CM') ? c.prices.CM[m].currency : ({ CM: 'XAF', CH: 'CHF', QC: 'CAD', ON: 'CAD', US: 'USD' }[k] || 'EUR'), period: m === 'race' ? 'once' : m === 'school' ? 'year' : 'month' };
+        const row = H('div', { class: 'adm-row' }, tbl);
+        H('span', {}, row).textContent = COUNTRIES[k].flag + ' ' + k + ' · ' + ML[m];
+        const a = H('input', { type: 'number', min: '0', step: '0.01', class: 'rc-in' }, row); a.value = p.amount; a.addEventListener('input', () => { p.amount = +a.value; });
+        const cu = H('select', { class: 'rc-in' }, row); CUR.forEach(x => { const o = H('option', { value: x }, cu); o.textContent = x; if (x === p.currency) o.selected = true; }); cu.addEventListener('change', () => { p.currency = cu.value; });
+        const pe = H('select', { class: 'rc-in' }, row); PER.forEach(([v, l]) => { const o = H('option', { value: v }, pe); o.textContent = l; if (v === p.period) o.selected = true; }); pe.addEventListener('change', () => { p.period = pe.value; });
+      });
+    });
+  }
+  drawPrices();
+  const msg = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, '💾 ' + T('Enregistrer', 'Save'), 'invite', async () => {
+    msg.textContent = '⏳';
+    const w = await Pay.call('/admin', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key }, body: JSON.stringify(c) });
+    msg.textContent = w && w.ok ? '✅ ' + T('Enregistré. Les joueurs le voient dans les 2 minutes.', 'Saved. Players see it within 2 minutes.') : '❌ ' + T('Échec de l’enregistrement.', 'Saving failed.');
+    Pay.cfg = null;
+  });
+  rcBtn(card, T('Se déconnecter', 'Log out'), 'ghost', () => { try { sessionStorage.removeItem('nateiva_admin'); } catch (e) {} closeRace(); });
+}
+function payBoot() {
+  _rawST(() => { Pay.refresh(true).catch(() => {}); }, 2500);
+  _rawSI(() => { Pay.refresh(true).catch(() => {}); }, 600000);
+  _rawST(() => { Pay.onReturn().catch(() => {}); }, 1200);
+  try { if (new URLSearchParams(location.search).get('admin') === '1') { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} _rawST(payAdmin, 900); } } catch (e) {}
 }
 
 /* ---- v1.75 MAP FRAME: on the map nothing may overlap and every class stays visible. Buttons that
@@ -14578,7 +15321,7 @@ function openCountryPicker() {
   ov.innerHTML = '';
   const card = H('div', { id: 'cty-card' }, ov);
   H('h3', {}, card).textContent = T('Mon pays et mon programme', 'My country and my curriculum');
-  H('p', {}, card).textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme.', 'Classes take your country\u2019s names, and each class plays the lessons of its own curriculum.');
+  H('p', {}, card).textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme. Ta progression dans chaque pays est gardée : tu peux revenir quand tu veux.', 'Classes take your country\u2019s names, and each class plays its own curriculum. Your progress in each country is kept: come back any time.');
   COUNTRY_ORDER.forEach(k => {
     const c = COUNTRIES[k];
     const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, card);
@@ -14586,13 +15329,15 @@ function openCountryPicker() {
     b.innerHTML = '<span class="fl">' + c.flag + '</span><span>' + T(c.fr, c.en) + '<small>' + names + '</small><small>' + c.ref + '</small></span>';
     b.addEventListener('click', ev9 => {
       ev9.stopPropagation(); sfx.tap();
-      save.country = k;
-      if (c.lang && c.lang !== save.lang) { save.lang = c.lang; paintLang(); }
-      applyCountry(); persist(); updateStarPill(); buildGradeDock();
+      if (k === save.country) { ov.classList.remove('on'); return; }
+      // v1.76: each country keeps its own progress — switching away and back finds everything again
+      switchCountry(k);
+      save.countryChosen = 1;
+      if (c.lang && c.lang !== save.lang) save.lang = c.lang;
+      persist();
       ov.classList.remove('on');
-      if (activeZone) enterZone(activeZone); else buildMap();
-      const g = GRADES[save.grade];
-      say('Programme ' + c.fr + ' ! Ta classe : ' + g.fr + ' !', c.en + ' curriculum! Your class: ' + g.en + '!');
+      try { netToast(c.flag + ' ' + T('Programme : ', 'Curriculum: ') + T(c.fr, c.en) + T(' · ta progression dans chaque pays est gardée', ' · your progress in each country is kept'), '#5E60CE'); } catch (e) {}
+      _rawST(() => { try { location.reload(); } catch (e) {} }, 900);
     });
   });
   const x = H('button', { class: 'cty-close' }, card); x.textContent = T('Fermer', 'Close');
@@ -14831,9 +15576,9 @@ $('btn-more').addEventListener('click', ev => {
   ev.stopPropagation(); sfx.tap();
   const pop = $('more-pop');
   if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
-  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country'], ['🔄', 'v' + APP_VERSION + ' · ' + T('Vider le cache', 'Clear cache'), 'ver-tag'], ['🏁', T('Course de groupe', 'Group race'), '#race'], ['🦜', T('Mon copain', 'My buddy'), 'companion-edit']];
+  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country'], ['🔄', 'v' + APP_VERSION + ' · ' + T('Vider le cache', 'Clear cache'), 'ver-tag'], ['🏁', T('Groupes et courses', 'Groups and races'), '#race'], ['💾', T('Ma sauvegarde', 'My save'), '#save'], ['🦸', T('Mon héros', 'My hero'), 'companion-edit']];
   pop.innerHTML = '';
-  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else if (id === '#race') openRace(); else $(id).click(); }); pop.appendChild(b9); });
+  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else if (id === '#race') openRace(); else if (id === '#save') openSavePanel(); else $(id).click(); }); pop.appendChild(b9); });
   pop.classList.add('on');
 });
 document.addEventListener('click', () => { try { $('more-pop').classList.remove('on'); } catch (e) {} });
@@ -14858,7 +15603,7 @@ try { paintCompanionChip(); } catch (e) {}
     say(companionName() + ' ! ' + T('Niveau ', 'Level ') + companionLevel() + ' ! ' + T('On continue, champion !', 'Let\u2019s keep going, champion!'), companionName() + '! ' + 'Level ' + companionLevel() + '! Let\u2019s keep going, champion!');
   });
   const ed9 = $('companion-edit');
-  if (ed9) ed9.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); try { showCompanionPicker(); } catch (e) {} });
+  if (ed9) ed9.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); try { heroEditor(); } catch (e) {} });
 }
 if (!companionDef()) {
   // FRESH-START LAW: the picker must fire even when NO child profile exists yet —
@@ -14873,7 +15618,7 @@ if (!companionDef()) {
       if (n9 > 0) _rawST(() => tryPicker9(n9 - 1), 1200);
       return;
     }
-    try { showCompanionPicker(); } catch (e) {}
+    try { firstRun(); } catch (e) {}
   };
   _rawST(() => tryPicker9(40), 900);
 }
@@ -15010,26 +15755,26 @@ const SYNC = {
     ((FAM && FAM.kids) || []).forEach(k9 => {
       try { const v9 = localStorage.getItem('nateiva_world_v1_k_' + kidSlug(k9.n)); if (v9) kids9[k9.n] = JSON.parse(v9); } catch (e) {}
     });
-    try { if (CUR_KID && save) kids9[CUR_KID] = save; } catch (e) {}
+    try { if (save) kids9[CUR_KID || '_solo'] = save; } catch (e) {} // v1.76: a child without a family profile is saved too
     return { v: 1, fam: FAM ? { name: FAM.name, pin: FAM.pin, email: FAM.email || '', kids: FAM.kids } : null, kids: kids9 };
   },
-  merge(remote9) {
+  merge(remote9, force9) {
     if (!remote9) return false;
     let changed9 = false, curChanged9 = false;
     if (remote9.fam && !FAM) { FAM = remote9.fam; saveFam(); changed9 = true; }
     Object.entries(remote9.kids || {}).forEach(([n9, rs9]) => {
       if (!rs9 || typeof rs9 !== 'object') return;
-      const key9 = 'nateiva_world_v1_k_' + kidSlug(n9);
+      const key9 = n9 === '_solo' ? 'nateiva_world_v1' : 'nateiva_world_v1_k_' + kidSlug(n9);
       let ls9 = null; try { ls9 = JSON.parse(localStorage.getItem(key9) || 'null'); } catch (e) {}
-      if (!ls9 || (rs9._ts || 0) > (ls9._ts || 0)) {
+      if (!ls9 || force9 || (rs9._ts || 0) > (ls9._ts || 0)) {
         try {
           localStorage.setItem(key9, JSON.stringify(rs9)); changed9 = true;
-          if (FAM && FAM.kids && !FAM.kids.find(k9 => k9.n === n9)) { FAM.kids.push({ n: n9 }); saveFam(); }
-          if (CUR_KID === n9 && (rs9._ts || 0) > ((save && save._ts) || 0)) curChanged9 = true;
+          if (n9 !== '_solo' && FAM && FAM.kids && !FAM.kids.find(k9 => k9.n === n9)) { FAM.kids.push({ n: n9 }); saveFam(); }
+          if ((CUR_KID || '_solo') === n9 && (force9 || (rs9._ts || 0) > ((save && save._ts) || 0))) curChanged9 = true;
         } catch (e) {}
       }
     });
-    if (curChanged9 && !activeZone) setTimeout(() => { try { window.location.reload(); } catch (e) {} }, 1200); // adopt the newer device's progress, never mid-game
+    if (curChanged9 && !activeZone) { if (force9) window.__RESETTING__ = true; setTimeout(() => { try { window.location.reload(); } catch (e) {} }, 1200); } // adopt the newer device's progress, never mid-game
     return changed9;
   },
   async run(quiet9) {
@@ -15097,7 +15842,9 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+_rawST(() => { try { raceDeepLink(); saveDeepLink(); payBoot(); } catch (e) {} }, 0);
+addEventListener('pagehide', () => { try { persist(); if (SYNC.code()) { SYNC.lastAt = 0; SYNC.run(true); } } catch (e) {} }); // autosave when the app is closed // v1.76: invitation links, save links, payments — for every player
+window.__WORLD__ = { autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>

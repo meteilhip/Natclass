@@ -47,7 +47,7 @@ jobs:
           node scripts/lesson-test.mjs
           WIDTH=1366 node scripts/lesson-test.mjs
   browser:
-    name: Real browser — map, group race, full journey, every button, 250px
+    name: Real browser — map, group race, full journey, hero, save, pay, every button, 250px
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { CI: 'true' }
@@ -68,6 +68,10 @@ jobs:
         run: node scripts/race-test.mjs
       - name: JOURNEY — every island, every chapter, demo, game, back (phone + laptop)
         run: node scripts/journey-test.mjs
+      - name: HERO + SAVE — country first, hero designer, country switch keeps progress, save file, cloud code, autosave
+        run: node scripts/hero-test.mjs
+      - name: PAY — super admin prices, free trial, kid-friendly wall, parent check, Mobile Money/card, school code, signed webhooks
+        run: node scripts/pay-test.mjs
       - name: Every button + 250px phone (CI standard)
         run: |
           npm --prefix e2e install

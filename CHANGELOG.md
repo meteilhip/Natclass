@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.76.0 — 2026-12-07
+**Country first, a hero the child designs, groups anyone can create, encouraging leaderboards, payments with a free trial, and automatic saving.**
+- **First launch: country, then hero.**
+  - The child picks a country (flag), then designs a hero: a person figure, not only animals.
+  - Ready-made heroes per country, then skin, hair, clothes and colours, a cape, a cap or crown with the child's own name, a flag on the cape or shirt, and a prop.
+  - Animals are still available. The hero can be changed any time (⋯ → 🦸 Mon héros, or ✏ on the buddy chip).
+- **Change country any time, and come back.**
+  - Each country keeps its own progress (classes, stars, chapters). Switching back restores it.
+  - Hero, language, groups, gifts and the family code are shared across countries.
+- **Groups anyone can create.**
+  - Any child, parent, teacher or school can create as many groups as they like (⋯ → 🏁 Groupes et courses).
+  - One big **Invite** button: WhatsApp, SMS, email, copy link, QR code, or the phone's own share sheet. The link opens the game straight into the group.
+  - Children can join groups in their own or another country; each race uses the questions of its group's country.
+- **Leaderboards that encourage.**
+  - The ranking rule is shown on every board: answers found first, then answers found on the second try, then effort, then speed.
+  - A miss gives a second try that still earns points, and every try earns 💪 effort points. Nothing is ever taken away.
+  - Trophies for several categories (most answers found, never gives up, best streak, fastest), so many children win something.
+  - A medal needs at least one answer found.
+- **Payments (off until the Super Admin turns them on).**
+  - Free trial first (days set by the Super Admin), then a friendly card for the child (no prices). A grown-up check (family PIN or a multiplication) opens the parents' page.
+  - Mobile Money (CinetPay: Orange Money, MTN MoMo, Wave, Moov…) and cards (Stripe).
+  - The Super Admin console (`play.html?admin=1`) decides what is paid for (each child, group creators, each race, schools), the price per country and currency, the trial length and school seats.
+  - Group creators who pay make their groups free to join; schools get a school code for their pupils.
+  - Payments are confirmed on the server (signed Stripe webhook, CinetPay re-check), never trusted from the browser.
+- **Save work and progress.**
+  - ⋯ → 💾 Ma sauvegarde: download a save file, open it on any device, or get a 10-character cloud code (and a `?restore=CODE` link).
+  - **Autosave:** progress is saved on the device after every answer and copied to the cloud after each completed activity and when the app is closed.
+- **CI:** new HERO + SAVE and PAY gates run on every push.
+
 ## v1.75.0 — 2026-12-07
 **Voice-clocked lessons, true worked examples, a map that fits every screen, group races, and a CI that audits the whole game.**
 - **The picture follows the voice.**
