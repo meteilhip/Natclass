@@ -82,8 +82,23 @@ export async function onRequestGet(context) {
 
   const dbg = url.searchParams.get('dbg');
   try {
+  // 1) OVH upstream first: Microsoft 403-blocks Cloudflare egress, but the OVH box
+  //    runs the proven Node synthesizer. The edge still caches the mp3 30 days.
+  const up = (context.env && context.env.TTS_UPSTREAM) || 'https://vps-6964d2a4.vps.ovh.us/school-game-tts';
+  try {
+    const u9 = await fetch(up + '/tts?t=' + encodeURIComponent(text) + '&l=' + lang + '&v=' + encodeURIComponent(voice) + '&r=' + encodeURIComponent(rate), { signal: AbortSignal.timeout(15000) });
+    if (u9.ok && (u9.headers.get('Content-Type') || '').includes('audio')) {
+      const body9 = await u9.arrayBuffer();
+      const res9 = new Response(body9, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400, s-maxage=2592000, immutable', 'Access-Control-Allow-Origin': '*' } });
+      if (dbg) return new Response(JSON.stringify({ dbg: true, via: 'ovh', bytes: body9.byteLength }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      context.waitUntil(cache.put(cacheKey, res9.clone()));
+      return res9;
+    }
+    if (dbg) var upDbg9 = { status: u9.status, ct: u9.headers.get('Content-Type') };
+  } catch (e) { if (dbg) var upDbg9 = { err: String(e && e.message || e).slice(0, 80) }; }
+  // 2) direct Edge socket as a long-shot secondary (some colos may pass)
   const gec = await secMsGec();
-  if (dbg === 'pre') return new Response(JSON.stringify({ dbg: 'pre', gecLen: gec.length, textLen: text.length, lang }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (dbg === 'pre') return new Response(JSON.stringify({ dbg: 'pre', up: upDbg9 || null, gecLen: gec.length, textLen: text.length, lang }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   const wsUrl = 'https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1'
     + '?TrustedClientToken=' + TRUSTED + '&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=2-143.0.3650.96'
     + '&ConnectionId=' + reqId();
@@ -97,7 +112,7 @@ export async function onRequestGet(context) {
   const ws = upgrade.webSocket;
   if (dbg) {
     let bodyTxt = ''; try { if (!ws) bodyTxt = (await upgrade.text()).slice(0, 300); } catch (e) {}
-    if (!ws) return new Response(JSON.stringify({ dbg: true, upgradeStatus: upgrade.status, hasWS: false, body: bodyTxt }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (!ws) return new Response(JSON.stringify({ dbg: true, via: 'bing-direct', up: typeof upDbg9 !== 'undefined' ? upDbg9 : null, upgradeStatus: upgrade.status, hasWS: false, body: bodyTxt }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
   if (!ws) return new Response(JSON.stringify({ ok: false, reason: 'ws-refused', status: upgrade.status }), { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   ws.accept();

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.71.2 — Voice on Cloudflare, solved: OVH synthesizes, the edge caches
+
+- Diagnosis trail (live, step by step): the Pages function answered ping but synthesis died → the test fetcher was stripping the bare `t` param (added `q` alias) → with params fixed, the Edge speech service answered **403 Invalid Request** to the WebSocket upgrade → ported the exact **Sec-MS-GEC v2** token (CS64+SHA-256, verified byte-identical to the msedge-tts library) → still 403: **Microsoft blocks Cloudflare egress IPs**, not the token.
+- Fix: `ops/ovh-school-game/tts/` — a tiny Node 22 + msedge-tts container (the path proven on Vercel) on loopback :8093 behind Caddy at `/school-game-tts/*`; the Pages function now proxies to it FIRST and caches each sentence 30 days at the edge (direct-socket kept as a long-shot secondary + full dbg mode). Client probe unchanged (same-origin `/api/tts`).
+- Until the OVH secrets are configured the voice falls back to the device speech exactly as before — nothing got worse; the moment the box deploys, native voice returns worldwide through Cloudflare's cache.
+
 ## v1.71.1 — Cloudflare is home: the neural voice and PIN e-mail live again as Pages Functions
 
 - The move to Cloudflare Pages silently killed both Vercel serverless endpoints (the site fallback page was served instead of audio). Ported:

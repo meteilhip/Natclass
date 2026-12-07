@@ -1,0 +1,1 @@
+{ "name": "natclass-tts-ovh", "private": true, "dependencies": { "msedge-tts": "^2.1.1" } }

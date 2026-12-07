@@ -8,3 +8,7 @@ handle_path /school-game/* {
 handle_path /school-game-sync/* {
 	reverse_proxy 127.0.0.1:8092
 }
+
+handle_path /school-game-tts/* {
+	reverse_proxy 127.0.0.1:8093
+}

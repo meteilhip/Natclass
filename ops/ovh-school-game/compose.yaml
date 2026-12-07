@@ -33,6 +33,17 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  tts:
+    build: ./tts
+    container_name: nateiva-school-game-tts
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${TTS_PORT:-8093}:8093"
+    networks:
+      - nateiva-school-game-private
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   sync-data:
     name: nateiva-school-game-sync-data
