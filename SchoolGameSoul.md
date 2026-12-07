@@ -20,20 +20,18 @@
 ---
 
 ## 2. Canonical Repository & Deployment Pipeline (Non-Negotiable)
-All code changes, features, and assets in **Nateiva School Game** MUST be committed to GitHub `main`. The same revision is deployed to Vercel and mirrored to the isolated Nateiva School Game environment on the OVH VPS:
+All code changes, features, and assets in **Natclass (Nateiva School Game)** MUST be committed to GitHub `main`. Production is **Cloudflare Pages** (auto-deploy from `main`); the OVH VPS mirrors the app and hosts the family-sync service:
 
 1. **GitHub Repository (`origin`):**
-   - **URL:** [https://github.com/meteilhip/Nateiva-School-Game](https://github.com/meteilhip/Nateiva-School-Game)
-   - **Remote:** `https://github.com/meteilhip/Nateiva-School-Game.git`
+   - **URL:** [https://github.com/meteilhip/Natclass](https://github.com/meteilhip/Natclass) (renamed from Nateiva-School-Game; old remotes redirect)
    - **Branch:** `main`
    - **Command:** `git push origin main`
 
-2. **Vercel Production Project:**
-   - **Dashboard URL:** [https://vercel.com/nateiva-s-projects/nateiva-school-game](https://vercel.com/nateiva-s-projects/nateiva-school-game)
-   - **Production Alias:** [https://nateiva-school-game.vercel.app](https://nateiva-school-game.vercel.app)
-   - **Vercel Scope / Team:** `nateiva-s-projects` (`team_xu7HitbK8IJQQ7zXqCoKnwsN`)
-   - **Vercel Project ID:** `prj_VCAJzG3xRnpNQPNKIF2zKigTrQqe` (`nateiva-school-game`)
-   - **Deploy Command:** `vercel --prod --yes`
+2. **Cloudflare Pages (PRODUCTION):**
+   - **Live URL:** [https://natclass.pages.dev](https://natclass.pages.dev)
+   - **Deploy:** automatic on every push to `main` (no command)
+   - **Serverless endpoints:** Cloudflare **Pages Functions** in `functions/api/` — `tts.js` (native Edge-TTS WebSocket implementation on the Workers runtime; the old Node msedge-tts package does not run there) and `send-pin.js` (needs `RESEND_API_KEY` in the Pages project's environment variables)
+   - **Legacy:** the old Vercel project (`nateiva-school-game.vercel.app`) only redirects here; its functions are retired — never point code at it
 
 3. **OVH VPS Application Environment:**
    - **VPS:** `vps-6964d2a4.vps.ovh.us` (`15.204.82.200`)

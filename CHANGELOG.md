@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.71.1 — Cloudflare is home: the neural voice and PIN e-mail live again as Pages Functions
+
+- The move to Cloudflare Pages silently killed both Vercel serverless endpoints (the site fallback page was served instead of audio). Ported:
+  - `functions/api/tts.js`: native Edge-TTS WebSocket implementation on the Workers runtime (speech config + SSML over the socket, binary mp3 frames collected to turn.end, Sec-MS-GEC DRM token via crypto.subtle) — the Node msedge-tts package cannot run on Workers. Edge-cached 30 days per sentence.
+  - `functions/api/send-pin.js`: same contract as before via Resend; needs `RESEND_API_KEY` in the Pages project env (501 + offline fallback until set).
+- Voice probe candidates updated: same-origin first, natclass.pages.dev as the absolute fallback — the dead Vercel URL removed.
+- SchoolGameSoul §2 rewritten: GitHub repo is now meteilhip/Natclass; PRODUCTION = Cloudflare Pages (auto-deploy on push, Functions in functions/api/); Vercel is a legacy redirect, never to be targeted. OVH keeps the mirror + family-sync service.
+- Four-configuration gate ALL CLEAR.
+
 ## v1.71.0 — Merge: owner-asks build (block method, pure Miss Law, sum-ups, check-digit codes) onto the v1.70 line
 
 - Carries everything below from the parallel v1.63 build:

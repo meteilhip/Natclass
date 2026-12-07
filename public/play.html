@@ -1253,7 +1253,7 @@ function probeNTTS() {
     NTTS.state = 'off';
     return Promise.resolve(false);
   }
-  const cands = ['api/tts', 'tts', 'https://nateiva-school-game.vercel.app/api/tts'];
+  const cands = ['api/tts', 'tts', 'https://natclass.pages.dev/api/tts']; // Cloudflare Pages is home now; the old Vercel URL only redirects
   NTTS.state = 'probing';
   NTTS.probePromise = (async () => {
     for (const base of cands) {
@@ -1593,7 +1593,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.71.0';
+const APP_VERSION = '1.71.1';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
