@@ -408,6 +408,41 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   hyphens: auto;
 }
 
+
+
+/* v1.73 act demos: staggered pop-in, pulsing focus ring, tapping hand */
+@keyframes dmPop{ 0%{ opacity:0; transform:scale(0.2); } 70%{ opacity:1; transform:scale(1.15); } 100%{ opacity:1; transform:scale(1); } }
+.dm-pop{ transform-box:fill-box; transform-origin:center; animation:dmPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes dmRing{ 0%,100%{ stroke-opacity:1; stroke-width:5; } 50%{ stroke-opacity:0.45; stroke-width:8; } }
+.dm-ring{ animation:dmRing 1.1s ease-in-out infinite; }
+@keyframes dmHand{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-4px,-10px); } }
+.dm-hand{ transform-box:fill-box; animation:dmHand 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce){ .dm-pop,.dm-ring,.dm-hand{ animation:none; } }
+/* ===== v1.73 GAME FRAME (after every other rule on purpose: these win) ===== */
+.hbtn.ig{ display:none; }
+body.ingame .hbtn.ig{ display:flex; }
+#btn-back{ background:linear-gradient(145deg,#12B886,#0CA678); color:#fff; font-size:1.55rem; font-weight:900; line-height:1; }
+#btn-tip, #btn-say, #btn-more{ font-size:1.45rem; color:#fff; font-weight:900; line-height:1; }
+body.ingame #btn-music, body.ingame #btn-parent, body.ingame #btn-search, body.ingame #btn-help{ display:none; }
+body.ingame.narrow #btn-sound{ display:none; }
+body.ingame.tiny #btn-lang{ display:none; }
+body.ingame #mission-bar{ display:none !important; }
+body.ingame #act-fab, body.ingame #ver-tag, body.ingame #grade-dock{ display:none !important; }
+#hud #companion-chip{ position:static; box-shadow:none; padding:2px 8px 2px 2px; border-width:2px; flex:0 0 auto; }
+#hud #companion-chip #companion-edit, #hud #companion-chip #companion-lvl{ display:none; }
+#hud #companion-chip #companion-art svg{ width:38px; height:38px; }
+body.ingame.narrow #hud #companion-chip{ display:none !important; }
+body.ingame #round-gems{ top:calc(var(--r1h) + (var(--r2h) - 17px) / 2); }
+body.ingame.wide #round-gems{ top:30px; left:calc((var(--capL) + 100vw - var(--capR)) / 2); }
+body.ingame #live-caption{ top:calc(var(--r1h) + 1px); bottom:auto; left:6px; right:6px; transform:none; max-width:none; height:calc(var(--r2h) - 2px); box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:0.8rem; line-height:1.22; padding:3px 12px; border-radius:14px; text-align:center; pointer-events:none; z-index:41; }
+body.ingame.wide #live-caption{ top:9px; left:var(--capL); right:var(--capR); height:56px; font-size:0.92rem; }
+body.ingame .act-menu{ padding-top:calc(var(--stageTop) + 6px); }
+body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-top:calc(var(--stageTop) + 6px); }
+body.cheering #scene-game{ pointer-events:none; }
+#more-pop{ position:absolute; top:calc(var(--r1h) + 4px); right:10px; display:none; flex-direction:column; gap:8px; background:#fff; border:3px solid rgba(17,24,39,0.24); border-radius:20px; padding:10px; z-index:60; box-shadow:var(--shadow); }
+#more-pop.on{ display:flex; }
+#more-pop button{ font-family:inherit; font-weight:800; font-size:1rem; min-height:46px; padding:6px 16px; border-radius:999px; border:2px solid rgba(17,24,39,0.18); background:#F4F6FF; color:#2B2D42; cursor:pointer; text-align:left; white-space:nowrap; }
+@media(max-width:560px){ body.ingame .hbtn{ width:clamp(30px,10.4vw,46px); height:clamp(30px,10.4vw,46px); } body.ingame #btn-back,body.ingame #btn-tip,body.ingame #btn-say,body.ingame #btn-more{ font-size:clamp(0.95rem,4.6vw,1.35rem); } body.ingame .hbtn svg{ width:58%; height:58%; } }
 </style>
 </head>
 <body>
@@ -417,6 +452,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   <div id="round-gems"></div>
   <div id="mission-bar"><div id="mission-subject"></div><div id="mission-icon"></div><div id="mission-text"></div><div id="mission-trick" title="Astuce / Trick">💡</div><div id="mission-speaker"></div></div>
   <div id="hud">
+    <button class="hbtn ig" id="btn-back" title="Retour / Back" aria-label="Retour / Back">⬅</button>
     <button class="hbtn" id="btn-home" title="Île / Island" aria-label="Accueil / Home"></button>
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
@@ -424,6 +460,10 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
     <button class="hbtn sun" id="btn-parent" title="Espace Parents / Parent Space">🔒</button>
     <button class="hbtn sun" id="btn-help" title="Aide / Help">❓</button>
     <button class="hbtn search" id="btn-search" title="Chercher / Search"></button>
+    <button class="hbtn sun ig" id="btn-tip" title="Astuce / Trick" aria-label="Astuce / Trick">💡</button>
+    <button class="hbtn alt ig" id="btn-say" title="Réécouter / Listen again" aria-label="Réécouter / Listen again">🗣</button>
+    <button class="hbtn alt ig" id="btn-more" title="Plus / More" aria-label="Plus / More">⋯</button>
+    <div id="more-pop"></div>
     <div id="star-pill"><span id="star-art"></span><span id="star-count">0</span></div>
   </div>
   <div id="companion-chip"><span id="companion-art"></span><span id="companion-meta"><b id="companion-name"></b><i id="companion-lvl"></i></span><button id="companion-edit" title="Changer de copain / Change buddy">✏️</button></div>
@@ -1189,14 +1229,51 @@ function speakable(t9, lang9) {
 }
 /* SELF-HEALING BAND GUARD: on portrait phones, any tappable element whose box would be
    cut by the screen edge is nudged back inside — the companion of the test suite's edge law. */
+/* v1.73 TEXT AUTO-FIT: any line of writing wider than the visible screen shrinks (down to 55%)
+   and slides back inside — measured with real glyph widths on devices, estimated elsewhere. */
+const _emoRe9 = /\p{Extended_Pictographic}/u;
+function textEstW(txt, fs) { return [...txt].reduce((a, ch) => a + (_emoRe9.test(ch) ? 1.15 : /[A-Z0-9MW]/.test(ch) ? 0.64 : 0.54), 0) * fs; }
+function fitTexts(svg9) {
+  const vb = (svg9.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number); if (vb.length !== 4) return;
+  const lo = vb[0] + 8, hi = vb[0] + vb[2] - 8, avail = hi - lo;
+  svg9.querySelectorAll('text').forEach(t => {
+    const txt = (t.textContent || '').trim(); if (!txt || t.querySelector('tspan')) return;
+    let tx = 0, sc = 1, ok = true;
+    for (let n = t.parentNode; n && n !== svg9; n = n.parentNode) {
+      const tr = (n.getAttribute && n.getAttribute('transform')) || ''; if (!tr) continue;
+      if (/rotate|matrix|skew/.test(tr)) { ok = false; break; }
+      const mt = /translate\(\s*(-?[\d.]+)/.exec(tr), ms = /scale\(\s*(-?[\d.]+)/.exec(tr);
+      if (ms) { tx *= parseFloat(ms[1]); sc *= parseFloat(ms[1]); }
+      if (mt) tx += parseFloat(mt[1]);
+    }
+    if (!ok || t.getAttribute('transform')) return;
+    const cur = parseFloat(t.getAttribute('font-size')); if (!cur) return;
+    if (t.__fsSet !== cur) t.__fs0 = cur;
+    const fs0 = t.__fs0;
+    let w0 = 0;
+    try { const real = t.getComputedTextLength ? t.getComputedTextLength() : 0; if (real > 0) w0 = real * fs0 / cur; } catch (e) {}
+    if (!w0) w0 = textEstW(txt, fs0);
+    w0 *= sc;
+    const anc = t.getAttribute('text-anchor') || (t.parentNode && t.parentNode.getAttribute && t.parentNode.getAttribute('text-anchor')) || 'start';
+    const x = tx + (parseFloat((t.getAttribute('x') || '0').split(/[\s,]+/)[0]) || 0) * sc;
+    let k = w0 > avail ? Math.max(0.55, avail / w0) : 1;
+    const w = w0 * k, left = anc === 'middle' ? x - w / 2 : anc === 'end' ? x - w : x;
+    let dx = 0; if (left < lo) dx = lo - left; else if (left + w > hi) dx = hi - (left + w);
+    const fsNew = Math.round(fs0 * k * 10) / 10;
+    if (fsNew !== cur) { t.setAttribute('font-size', fsNew); t.__fsSet = fsNew; }
+    const dxU = Math.round(dx / sc);
+    if (dxU) t.setAttribute('dx', dxU); else if (t.hasAttribute('dx') && t.__dxSet) t.removeAttribute('dx');
+    t.__dxSet = !!dxU;
+  });
+}
 function clampBand(root9) {
   try {
-    if (innerWidth >= innerHeight * 1.02) return;
-    const svg9 = (root9 || $('scene-game')).querySelector('svg');
+    const svg9 = (root9 || $('scene-game')).querySelector('svg.stage') || (root9 || $('scene-game')).querySelector('svg');
     if (!svg9) return;
-    const sc9 = Math.max(innerWidth / 850, innerHeight / 1500);
-    const crop9 = Math.max(0, (850 - innerWidth / sc9) / 2);
-    const lo9 = crop9 + 6, hi9 = 850 - crop9 - 6;
+    const vb9 = (svg9.getAttribute('viewBox') || '0 0 850 1500').split(/[ ,]+/).map(Number);
+    try { fitTexts(svg9); } catch (e) {}
+    if (!(vb9[0] > 0.5)) return; // no side crop on this screen
+    const lo9 = vb9[0] + 6, hi9 = vb9[0] + vb9[2] - 6;
     svg9.querySelectorAll('[class~="grab"]').forEach(el9 => {
       let x9 = 0, n9 = el9;
       while (n9 && n9 !== svg9) {
@@ -1617,15 +1694,103 @@ function handHint(svg, x, y) {
 }
 /* ============ PHONE-FIRST STAGE: portrait-native canvas, fills the screen ============ */
 function skyFill() { const dd = D(); return dd <= 1 ? 'url(#gSky)' : dd <= 3 ? 'url(#gSkySunset)' : 'url(#gSkyDusk)'; }
+/* v1.73 GAME FRAME — reserved bands. Row 1 = HUD (⬅ back, 🏠, FR·EN, 🔊, 💡, 🗣, ⋯, ⭐).
+   Row 2 = progress gems + live caption (on wide screens both live inside row 1's free middle lane).
+   The game stage always starts BELOW these bands, so no box, text, image or symbol can sit under them. */
+const Frame = {
+  m: { top: 0, wide: false, r1: 0, r2: 0 },
+  apply() {
+    const b = document.body; if (!b) return;
+    const ing = !!activeZone;
+    const Wd = innerWidth, Hd = innerHeight;
+    const wide = Wd >= 1100 && Hd >= 560;
+    b.classList.toggle('ingame', ing);
+    b.classList.toggle('wide', ing && wide);
+    b.classList.toggle('narrow', ing && Wd < 520);
+    b.classList.toggle('tiny', ing && Wd < 330);
+    try { // the companion rides in the HUD row while playing (never over the game), back on the map after
+      const chip = $('companion-chip'), hud = $('hud'), sp = $('star-pill');
+      if (ing && chip.parentNode !== hud) hud.insertBefore(chip, sp.nextSibling);
+      if (!ing && chip.parentNode === hud) $('app').insertBefore(chip, $('grade-dock'));
+    } catch (e) {}
+    if (!ing) { this.m = { top: 0, wide: false, r1: 0, r2: 0 }; return; }
+    let r1 = 0;
+    try { const r = $('hud').getBoundingClientRect(); if (r.height > 20) r1 = Math.round(r.bottom); } catch (e) {}
+    if (!r1) r1 = Wd < 330 ? 46 : Wd <= 560 ? 56 : Wd <= 760 ? 66 : 74;
+    const r2 = wide ? 0 : (Hd < 620 ? 42 : 50);
+    const top = r1 + r2 + 4;
+    b.style.setProperty('--r1h', r1 + 'px'); b.style.setProperty('--r2h', r2 + 'px'); b.style.setProperty('--stageTop', top + 'px');
+    if (wide) {
+      let L = 600, R = 260;
+      try {
+        const bs = [...$('hud').querySelectorAll('.hbtn')].map(x => x.getBoundingClientRect()).filter(r => r.width > 0);
+        if (bs.length) L = Math.max(...bs.map(r => r.right)) + 14;
+        const sp = $('star-pill').getBoundingClientRect(); const cr = $('companion-chip').getBoundingClientRect();
+        const lefts = [sp, cr].filter(r => r.width > 0).map(r => r.left);
+        if (lefts.length) R = Wd - Math.min(...lefts) + 14;
+      } catch (e) {}
+      b.style.setProperty('--capL', L + 'px'); b.style.setProperty('--capR', R + 'px');
+    }
+    this.m = { top, wide, r1, r2 };
+  }
+};
+function goBack() {
+  if (!activeZone) return;
+  try { closeAllModals(); } catch (e) {}
+  try { $('cheer-card').classList.remove('on'); document.body.classList.remove('cheering'); } catch (e) {}
+  const menu9 = ZONE_MENUS[activeZone] ? ZONE_MENUS[activeZone](D()) : null;
+  const onMenu9 = !!$('scene-game').querySelector('.act-menu');
+  if (menu9 && menu9.length > 1 && !onMenu9) enterZone(activeZone); else showMap();
+}
+/* v1.73 ADAPTIVE STAGE: the design rect (850x1500 portrait / 1500x850 landscape) is fitted into the
+   screen area BELOW the reserved HUD band (Frame.m.top), on every shape of screen — phone, fold,
+   tablet, laptop, desktop. Nothing is cropped top/bottom any more; only tall phones keep a small
+   side crop (height-fit), guarded by clampBand + the band laws. Full-stage background rects bleed
+   to the screen edges so letterbox areas never show. */
+function stageFit(W, H, landscape) {
+  const winW = Math.max(1, innerWidth), winH = Math.max(1, innerHeight);
+  const top = activeZone ? (Frame.m.top || 0) : 0, bot = activeZone ? 6 : 0;
+  const aH = Math.max(80, winH - top - bot);
+  let sc = Math.min(winW / W, aH / H), sliceX = false;
+  if (!landscape && winW / aH < W / H) { sc = aH / H; sliceX = true; }
+  const vw = winW / sc, vh = winH / sc;
+  const vx = W / 2 - vw / 2, vy = -(top / sc) - (aH / sc - H) / 2;
+  return { sc, vx, vy, vw, vh, sliceX, top };
+}
+function bleedRect(el, W, H) {
+  if (!el || el.tagName !== 'rect' || el.__bled) return;
+  if (el.getAttribute('transform')) return;
+  for (let n = el.parentNode; n && n.tagName && n.tagName.toLowerCase() !== 'svg'; n = n.parentNode) if (n.getAttribute && n.getAttribute('transform')) return;
+  const x = parseFloat(el.getAttribute('x') || 0), y = parseFloat(el.getAttribute('y') || 0);
+  const w = parseFloat(el.getAttribute('width') || 0), h = parseFloat(el.getAttribute('height') || 0);
+  const fullW = x <= 2 && x + w >= W - 2, fullH = y <= 2 && y + h >= H - 2;
+  if (!fullW && !fullH) return;
+  el.__bled = 1;
+  if (fullW) { el.setAttribute('x', x - 3000); el.setAttribute('width', w + 6000); if (y <= 2) { el.setAttribute('y', y - 3000); el.setAttribute('height', h + 3000); } if (y + h >= H - 2) el.setAttribute('height', parseFloat(el.getAttribute('height')) + 3000); }
+  else { el.setAttribute('y', y - 3000); el.setAttribute('height', h + 6000); if (x <= 2) { el.setAttribute('x', x - 3000); el.setAttribute('width', w + 3000); } if (x + w >= W - 2) el.setAttribute('width', parseFloat(el.getAttribute('width')) + 3000); }
+}
 function mkStage(host) {
+  try { Frame.apply(); } catch (e) {}
   const landscape = innerWidth >= innerHeight * 1.02;
   const W = landscape ? 1500 : 850, H = landscape ? 850 : 1500;
-  const svg = S('svg', { class: 'stage', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice' }, host);
-  const winW = Math.max(1, innerWidth), winH = Math.max(1, innerHeight);
-  const sc = Math.max(winW / W, winH / H);
-  const u = px => px / sc;
-  const cropX = Math.max(0, (W - winW / sc) / 2), cropY = Math.max(0, (H - winH / sc) / 2);
-  return { svg, W, H, landscape, P: (l, p) => landscape ? l : p, u, cropX, cropY };
+  const svg = S('svg', { class: 'stage', preserveAspectRatio: 'xMidYMid meet' }, host);
+  const st = { svg, W, H, landscape, P: (l, p) => landscape ? l : p };
+  const fit = () => {
+    const f = stageFit(W, H, landscape);
+    svg.setAttribute('viewBox', f.vx + ' ' + f.vy + ' ' + f.vw + ' ' + f.vh);
+    st.u = px => px / f.sc; st.cropX = Math.max(0, f.vx); st.cropY = 0;
+    st.vx = f.vx; st.vy = f.vy; st.vw = f.vw; st.vh = f.vh; st.sc = f.sc;
+  };
+  fit(); svg.__fit = fit;
+  try {
+    const mo = new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'rect') bleedRect(n, W, H);
+      else if (n.querySelectorAll) n.querySelectorAll('rect').forEach(r => bleedRect(r, W, H));
+    })));
+    mo.observe(svg, { childList: true, subtree: true });
+  } catch (e) {}
+  return st;
 }
 
 /* ================= HUD, CONFETTI, MISSION, ROUNDS ================= */
@@ -1838,7 +2003,334 @@ function isoCube(parent, cx, cy, w, d, h, colTop, colLeft, colRight) {
   S('polygon', { points: `${cx + hw},${cy} ${cx},${cy + hd} ${cx},${cy + hd + h} ${cx + hw},${cy + h}`, fill: colRight, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1.8 }, g);
   return g;
 }
+/* ================= v1.73 ACT DEMOS — one worked example PER ACTIVITY, matching its real exercise =================
+   Concrete → pictorial → abstract, one idea per step, the step's focus ringed + pointed at, numbers sized to the class.
+   getChapterDemoSteps() asks actDemo() first; render3DSimulatorStage() draws the spec's own scene. */
+const DMK = {
+  shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); },
+  bg(svg, top, bot, floor) {
+    const id = 'dmg' + Math.floor(Math.random() * 1e6);
+    const df = S('defs', {}, svg); const lg = S('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, df);
+    S('stop', { offset: '0', 'stop-color': top }, lg); S('stop', { offset: '1', 'stop-color': bot }, lg);
+    S('rect', { width: 520, height: 290, fill: 'url(#' + id + ')' }, svg);
+    if (floor) S('polygon', { points: '30,222 490,222 515,288 5,288', fill: floor, stroke: DMK.shade(floor, -0.25), 'stroke-width': 3 }, svg);
+  },
+  t(svg, x, y, txt, fs, fill, o) { return S('text', Object.assign({ x, y, 'text-anchor': 'middle', 'font-size': fs || 20, 'font-weight': 900, fill: fill || '#2B2D42', stroke: '#fff', 'stroke-width': Math.max(3, (fs || 20) / 5), 'paint-order': 'stroke', 'font-family': 'inherit', text: String(txt) }, o || {}), svg); },
+  pill(svg, x, y, txt, fill, col, fs) { const g = S('g', { transform: 'translate(' + x + ',' + y + ')' }, svg); const w = Math.max(44, textEstW(String(txt), fs || 18) + 26); S('rect', { x: -w / 2, y: -19, width: w, height: 38, rx: 14, fill: fill || '#FFF3BF', stroke: col || '#E58E09', 'stroke-width': 3 }, g); S('text', { y: 7, 'text-anchor': 'middle', 'font-size': fs || 18, 'font-weight': 900, fill: col ? DMK.shade(col, -0.35) : '#7A4E00', 'font-family': 'inherit', text: String(txt) }, g); return g; },
+  ring(svg, x, y, r, col) { return S('circle', { cx: x, cy: y, r: r || 26, fill: 'none', stroke: col || '#FFD23F', 'stroke-width': 5, 'stroke-dasharray': '9 6', class: 'dm-ring' }, svg); },
+  hand(svg, x, y) { return S('text', { x: x + 6, y: y + 30, 'font-size': 30, class: 'dm-hand', text: '👆' }, svg); },
+  pop(el, i, base) { try { el.setAttribute('class', ((el.getAttribute('class') || '') + ' dm-pop').trim()); el.style.animationDelay = ((base || 0) + i * 0.38) + 's'; } catch (e) {} return el; },
+  cube(svg, x, y, col, s) { s = s || 1; return isoCube(svg, x, y, 30 * s, 16 * s, 18 * s, col, DMK.shade(col, -0.18), DMK.shade(col, -0.34)); },
+  pic(svg, key, x, y, s) { const g = S('g', { transform: 'translate(' + x + ',' + y + ') scale(' + (s || 0.4) + ')' }, svg); try { if (PICT[key]) PICT[key](g); else S('text', { 'text-anchor': 'middle', y: 18, 'font-size': 52, text: key }, g); } catch (e) {} return g; },
+  em(svg, x, y, e, fs) { return S('text', { x, y, 'text-anchor': 'middle', 'font-size': fs || 30, text: e }, svg); },
+  arc(svg, x1, x2, y, h, col, lbl) { S('path', { d: 'M ' + x1 + ' ' + y + ' Q ' + ((x1 + x2) / 2) + ' ' + (y - h) + ' ' + x2 + ' ' + y, fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-dasharray': '7 5', 'marker-end': '' }, svg); S('path', { d: 'M ' + (x2 - 7) + ' ' + (y - 9) + ' L ' + x2 + ' ' + y + ' L ' + (x2 + 3) + ' ' + (y - 11), fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-linecap': 'round' }, svg); if (lbl) DMK.t(svg, (x1 + x2) / 2, y - h / 2 - 8, lbl, 16, col); },
+  frame10(svg, x, y, n, col, cs) { cs = cs || 26; for (let i = 0; i < 10; i++) { const cx = x + (i % 5) * cs, cy = y + Math.floor(i / 5) * cs; S('rect', { x: cx, y: cy, width: cs, height: cs, fill: '#fff', stroke: '#8D99AE', 'stroke-width': 2 }, svg); if (i < n) DMK.pop(S('circle', { cx: cx + cs / 2, cy: cy + cs / 2, r: cs * 0.36, fill: col || '#FF4D57' }, svg), i); } },
+  board(svg, x0, y0, n, cs) { for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) S('rect', { x: x0 + c * cs, y: y0 + r * cs, width: cs, height: cs, fill: (r + c) % 2 ? '#B5835A' : '#F6E7C8' }, svg); S('rect', { x: x0, y: y0, width: n * cs, height: n * cs, fill: 'none', stroke: '#6B421D', 'stroke-width': 4 }, svg); },
+  step(svg, k, n) { for (let i = 0; i < n; i++) { const on = i === k; S('circle', { cx: 22 + i * 26, cy: 20, r: 10, fill: on ? '#E5252A' : i < k ? '#12B886' : '#fff', stroke: '#2B2D42', 'stroke-width': 2 }, svg); S('text', { x: 22 + i * 26, y: 25, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: on || i < k ? '#fff' : '#2B2D42', 'font-family': 'inherit', text: i + 1 }, svg); } }
+};
+const D_FRUIT = ['🥭', '🍊', '🍌', '🍍'];
+function _dmChessScene(svg, k, piece) {
+  DMK.bg(svg, '#2B193D', '#3B2353');
+  const cs = 34, x0 = 158, y0 = 44, n = 6;
+  DMK.board(svg, x0, y0, n, cs);
+  const P = { rook: ['♜', [[1, 0], [-1, 0], [0, 1], [0, -1]], 6], bishop: ['♝', [[1, 1], [1, -1], [-1, 1], [-1, -1]], 6], queen: ['♛', [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], 6], king: ['♚', [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], 1], pawn: ['♟', [[0, -1]], 1], knight: ['♞', null, 0] }[piece] || ['♜', [[1, 0]], 6];
+  const pc = 2, pr = 3, cx = c => x0 + c * cs + cs / 2, cy = r => y0 + r * cs + cs / 2;
+  let lit = [];
+  if (P[1]) P[1].forEach(([dc, dr]) => { for (let s = 1; s <= P[2]; s++) { const c = pc + dc * s, r = pr + dr * s; if (c < 0 || r < 0 || c >= n || r >= n) break; lit.push([c, r]); } });
+  else lit = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].map(([a, b]) => [pc + a, pr + b]).filter(([c, r]) => c >= 0 && r >= 0 && c < n && r < n);
+  const star = lit[lit.length - 1];
+  if (k >= 1) lit.forEach(([c, r], i) => DMK.pop(S('circle', { cx: cx(c), cy: cy(r), r: 8, fill: 'rgba(87,204,87,0.95)', stroke: '#fff', 'stroke-width': 2 }, svg), i, 0.1));
+  DMK.em(svg, cx(star[0]), cy(star[1]) + 9, '⭐', 24);
+  const pg = DMK.t(svg, k >= 2 ? cx(star[0]) : cx(pc), (k >= 2 ? cy(star[1]) : cy(pr)) + 11, P[0], 30, '#5E2CA5');
+  if (k === 0) DMK.ring(svg, cx(pc), cy(pr), 20);
+  if (k === 2) { DMK.ring(svg, cx(star[0]), cy(star[1]), 20, '#57CC57'); DMK.hand(svg, cx(star[0]), cy(star[1])); }
+  return pg;
+}
+function _dmVsScene(svg, k, me, bot, q) {
+  DMK.bg(svg, '#5E60CE', '#4EA8DE', '#3F3D9E');
+  DMK.em(svg, 110, 150, me, 64); DMK.em(svg, 410, 150, bot, 64);
+  DMK.t(svg, 260, 140, 'VS', 34, '#FFD23F');
+  const myS = k >= 1 ? 1 : 0, botS = k >= 2 ? 1 : 0;
+  DMK.t(svg, 110, 196, '⭐'.repeat(myS) + '☆'.repeat(5 - myS), 20, '#FFD23F');
+  DMK.t(svg, 410, 196, '⭐'.repeat(botS) + '☆'.repeat(5 - botS), 20, '#FFD23F');
+  DMK.pill(svg, 260, 62, q, '#fff', '#5E60CE', 17);
+  if (k === 1) { DMK.ring(svg, 110, 196, 36, '#57CC57'); DMK.t(svg, 110, 240, '✓ +1', 20, '#57CC57'); }
+  if (k === 2) DMK.ring(svg, 410, 196, 36, '#FF4D57');
+  if (k === 3) { DMK.t(svg, 260, 250, T('5 ⭐ = VICTOIRE 🏆', '5 ⭐ = VICTORY 🏆'), 22, '#FFD23F'); }
+}
+function actDemo(zKey, actId) {
+  const d = D();
+  const L = (fr, en) => [fr, en];
+  const A = {};
+  // ---------- BUBBLES ----------
+  A['bubbles/catch'] = () => {
+    const n = d === 0 ? 3 : d === 1 ? 4 : 5, col = d >= 1 ? ['#4CC9F0', 'bleus', 'blue'] : null;
+    const what = col ? ['poissons ' + col[1], col[2] + ' fish'] : ['poissons', 'fish'];
+    return { steps: [L('Regarde le panneau : il faut ' + n + ' ' + what[0] + '. Il y a aussi des pièges' + (col ? ' : des poissons d’une autre couleur et' : '') + ' des étoiles de mer !', 'Look at the sign: we need ' + n + ' ' + what[1] + '. There are traps too' + (col ? ': fish of another colour and' : '') + ' starfish!'),
+      L('Je touche SEULEMENT les ' + what[0] + ' et je compte à voix haute : ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + ' !', 'I tap ONLY the ' + what[1] + ' and count out loud: ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + '!'),
+      L('Le DERNIER nombre dit combien : ' + n + ' ! Les pièges, on les laisse nager. À TOI !', 'The LAST number tells how many: ' + n + '! We leave the traps swimming. YOUR TURN!')],
+      scene(svg, k) {
+        DMK.bg(svg, '#4CC9F0', '#1C7ED6');
+        DMK.pill(svg, 430, 40, '🎯 ' + n + ' 🐟', '#fff', col ? col[0] : '#1C7ED6', 20);
+        const spots = [[70, 110], [150, 200], [230, 120], [300, 215], [370, 130], [110, 250], [440, 220], [260, 250], [190, 70], [330, 70]];
+        let fi = 0;
+        spots.slice(0, n + 3).forEach(([x, y], i) => {
+          const isT = i < n;
+          if (isT) { drawFish(svg, x, y, 0.55, col ? col[0] : '#FF922B'); if (k >= 1) { DMK.pop(DMK.t(svg, x, y - 26, ++fi, 22, '#E5252A'), fi); } }
+          else if (i % 2) { const g = S('g', { transform: 'translate(' + x + ',' + y + ') scale(0.5)' }, svg); S('path', { d: 'M 0 -46 L 13 -14 L 46 -12 L 20 9 L 29 44 L 0 24 L -29 44 L -20 9 L -46 -12 L -13 -14 Z', fill: '#FF9BC0', stroke: '#C2255C', 'stroke-width': 4 }, g); if (k >= 1) DMK.t(svg, x, y + 8, '✖', 26, '#E5252A', { opacity: 0.7 }); }
+          else { drawFish(svg, x, y, 0.55, col ? '#FFD23F' : '#FF922B'); if (!col && k >= 1) { DMK.pop(DMK.t(svg, x, y - 26, ++fi, 22, '#E5252A'), fi); } else if (k >= 1) DMK.t(svg, x, y + 8, '✖', 26, '#E5252A', { opacity: 0.7 }); }
+        });
+        if (k === 0) DMK.ring(svg, 430, 40, 46);
+        if (k === 1) DMK.hand(svg, spots[0][0], spots[0][1]);
+        if (k === 2) { DMK.pill(svg, 260, 40, '1 … ' + n + ' → ' + n + ' ✓', '#fff', '#2F9E44', 20); DMK.frame10(svg, 6, 236, Math.min(10, n), '#2F9E44', 10); }
+      } };
+  };
+  A['bubbles/sum'] = () => {
+    const T9 = d >= 5 ? 15 : 10, a = d >= 5 ? 8 : 4, b = T9 - a;
+    return { steps: [L('Le panneau dit : BUT ' + T9 + '. On doit faire EXACTEMENT ' + T9 + ' avec les bulles — ni plus, ni moins !', 'The sign says: GOAL ' + T9 + '. We must make EXACTLY ' + T9 + ' with the bubbles — no more, no less!'),
+      L('Je touche la bulle ' + a + ' : la barre se remplit de ' + a + ' blocs. Il RESTE ' + T9 + ' − ' + a + ' = ' + b + '.', 'I tap bubble ' + a + ': the bar fills with ' + a + ' blocks. ' + T9 + ' − ' + a + ' = ' + b + ' LEFT.'),
+      L('Je cherche la bulle ' + b + ' : ' + a + ' + ' + b + ' = ' + T9 + ', RESTE 0 ✓ ! Astuce : pense aux amis de ' + (T9 === 10 ? '10 (4+6, 3+7…)' : T9) + '. À TOI !', 'I look for bubble ' + b + ': ' + a + ' + ' + b + ' = ' + T9 + ', 0 LEFT ✓! Trick: think of number friends' + (T9 === 10 ? ' of 10 (4+6, 3+7…)' : '') + '. YOUR TURN!')],
+      scene(svg, k) {
+        DMK.bg(svg, '#4CC9F0', '#1C7ED6');
+        DMK.pill(svg, 90, 44, T('BUT ', 'GOAL ') + T9, '#FFF3BF', '#E58E09', 20);
+        const cw = 26, x0 = 260 - T9 * cw / 2;
+        for (let i = 0; i < T9; i++) { S('rect', { x: x0 + i * cw, y: 210, width: cw - 2, height: 30, rx: 5, fill: '#fff', stroke: '#8D99AE', 'stroke-width': 2 }, svg); if ((k >= 1 && i < a) || (k >= 2 && i < T9)) DMK.pop(S('rect', { x: x0 + i * cw + 2, y: 212, width: cw - 6, height: 26, rx: 4, fill: i < a ? '#4CC9F0' : '#FFD23F' }, svg), i < a ? i : i - a); }
+        [[150, 120, a], [300, 100, b], [420, 140, b + 2]].forEach(([x, y, v], i) => { const g = S('g', {}, svg); S('circle', { cx: x, cy: y, r: 30, fill: 'rgba(255,255,255,0.85)', stroke: '#fff', 'stroke-width': 3 }, g); DMK.t(svg, x, y + 9, v, 26, '#1C7ED6'); if ((k === 1 && i === 0) || (k === 2 && i === 1)) { DMK.ring(svg, x, y, 38); DMK.hand(svg, x, y); } });
+        DMK.pill(svg, 430, 44, T('RESTE ', 'LEFT ') + (k === 0 ? T9 : k === 1 ? b : 0), '#fff', k === 2 ? '#2F9E44' : '#1C7ED6', 20);
+      } };
+  };
+  A['bubbles/missing'] = () => {
+    const mul = d >= 6, a = mul ? 6 : d >= 5 ? 14 : 6, m = mul ? 7 : d >= 5 ? 7 : 3, c = mul ? a * m : a + m;
+    const eq = a + (mul ? ' × ' : ' + ') + '? = ' + c;
+    return { steps: [L('Une égalité avec un NOMBRE CACHÉ : ' + eq + '. Le tout fait ' + c + ', une partie fait ' + a + '.', 'An equation with a HIDDEN NUMBER: ' + eq + '. The whole is ' + c + ', one part is ' + a + '.'),
+      L(mul ? 'Pour défaire ×, on DIVISE : ' + c + ' ÷ ' + a + ' = ' + m + '. Le nombre caché est ' + m + ' !' : 'Pour trouver la partie cachée, on ENLÈVE : ' + c + ' − ' + a + ' = ' + m + '. Le nombre caché est ' + m + ' !', mul ? 'To undo ×, we DIVIDE: ' + c + ' ÷ ' + a + ' = ' + m + '. The hidden number is ' + m + '!' : 'To find the hidden part, we TAKE AWAY: ' + c + ' − ' + a + ' = ' + m + '. The hidden number is ' + m + '!'),
+      L('Je vérifie : ' + a + (mul ? ' × ' : ' + ') + m + ' = ' + c + ' ✓. Puis j’attrape SEULEMENT les bulles ' + m + ' ! À TOI !', 'I check: ' + a + (mul ? ' × ' : ' + ') + m + ' = ' + c + ' ✓. Then I catch ONLY the ' + m + ' bubbles! YOUR TURN!')],
+      scene(svg, k) {
+        DMK.bg(svg, '#4CC9F0', '#1C7ED6');
+        DMK.pill(svg, 260, 40, k === 2 ? eq.replace('?', m) + ' ✓' : eq, '#FFF3BF', k === 2 ? '#2F9E44' : '#5E2CA5', 22);
+        if (!mul) {
+          const tot = 400, x0 = 60, pa = tot * a / c;
+          S('rect', { x: x0, y: 80, width: tot, height: 40, rx: 8, fill: '#9B5DE5', stroke: '#5E2CA5', 'stroke-width': 3 }, svg); DMK.t(svg, x0 + tot / 2, 108, c, 22, '#fff', { stroke: '#5E2CA5' });
+          S('rect', { x: x0, y: 140, width: pa - 4, height: 40, rx: 8, fill: '#4CC9F0', stroke: '#1C7ED6', 'stroke-width': 3 }, svg); DMK.t(svg, x0 + pa / 2, 168, a, 22, '#fff', { stroke: '#1C7ED6' });
+          S('rect', { x: x0 + pa, y: 140, width: tot - pa, height: 40, rx: 8, fill: k >= 1 ? '#FFD23F' : '#FFF8E1', stroke: '#E58E09', 'stroke-width': 3, 'stroke-dasharray': k >= 1 ? '' : '8 5' }, svg);
+          DMK.t(svg, x0 + pa + (tot - pa) / 2, 168, k >= 1 ? m : '?', 22, '#7A4E00');
+          if (k === 0) DMK.ring(svg, x0 + pa + (tot - pa) / 2, 160, 30);
+          if (k >= 1) DMK.t(svg, 260, 214, c + ' − ' + a + ' = ' + m, 22, '#5E2CA5');
+        } else {
+          for (let r = 0; r < a; r++) for (let cc = 0; cc < (k >= 1 ? m : 0); cc++) DMK.cube(svg, 150 + cc * 30 + r * 6, 74 + r * 24, '#4CC9F0', 0.8);
+          DMK.t(svg, 260, 240, k >= 1 ? a + T(' rangées de ', ' rows of ') + m + ' = ' + c : a + T(' rangées de ? = ', ' rows of ? = ') + c, 20, '#fff', { stroke: '#1C7ED6' });
+        }
+        if (k === 2) { const g = S('g', {}, svg); S('circle', { cx: 440, cy: 230, r: 28, fill: 'rgba(255,255,255,0.9)' }, g); DMK.t(svg, 440, 239, m, 26, '#1C7ED6'); DMK.ring(svg, 440, 230, 36, '#57CC57'); DMK.hand(svg, 440, 230); }
+      } };
+  };
+  A['bubbles/tanks'] = () => ({ steps: [L('Des bulles numérotées montent. En bas, deux réservoirs : PAIRS et IMPAIRS. Glisse chaque bulle dans le bon !', 'Numbered bubbles rise. Down below, two tanks: EVEN and ODD. Slide each bubble into the right one!'),
+    L('PAIR = je fais 2 rangées ÉGALES sans reste : 6 = 3 + 3 ✓. IMPAIR = il reste 1 tout seul : 5 = 2 + 2 + 1.', 'EVEN = I make 2 EQUAL rows, nothing left: 6 = 3 + 3 ✓. ODD = 1 is left alone: 5 = 2 + 2 + 1.'),
+    L('ASTUCE : regarde le DERNIER chiffre. 0 2 4 6 8 → PAIR ; 1 3 5 7 9 → IMPAIR. 36 finit par 6 → PAIR ! À TOI !', 'TRICK: look at the LAST digit. 0 2 4 6 8 → EVEN; 1 3 5 7 9 → ODD. 36 ends in 6 → EVEN! YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#4CC9F0', '#1C7ED6');
+      S('rect', { x: 40, y: 196, width: 170, height: 74, rx: 14, fill: 'rgba(87,204,87,0.35)', stroke: '#2F9E44', 'stroke-width': 4 }, svg); DMK.t(svg, 125, 262, T('PAIRS', 'EVEN'), 20, '#2F9E44');
+      S('rect', { x: 310, y: 196, width: 170, height: 74, rx: 14, fill: 'rgba(255,77,87,0.3)', stroke: '#E5252A', 'stroke-width': 4 }, svg); DMK.t(svg, 395, 262, T('IMPAIRS', 'ODD'), 20, '#E5252A');
+      if (k === 0) { [[130, 120, 6], [260, 90, 5], [390, 130, 8]].forEach(([x, y, v]) => { S('circle', { cx: x, cy: y, r: 28, fill: 'rgba(255,255,255,0.85)' }, svg); DMK.t(svg, x, y + 9, v, 24, '#1C7ED6'); }); DMK.hand(svg, 130, 120); }
+      if (k === 1) { for (let i = 0; i < 6; i++) DMK.pop(DMK.cube(svg, 75 + (i % 3) * 34, 90 + Math.floor(i / 3) * 34, '#57CC57', 0.9), i); for (let i = 0; i < 5; i++) DMK.pop(DMK.cube(svg, 345 + (i < 4 ? (i % 2) * 34 : 76), 90 + (i < 4 ? Math.floor(i / 2) * 34 : 17), i === 4 ? '#FF4D57' : '#FFD23F', 0.9), i); DMK.ring(svg, 421, 115, 22, '#E5252A'); DMK.t(svg, 125, 72, '6', 22, '#2F9E44'); DMK.t(svg, 395, 72, '5', 22, '#E5252A'); }
+      if (k === 2) { DMK.t(svg, 260, 80, '3' + '6', 46, '#1C7ED6'); DMK.ring(svg, 276, 66, 24); DMK.t(svg, 125, 160, '0 2 4 6 8', 20, '#2F9E44'); DMK.t(svg, 395, 160, '1 3 5 7 9', 20, '#E5252A'); DMK.arc(svg, 270, 140, 110, 30, '#2F9E44'); }
+    } });
+  // ---------- ORCHARD ----------
+  A['orchard/count'] = () => { const n = d === 0 ? 3 : 5; return { steps: [L('Momo veut ' + n + ' mangues. Regarde sa bulle : le nombre ' + n + ' et ' + n + ' petits points.', 'Momo wants ' + n + ' mangoes. Look at his bubble: the number ' + n + ' and ' + n + ' little dots.'),
+    L('Je cueille UNE mangue à la fois et je compte : ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + '.', 'I pick ONE mango at a time and count: ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + '.'),
+    L('J’arrive à ' + n + ' : STOP ! Le panier a ' + n + ' mangues, comme les ' + n + ' points. À TOI !', 'I reach ' + n + ': STOP! The basket has ' + n + ' mangoes, like the ' + n + ' dots. YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
+      S('rect', { x: 92, y: 110, width: 26, height: 112, rx: 8, fill: '#8A5A33' }, svg); S('circle', { cx: 105, cy: 90, r: 72, fill: '#3FA34D' }, svg);
+      for (let i = 0; i < 8; i++) { const picked = k >= 1 && i < n; if (!picked) DMK.em(svg, 60 + (i % 4) * 30, 70 + Math.floor(i / 4) * 40, '🥭', 26); }
+      drawMonkey(svg, 440, 180, 0.42);
+      DMK.pill(svg, 430, 70, n + ' ' + '●'.repeat(n), '#fff', '#E58E09', 18);
+      S('path', { d: 'M 230 230 L 350 230 L 335 270 L 245 270 Z', fill: '#C77B2E', stroke: '#8A5A33', 'stroke-width': 3 }, svg);
+      if (k >= 1) for (let i = 0; i < n; i++) { DMK.pop(DMK.em(svg, 252 + i * 20, 236, '🥭', 22), i); DMK.pop(DMK.t(svg, 252 + i * 20, 210, i + 1, 18, '#E5252A'), i); }
+      if (k === 0) DMK.ring(svg, 430, 70, 50);
+      if (k === 1) DMK.hand(svg, 150, 90);
+      if (k === 2) { DMK.ring(svg, 290, 240, 60, '#57CC57'); DMK.t(svg, 290, 196, '= ' + n + ' ✓', 26, '#2F9E44'); }
+    } }; };
+  A['orchard/add'] = () => { const a = d <= 1 ? 3 : 6, b = d <= 1 ? 4 : 7, s = a + b, ten = s > 10; return { steps: [L('Momo a ' + a + ' mangues dans un panier et ' + b + ' dans l’autre. Combien en tout ? ' + a + ' + ' + b + ' = ?', 'Momo has ' + a + ' mangoes in one basket and ' + b + ' in the other. How many altogether? ' + a + ' + ' + b + ' = ?'),
+    L(ten ? 'Je remplis la boîte de DIX : ' + a + ' + ' + (10 - a) + ' = 10. Il reste ' + (s - 10) + ' mangue(s) dehors.' : 'Je mets tout dans la boîte de dix et je compte : ' + a + '… puis ' + b + ' de plus.', ten ? 'I fill the TEN box: ' + a + ' + ' + (10 - a) + ' = 10. ' + (s - 10) + ' mango(es) stay outside.' : 'I put them all in the ten box and count: ' + a + '… then ' + b + ' more.'),
+    L(ten ? '10 et encore ' + (s - 10) + ' = ' + s + ' ! Faire 10 d’abord, c’est l’astuce des champions. À TOI !' : a + ' + ' + b + ' = ' + s + ' ! On compte à partir du plus grand. À TOI !', ten ? '10 and ' + (s - 10) + ' more = ' + s + '! Make 10 first: the champions’ trick. YOUR TURN!' : a + ' + ' + b + ' = ' + s + '! Count on from the bigger one. YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
+      DMK.pill(svg, 260, 36, a + ' + ' + b + ' = ' + (k === 2 ? s : '?'), '#fff', k === 2 ? '#2F9E44' : '#E58E09', 22);
+      if (k === 0) { for (let i = 0; i < a; i++) DMK.cube(svg, 90 + (i % 3) * 34, 110 + Math.floor(i / 3) * 30, '#FF9F1C', 0.9); for (let i = 0; i < b; i++) DMK.cube(svg, 340 + (i % 3) * 34, 110 + Math.floor(i / 3) * 30, '#57CC57', 0.9); DMK.t(svg, 124, 250, a, 26, '#FF9F1C'); DMK.t(svg, 374, 250, b, 26, '#57CC57'); }
+      else { DMK.frame10(svg, 160, 90, 0, null, 40); for (let i = 0; i < Math.min(10, s); i++) DMK.pop(S('circle', { cx: 180 + (i % 5) * 40, cy: 110 + Math.floor(i / 5) * 40, r: 14, fill: i < a ? '#FF9F1C' : '#57CC57' }, svg), i < a ? 0 : i - a + 1); for (let i = 10; i < s; i++) DMK.pop(S('circle', { cx: 400 + (i - 10) * 30, cy: 130, r: 14, fill: '#57CC57' }, svg), i); DMK.ring(svg, 260, 130, 110, ten && k === 1 ? '#FFD23F' : '#57CC57'); if (ten) DMK.t(svg, 260, 200, '10' + (k === 2 ? ' + ' + (s - 10) + ' = ' + s : ''), 24, '#2F9E44'); }
+    } }; };
+  A['orchard/ligne'] = () => {
+    const small = d <= 2, a = small ? 3 : d <= 4 ? 27 : 46, b = small ? 5 : d <= 4 ? 15 : 23, t9 = a + b, tens = Math.floor(b / 10), ones = b % 10;
+    const lo = small ? 0 : Math.floor(a / 10) * 10, hi = small ? 10 : lo + 30;
+    return { steps: [L('La grenouille est sur ' + a + '. Elle doit avancer de ' + b + ' pour atteindre le drapeau 🏁 : ' + a + ' + ' + b + '.', 'The frog is on ' + a + '. It must move ' + b + ' to reach the flag 🏁: ' + a + ' + ' + b + '.'),
+      small ? L('Petits sauts de +1, un à la fois, et je compte mes sauts : 1, 2, 3, 4, 5.', 'Small +1 hops, one at a time, and I count my hops: 1, 2, 3, 4, 5.') : L(b + ' = ' + tens + ' dizaine(s) et ' + ones + ' unités. D’abord les GRANDS sauts de +10 : ' + a + ' → ' + (a + tens * 10) + '.', b + ' = ' + tens + ' ten(s) and ' + ones + ' ones. First the BIG +10 jumps: ' + a + ' → ' + (a + tens * 10) + '.'),
+      small ? L('Je suis sur ' + t9 + ', pile sur le drapeau ! ' + a + ' + ' + b + ' = ' + t9 + '.', 'I am on ' + t9 + ', right on the flag! ' + a + ' + ' + b + ' = ' + t9 + '.') : L('Puis ' + ones + ' petits sauts de +1 : ' + (a + tens * 10) + ' → ' + t9 + '. Pile sur le drapeau !', 'Then ' + ones + ' small +1 hops: ' + (a + tens * 10) + ' → ' + t9 + '. Right on the flag!'),
+      L('L’astuce : dizaines d’abord, unités ensuite. Si tu dépasses, un saut −1 te ramène. À TOI !', 'The trick: tens first, ones after. If you go past, a −1 hop brings you back. YOUR TURN!')],
+      scene(svg, k) {
+        DMK.bg(svg, '#EBFBEE', '#D3F9D8', '#8CE99A');
+        const X = v => 40 + (v - lo) / (hi - lo) * 440, Y = 200;
+        S('line', { x1: X(lo), x2: X(hi), y1: Y, y2: Y, stroke: '#2C6B2A', 'stroke-width': 5 }, svg);
+        for (let v = lo; v <= hi; v++) { const big = v % (small ? 5 : 10) === 0; S('line', { x1: X(v), x2: X(v), y1: Y - (big ? 12 : 6), y2: Y + (big ? 12 : 6), stroke: '#2C6B2A', 'stroke-width': big ? 3 : 1.5 }, svg); if (big || small) DMK.t(svg, X(v), Y + 34, v, small ? 15 : 16, '#2C6B2A'); }
+        DMK.em(svg, X(t9), Y - 22, '🏁', 26);
+        let pos = a;
+        if (k >= 1 && !small) for (let i = 0; i < tens; i++) { DMK.arc(svg, X(pos), X(pos + 10), Y - 8, 60, '#9B5DE5', '+10'); pos += 10; }
+        if ((small && k >= 1) || (!small && k >= 2)) for (let i = 0; i < (small ? b : ones); i++) { DMK.arc(svg, X(pos), X(pos + 1), Y - 8, 24, '#FF9F1C'); pos += 1; }
+        const fx = X(k === 0 ? a : (small ? (k >= 1 ? t9 : a) : k === 1 ? a + tens * 10 : t9));
+        drawFrog(svg, fx, Y - 34, 0.32);
+        DMK.pill(svg, 260, 42, a + ' + ' + b + ' = ' + (k >= (small ? 2 : 2) ? t9 : '?'), '#fff', '#C2255C', 20);
+        if (k === 0) DMK.ring(svg, X(a), Y - 30, 26);
+        if (k === (small ? 2 : 3)) DMK.ring(svg, X(t9), Y - 20, 28, '#57CC57');
+      } };
+  };
+  A['orchard/mult'] = () => { const a = 3, b = d >= 5 ? 6 : 4, p = a * b; return { steps: [L(a + ' × ' + b + ' veut dire : ' + a + ' paniers de ' + b + ' fruits. Les paniers sont LES GROUPES.', a + ' × ' + b + ' means: ' + a + ' baskets of ' + b + ' fruits. The baskets are THE GROUPS.'),
+    L('Je mets ' + b + ' fruits dans chaque panier, rangée par rangée — tous les paniers pareils !', 'I put ' + b + ' fruits in each basket, row by row — every basket the same!'),
+    L('Je compte par ' + b + ' : ' + Array.from({ length: a }, (_, i) => (i + 1) * b).join(', ') + '. Donc ' + a + ' × ' + b + ' = ' + p + ' ! À TOI !', 'I count in ' + b + 's: ' + Array.from({ length: a }, (_, i) => (i + 1) * b).join(', ') + '. So ' + a + ' × ' + b + ' = ' + p + '! YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
+      DMK.pill(svg, 260, 36, a + ' × ' + b + ' = ' + (k === 2 ? p : '?'), '#fff', k === 2 ? '#2F9E44' : '#E58E09', 22);
+      for (let r = 0; r < a; r++) { S('path', { d: 'M 60 ' + (92 + r * 60) + ' L 100 ' + (92 + r * 60) + ' L 94 ' + (122 + r * 60) + ' L 66 ' + (122 + r * 60) + ' Z', fill: '#C77B2E' }, svg); if (k >= 1) for (let c = 0; c < b; c++) DMK.pop(DMK.cube(svg, 140 + c * 40, 96 + r * 60, '#FF9F1C', 0.95), r * b + c); if (k === 2) DMK.t(svg, 140 + b * 40 + 30, 116 + r * 60, (r + 1) * b, 22, '#E5252A'); }
+      if (k === 0) DMK.ring(svg, 80, 165, 70);
+    } }; };
+  A['orchard/share'] = () => ({ steps: [L('12 mangues à partager ÉGALEMENT entre 3 amis : 12 ÷ 3 = ?', '12 mangoes to share EQUALLY between 3 friends: 12 ÷ 3 = ?'),
+    L('Je distribue UNE mangue à chacun, chacun son tour, comme les cartes : un pour toi, un pour toi, un pour toi…', 'I deal ONE mango to each friend, in turn, like cards: one for you, one for you, one for you…'),
+    L('Chaque assiette a 4 mangues : 12 ÷ 3 = 4. Vérifie : 3 × 4 = 12 ✓. À TOI !', 'Each plate has 4 mangoes: 12 ÷ 3 = 4. Check: 3 × 4 = 12 ✓. YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
+      DMK.pill(svg, 260, 36, '12 ÷ 3 = ' + (k === 2 ? '4' : '?'), '#fff', k === 2 ? '#2F9E44' : '#E58E09', 22);
+      [120, 260, 400].forEach((x, i) => { S('ellipse', { cx: x, cy: 220, rx: 58, ry: 18, fill: '#fff', stroke: '#8D99AE', 'stroke-width': 3 }, svg); DMK.em(svg, x, 270, ['🧒🏾', '👧🏿', '🧒🏽'][i], 26); });
+      if (k === 0) for (let i = 0; i < 12; i++) DMK.em(svg, 110 + (i % 6) * 60, 96 + Math.floor(i / 6) * 40, '🥭', 26);
+      else for (let i = 0; i < 12; i++) DMK.pop(DMK.em(svg, [120, 260, 400][i % 3] - 30 + Math.floor(i / 3) * 20, 216, '🥭', 22), i);
+      if (k === 1) { DMK.arc(svg, 260, 120, 150, 40, '#E5252A', '1'); DMK.arc(svg, 260, 400, 150, 40, '#E5252A', '1'); }
+      if (k === 2) [120, 260, 400].forEach(x => DMK.t(svg, x, 186, '4', 22, '#2F9E44'));
+    } });
+  A['orchard/frachv'] = () => ({ steps: [L('Récolte 2/3 de 9 mangues. Le nombre du BAS (3) dit en combien de groupes égaux je coupe.', 'Harvest 2/3 of 9 mangoes. The BOTTOM number (3) tells how many equal groups I cut into.'),
+    L('9 mangues en 3 groupes égaux : 9 ÷ 3 = 3 mangues par groupe.', '9 mangoes in 3 equal groups: 9 ÷ 3 = 3 mangoes per group.'),
+    L('Le nombre du HAUT (2) dit combien de groupes je prends : 2 groupes de 3 = 6. Donc 2/3 de 9 = 6 ! À TOI !', 'The TOP number (2) tells how many groups I take: 2 groups of 3 = 6. So 2/3 of 9 = 6! YOUR TURN!')],
+    scene(svg, k) {
+      DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
+      DMK.pill(svg, 80, 44, '2/3 × 9', '#fff', '#E58E09', 20);
+      for (let g = 0; g < 3; g++) { const x = 110 + g * 150; if (k >= 1) S('rect', { x: x - 60, y: 84, width: 120, height: 90, rx: 16, fill: k === 2 && g < 2 ? 'rgba(87,204,87,0.3)' : 'rgba(255,255,255,0.6)', stroke: k === 2 && g < 2 ? '#2F9E44' : '#8D99AE', 'stroke-width': 3, 'stroke-dasharray': '7 5' }, svg); for (let i = 0; i < 3; i++) DMK.em(svg, x - 34 + i * 34, 142, '🥭', 26); }
+      if (k === 0) DMK.ring(svg, 96, 44, 50);
+      if (k >= 1) DMK.t(svg, 260, 214, '9 ÷ 3 = 3', 22, '#5E2CA5');
+      if (k === 2) { DMK.t(svg, 260, 252, '2 × 3 = 6 ✓', 24, '#2F9E44'); DMK.hand(svg, 185, 130); }
+    } });
+  // ---------- RIVER / PARROT (reading) ----------
+  A['river/abc'] = () => ({ steps: [L('Chaque pierre porte une lettre. Quand je la touche, elle CHANTE son son : A comme Ananas 🍍 !', 'Every stone wears a letter. When I tap it, it SINGS its sound: A like Ananas 🍍!'),
+    L('On cherche la lettre F. J’écoute : « fff… comme Fusée 🚀 ». Je touche la pierre F !', 'We look for the letter F. I listen: “fff… like Fusée 🚀”. I tap the F stone!'),
+    L('L’astuce : regarde la FORME de la lettre et écoute son SON. F a deux bras vers la droite ! À TOI !', 'The trick: look at the letter’s SHAPE and listen to its SOUND. F has two arms to the right! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#C5F6FA', '#74C0FC', '#3BC9DB'); ['A', 'E', 'F', 'M'].forEach((l, i) => { const x = 90 + i * 110; S('ellipse', { cx: x, cy: 200, rx: 46, ry: 22, fill: '#ADB5BD', stroke: '#868E96', 'stroke-width': 3 }, svg); DMK.t(svg, x, 192, l, 40, '#5E2CA5'); if ((k === 0 && l === 'A') || (k >= 1 && l === 'F')) { DMK.ring(svg, x, 186, 44); DMK.em(svg, x, 120, l === 'A' ? '🍍' : '🚀', 40); DMK.t(svg, x, 78, l === 'A' ? 'Aaa !' : 'Fff !', 20, '#E5252A'); } }); if (k === 1) DMK.hand(svg, 310, 186); if (k === 2) DMK.t(svg, 260, 50, 'F = ' + T('2 bras →', '2 arms →'), 22, '#5E2CA5'); } });
+  A['river/blend'] = () => ({ steps: [L('Deux pierres, deux sons : M dit « mmm », A dit « aaa ».', 'Two stones, two sounds: M says “mmm”, A says “aaa”.'),
+    L('J’appuie sur FUSION : les sons glissent ensemble sans s’arrêter… « mmmaaa » → MA !', 'I press FUSION: the sounds slide together without stopping… “mmmaaa” → MA!'),
+    L('Je le dis à Gloup : MA ! Pareil pour P + A = PA, L + I = LI. À TOI !', 'I tell Gloup: MA! Same for P + A = PA, L + I = LI. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#C5F6FA', '#74C0FC', '#3BC9DB'); const xs = k >= 1 ? [230, 290] : [140, 380]; ['M', 'A'].forEach((l, i) => { S('ellipse', { cx: xs[i], cy: 170, rx: 44, ry: 24, fill: '#ADB5BD', stroke: '#868E96', 'stroke-width': 3 }, svg); DMK.t(svg, xs[i], 182, l, 40, i ? '#E5252A' : '#1C7ED6'); if (k === 0) DMK.t(svg, xs[i], 110, i ? 'aaa' : 'mmm', 22, i ? '#E5252A' : '#1C7ED6'); }); if (k >= 1) { DMK.ring(svg, 260, 170, 80); DMK.t(svg, 260, 96, k === 1 ? 'mmm-aaa →' : '« MA ! »', 26, '#5E2CA5'); } if (k === 2) DMK.t(svg, 260, 260, 'P+A = PA   L+I = LI', 20, '#2B2D42'); } });
+  A['river/syllabes'] = () => ({ steps: [L('Le mot SALADE se coupe en morceaux qu’on tape dans les mains : SA - LA - DE 👏👏👏.', 'The word SALADE breaks into pieces we clap: SA - LA - DE 👏👏👏.'),
+    L('Chaque morceau est une pierre. Fela doit sauter sur « SA » : je cherche la pierre qui dit SA.', 'Each piece is a stone. Fela must jump on “SA”: I look for the stone that says SA.'),
+    L('Hop ! Fela est sur SA ✓. L’astuce : tape le mot dans tes mains, un clap = une syllabe. À TOI !', 'Hop! Fela is on SA ✓. The trick: clap the word, one clap = one syllable. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#C5F6FA', '#74C0FC', '#3BC9DB'); DMK.pill(svg, 260, 42, 'SALADE', '#fff', '#5E2CA5', 24); ['SA', 'LA', 'DE'].forEach((s9, i) => { const x = 120 + i * 140; S('ellipse', { cx: x, cy: 200, rx: 52, ry: 24, fill: '#ADB5BD', stroke: '#868E96', 'stroke-width': 3 }, svg); DMK.t(svg, x, 210, s9, 28, '#5E2CA5'); if (k === 0) DMK.pop(DMK.em(svg, x, 120, '👏', 30), i); }); if (k >= 1) { DMK.ring(svg, 120, 200, 56); drawFrog(svg, k === 2 ? 120 : 260, k === 2 ? 168 : 120, 0.3); } if (k === 1) DMK.hand(svg, 120, 200); } });
+  A['river/rhyme'] = () => ({ steps: [L('Deux mots RIMENT quand ils FINISSENT par le même son. Écoute la fin : chAT… rAT !', 'Two words RHYME when they END with the same sound. Listen to the end: cAT… rAT!'),
+    L('Je touche « chat » à gauche, puis je cherche à droite le mot qui finit par « -at » : rat ✓, pas lune ✗.', 'I tap “chat” on the left, then look on the right for the word ending in “-at”: rat ✓, not lune ✗.'),
+    L('Le pont se dessine : chat — rat, la rime est trouvée ! L’astuce : écoute seulement la FIN. À TOI !', 'The bridge appears: chat — rat, rhyme found! The trick: listen only to the END. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F3D9FA', '#E599F7'); [['ch', 'AT', 80], ['p', 'OMME', 160]].forEach(([a, b, y], i) => { DMK.pill(svg, 120, y, a + b.toLowerCase(), '#fff', '#5E2CA5', 22); }); [['r', 'AT', 80], ['l', 'UNE', 160]].forEach(([a, b, y]) => DMK.pill(svg, 400, y, a + b.toLowerCase(), '#fff', '#C2255C', 22)); if (k >= 0) { DMK.t(svg, 145, 120, '-at', 18, '#E5252A'); DMK.t(svg, 425, 120, '-at', 18, '#E5252A'); } if (k === 1) { DMK.ring(svg, 120, 80, 50); DMK.hand(svg, 400, 80); DMK.t(svg, 400, 206, '✗', 26, '#E5252A'); } if (k === 2) { S('path', { d: 'M 170 80 Q 260 40 350 80', stroke: '#57CC57', 'stroke-width': 6, fill: 'none' }, svg); DMK.t(svg, 260, 250, 'chAT — rAT ✓', 24, '#2F9E44'); } } });
+  A['parrot/ecoute'] = () => ({ steps: [L('Coco dit un mot à voix haute. Écoute bien, avec tes deux oreilles 👂.', 'Coco says a word out loud. Listen carefully with both ears 👂.'),
+    L(d >= 2 ? 'Attention : deux mots JUMEAUX se ressemblent : poisson / poison. Écoute le son du milieu : ss ou z ?' : 'Deux images : le chat 🐱 et le soleil ☀️. Coco a dit « chat ».', d >= 2 ? 'Careful: two TWIN words sound alike: poisson / poison. Listen to the middle sound: ss or z?' : 'Two pictures: the cat 🐱 and the sun ☀️. Coco said “chat”.'),
+    L('Je touche la carte que j’ai entendue ✓. Tu peux réécouter avec 🗣 autant que tu veux. À TOI !', 'I tap the card I heard ✓. You can listen again with 🗣 as often as you like. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); drawCoco(svg, 90, 150, 0.6); for (let i = 0; i < 3; i++) S('path', { d: 'M ' + (140 + i * 14) + ' 110 Q ' + (152 + i * 14) + ' 130 ' + (140 + i * 14) + ' 150', fill: 'none', stroke: '#fff', 'stroke-width': 4 }, svg); const c = d >= 2 ? ['🐟 poisson', '☠️ poison'] : ['🐱 chat', '☀️ soleil']; c.forEach((w, i) => { DMK.pill(svg, 300 + i * 140, 160, w, '#fff', '#0CA678', 20); }); if (k >= 1) DMK.ring(svg, 300, 160, 60); if (k === 2) DMK.hand(svg, 300, 160); DMK.pill(svg, 260, 50, '« ' + (d >= 2 ? 'poisson' : 'chat') + ' »', '#FFF3BF', '#E58E09', 22); } });
+  A['parrot/lire'] = () => ({ steps: [L('Le mot PAPAYE s’allume syllabe par syllabe : PA… PA… YE. Écoute chaque morceau.', 'The word PAPAYE lights up syllable by syllable: PA… PA… YE. Listen to each piece.'),
+    L('Je touche les syllabes DANS L’ORDRE, de gauche à droite : PA, puis PA, puis YE.', 'I tap the syllables IN ORDER, left to right: PA, then PA, then YE.'),
+    L('Je les colle en lisant : PA-PA-YE → PAPAYE 🍈 ! L’astuce : le doigt glisse sous le mot. À TOI !', 'I glue them while reading: PA-PA-YE → PAPAYE 🍈! The trick: your finger slides under the word. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); ['PA', 'PA', 'YE'].forEach((s9, i) => { const x = 130 + i * 130; S('rect', { x: x - 52, y: 120, width: 104, height: 60, rx: 16, fill: k >= 1 && i <= (k === 1 ? 0 : 2) ? '#FFD23F' : '#fff', stroke: '#0CA678', 'stroke-width': 4 }, svg); DMK.t(svg, x, 162, s9, 30, '#0B7A5C'); DMK.t(svg, x, 210, i + 1, 18, '#E5252A'); }); if (k === 0) DMK.ring(svg, 130, 150, 60); if (k === 1) DMK.hand(svg, 130, 150); if (k === 2) { DMK.t(svg, 260, 70, 'PAPAYE 🍈', 30, '#0B7A5C'); S('line', { x1: 80, x2: 440, y1: 196, y2: 196, stroke: '#E5252A', 'stroke-width': 4 }, svg); } } });
+  A['parrot/repete'] = () => ({ steps: [L('Coco dit un mot lentement : « ba-na-ne ». J’écoute chaque syllabe.', 'Coco says a word slowly: “ba-na-ne”. I listen to each syllable.'), L('Je touche le micro 🎤 et je répète en ouvrant bien la bouche : BA - NA - NE.', 'I tap the mic 🎤 and repeat, opening my mouth wide: BA - NA - NE.'), L('Les ondes vertes montrent que Coco m’a compris ✓. Pas de micro ? Écoute et choisis la carte. À TOI !', 'Green waves show Coco understood me ✓. No mic? Listen and pick the card. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); drawCoco(svg, 100, 150, 0.6); DMK.pill(svg, 330, 60, 'BA - NA - NE 🍌', '#fff', '#0CA678', 22); DMK.em(svg, 330, 180, '🎤', 54); if (k >= 1) DMK.ring(svg, 330, 164, 44); if (k === 1) DMK.hand(svg, 330, 170); if (k === 2) for (let i = 0; i < 4; i++) S('path', { d: 'M ' + (380 + i * 16) + ' 140 Q ' + (394 + i * 16) + ' 170 ' + (380 + i * 16) + ' 200', fill: 'none', stroke: '#2F9E44', 'stroke-width': 5 }, svg); } });
+  A['parrot/twister'] = () => ({ steps: [L('Un VIRELANGUE fait trébucher la langue : « Un chasseur sachant chasser… ».', 'A TONGUE TWISTER trips the tongue: “Un chasseur sachant chasser…”.'), L('Je le dis d’abord TRÈS lentement, morceau par morceau : un chas-seur / sa-chant / chas-ser.', 'I first say it VERY slowly, piece by piece: un chas-seur / sa-chant / chas-ser.'), L('Puis un peu plus vite, au micro 🎤. Chaque essai rend la langue plus agile ! À TOI !', 'Then a little faster, on the mic 🎤. Every try makes the tongue more agile! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); drawCoco(svg, 90, 160, 0.55); const parts = ['un chas-seur', 'sa-chant', 'chas-ser']; parts.forEach((p9, i) => { DMK.pill(svg, 330, 70 + i * 56, p9, k >= 1 ? '#FFF3BF' : '#fff', '#0CA678', 20); if (k >= 1) DMK.t(svg, 460, 78 + i * 56, i + 1, 18, '#E5252A'); }); DMK.em(svg, 330, 268, k === 2 ? '🎤🐢→🐇' : '🐢', 28); if (k === 1) DMK.ring(svg, 330, 70, 70); } });
+  // ---------- CHESS ----------
+  ['pawn', 'rook', 'bishop', 'knight', 'queen', 'king'].forEach(pk => {
+    const N9 = { pawn: ['Le pion', 'The pawn', 'avance d’UNE case tout droit', 'moves ONE square straight ahead'], rook: ['La tour', 'The rook', 'glisse TOUT DROIT, aussi loin qu’elle veut', 'slides STRAIGHT, as far as it likes'], bishop: ['Le fou', 'The bishop', 'glisse en DIAGONALE, comme un toboggan', 'slides DIAGONALLY, like a slide'], knight: ['Le cavalier', 'The knight', 'saute en L : 2 cases puis 1 sur le côté', 'jumps in an L: 2 squares then 1 sideways'], queen: ['La dame', 'The queen', 'va tout droit ET en diagonale', 'goes straight AND diagonally'], king: ['Le roi', 'The king', 'fait UN seul pas, dans toutes les directions', 'takes ONE step, in every direction'] }[pk];
+    A['chess/' + pk] = () => ({ steps: [L(N9[0] + ' ' + N9[2] + '. Il veut attraper l’étoile ⭐ !', N9[1] + ' ' + N9[3] + '. It wants to catch the star ⭐!'), L('Je touche la pièce : ses cases PERMISES s’allument en vert. L’étoile est-elle sur une case verte ?', 'I tap the piece: its ALLOWED squares light up green. Is the star on a green square?'), L('Oui ! Je touche la case de l’étoile et ' + N9[0].toLowerCase() + ' y glisse ✓. Les cases vertes sont toujours ton aide. À TOI !', 'Yes! I tap the star’s square and ' + N9[1].toLowerCase() + ' slides there ✓. Green squares always help you. YOUR TURN!')], scene(svg, k) { _dmChessScene(svg, k, pk); } });
+  });
+  A['chess/all'] = () => ({ steps: [L('Toutes les pièces sont mélangées ! Chacune garde SA façon de bouger.', 'All the pieces are mixed! Each one keeps ITS way of moving.'), L('Avant de toucher, je dis tout bas la règle : la tour = tout droit, le fou = en diagonale…', 'Before tapping, I whisper the rule: rook = straight, bishop = diagonal…'), L('Je touche la pièce, je regarde les cases vertes, puis l’étoile ⭐. À TOI !', 'I tap the piece, look at the green squares, then the star ⭐. YOUR TURN!')], scene(svg, k) { _dmChessScene(svg, k, ['rook', 'bishop', 'knight'][k % 3]); } });
+  A['chess/duelai'] = () => ({ steps: [L('Le grand duel : tes pièces sont sur les ronds BLEUS, celles de Bongo l’IA sur les ronds ROUGES.', 'The great duel: your pieces sit on BLUE discs, Bongo the AI’s on RED discs.'), L('Je touche une de mes pièces : vert = case libre, ROUGE = je peux CAPTURER une pièce de Bongo !', 'I tap one of my pieces: green = free square, RED = I can CAPTURE a Bongo piece!'), L('Bongo joue à son tour. Protège ton roi 👑 avec des amis tout autour !', 'Bongo plays in turn. Protect your king 👑 with friends all around!'), L('Pour GAGNER : capture le roi de Bongo ! 💡 INDICE te montre un bon coup. À TOI !', 'To WIN: capture Bongo’s king! 💡 HINT shows you a good move. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#2B193D', '#3B2353'); const cs = 34, x0 = 158, y0 = 44; DMK.board(svg, x0, y0, 6, cs); const cx = c => x0 + c * cs + cs / 2, cy = r => y0 + r * cs + cs / 2; [[0, 0, '♜', 1], [2, 0, '♚', 1], [1, 1, '♟', 1], [3, 1, '♟', 1], [0, 5, '♜', 0], [2, 5, '♚', 0], [1, 4, '♟', 0], [3, 3, '♞', 0]].forEach(([c, r, p, s]) => { S('circle', { cx: cx(c), cy: cy(r) + 3, r: 14, fill: s ? 'rgba(229,37,42,0.55)' : 'rgba(76,201,240,0.6)' }, svg); DMK.t(svg, cx(c), cy(r) + 10, p, 24, s ? '#7A0010' : '#0B4F8A'); }); if (k === 0) { DMK.ring(svg, cx(1), cy(4), 18); DMK.ring(svg, cx(1), cy(1), 18, '#FF4D57'); } if (k === 1) { DMK.ring(svg, cx(3), cy(3), 18); [[1, 2], [5, 2], [4, 5], [5, 4], [2, 1]].forEach(([c, r]) => S('circle', { cx: cx(c), cy: cy(r), r: 7, fill: 'rgba(87,204,87,0.95)' }, svg)); DMK.ring(svg, cx(2), cy(1), 16, '#FF4D57'); DMK.hand(svg, cx(2), cy(1)); } if (k === 2) DMK.ring(svg, cx(2), cy(5), 30, '#4CC9F0'); if (k === 3) { DMK.ring(svg, cx(2), cy(0), 20, '#FFD23F'); DMK.t(svg, 450, 150, '👑 = 🏆', 26, '#FFD23F'); } } });
+  // ---------- PAINT ----------
+  A['paint/zebra'] = () => ({ steps: [L('Zara dit : « Peins la QUEUE en VERT ». Deux mots importants : la PARTIE et la COULEUR.', 'Zara says: “Paint the TAIL GREEN”. Two key words: the PART and the COLOUR.'), L('D’abord je touche le pot VERT 🟢 : mon pinceau devient vert.', 'First I tap the GREEN pot 🟢: my brush turns green.'), L('Puis je touche la QUEUE : elle devient verte ✓. Écoute bien : queue, patte, oreille, tête… À TOI !', 'Then I tap the TAIL: it turns green ✓. Listen well: tail, leg, ear, head… YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F8F0FC', '#E5DBFF', '#D0BFFF'); S('ellipse', { cx: 250, cy: 150, rx: 90, ry: 50, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 4 }, svg); S('circle', { cx: 350, cy: 110, r: 32, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 4 }, svg); [190, 230, 270, 310].forEach(x => S('rect', { x: x - 8, y: 190, width: 16, height: 50, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, svg)); S('path', { d: 'M 162 140 Q 120 150 118 196', fill: 'none', stroke: k === 2 ? '#2F9E44' : '#2B2D42', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg); ['#FF4D57', '#2F9E44', '#4CC9F0'].forEach((c, i) => { S('circle', { cx: 440, cy: 170 + i * 40, r: 16, fill: c, stroke: '#fff', 'stroke-width': 3 }, svg); }); if (k === 1) { DMK.ring(svg, 440, 210, 24); DMK.hand(svg, 440, 210); } if (k === 2) { DMK.ring(svg, 130, 170, 34, '#57CC57'); DMK.hand(svg, 125, 180); } DMK.pill(svg, 140, 44, T('QUEUE → VERT', 'TAIL → GREEN'), '#fff', '#2F9E44', 18); } });
+  A['paint/mix'] = () => ({ steps: [L('Deux pots : ROUGE 🔴 et JAUNE 🟡. Avant de verser, je PRÉDIS : quelle couleur va naître ?', 'Two pots: RED 🔴 and YELLOW 🟡. Before pouring, I PREDICT: which colour will be born?'), L('Je choisis ma prédiction : ORANGE 🟠 ! (rouge + jaune, comme le soleil couchant)', 'I pick my prediction: ORANGE 🟠! (red + yellow, like the sunset)'), L('Je verse… ORANGE ✓ ! À retenir : rouge+jaune = orange, bleu+jaune = vert, rouge+bleu = violet. À TOI !', 'I pour… ORANGE ✓! Remember: red+yellow = orange, blue+yellow = green, red+blue = purple. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F8F0FC', '#E5DBFF', '#D0BFFF'); [[120, '#FF4D57'], [400, '#FFD23F']].forEach(([x, c]) => { S('rect', { x: x - 40, y: 120, width: 80, height: 80, rx: 14, fill: c, stroke: '#2B2D42', 'stroke-width': 3 }, svg); }); DMK.t(svg, 260, 170, '+', 40, '#2B2D42'); if (k >= 1) ['#FF9F1C', '#57CC57', '#9B5DE5'].forEach((c, i) => { S('circle', { cx: 200 + i * 60, cy: 250, r: 20, fill: c, stroke: '#fff', 'stroke-width': 3 }, svg); }); if (k === 1) { DMK.ring(svg, 200, 250, 28); DMK.hand(svg, 200, 250); } if (k === 2) { S('circle', { cx: 260, cy: 80, r: 40, fill: '#FF9F1C', stroke: '#fff', 'stroke-width': 4 }, svg); DMK.t(svg, 260, 40, '✓', 26, '#2F9E44'); } } });
+  A['paint/shapes'] = () => ({ steps: [L('Peins TOUS les CERCLES en bleu. Un cercle est tout rond : aucun coin, aucun côté droit.', 'Paint ALL the CIRCLES blue. A circle is fully round: no corner, no straight side.'), L('Je cherche avec le doigt : coins ? → pas un cercle. Tout rond ? → CERCLE ! J’en trouve 3.', 'I search with my finger: corners? → not a circle. Fully round? → CIRCLE! I find 3.'), L('Je prends le bleu et je touche chaque cercle ✓. Le carré et le triangle restent blancs. À TOI !', 'I take blue and tap each circle ✓. The square and triangle stay white. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F8F0FC', '#E5DBFF'); const sh = [['c', 90, 120], ['s', 200, 110], ['c', 300, 180], ['t', 410, 120], ['c', 190, 220]]; sh.forEach(([t9, x, y]) => { const f = k === 2 && t9 === 'c' ? '#4CC9F0' : '#fff'; if (t9 === 'c') S('circle', { cx: x, cy: y, r: 34, fill: f, stroke: '#2B2D42', 'stroke-width': 4 }, svg); else if (t9 === 's') S('rect', { x: x - 32, y: y - 32, width: 64, height: 64, fill: f, stroke: '#2B2D42', 'stroke-width': 4 }, svg); else S('path', { d: 'M ' + x + ' ' + (y - 36) + ' L ' + (x + 38) + ' ' + (y + 30) + ' L ' + (x - 38) + ' ' + (y + 30) + ' Z', fill: f, stroke: '#2B2D42', 'stroke-width': 4 }, svg); if (k === 1 && t9 === 'c') DMK.ring(svg, x, y, 42); if (k === 1 && t9 !== 'c') DMK.t(svg, x, y + 8, '✗', 26, '#E5252A'); }); if (k === 2) DMK.hand(svg, 300, 180); } });
+  A['paint/fraction'] = () => ({ steps: [L('Peins 2/6 de la barrière. Le nombre du BAS (6) : la barrière a 6 planches ÉGALES.', 'Paint 2/6 of the fence. The BOTTOM number (6): the fence has 6 EQUAL planks.'), L('Le nombre du HAUT (2) : je peins 2 planches, une… deux.', 'The TOP number (2): I paint 2 planks, one… two.'), L('2 planches peintes sur 6 = 2/6 ✓ (c’est aussi 1/3 !). À TOI !', '2 painted planks out of 6 = 2/6 ✓ (that is also 1/3!). YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F8F0FC', '#E5DBFF', '#C9A36A'); for (let i = 0; i < 6; i++) { const x = 80 + i * 62; S('rect', { x, y: 90, width: 52, height: 130, rx: 6, fill: k >= 1 && i < 2 ? '#9B5DE5' : '#fff', stroke: '#8A5A33', 'stroke-width': 4 }, svg); if (k === 0) DMK.pop(DMK.t(svg, x + 26, 80, i + 1, 18, '#E5252A'), i); } DMK.pill(svg, 440, 44, '2/6', '#fff', '#9B5DE5', 22); if (k === 1) DMK.hand(svg, 168, 150); if (k === 2) DMK.t(svg, 260, 258, '2/6 = 1/3', 22, '#5E2CA5'); } });
+  // ---------- SPLASH ----------
+  A['splash/observe'] = () => ({ steps: [L('Voici l’eau du lagon. Je tiens un bateau en bois 🚤 et un caillou 🪨.', 'Here is the lagoon water. I hold a wooden boat 🚤 and a pebble 🪨.'), L('Je les lâche : le bateau reste en HAUT, il FLOTTE ⬆️. Le caillou descend au fond, il COULE ⬇️.', 'I drop them: the boat stays at the TOP, it FLOATS ⬆️. The pebble goes down, it SINKS ⬇️.'), L('L’astuce : léger ou plein d’air → ça flotte ; lourd et plein → ça coule. À TOI !', 'The trick: light or full of air → it floats; heavy and solid → it sinks. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F5FF', '#E7F5FF'); S('rect', { x: 0, y: 120, width: 520, height: 170, fill: '#4DABF7', opacity: 0.8 }, svg); DMK.em(svg, 160, k === 0 ? 70 : 128, '🚤', 44); DMK.em(svg, 360, k === 0 ? 70 : 270, '🪨', 40); if (k >= 1) { DMK.t(svg, 160, 200, T('FLOTTE ⬆', 'FLOATS ⬆'), 22, '#fff', { stroke: '#1C7ED6' }); DMK.t(svg, 360, 200, T('COULE ⬇', 'SINKS ⬇'), 22, '#fff', { stroke: '#1C7ED6' }); } if (k === 2) DMK.ring(svg, 160, 118, 40); } });
+  A['splash/volcan'] = () => ({ steps: [L('Le volcan du labo : je mets des cuillères de bicarbonate 🥄 dans le cratère. Ici, 3 cuillères.', 'The lab volcano: I put spoons of baking soda 🥄 in the crater. Here, 3 spoons.'), L('Je PRÉDIS : plus de bicarbonate = plus de gaz = une éruption plus HAUTE. Avec 3 → moyenne.', 'I PREDICT: more soda = more gas = a TALLER eruption. With 3 → medium.'), L('Je verse le vinaigre : PSHHH ! La mousse monte jusqu’à 3 ✓. Ma prédiction était juste ! À TOI !', 'I pour the vinegar: PSHHH! The foam rises to 3 ✓. My prediction was right! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFD8A8', '#C9A36A'); S('path', { d: 'M 170 230 L 240 120 L 280 120 L 350 230 Z', fill: '#A0522D', stroke: '#6B3A1D', 'stroke-width': 4 }, svg); for (let i = 1; i <= 5; i++) { S('line', { x1: 400, x2: 430, y1: 230 - i * 36, y2: 230 - i * 36, stroke: '#2B2D42', 'stroke-width': 3 }, svg); DMK.t(svg, 450, 236 - i * 36, i, 16); } for (let i = 0; i < 3; i++) DMK.pop(DMK.em(svg, 90, 120 + i * 40, '🥄', 26), i); if (k >= 1) { S('line', { x1: 380, x2: 440, y1: 122, y2: 122, stroke: '#E5252A', 'stroke-width': 4, 'stroke-dasharray': '6 4' }, svg); DMK.ring(svg, 440, 122, 20); } if (k === 2) { S('path', { d: 'M 236 120 Q 220 60 260 30 Q 300 60 284 120 Z', fill: '#fff', stroke: '#FF922B', 'stroke-width': 3 }, svg); DMK.t(svg, 260, 22, 'PSHHH !', 18, '#E5252A'); } } });
+  A['splash/hypo'] = () => ({ steps: [L('Un objet : une orange 🍊. Avant de tester, j’annonce mon HYPOTHÈSE : je pense qu’elle FLOTTE.', 'An object: an orange 🍊. Before testing, I state my HYPOTHESIS: I think it FLOATS.'), L('Je calcule sa densité : masse ÷ volume = 180 g ÷ 200 cm³ = 0,9.', 'I compute its density: mass ÷ volume = 180 g ÷ 200 cm³ = 0.9.'), L('0,9 est PLUS PETIT que 1 → elle flotte ✓. Mon hypothèse est confirmée ! À TOI !', '0.9 is SMALLER than 1 → it floats ✓. My hypothesis is confirmed! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F5FF', '#E7F5FF'); S('rect', { x: 0, y: 160, width: 520, height: 130, fill: '#4DABF7', opacity: 0.8 }, svg); DMK.em(svg, 110, k === 2 ? 168 : 110, '🍊', 46); DMK.pill(svg, 330, 60, T('Hypothèse : flotte ?', 'Hypothesis: floats?'), '#fff', '#5E60CE', 18); if (k >= 1) DMK.pill(svg, 330, 118, '180 ÷ 200 = 0,9', '#FFF3BF', '#E58E09', 20); if (k === 2) { DMK.t(svg, 330, 236, '0,9 < 1 → ' + T('FLOTTE ✓', 'FLOATS ✓'), 22, '#fff', { stroke: '#2F9E44' }); DMK.ring(svg, 110, 156, 34, '#57CC57'); } if (k === 0) DMK.ring(svg, 330, 60, 60); } });
+  A['splash/archi'] = () => ({ steps: [L('Le bassin d’Archimède : le POIDS tire vers le bas ⬇️, l’eau POUSSE vers le haut ⬆️.', 'Archimedes’ tank: WEIGHT pulls down ⬇️, water PUSHES up ⬆️.'), L('Je règle masse = 120 g et volume = 100 cm³. Densité = 120 ÷ 100 = 1,2.', 'I set mass = 120 g and volume = 100 cm³. Density = 120 ÷ 100 = 1.2.'), L('1,2 est PLUS GRAND que 1 → le poids gagne, l’objet COULE ✓. Si je double le volume : 0,6 → il flotte ! À TOI !', '1.2 is BIGGER than 1 → weight wins, the object SINKS ✓. Double the volume: 0.6 → it floats! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F5FF', '#E7F5FF'); S('rect', { x: 120, y: 100, width: 280, height: 170, fill: '#4DABF7', opacity: 0.75, stroke: '#1C7ED6', 'stroke-width': 4 }, svg); const y = k === 2 ? 236 : 150; DMK.cube(svg, 260, y - 20, '#ADB5BD', 1.6); DMK.arc(svg, 300, 300, y + 40, -60, '#E5252A'); DMK.t(svg, 350, y + 30, T('poids', 'weight'), 16, '#E5252A'); DMK.t(svg, 200, y - 30, T('poussée ⬆', 'push ⬆'), 16, '#1C7ED6'); if (k >= 1) DMK.pill(svg, 260, 50, '120 ÷ 100 = 1,2', '#FFF3BF', '#E58E09', 20); if (k === 2) DMK.t(svg, 460, 260, '1,2 > 1', 20, '#E5252A'); } });
+  // ---------- GARDEN ----------
+  A['garden/grow'] = () => ({ steps: [L('Une graine 🌰 veut devenir une plante. Chaque jour, je règle l’EAU 💧 et le SOLEIL ☀️.', 'A seed 🌰 wants to become a plant. Every day I set the WATER 💧 and the SUN ☀️.'), L('Je vise la zone VERTE de chaque jauge : ni trop, ni pas assez. 2 gouttes, 2 soleils.', 'I aim for the GREEN zone of each gauge: not too much, not too little. 2 drops, 2 suns.'), L('Je passe la nuit 🌙 : la plante grandit ✓ ! Trop d’eau → elle se noie, pas assez → elle fane. À TOI !', 'I pass the night 🌙: the plant grows ✓! Too much water → it drowns, too little → it wilts. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#C3FAE8', '#8A5A33'); DMK.em(svg, 260, 232, k === 2 ? '🌱' : '🌰', k === 2 ? 70 : 34); [['💧', 70], ['☀️', 450]].forEach(([e, x], i) => { S('rect', { x: x - 14, y: 60, width: 28, height: 150, rx: 10, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, svg); S('rect', { x: x - 14, y: 110, width: 28, height: 50, fill: 'rgba(87,204,87,0.45)' }, svg); DMK.em(svg, x, 48, e, 24); if (k >= 1) { S('rect', { x: x - 20, y: 130, width: 40, height: 8, rx: 3, fill: '#E5252A' }, svg); DMK.ring(svg, x, 134, 26, '#57CC57'); } }); if (k === 2) DMK.t(svg, 260, 130, T('JOUR 2 ✓', 'DAY 2 ✓'), 22, '#2F9E44'); } });
+  A['garden/organs'] = () => ({ steps: [L('Une plante a des ORGANES, chacun son travail : racine, tige, feuille, fleur.', 'A plant has ORGANS, each with its job: root, stem, leaf, flower.'), L('La RACINE boit l’eau sous la terre, la TIGE la transporte vers le haut comme un tuyau.', 'The ROOT drinks water underground, the STEM carries it up like a pipe.'), L('La FEUILLE fabrique la nourriture, la FLEUR prépare les graines. Écoute l’organe demandé, puis touche-le ! À TOI !', 'The LEAF makes food, the FLOWER prepares the seeds. Listen for the organ asked, then tap it! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#C3FAE8'); S('rect', { x: 0, y: 200, width: 520, height: 90, fill: '#8A5A33' }, svg); S('path', { d: 'M 260 200 L 260 80', stroke: '#2F9E44', 'stroke-width': 10 }, svg); S('path', { d: 'M 260 200 L 230 260 M 260 200 L 290 270 M 260 210 L 260 280', stroke: '#E9D8A6', 'stroke-width': 5 }, svg); S('ellipse', { cx: 220, cy: 140, rx: 36, ry: 16, fill: '#57CC57', transform: 'rotate(-20 220 140)' }, svg); DMK.em(svg, 260, 82, '🌼', 46); const lbl = [[T('racine', 'root'), 380, 255, 290, 255], [T('tige', 'stem'), 380, 160, 266, 160], [T('feuille', 'leaf'), 100, 120, 196, 136], [T('fleur', 'flower'), 380, 70, 284, 70]]; lbl.forEach(([t9, x, y, ax, ay], i) => { if (k === 0 || (k === 1 && i < 2) || (k === 2 && i >= 2)) { DMK.pill(svg, x, y, t9, '#fff', '#2F9E44', 17); S('line', { x1: x + (x > 260 ? -40 : 40), y1: y, x2: ax, y2: ay, stroke: '#2F9E44', 'stroke-width': 3 }, svg); } }); if (k === 1) DMK.ring(svg, 260, 240, 40); if (k === 2) DMK.ring(svg, 260, 78, 30); } });
+  A['garden/photo'] = () => ({ steps: [L('La feuille est une petite usine 🏭. Elle a besoin de 3 ingrédients : EAU, AIR (CO₂) et LUMIÈRE.', 'The leaf is a little factory 🏭. It needs 3 ingredients: WATER, AIR (CO₂) and LIGHT.'), L('L’eau monte des racines, le CO₂ entre par la feuille, la lumière vient du soleil ☀️.', 'Water rises from the roots, CO₂ enters through the leaf, light comes from the sun ☀️.'), L('La feuille fabrique du SUCRE (sa nourriture) et rejette de l’OXYGÈNE que nous respirons ! À TOI !', 'The leaf makes SUGAR (its food) and releases the OXYGEN we breathe! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#C3FAE8'); S('ellipse', { cx: 260, cy: 160, rx: 110, ry: 56, fill: '#57CC57', stroke: '#2F9E44', 'stroke-width': 4 }, svg); DMK.em(svg, 260, 172, '🏭', 34); if (k >= 0) { DMK.pill(svg, 70, 60, '☀️ ' + T('lumière', 'light'), '#FFF3BF', '#E58E09', 16); DMK.pill(svg, 70, 160, '💨 CO₂', '#fff', '#5E60CE', 16); DMK.pill(svg, 70, 250, '💧 ' + T('eau', 'water'), '#fff', '#1C7ED6', 16); } if (k >= 1) [60, 160, 250].forEach(y => DMK.arc(svg, 120, 170, y + 4, 20, '#2F9E44')); if (k === 2) { DMK.pill(svg, 440, 110, '🍬 ' + T('sucre', 'sugar'), '#fff', '#C2255C', 16); DMK.pill(svg, 440, 210, '🫧 O₂', '#fff', '#0CA678', 16); DMK.arc(svg, 360, 400, 120, 20, '#C2255C'); DMK.arc(svg, 360, 400, 214, 20, '#0CA678'); } } });
+  // ---------- SAFARI ----------
+  A['safari/lands'] = () => ({ steps: [L('Mon ballon vole au-dessus de l’Afrique 🎈. Chaque pays a une FORME, un DRAPEAU et une capitale.', 'My balloon flies over Africa 🎈. Every country has a SHAPE, a FLAG and a capital.'), L('Je touche VOLER ➜ : le ballon se pose sur le Cameroun 🇨🇲, en Afrique centrale.', 'I tap FLY ➜: the balloon lands on Cameroon 🇨🇲, in Central Africa.'), L('J’observe sa forme (un triangle étiré) et son drapeau. Le quiz vient APRÈS la découverte. À TOI !', 'I look at its shape (a stretched triangle) and its flag. The quiz comes AFTER discovering. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D0EBFF', '#A5D8FF'); S('path', { d: 'M 210 40 Q 300 30 340 70 L 380 120 Q 360 170 330 200 Q 300 270 270 280 Q 250 240 240 200 Q 200 170 170 120 Q 160 70 210 40 Z', fill: '#C3E88D', stroke: '#2F9E44', 'stroke-width': 3 }, svg); if (k >= 1) { S('path', { d: 'M 262 150 L 282 140 L 286 176 L 270 186 Z', fill: '#E5252A', stroke: '#7A0010', 'stroke-width': 2 }, svg); DMK.ring(svg, 274, 162, 26); } DMK.em(svg, k >= 1 ? 274 : 120, k >= 1 ? 128 : 80, '🎈', 34); if (k === 2) DMK.pill(svg, 430, 160, '🇨🇲 Cameroun', '#fff', '#2F9E44', 18); } });
+  A['safari/capitals'] = () => ({ steps: [L('Chaque pays a sa CAPITALE ⭐, la ville du gouvernement. Exemple : le Cameroun 🇨🇲.', 'Every country has its CAPITAL ⭐, the government city. Example: Cameroon 🇨🇲.'), L('La capitale du Cameroun, c’est YAOUNDÉ (et pas Douala, la plus grande ville — piège !).', 'Cameroon’s capital is YAOUNDÉ (not Douala, the biggest city — trap!).'), L('L’astuce : associe le pays, son drapeau et sa capitale en une phrase : « Cameroun-Yaoundé ». À TOI !', 'The trick: link country, flag and capital in one phrase: “Cameroon-Yaoundé”. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#D0EBFF', '#A5D8FF'); DMK.pill(svg, 130, 70, '🇨🇲 Cameroun', '#fff', '#2F9E44', 20); if (k >= 1) { DMK.pill(svg, 380, 130, '⭐ Yaoundé ✓', '#FFF3BF', '#2F9E44', 20); DMK.pill(svg, 380, 210, 'Douala ✗', '#fff', '#E5252A', 18); DMK.ring(svg, 380, 130, 70); DMK.arc(svg, 200, 300, 120, 50, '#2F9E44'); } if (k === 2) DMK.t(svg, 260, 268, T('Cameroun → Yaoundé', 'Cameroon → Yaoundé'), 22, '#5E2CA5'); } });
+  // ---------- BUILDER ----------
+  ['s1', 's2', 's3', 's4', 's5'].forEach(sk => {
+    const nm = { s1: ['la maison', 'the house', '🏠'], s2: ['la fusée', 'the rocket', '🚀'], s3: ['le pont', 'the bridge', '🌉'], s4: ['le robot', 'the robot', '🤖'], s5: ['le bateau', 'the boat', '⛵'] }[sk];
+    A['builder/' + sk] = () => ({ steps: [L('Tibo construit ' + nm[0] + ' ' + nm[2] + '. Le PLAN en pointillés montre où va chaque bloc.', 'Tibo builds ' + nm[1] + ' ' + nm[2] + '. The dotted PLAN shows where each block goes.'), L('Je commence par le BAS : je glisse le gros bloc sur ses pointillés… CLIC, il s’emboîte !', 'I start from the BOTTOM: I slide the big block onto its dotted spot… CLICK, it snaps in!'), L('Bloc par bloc, de bas en haut, jusqu’au toit ✓. Regarde la FORME et la TAILLE de chaque trou. À TOI !', 'Block by block, bottom to top, up to the roof ✓. Look at each gap’s SHAPE and SIZE. YOUR TURN!')],
+      scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC', '#C9A36A'); const spots = [[260, 200, 140, 40, '#B4654A'], [260, 160, 100, 40, '#FF9F1C'], [260, 120, 60, 40, '#4CC9F0']]; spots.forEach(([x, y, w, h, c], i) => { S('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 6, fill: 'none', stroke: '#8D99AE', 'stroke-width': 3, 'stroke-dasharray': '7 5' }, svg); const placed = (k === 1 && i === 0) || k === 2; if (placed) DMK.pop(S('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 6, fill: c, stroke: DMK.shade(c, -0.3), 'stroke-width': 3 }, svg), i); else S('rect', { x: 400 + i * 10 - w / 4, y: 60 + i * 60, width: w / 2, height: h / 1.4, rx: 6, fill: c }, svg); }); if (k === 1) { DMK.ring(svg, 260, 200, 76); DMK.hand(svg, 260, 200); } if (k === 2) DMK.em(svg, 260, 90, nm[2], 30); } });
+  });
+  A['builder/circuit'] = () => ({ steps: [L('Le circuit est OUVERT : il y a un trou entre les fils, l’ampoule 💡 reste éteinte.', 'The circuit is OPEN: there is a gap between the wires, the bulb 💡 stays off.'), L('Je bouche le trou avec un CONDUCTEUR (le clou en métal 🔩 ✓), pas un isolant (la gomme ✗).', 'I fill the gap with a CONDUCTOR (the metal nail 🔩 ✓), not an insulator (the eraser ✗).'), L('Je ferme l’interrupteur : le courant fait une BOUCLE complète, l’ampoule s’allume ✓ ! À TOI !', 'I close the switch: the current makes a complete LOOP, the bulb lights up ✓! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#2B2D42', '#3F3D9E'); S('rect', { x: 100, y: 60, width: 320, height: 170, rx: 20, fill: 'none', stroke: '#FFD23F', 'stroke-width': 6, 'stroke-dasharray': k === 2 ? '' : '' }, svg); S('rect', { x: 230, y: 214, width: 60, height: 32, fill: k >= 1 ? '#ADB5BD' : '#2B2D42', stroke: '#2B2D42', 'stroke-width': 4 }, svg); DMK.em(svg, 260, 74, '💡', 40); if (k === 2) S('circle', { cx: 260, cy: 60, r: 34, fill: '#FFD23F', opacity: 0.5 }, svg); S('rect', { x: 84, y: 120, width: 32, height: 60, rx: 6, fill: '#E5252A' }, svg); DMK.t(svg, 100, 112, '+ −', 14, '#fff', { stroke: '#2B2D42' }); if (k === 0) DMK.ring(svg, 260, 230, 36, '#FF4D57'); if (k === 1) { DMK.em(svg, 260, 238, '🔩', 26); DMK.pill(svg, 430, 270, T('gomme ✗', 'eraser ✗'), '#fff', '#E5252A', 15); DMK.hand(svg, 260, 230); } if (k === 2) DMK.t(svg, 260, 160, T('BOUCLE ✓', 'LOOP ✓'), 24, '#57CC57', { stroke: '#2B2D42' }); } });
+  // ---------- SEEK ----------
+  A['seek/cherche'] = () => { const n = d === 0 ? 3 : 4; return { steps: [L(n + ' papillons 🦋 se cachent dans la savane. Ils sont parfois à moitié derrière l’herbe !', n + ' butterflies 🦋 hide in the savanna. Sometimes half behind the grass!'), L('Je balaie l’image comme un phare, de gauche à droite, ligne par ligne. Trouvé : 1… 2…', 'I sweep the picture like a lighthouse, left to right, row by row. Found: 1… 2…'), L('Je touche chaque papillon et je compte jusqu’à ' + n + ' ✓. L’astuce : cherche les COULEURS vives. À TOI !', 'I tap each butterfly and count to ' + n + ' ✓. The trick: look for bright COLOURS. YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#FFF3BF', '#FFE066', '#B2F2BB'); const sp = [[90, 120], [240, 200], [380, 90], [440, 230]].slice(0, n); sp.forEach(([x, y], i) => { DMK.em(svg, x, y, '🦋', 28); S('path', { d: 'M ' + (x - 30) + ' ' + (y + 14) + ' Q ' + x + ' ' + (y - 30) + ' ' + (x + 30) + ' ' + (y + 14), fill: '#69DB7C', opacity: 0.8 }, svg); if ((k === 1 && i < 2) || k === 2) { DMK.ring(svg, x, y - 8, 24, '#57CC57'); DMK.t(svg, x + 26, y - 26, i + 1, 18, '#E5252A'); } }); if (k === 1) S('path', { d: 'M 20 70 L 500 70 M 500 150 L 20 150 M 20 230 L 500 230', stroke: '#FFD23F', 'stroke-width': 3, 'stroke-dasharray': '6 6', fill: 'none' }, svg); } }; };
+  A['seek/memory'] = () => ({ steps: [L('Toutes les cartes sont à l’envers. Je retourne 2 cartes : si elles sont PAREILLES, je gagne la paire !', 'All cards are face down. I flip 2 cards: if they MATCH, I win the pair!'), L('Lion et poisson : pas pareil ✗. Je RETIENS où ils sont, puis ils se retournent.', 'Lion and fish: no match ✗. I REMEMBER where they are, then they flip back.'), L('Plus tard, je retrouve l’autre lion : PAIRE ✓ et je rejoue ! Le robot Memo joue aussi : bats-le ! À TOI !', 'Later I find the other lion: PAIR ✓ and I play again! Memo the robot plays too: beat it! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF9DB', '#FFE8A3'); const cards = ['🦁', '🐟', '🦁', '🐟', '🍌', '🍌']; cards.forEach((c, i) => { const x = 110 + (i % 3) * 150, y = 90 + Math.floor(i / 3) * 110; const up = (k === 1 && (i === 0 || i === 1)) || (k === 2 && (i === 0 || i === 2)); S('rect', { x: x - 50, y: y - 42, width: 100, height: 84, rx: 14, fill: up ? '#fff' : '#FF9F1C', stroke: '#fff', 'stroke-width': 4 }, svg); DMK.t(svg, x, y + 14, up ? c : '?', 36, up ? '#2B2D42' : '#fff', { stroke: up ? '#fff' : '#E58E09' }); }); if (k === 1) DMK.t(svg, 260, 155, '✗', 30, '#E5252A'); if (k === 2) { DMK.ring(svg, 110, 90, 56, '#57CC57'); DMK.ring(svg, 410, 90, 56, '#57CC57'); DMK.t(svg, 260, 270, T('PAIRE ✓', 'PAIR ✓'), 24, '#2F9E44'); } } });
+  A['seek/logic'] = () => ({ steps: [L('Une suite cache une RÈGLE : 3, 6, 9, 12, ? Que se passe-t-il d’un nombre au suivant ?', 'A sequence hides a RULE: 3, 6, 9, 12, ? What happens from one number to the next?'), L('Je mesure chaque saut : +3, +3, +3. La règle est « ajoute 3 ».', 'I measure each jump: +3, +3, +3. The rule is “add 3”.'), L('J’applique la règle : 12 + 3 = 15 ✓. Toujours vérifier la règle sur TOUS les sauts. À TOI !', 'I apply the rule: 12 + 3 = 15 ✓. Always check the rule on EVERY jump. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF9DB', '#FFE8A3'); [3, 6, 9, 12, k === 2 ? 15 : '?'].forEach((v, i) => { const x = 70 + i * 95; S('rect', { x: x - 36, y: 130, width: 72, height: 64, rx: 14, fill: i === 4 ? (k === 2 ? '#B2F2BB' : '#FFF3BF') : '#fff', stroke: '#5E60CE', 'stroke-width': 4 }, svg); DMK.t(svg, x, 174, v, 28, '#3F3D9E'); if (k >= 1 && i < 4) DMK.arc(svg, x, x + 95, 124, 40, '#E5252A', '+3'); }); if (k === 0) DMK.ring(svg, 450, 162, 46); } });
+  // ---------- WORDS ----------
+  A['words/first'] = () => ({ steps: [L('Le mot BALLON ⚽. Je le dis LENTEMENT : « B… allon ». Quel son j’entends en PREMIER ?', 'The word BALLON ⚽. I say it SLOWLY: “B… allon”. Which sound do I hear FIRST?'), L('Le premier son est « b » : c’est la lettre B, la PREMIÈRE à gauche du mot.', 'The first sound is “b”: it is the letter B, the FIRST one on the left of the word.'), L('Je touche B ✓. L’astuce : un mot se lit de GAUCHE à droite, la première lettre est tout à gauche. À TOI !', 'I tap B ✓. The trick: a word reads from LEFT to right, the first letter is far left. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#99E9F2'); DMK.em(svg, 260, 90, '⚽', 54); 'BALLON'.split('').forEach((l, i) => { const x = 110 + i * 60; S('rect', { x: x - 24, y: 150, width: 48, height: 56, rx: 10, fill: k >= 1 && i === 0 ? '#FFD23F' : '#fff', stroke: '#06B6D4', 'stroke-width': 3 }, svg); DMK.t(svg, x, 190, l, 30, '#0B7285'); }); if (k >= 1) DMK.ring(svg, 110, 178, 38); if (k === 2) DMK.hand(svg, 110, 178); if (k === 0) DMK.t(svg, 260, 250, '« B… allon »', 22, '#E5252A'); } });
+  A['words/search'] = () => ({ steps: [L('Des mots se cachent dans la grille, en ligne. Ici, je cherche LION 🦁.', 'Words hide in the grid, in a line. Here I look for LION 🦁.'), L('Je trouve la PREMIÈRE lettre, L, et je la touche.', 'I find the FIRST letter, L, and tap it.'), L('Puis je touche la DERNIÈRE lettre, N : le mot entier s’entoure ✓ ! À TOI !', 'Then I tap the LAST letter, N: the whole word gets circled ✓! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#99E9F2'); const g = ['KLIONB', 'ARTUSE', 'MOPEDA']; g.forEach((row, r) => row.split('').forEach((ch, c) => { const x = 110 + c * 60, y = 90 + r * 60; S('rect', { x: x - 26, y: y - 26, width: 52, height: 52, rx: 8, fill: '#fff', stroke: '#06B6D4', 'stroke-width': 2 }, svg); DMK.t(svg, x, y + 10, ch, 26, '#0B7285'); })); if (k >= 1) DMK.ring(svg, 170, 90, 30); if (k === 2) { S('rect', { x: 140, y: 62, width: 240, height: 56, rx: 28, fill: 'none', stroke: '#57CC57', 'stroke-width': 6 }, svg); DMK.hand(svg, 350, 90); } DMK.pill(svg, 260, 270, '🦁 LION', '#fff', '#06B6D4', 18); } });
+  A['words/spell'] = () => ({ steps: [L('Regarde l’image : un CHAT 🐱. Je dis le mot doucement : ch… a… t.', 'Look at the picture: a CHAT (cat) 🐱. I say the word softly: ch… a… t.'), L('Je pose les lettres dans l’ordre des sons : C, H, A, puis T (muet, mais il s’écrit !).', 'I place the letters in sound order: C, H, A, then T (silent, but written!).'), L('C-H-A-T ✓ ! L’astuce : chaque son trouve sa case, de gauche à droite. À TOI !', 'C-H-A-T ✓! The trick: each sound finds its box, left to right. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#99E9F2'); DMK.em(svg, 260, 90, '🐱', 54); 'CHAT'.split('').forEach((l, i) => { const x = 170 + i * 60; S('rect', { x: x - 24, y: 150, width: 48, height: 56, rx: 10, fill: '#fff', stroke: '#06B6D4', 'stroke-width': 3, 'stroke-dasharray': k ? '' : '6 4' }, svg); if (k >= 1 && (k === 2 || i < 3)) DMK.pop(DMK.t(svg, x, 190, l, 30, '#0B7285'), i); }); if (k === 1) DMK.ring(svg, 350, 178, 32); if (k === 2) DMK.t(svg, 260, 250, 'C-H-A-T ✓', 24, '#2F9E44'); } });
+  A['words/bee'] = () => ({ steps: [L('Concours d’épellation 🐝 : le mot est INVISIBLE, je l’écoute seulement : « maison ».', 'Spelling Bee 🐝: the word is INVISIBLE, I only listen: “maison”.'), L('Je découpe en sons : m-ai-s-on, et je touche les lettres DANS L’ORDRE : M, A, I, S, O, N.', 'I split it into sounds: m-ai-s-on, and tap the letters IN ORDER: M, A, I, S, O, N.'), L('Le mot apparaît : MAISON ✓. Réécoute avec 🗣 si tu hésites. À TOI !', 'The word appears: MAISON ✓. Listen again with 🗣 if unsure. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF9DB', '#FFE066'); DMK.em(svg, 80, 90, '🐝', 46); DMK.pill(svg, 300, 70, k === 2 ? 'MAISON ✓' : '« maison » 👂', '#fff', '#E58E09', 22); 'MAISON'.split('').forEach((l, i) => { const x = 110 + i * 60; S('rect', { x: x - 24, y: 150, width: 48, height: 56, rx: 10, fill: k >= 1 ? '#fff' : '#FFF8E1', stroke: '#E58E09', 'stroke-width': 3 }, svg); DMK.t(svg, x, 190, k >= 1 ? l : '?', 30, '#7A4E00'); if (k === 1) DMK.pop(DMK.t(svg, x, 226, i + 1, 16, '#E5252A'), i); }); } });
+  A['words/duel'] = () => ({ steps: [L('Duel d’orthographe contre Scribo le robot 🤖 : le premier à 5 étoiles gagne !', 'Spelling duel against Scribo the robot 🤖: first to 5 stars wins!'), L('Un mot s’affiche avec un trou : CH_T. Je choisis la bonne lettre, A → +1 ⭐ pour moi !', 'A word shows with a gap: CH_T. I pick the right letter, A → +1 ⭐ for me!'), L('Scribo répond aussi. Si je me trompe, je peux réessayer. Vitesse ET justesse ! À TOI !', 'Scribo answers too. If I’m wrong, I can try again. Speed AND accuracy! YOUR TURN!')], scene(svg, k) { _dmVsScene(svg, k, '🦁', '🤖', 'CH_T → A ?'); } });
+  A['words/prefab'] = () => ({ steps: [L('L’usine des préfixes 🏭 : un PRÉFIXE se colle DEVANT un mot et change son sens.', 'The prefix factory 🏭: a PREFIX sticks IN FRONT of a word and changes its meaning.'), L('On veut « lire ENCORE une fois ». Le préfixe RE- veut dire « encore » : RE + LIRE.', 'We want “read AGAIN”. The prefix RE- means “again”: RE + LIRE.'), L('RE + LIRE = RELIRE ✓. À retenir : RE = encore, DÉ = le contraire, PRÉ = avant. À TOI !', 'RE + LIRE = RELIRE ✓. Remember: RE = again, DÉ = the opposite, PRÉ = before. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#99E9F2', '#ADB5BD'); [['RE-', 120, '#E5252A'], ['DÉ-', 120, '#5E60CE'], ['PRÉ-', 120, '#0CA678']].forEach(([p, x, c], i) => { DMK.pill(svg, x, 80 + i * 56, p, '#fff', c, 20); }); DMK.pill(svg, 380, 136, 'LIRE', '#fff', '#2B2D42', 22); if (k >= 1) { DMK.ring(svg, 120, 80, 40); DMK.arc(svg, 160, 330, 120, 40, '#E5252A', '+'); } if (k === 2) DMK.pill(svg, 260, 250, 'RELIRE ✓', '#B2F2BB', '#2F9E44', 26); } });
+  // ---------- PUZZLE ----------
+  A['puzzle/formes'] = () => ({ steps: [L('Chaque forme a sa MAISON, un trou de la même forme : rond, carré, triangle…', 'Each shape has its HOUSE, a hole of the same shape: circle, square, triangle…'), L('Je prends le triangle 🔺 et je compare : 3 coins ? → la maison à 3 coins !', 'I take the triangle 🔺 and compare: 3 corners? → the house with 3 corners!'), L('Je le glisse dedans : il rentre pile ✓. L’astuce : compte les COINS. À TOI !', 'I slide it in: perfect fit ✓. The trick: count the CORNERS. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F0FF', '#D0E2FF'); S('circle', { cx: 120, cy: 100, r: 34, fill: 'rgba(0,0,0,0.3)' }, svg); S('rect', { x: 226, y: 66, width: 68, height: 68, fill: 'rgba(0,0,0,0.3)' }, svg); S('path', { d: 'M 400 62 L 440 134 L 360 134 Z', fill: k === 2 ? '#57CC57' : 'rgba(0,0,0,0.3)' }, svg); if (k < 2) S('path', { d: 'M 260 176 L 300 248 L 220 248 Z', fill: '#57CC57', stroke: '#2F9E44', 'stroke-width': 3 }, svg); if (k === 1) { DMK.ring(svg, 260, 220, 48); DMK.arc(svg, 300, 400, 200, 60, '#E5252A'); ['1', '2', '3'].forEach((n9, i) => DMK.t(svg, [260, 306, 214][i], [168, 262, 262][i], n9, 16, '#E5252A')); } if (k === 2) DMK.ring(svg, 400, 110, 46, '#57CC57'); } });
+  A['puzzle/images'] = () => ({ steps: [L('Une image est coupée en morceaux. Le CADRE en pointillés montre où va chaque morceau.', 'A picture is cut into pieces. The dotted FRAME shows where each piece goes.'), L('J’attrape un morceau avec le doigt et je le GLISSE vers sa place : regarde les bords qui se continuent.', 'I grab a piece with my finger and SLIDE it to its place: look at the edges that continue.'), L('Près de sa place, il s’AIMANTE ✓ ! Morceau par morceau, l’image apparaît. À TOI !', 'Near its spot, it SNAPS ✓! Piece by piece, the picture appears. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F0FF', '#D0E2FF'); S('rect', { x: 150, y: 40, width: 220, height: 130, rx: 10, fill: '#fff', stroke: '#3B5BDB', 'stroke-width': 4 }, svg); [0, 1, 2].forEach(i => S('line', { x1: 150 + (i + 1) * 73, x2: 150 + (i + 1) * 73, y1: 40, y2: 170, stroke: '#C9D3EE', 'stroke-width': 3, 'stroke-dasharray': '7 5' }, svg)); DMK.em(svg, 260, 128, '🦒', 80); if (k >= 1) { S('rect', { x: 296, y: 190, width: 73, height: 90, rx: 6, fill: '#FFF3BF', stroke: '#3B5BDB', 'stroke-width': 4 }, svg); DMK.arc(svg, 332, 333, 186, 60, '#E5252A'); DMK.hand(svg, 332, 230); } if (k === 2) DMK.ring(svg, 333, 105, 50, '#57CC57'); } });
+  A['puzzle/cross'] = () => ({ steps: [L('Mots croisés : deux mots se CROISENT et partagent une lettre. Les images sont les indices : 🐟 et 🦁.', 'Crossword: two words CROSS and share a letter. The pictures are the clues: 🐟 and 🦁.'), L('La case qui brille attend une lettre. Je dis le mot de l’image : « lion » → L-I-O-N.', 'The glowing box waits for a letter. I say the picture’s word: “lion” → L-I-O-N.'), L('Je remplis lettre par lettre ✓. La lettre partagée sert aux DEUX mots ! À TOI !', 'I fill it letter by letter ✓. The shared letter serves BOTH words! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC'); const across = 'LION', down = 'POISSON'.slice(0, 4); across.split('').forEach((l, i) => { const x = 170 + i * 50; S('rect', { x: x - 23, y: 127, width: 46, height: 46, rx: 8, fill: k >= 1 && i === 0 ? '#FFF3BF' : '#fff', stroke: '#C77B2E', 'stroke-width': 3 }, svg); if (k === 2 || (k === 1 && i === 0)) DMK.t(svg, x, 160, l, 26); }); ['P', 'O', 'I', 'S'].forEach((l, i) => { if (i === 2) return; const y = 50 + i * 50; S('rect', { x: 197, y: y - 23, width: 46, height: 46, rx: 8, fill: '#fff', stroke: '#C77B2E', 'stroke-width': 3 }, svg); if (k === 2) DMK.t(svg, 220, y + 10, l, 26); }); DMK.em(svg, 110, 160, '🦁', 34); DMK.em(svg, 220, 24, '🐟', 24); if (k >= 1) DMK.ring(svg, 170, 150, 30); if (k === 2) DMK.ring(svg, 220, 150, 30, '#57CC57'); } });
+  // ---------- CREATE (code & cartoon keep their own scenes) ----------
+  A['create/libre'] = () => ({ steps: [L('L’atelier magique : je choisis un TAMPON (arbre, case, girafe…) dans la boîte.', 'The magic workshop: I pick a STAMP (tree, hut, giraffe…) from the box.'), L('Je touche la scène là où je veux le poser : tamp ! Je compte mes tampons au fur et à mesure.', 'I tap the scene where I want it: stamp! I count my stamps as I go.'), L('Ma scène africaine prend vie ✓. Raconte-la à voix haute : qui est là ? que font-ils ? À TOI !', 'My African scene comes alive ✓. Tell it out loud: who is there? what are they doing? YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFE3F1', '#FFC9E3', '#B2F2BB'); ['🌳', '🛖', '🦒'].forEach((e, i) => { S('rect', { x: 20, y: 50 + i * 70, width: 60, height: 60, rx: 12, fill: '#fff', stroke: '#FF6FB5', 'stroke-width': 3 }, svg); DMK.em(svg, 50, 92 + i * 70, e, 32); }); if (k === 0) DMK.ring(svg, 50, 150, 40); if (k >= 1) { DMK.pop(DMK.em(svg, 250, 210, '🦒', 60), 0); DMK.t(svg, 290, 150, '1', 20, '#E5252A'); } if (k === 1) DMK.hand(svg, 250, 190); if (k === 2) { DMK.em(svg, 380, 220, '🌳', 60); DMK.em(svg, 170, 230, '🛖', 44); DMK.t(svg, 300, 60, '3 ✓', 24, '#2F9E44'); } } });
+  A['create/pixel'] = () => ({ steps: [L('Une grille avec des COLONNES (A, B, C…) et des LIGNES (1, 2, 3…). Chaque case a une adresse.', 'A grid with COLUMNS (A, B, C…) and ROWS (1, 2, 3…). Every square has an address.'), L('L’adresse B3 : je descends la colonne B ⬇️ et je traverse la ligne 3 ➡️. Elles se croisent ICI.', 'Address B3: I go down column B ⬇️ and across row 3 ➡️. They meet HERE.'), L('Je colorie B3 ✓. Case après case, le dessin secret apparaît ! À TOI !', 'I colour B3 ✓. Square after square, the secret drawing appears! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFE3F1', '#FFC9E3'); const cs = 40, x0 = 150, y0 = 60; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) S('rect', { x: x0 + c * cs, y: y0 + r * cs, width: cs, height: cs, fill: k === 2 && c === 1 && r === 2 ? '#FF6FB5' : '#fff', stroke: '#C2255C', 'stroke-width': 1.5 }, svg); 'ABCDE'.split('').forEach((l, c) => DMK.t(svg, x0 + c * cs + cs / 2, y0 - 10, l, 18, '#C2255C')); [1, 2, 3, 4, 5].forEach((n9, r) => DMK.t(svg, x0 - 16, y0 + r * cs + 26, n9, 18, '#C2255C')); if (k >= 1) { S('rect', { x: x0 + cs, y: y0, width: cs, height: 5 * cs, fill: 'rgba(255,210,63,0.35)' }, svg); S('rect', { x: x0, y: y0 + 2 * cs, width: 5 * cs, height: cs, fill: 'rgba(76,201,240,0.35)' }, svg); DMK.ring(svg, x0 + 1.5 * cs, y0 + 2.5 * cs, 26); } DMK.pill(svg, 440, 150, 'B3', '#fff', '#C2255C', 24); } });
+  // ---------- QUIZ DUELS / LESSONS ----------
+  A['mathlab/duel'] = () => ({ steps: [L('Duel de maths contre Robo 🤖 : le premier à 5 étoiles gagne !', 'Math duel against Robo 🤖: first to 5 stars wins!'), L('Une question : 7 + 5 = ? Je fais 10 d’abord : 7 + 3 = 10, + 2 = 12 → +1 ⭐ !', 'A question: 7 + 5 = ? I make 10 first: 7 + 3 = 10, + 2 = 12 → +1 ⭐!'), L('Robo répond aussi vite qu’il peut. Calme et précis gagne la course !', 'Robo answers as fast as it can. Calm and precise wins the race!'), L('Si je me trompe, je vois la méthode en blocs et je réessaie. À TOI !', 'If I’m wrong, I see the block method and try again. YOUR TURN!')], scene(svg, k) { _dmVsScene(svg, k, '🦁', '🤖', '7 + 5 = ?'); } });
+  A['academy/battle'] = () => ({ steps: [L('Quiz battle contre Quizzo 🤖 : le premier à 5 étoiles gagne !', 'Quiz battle against Quizzo 🤖: first to 5 stars wins!'), L('Je lis la question DEUX fois, puis je choisis : la bonne réponse → +1 ⭐ !', 'I read the question TWICE, then choose: right answer → +1 ⭐!'), L('Quizzo répond aussi. Pas de panique : vitesse ET justesse !', 'Quizzo answers too. No panic: speed AND accuracy!'), L('Une erreur ? L’astuce s’affiche pas à pas, puis on continue. À TOI !', 'A mistake? The trick shows step by step, then we go on. YOUR TURN!')], scene(svg, k) { _dmVsScene(svg, k, '🦁', '🤖', T('Capitale du Cameroun ?', 'Capital of Cameroon?')); } });
+  A['mathlab/lessons'] = () => ({ steps: [L('Le labo des maths : chaque leçon se résout en BLOCS, en 1-2-3-4 étapes.', 'The math lab: every lesson is solved with BLOCKS, in 1-2-3-4 steps.'), L('Exemple : 3 × 4. Étape 1 : je dessine 3 rangées. Étape 2 : 4 blocs par rangée.', 'Example: 3 × 4. Step 1: I draw 3 rows. Step 2: 4 blocks per row.'), L('Étape 3 : je compte par 4 : 4, 8, 12. Étape 4 : je vérifie ✓. À TOI !', 'Step 3: I count by 4s: 4, 8, 12. Step 4: I check ✓. YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC'); for (let i = 0; i < 4; i++) { S('rect', { x: 30 + i * 120, y: 230, width: 100, height: 40, rx: 12, fill: i <= k + (k === 2 ? 1 : 0) ? '#F77F00' : '#fff', stroke: '#F77F00', 'stroke-width': 3 }, svg); DMK.t(svg, 80 + i * 120, 257, i + 1, 20, i <= k ? '#fff' : '#F77F00', { stroke: 'none' }); } if (k >= 1) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) DMK.cube(svg, 180 + c * 40 + r * 8, 80 + r * 40, '#F77F00', 0.9); if (k === 2) [4, 8, 12].forEach((v, r) => DMK.t(svg, 380, 104 + r * 40, v, 20, '#E5252A')); DMK.pill(svg, 260, 40, '3 × 4', '#fff', '#F77F00', 20); } });
+  A['academy/revision'] = () => ({ steps: [L('L’académie : des tests par trimestre et des examens blancs, comme à l’école.', 'The academy: tests by term and mock exams, just like school.'), L('Je lis la question, je cherche les MOTS-CLÉS (combien ? qui ? pourquoi ?), puis je réponds.', 'I read the question, find the KEY WORDS (how many? who? why?), then answer.'), L('Après, je relis MES erreurs avec l’astuce pas à pas : c’est là qu’on apprend le plus ! À TOI !', 'After, I review MY mistakes with the step-by-step trick: that’s where we learn most! YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#E5DBFF', '#B197FC'); DMK.pill(svg, 260, 60, T('Combien de pattes a une araignée ?', 'How many legs does a spider have?'), '#fff', '#5E60CE', 16); if (k >= 1) { DMK.ring(svg, 120, 60, 40); } ['6', '8 ✓', '4'].forEach((o, i) => DMK.pill(svg, 140 + i * 120, 150, o, i === 1 && k >= 1 ? '#B2F2BB' : '#fff', '#5E60CE', 20)); if (k === 2) DMK.pill(svg, 260, 240, '💡 ' + T('araignée = 8 pattes', 'spider = 8 legs'), '#FFF3BF', '#E58E09', 16); } });
+  const fn = A[zKey + '/' + actId];
+  return fn ? fn() : null;
+}
+
 function getChapterDemoSteps(z, actId) {
+  try { const ad9 = actDemo(z.key, actId); if (ad9) { window.__demoSpec = { k: z.key + '/' + actId, spec: ad9 }; return ad9.steps.map(s9 => [s9[0], s9[1], '']); } } catch (e) {}
+  window.__demoSpec = null;
   if (z.key === 'create' && actId === 'code') return [
     ['Regarde le pont 3D : Momo doit rejoindre l’étoile ⭐ en évitant le rocher 🪨 !', 'Watch the 3D bridge: Momo must reach the star ⭐ while avoiding the rock 🪨!', '⚙️'],
     ['Empile les blocs AVANCE 👣 et SAUTE 🦘, puis appuie sur RUN ▶ : Momo exécute chaque bloc pas à pas !', 'Stack WALK 👣 and JUMP 🦘 blocks, then press RUN ▶: Momo executes each block step by step!', '▶️'],
@@ -1887,6 +2379,8 @@ function getChapterDemoSteps(z, actId) {
 function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
   svg.innerHTML = '';
   gradDefs(svg);
+  const ds9 = window.__demoSpec;
+  if (ds9 && ds9.k === zKey + '/' + actId) { try { ds9.spec.scene(svg, stepIdx); } catch (e) { console.warn('demo scene', e); } return; }
   // 1) CODE SIMULATOR: 3D isometric tile bridge + boulder + Momo jumping in 3D + live block bar
   if (zKey === 'create' && (actId === 'code' || actId === 'pixel')) {
     S('rect', { width: 520, height: 290, fill: '#1B224B' }, svg);
@@ -2119,8 +2613,8 @@ function demoIntro(z, actId, cb, forceShow) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:116;background:rgba(27,31,75,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
   document.body.appendChild(ov);
   let k9 = 0;
-  ov.innerHTML = '<div style="perspective:950px;width:min(510px,96vw);">' +
-    '<div id="chd-card" class="pp-panel" style="max-width:none;text-align:center;border-color:#FFD23F;transform-style:preserve-3d;">' +
+  ov.innerHTML = '<div style="perspective:950px;width:min(560px,94vw);max-width:94vw;">' +
+    '<div id="chd-card" class="pp-panel" style="width:100%;max-width:100%;text-align:center;border-color:#FFD23F;transform-style:preserve-3d;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
     '<div id="chd-head" style="font-weight:900;color:#5E60CE;font-size:0.95rem;"></div>' +
     '<button id="chd-skip" style="border:2px solid #0CA678;background:linear-gradient(135deg,#06D6A0,#0CA678);color:#fff;font-family:inherit;font-weight:900;font-size:0.86rem;padding:6px 14px;border-radius:999px;cursor:pointer;">🎮 ' + T('Jouer direct ▶', 'Play now ▶') + '</button></div>' +
@@ -2133,10 +2627,11 @@ function demoIntro(z, actId, cb, forceShow) {
   ov.querySelector('#chd-skip').addEventListener('click', () => { sfx.boing(); finish9(); });
   const show9 = () => {
     const s9 = steps9[k9];
-    ov.querySelector('#chd-head').textContent = '🎬 ' + T('SIMULATEUR 3D • ÉTAPE ', '3D SIMULATOR • STEP ') + (k9 + 1) + ' / 3';
-    ov.querySelector('#chd-txt').innerHTML = (k9 === 2 ? '✨ ' : '') + T(s9[0], s9[1]);
+    const last9 = k9 >= steps9.length - 1;
+    ov.querySelector('#chd-head').textContent = '🎬 ' + T('DÉMO 3D • ÉTAPE ', '3D DEMO • STEP ') + (k9 + 1) + ' / ' + steps9.length;
+    ov.querySelector('#chd-txt').innerHTML = (last9 ? '✨ ' : '') + T(s9[0], s9[1]);
     const nb9 = ov.querySelector('#chd-next');
-    nb9.textContent = k9 < 2 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
+    nb9.textContent = !last9 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
     try { card9.animate([{ opacity: 0.4, transform: 'rotateY(22deg)' }, { opacity: 1, transform: 'rotateY(0)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
     render3DSimulatorStage(scene9, z.key, actId, k9);
     say(s9[0], s9[1], 0.78);
@@ -2210,12 +2705,13 @@ $('mission-bar') && $('mission-bar').addEventListener('click', () => {
 const Rounds = {
   total: 5, idx: 0, mistakes: 0, zone: null,
   start(zoneKey, total = 5) {
-    this.zone = zoneKey; this.total = total; this.idx = 0; this.mistakes = 0; this._subjectSaid = false;
+    this.zone = zoneKey; this.total = total; this.idx = 0; this.mistakes = 0; this._subjectSaid = false; this.over = false;
     const g = $('round-gems'); g.innerHTML = '';
     for (let i = 0; i < total; i++) H('div', { class: 'gem' }, g);
   },
   miss() { this.mistakes++; },
   gem() {
+    if (this.over) return true; // activity already complete: never spawn a new round behind the cheer card
     const gems = document.querySelectorAll('#round-gems .gem');
     if (gems[this.idx]) gems[this.idx].classList.add('done');
     this.idx++;
@@ -2252,6 +2748,10 @@ const Mastery = {
   classDone() { return this.classCount() >= visibleZones().length; }
 };
 function zoneComplete() {
+  if (Rounds.over) return; // idempotent: a finished activity completes exactly once
+  Rounds.over = true;
+  document.body.classList.add('cheering');
+  const curAct9 = ZoneAct.cur;
   const stars = Rounds.stars();
   const z = Rounds.zone;
   save.stars[z] = Math.max(save.stars[z] || 0, stars);
@@ -2306,7 +2806,7 @@ function zoneComplete() {
     const chaps = Mastery.zoneActs(z);
     if (chaps.length > 1) {
       const reg = chaps.filter(a => a.id !== '_final');
-      const nxt = chaps.find(a => !Mastery.has(z, a.id) && (a.id === '_final' ? reg.every(r => Mastery.has(z, r.id)) : (reg.indexOf(a) === 0 || Mastery.has(z, reg[reg.indexOf(a) - 1].id))));
+      const nxt = chaps.find(a => a.id !== curAct9 && !Mastery.has(z, a.id) && (a.id === '_final' ? reg.every(r => Mastery.has(z, r.id)) : (reg.indexOf(a) === 0 || Mastery.has(z, reg[reg.indexOf(a) - 1].id))));
       if (nxt) zoneComplete._next = { key: z, act: nxt.id, fr: nxt.fr, en: nxt.en, final: nxt.id === '_final', num: chaps.indexOf(nxt) + 1 };
     }
   }
@@ -2323,10 +2823,13 @@ function zoneComplete() {
 $('cheer-x').addEventListener('click', ev => {
   ev.stopPropagation();
   sfx.tap();
-  $('cheer-card').classList.remove('on'); // dismiss only — the child stays on the finished island screen
+  $('cheer-card').classList.remove('on');
+  document.body.classList.remove('cheering');
+  goBack(); // ✕ = back to the chapter list (the finished game never sits there looking "restarted")
 });
 $('cheer-btn').addEventListener('click', () => {
   $('cheer-card').classList.remove('on');
+  document.body.classList.remove('cheering');
   const nx = zoneComplete._next;
   zoneComplete._next = null;
   if (nx) { sfx.boing(); enterZone(nx.key, nx.act); } else showMap();
@@ -2887,8 +3390,10 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const nowL = innerWidth >= innerHeight * 1.02;
+    try { Frame.apply(); } catch (e) {}
     if (!activeZone) buildMap();
     else if (nowL !== window.__lastLandscape) enterZone(activeZone);
+    else document.querySelectorAll('#scene-game svg.stage').forEach(s9 => { try { s9.__fit && s9.__fit(); } catch (e) {} });
     window.__lastLandscape = nowL;
   }, 350);
 });
@@ -2904,6 +3409,8 @@ function showMap() {
   try { $('scene-game').innerHTML = ''; } catch (e) {} // no ghost HUD from the previous game, ever
   activeZone = null;
   ZoneAct.cur = null;
+  document.body.classList.remove('cheering');
+  try { Frame.apply(); $('more-pop').classList.remove('on'); } catch (e) {}
   $('act-fab').classList.remove('on');
   $('rotate-hint').classList.remove('on');
   $('grade-dock').style.display = 'flex';
@@ -4268,6 +4775,9 @@ function enterZone(key, act) {
 }
 function enterZone2(key, act) {
   const host = $('scene-game'); host.innerHTML = '';
+  document.body.classList.remove('cheering');
+  try { Frame.apply(); $('more-pop').classList.remove('on'); } catch (e) {}
+  try { if (act && !(history.state && history.state.nat)) history.pushState({ nat: 1 }, ''); } catch (e) {}
   sceneBump();
   try { $('mission-text').textContent = ''; $('mission-bar').classList.remove('mini'); clearTimeout(mission._mini); } catch (e) {} // no stale caption from the previous island
   try { host.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); } catch (e) {}
@@ -4302,7 +4812,12 @@ function enterZone2(key, act) {
   }
   else if (act === '_final') buildGrandDefi(host, z);
   else if (act === '_lesson') buildIslandLesson(host, z);
-  else { if (activeZone === z.key) ZONE_BUILDERS[key](host); }
+  else {
+    const run9 = () => { if (activeZone === z.key) ZONE_BUILDERS[key](host); };
+    let ad9 = null; try { ad9 = ZoneAct.cur ? actDemo(key, ZoneAct.cur) : null; } catch (e) {}
+    const sk9 = save.grade + ':' + key + ':' + ZoneAct.cur;
+    if (ad9 && !(save.demoSeen && (save.demoSeen.__all || save.demoSeen[sk9]))) demoIntro(z, ZoneAct.cur, run9); else run9();
+  }
   $('rotate-hint').classList.remove('on'); // zones are portrait-native since v1.23
 }
 $('mission-trick').addEventListener('click', ev => {
@@ -4572,7 +5087,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       bigNum.textContent = '?'; drawDots(0);
       let eq = board.querySelector('.eqline'); if (eq) eq.remove();
       let pvx = board.querySelector('.pv'); if (pvx) pvx.remove(); // D3: a flipped round never inherits the previous round's badge
-      S('text', { x: 0, y: PT(-58, -66), 'text-anchor': 'middle', 'font-size': PT(40, 46), 'font-weight': 800, fill: '#5E2CA5', 'font-family': 'inherit', class: 'eqline', text: eqTxt[0] }, board);
+      S('text', { x: 0, y: PT(-104, -108), 'text-anchor': 'middle', 'font-size': PT(42, 48), 'font-weight': 800, fill: '#5E2CA5', stroke: '#fff', 'stroke-width': 8, 'paint-order': 'stroke', 'font-family': 'inherit', class: 'eqline', text: eqTxt[0] }, board); // above the board: never under the big ?
       mission('PLONGÉE DU NOMBRE MYSTÈRE : ' + eqTxt[0] + ' — attrape ' + need + ' bulles qui portent le nombre caché, et SEULEMENT elles !',
         'MYSTERY-NUMBER DIVE: ' + eqTxt[1] + ' — catch ' + need + ' bubbles holding the hidden number, and ONLY them!', g => { ZONE_ICONS.bubbles(g); });
     } else if (sumMode) {
@@ -4817,7 +5332,7 @@ function buildLigne(ST) {
     if (sub) { const t9 = a + b; a = t9; } // subtraction: start at a, hop DOWN by b
     const target = sub ? a - b : a + b;
     const lo9 = Math.max(0, Math.floor(Math.min(a, target) / 10) * 10 - (d <= 2 ? 0 : 10));
-    const hi9 = lo9 + (d <= 2 ? 20 : 40);
+    const hi9 = Math.max(lo9 + (d <= 2 ? 20 : 40), Math.ceil((Math.max(a, target) + 1) / 10) * 10); // the flag is ALWAYS on the line (it fell past the end at CE1+)
     const N9 = hi9 - lo9;
     const X9 = v9 => PT(160, 86) + (v9 - lo9) / N9 * (SW - PT(320, 172));
     // the line
@@ -6039,8 +6554,13 @@ ZONE_BUILDERS.safari = function (host) {
     roundLive = false;
     const po = shuffle(pool().slice()).slice(0, 5);
     if (!po.length) { nextRound(); return; }
-    mission('DÉCOUVERTE (pas un quiz !) : touche le bouton pour voler de pays en pays. Le quiz vient APRÈS !', 'DISCOVERY (not a quiz!): tap the button to fly from country to country. The quiz comes AFTER!', ZONE_ICONS.safari);
-    say('Avant de jouer, on découvre ! Touche le bouton pour que Léo survole chaque pays.', 'Before playing, we discover! Tap the button so Leo flies over each country.', 0.76);
+    if (capMode()) { // the capitals chapter has its OWN discovery: country ⇄ capital couples, never a copy of the countries tour
+      mission('TOURNÉE DES CAPITALES ⭐ : à chaque pays, retiens SA capitale (le couple pays ⇄ capitale). Le défi vient APRÈS !', 'CAPITALS TOUR ⭐: at each country, remember ITS capital (the country ⇄ capital pair). The challenge comes AFTER!', ZONE_ICONS.safari);
+      say('Tournée des capitales ! À chaque pays, répète sa capitale avec moi. Touche le bouton pour décoller.', 'Capitals tour! At each country, repeat its capital with me. Tap the button to take off.', 0.76);
+    } else {
+      mission('DÉCOUVERTE (pas un quiz !) : touche le bouton pour voler de pays en pays. Le quiz vient APRÈS !', 'DISCOVERY (not a quiz!): tap the button to fly from country to country. The quiz comes AFTER!', ZONE_ICONS.safari);
+      say('Avant de jouer, on découvre ! Touche le bouton pour que Léo survole chaque pays.', 'Before playing, we discover! Tap the button so Leo flies over each country.', 0.76);
+    }
     const lbl = S('text', { x: PT(750, 425), y: PT(122, 190), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#7A4E00', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '🎈 ' + T('DÉCOUVERTE — touche ▶ pour voler !', 'DISCOVERY — tap ▶ to fly!') }, svg);
     const nextB = S('g', { transform: PT('translate(235,695)', 'translate(425,1340)'), class: 'grab' }, svg);
     S('rect', { x: -230, y: -46, width: 460, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, nextB);
@@ -6859,7 +7379,7 @@ function buildMemoryMatch(host, ST) {
   const kinds = shuffle(PICKS.slice()).slice(0, 6);
   const deck = shuffle(kinds.concat(kinds).map((k, i) => ({ k, id: i })));
   const COLS = PT(4, 3), CW = PT(190, 230), CH = PT(220, 260);
-  const x0 = PT(750, 425) - ((COLS - 1) / 2) * (CW + 14), y0 = PT(300, 560) - ((deck.length / COLS - 1) / 2) * (CH + 14);
+  const x0 = PT(750, 425) - ((COLS - 1) / 2) * (CW + 14), y0 = PT(472, 830) - ((deck.length / COLS - 1) / 2) * (CH + 14); // grid sits under the scoreboard, inside the stage
   let open = [], lockB = false, myPairs = 0, botPairs = 0, seen = {}, turn = 0;
   const hud = S('text', { x: PT(750, 425), y: PT(80, 160), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
   function hudUpd(msg) { hud.textContent = '🦁 ' + myPairs + '  —  🤖 Memo-' + tier + ' : ' + botPairs + (msg ? '  · ' + msg : ''); }
@@ -6946,7 +7466,7 @@ function buildCrossword(host, ST) {
     const L = pickFresh('cross_' + (isEN() ? 'en' : 'fr'), isEN() ? X_EN : X_FR, x => x[0] + x[2]);
     const [wa, ia, wd, idd, pa, pd2] = L;
     const CSZ = Math.min(PT(88, 92), PT(900, 700) / Math.max(wa.length, wd.length));
-    const cx = PT(750, 425), cy = PT(360, 620);
+    const cx = PT(750, 425), cy = Math.max(PT(360, 620), 64 + (idd + 0.95) * CSZ + 62 * PT(0.55, 0.6)); // the down-word picture clue never rises above the stage
     const ax0 = cx - ia * CSZ, ay = cy;      // across row
     const dx = cx, dy0 = cy - idd * CSZ;     // down column
     const cells = [];
@@ -10934,8 +11454,8 @@ ZONE_BUILDERS.chess = function (host) {
     }
     const back0k9 = () => { for (let c9 = 0; c9 < N; c9++) if (B9[N - 1][c9] && B9[N - 1][c9].k === 'king') return c9; return 2; };
     setup9(); paint9(); scoreUpd9(); over9 = false; myTurn9 = true;
-    coachBtn9 = btn9(PT(750, 425), PT(735, 1255), PT(340, 380), '▶ SUITE (ou joue !)', '▶ NEXT (or play!)', '#12B886', () => { sfx.tap(); if (coach9 >= 0) coachStep9(); });
-    skipB9 = btn9(PT(750, 635), PT(735, 1332), PT(220, 300), '⏭ PASSER', '⏭ SKIP', '#8E44AD', () => { sfx.tap(); coach9 = COACH9.length; coachStep9(); skipB9.remove(); });
+    coachBtn9 = btn9(PT(590, 425), PT(770, 1262), PT(330, 380), '▶ SUITE (ou joue !)', '▶ NEXT (or play!)', '#12B886', () => { sfx.tap(); if (coach9 >= 0) coachStep9(); });
+    skipB9 = btn9(PT(900, 425), PT(770, 1338), PT(220, 300), '⏭ PASSER', '⏭ SKIP', '#8E44AD', () => { sfx.tap(); coach9 = COACH9.length; coachStep9(); skipB9.remove(); });
     mission('Le grand duel ! Touche une pièce, puis une case allumée. Capture le roi de Bongo pour gagner !',
       'The great duel! Tap a piece, then a lit square. Capture Bongo’s king to win!', ZONE_ICONS.chess);
     coachStep9();
@@ -11950,7 +12470,7 @@ ZONE_BUILDERS.puzzle = function (host) {
   for (let i = 0; i < 8; i++) S('circle', { cx: rnd(30, SW - 30), cy: rnd(30, SH - 30), r: rnd(16, 40), fill: ['#D8E6FF', '#CFE0FF', '#E2ECFF'][i % 3] }, svg);
   const boardG = S('g', {}, svg);
   const pieceG = S('g', {}, svg);
-  const mode = ZoneAct.cur === 'images' && d >= 1 ? 'images' : 'formes';
+  const mode = ZoneAct.cur === 'images' ? 'images' : 'formes'; // MAT too: 'images' is a real 2-piece picture jigsaw, never a copy of 'formes'
   const SHAPES = {
     circle: { fr: 'le rond', en: 'the circle', c: '#FF4D57', draw: (g, s2) => S('circle', { r: 44 * s2, fill: 'inherit' }, g) },
     square: { fr: 'le carré', en: 'the square', c: '#4CC9F0', draw: (g, s2) => S('rect', { x: -40 * s2, y: -40 * s2, width: 80 * s2, height: 80 * s2, rx: 10 * s2, fill: 'inherit' }, g) },
@@ -12009,8 +12529,8 @@ ZONE_BUILDERS.puzzle = function (host) {
     boardG.innerHTML = ''; pieceG.innerHTML = '';
     const pk = pickFresh('puzzle_img', JIG_PICS, x => x);
     const nSlices = Math.min(4, (d <= 2 ? 2 : d <= 4 ? 3 : 4) + (Rounds.idx >= 3 ? 1 : 0));
-    const FW = PT(560, 620), FH = PT(380, 430);
-    const FX = PT(750, 425), FY = PT(330, 620);
+    const FW = PT(480, 620), FH = PT(300, 430); // landscape: frame + tray both fit inside the 850-tall stage
+    const FX = PT(750, 425), FY = PT(236, 620);
     S('rect', { x: FX - FW / 2 - 16, y: FY - FH / 2 - 16, width: FW + 32, height: FH + 32, rx: 24, fill: '#fff', stroke: '#3B5BDB', 'stroke-width': 7 }, boardG);
     const sliceW = FW / nSlices;
     for (let i = 1; i < nSlices; i++) S('path', { d: `M ${FX - FW / 2 + i * sliceW} ${FY - FH / 2} L ${FX - FW / 2 + i * sliceW} ${FY + FH / 2}`, stroke: '#C9D3EE', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, boardG);
@@ -12031,11 +12551,11 @@ ZONE_BUILDERS.puzzle = function (host) {
         const want9 = Math.min(756 - sliceW / 2, Math.max(94 + sliceW / 2, vis9));
         px2 += want9 - vis9;
       }
-      const py2 = PT(700, 1230);
+      const py2 = PT(612, 1230);
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       const inner = S('g', { 'clip-path': 'url(#' + cid + ')' }, pc);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: '#F6F9FF' }, inner);
-      const art = S('g', { transform: `scale(${PT(2.6, 2.9)})` }, inner);
+      const art = S('g', { transform: `scale(${PT(2.05, 2.9)})` }, inner);
       (PICT[pk] || (() => {}))(art);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'none', stroke: '#3B5BDB', 'stroke-width': 5, rx: 6 }, pc);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'rgba(255,255,255,0.001)' }, pc);
@@ -12312,6 +12832,20 @@ document.addEventListener('click', ev => {
   if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay'].includes(id9)) ev.target.classList.remove('on');
   if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
 });
+$('btn-back').addEventListener('click', () => { sfx.tap(); goBack(); });
+$('btn-tip').addEventListener('click', () => { sfx.tap(); try { $('btn-help').click(); } catch (e) {} });
+$('btn-say').addEventListener('click', () => { sfx.tap(); if (currentMission) say(currentMission[0], currentMission[1], 0.86); });
+$('btn-more').addEventListener('click', ev => {
+  ev.stopPropagation(); sfx.tap();
+  const pop = $('more-pop');
+  if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
+  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent']];
+  pop.innerHTML = '';
+  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); $(id).click(); }); pop.appendChild(b9); });
+  pop.classList.add('on');
+});
+document.addEventListener('click', () => { try { $('more-pop').classList.remove('on'); } catch (e) {} });
+window.addEventListener('popstate', () => { if (activeZone) { goBack(); try { if (activeZone) history.pushState({ nat: 1 }, ''); } catch (e) {} } });
 $('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
@@ -12571,7 +13105,7 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox };
+window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>
