@@ -57,7 +57,7 @@ async function discoverRoutes(page) {
   return [...seen];
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const disc = await browser.newPage();
 const routes = await discoverRoutes(disc);
 await disc.close();

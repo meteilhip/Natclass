@@ -1,5 +1,39 @@
 # Changelog
 
+## v1.75.0 — 2026-12-07
+**Voice-clocked lessons, true worked examples, a map that fits every screen, group races, and a CI that audits the whole game.**
+- **The picture follows the voice.**
+  - Narration is spoken phrase by phrase, with real pauses at commas, colons, full stops and "…", at a warm slow pace (neural Denise/Jenny, device-voice fallback).
+  - Each phrase fires its own picture action, and the phrase being said lights up (karaoke).
+  - Lola the ladybug walks each side exactly while its length is spoken, and each number joins the sum when it is said.
+  - The per-activity 3D demo parts now appear on their phrase.
+- **Lessons tell the truth.**
+  - Perimeter is rebuilt on the child's own shape and unit (triangle in cm, rectangle, square).
+  - Area is rebuilt the same way (rug, rectangle, square, triangle = half of a rectangle), with a tens split for ×11/×12.
+  - "2/3 of 24" now teaches 16, not 8.
+  - Impossible triangles are no longer generated.
+  - Numbers sit in measured rows and never overlap; phones get labels 28 % bigger.
+- **The map works on every screen.**
+  - One adaptive island trail, with 1–6 columns by width; labels wrap inside their cell and stay at least 9 px.
+  - HUD buttons fold into ⋯ when they don't fit (zoom and large text too).
+  - The version tag moves into ⋯ on phones.
+  - The class dock goes to two rows so every class is visible.
+  - The buddy chip never covers the dock.
+  - ⬅ on an island's intro card now leaves the island.
+- **Course de groupe** (⋯ → 🏁):
+  - A teacher or parent creates a race and shares a 6-letter code.
+  - Every child plays the same seeded questions; points come from right answers, speed and streaks.
+  - A live leaderboard ranks most points first, then the fastest finish.
+  - Parents and teachers can watch live.
+  - The podium gets 🥇🥈🥉 plus the promised gift; every finisher gets a sticker.
+  - Each child's race history appears in the Parents' space.
+  - Without internet, the race runs on one shared tablet.
+  - Backend: new race endpoints on the OVH sync service, proxied by a Cloudflare Pages Function (`/api/race`) with a 3 s edge cache.
+- **CI audits everything.** `.github/workflows/ci.yml` runs on every push, PR and Monday:
+  - the logic job runs all-games, new-games, world-smoke ×4, duel, CURR and LESS;
+  - the browser job runs MAP, RACE, JOURNEY, every-button and the 250 px phone test.
+- New gates: `scripts/lesson-test.mjs`, `scripts/map-gate.mjs`, `scripts/race-test.mjs`, `scripts/journey-test.mjs`.
+
 ## v1.74.0 — 2026-12-07
 **Country curriculum mode — France, Belgium, Switzerland, Italy, Spain, Canada (Québec, Ontario) and the US.**
 - **Pick your country** with the new flag pill at the start of the class dock (or ⋯ → *Mon pays*). The 7 class pills then show that country's own classes (PS–MS…CM2, M1–M2…P5–P6, 1H…7H–8H, Infanzia…5ª, Infantil 3–4…5º–6º, Maternelle 4 ans…5e–6e, JK…Gr.5–6, Pre-K…Gr.5–6) with the child's age. Each pill opens the band whose lessons match that class. Africa (MAT→CM2) stays the default, and progress is kept.

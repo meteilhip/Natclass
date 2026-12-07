@@ -461,6 +461,44 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-
 body.cheering #scene-game{ pointer-events:none; }
 #more-pop{ position:absolute; top:calc(var(--r1h) + 4px); right:10px; display:none; flex-direction:column; gap:8px; background:#fff; border:3px solid rgba(17,24,39,0.24); border-radius:20px; padding:10px; z-index:60; box-shadow:var(--shadow); }
 #more-pop.on{ display:flex; }
+#race-ov{ position:fixed; inset:0; z-index:118; background:rgba(27,31,75,0.82); display:flex; align-items:flex-start; justify-content:center; padding:10px 8px; overflow-y:auto; }
+#race-card{ position:relative; width:min(560px,96vw); box-sizing:border-box; background:#fff; border-radius:24px; border:3px solid #FFD23F; padding:14px; margin:auto 0; box-shadow:0 18px 40px rgba(0,0,0,0.35); }
+#race-card h2{ margin:0 34px 6px; font-size:1.2rem; color:#2B2D42; text-align:center; overflow-wrap:anywhere; }
+.rc-x{ position:absolute; top:8px; right:8px; width:36px; height:36px; border-radius:50%; border:2px solid rgba(17,24,39,0.2); background:#F4F6FF; font-weight:900; cursor:pointer; font-family:inherit; }
+.rc-sub{ text-align:center; color:#5C6784; font-size:0.86rem; margin:0 0 8px; line-height:1.35; overflow-wrap:anywhere; }
+.rc-btn{ display:block; width:100%; min-height:48px; margin:8px 0 0; border-radius:999px; border:2px solid rgba(17,24,39,0.18); font-family:inherit; font-weight:900; font-size:1rem; cursor:pointer; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); padding:6px 12px; }
+.rc-btn.alt{ background:linear-gradient(135deg,#5E60CE,#4A3AA8); } .rc-btn.ghost{ background:#F4F6FF; color:#2B2D42; }
+.rc-in{ width:100%; box-sizing:border-box; min-height:46px; border-radius:14px; border:2px solid #C9D3EE; padding:8px 12px; font-family:inherit; font-size:1rem; font-weight:700; margin:4px 0 8px; background:#fff; }
+.rc-codein{ text-transform:uppercase; letter-spacing:0.2em; text-align:center; font-size:1.4rem; }
+.rc-lbl{ display:block; font-weight:800; font-size:0.85rem; color:#5E60CE; margin-top:6px; }
+.rc-code{ font-size:2.2rem; letter-spacing:0.18em; font-weight:900; text-align:center; color:#E5252A; background:#FFF1F1; border-radius:16px; padding:8px; margin:6px 0; overflow-wrap:anywhere; }
+.rc-row{ display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:14px; background:#F6F8FD; margin:5px 0; min-width:0; }
+.rc-row.me{ background:#FFF3BF; border:2px solid #FFD23F; }
+.rc-rank{ font-weight:900; width:30px; text-align:center; flex:none; font-size:1.05rem; }
+.rc-name{ font-weight:800; flex:1 1 40%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rc-bar{ flex:1 1 30%; height:10px; background:#E3E8F7; border-radius:99px; overflow:hidden; min-width:30px; }
+.rc-bar i{ display:block; height:100%; background:linear-gradient(90deg,#57CC57,#0CA678); }
+.rc-pts{ font-weight:900; color:#5E60CE; flex:none; text-align:right; font-size:0.9rem; }
+.rc-q{ font-size:1.12rem; font-weight:800; text-align:center; margin:8px 0; color:#2B2D42; line-height:1.35; overflow-wrap:anywhere; }
+.rc-ch{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.rc-ch button{ min-height:56px; border-radius:16px; border:2px solid #C9D3EE; background:#F6F8FD; font-family:inherit; font-weight:800; font-size:1rem; cursor:pointer; color:#2B2D42; padding:6px; overflow-wrap:anywhere; }
+.rc-ch button.ok{ background:#D3F9D8; border-color:#2F9E44; } .rc-ch button.no{ background:#FFE3E3; border-color:#E5252A; }
+.rc-top{ display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:800; color:#5E60CE; font-size:0.85rem; flex-wrap:wrap; }
+.rc-gift{ text-align:center; font-size:3rem; line-height:1.1; }
+.rc-shelf{ display:flex; flex-wrap:wrap; gap:6px; font-size:1.6rem; justify-content:center; }
+@media (max-width:340px){ .rc-ch{ grid-template-columns:1fr; } .rc-code{ font-size:1.6rem; } #race-card{ padding:10px; } }
+body:not(.ingame) #hud{ flex-wrap:nowrap !important; }
+body:not(.ingame) #hud .hbtn.mh{ display:none !important; }
+body:not(.ingame).mapc #btn-more{ display:flex !important; }
+body:not(.ingame).mapc #ver-tag{ display:none !important; }
+body:not(.ingame) #more-pop{ top:calc(var(--r1h, 64px) + 4px); max-height:calc(100vh - var(--r1h, 64px) - 16px); overflow-y:auto; z-index:80; }
+#grade-dock.two{ flex-wrap:wrap !important; justify-content:center; row-gap:5px; max-width:none; overflow:visible; }
+#companion-chip.mini #companion-meta, #companion-chip.mini #companion-edit{ display:none; }
+body:not(.ingame) #companion-chip.mini{ display:none !important; }
+.kb{ border-radius:7px; padding:0 1px; transition:background 0.18s, color 0.18s; }
+.kb.kb-on{ background:#FFE066; box-shadow:0 0 0 3px #FFE066; color:#2B2D42; }
+.kb.kb-done{ color:#8A93AD; }
+body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
 #cty-overlay{ position:fixed; inset:0; z-index:9500; background:rgba(17,24,39,0.45); display:none; align-items:center; justify-content:center; padding:10px; }
 #cty-overlay.on{ display:flex; }
 #cty-card{ width:min(440px,94vw); max-height:90vh; overflow-y:auto; background:#fff; border-radius:24px; border:2px solid rgba(17,24,39,0.24); padding:14px; box-shadow:0 18px 40px rgba(17,24,39,0.3); }
@@ -1127,7 +1165,8 @@ const Parent = {
       '<div class="pp-stat">👑 ' + crowns + '/' + tot + ' ' + T('îles maîtrisées', 'islands mastered') + ' (' + (GRADES[blob.grade || 0] ? GRADES[blob.grade || 0].code : '') + ')</div>' +
       '<div class="pp-stat">📝 ' + T('Examens : ', 'Exams: ') + (exSummary || T('pas encore passés', 'not taken yet')) + '</div>' +
       '<div class="pp-stat">🛂 ' + Object.keys(((blob.passportByGrade || {})[bGrade]) || blob.passport || {}).length + '/49 ' + T('pays', 'countries') + '</div>' +
-      '<div class="pp-stat">🎬 ' + ((blob.cartoons || []).length) + ' ' + T('dessins animés créés', 'cartoons made') + '</div></div>' +
+      '<div class="pp-stat">🎬 ' + ((blob.cartoons || []).length) + ' ' + T('dessins animés créés', 'cartoons made') + '</div>' +
+      '<div class="pp-stat">🏁 ' + T('Courses de groupe : ', 'Group races: ') + (Object.entries(blob.races || {}).sort((a9, b9) => (b9[1].date || 0) - (a9[1].date || 0)).slice(0, 4).map(([c9, r9]) => (r9.medal || '') + ' ' + String(r9.name || c9).replace(/[<>]/g, '') + ' — ' + (r9.rank ? r9.rank + '/' + (r9.of || '?') + ', ' : '') + (r9.pts || 0) + ' pts, ' + (r9.correct || 0) + '/' + (r9.n || '?')).join(' · ') || T('pas encore', 'none yet')) + ' <button class="pp-race-watch" style="margin-left:6px;border:2px solid #5E60CE;background:#F4F6FF;border-radius:999px;font-family:inherit;font-weight:800;padding:3px 10px;cursor:pointer;">👀 ' + T('Suivre une course', 'Watch a race') + '</button></div></div>' +
       '<h3>💪 ' + T('Où votre enfant a des difficultés', 'Where your child struggles') + '</h3>' +
       (weak.length ? weak.map(t => '<div class="pp-weak"><b>' + T(t.f, t.e) + '</b> — ' + Math.round(stats2[t.id][0] / stats2[t.id][1] * 100) + '% ' + T('de réussite', 'success') + '.<br>🏠 ' + T('À la maison (5 min) : ', 'At home (5 min): ') + this.homeTip(t) + '</div>').join('') : '<div class="pp-stat">' + T('Rien à signaler pour l’instant — le jeu surveille et adaptera.', 'Nothing to report yet — the game watches and adapts.') + '</div>') +
       '<h3>\uD83D\uDCDA ' + T('Apprentissage par matière', 'Learning by subject') + '</h3><div class="pp-row">' + subjHtml + '</div>' +
@@ -1494,51 +1533,190 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
 }
 
 function say(fr, en, rate, forceLang) {
-  const lang = forceLang || (isEN() ? 'en-US' : 'fr-FR');
-  const rawText = String(T(fr, en == null ? fr : en) || '').trim();
-  const text = speakable(rawText, lang);
-  stopVoice();
-  if (rawText) {
-    try {
-      const lc = document.getElementById('live-caption');
-      if (lc) {
-        lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
-        lc.classList.add('on');
-        clearTimeout(say._capT);
-        say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
-      }
-    } catch (e) {}
+  // v1.75: every narration goes through the beat engine — real pauses at commas and full stops,
+  // warm slow pace, the same voice everywhere (neural → device voice → silent captions)
+  return narrate(fr, en, { rate: rate, lang: forceLang });
+}
+/* ================= v1.75 BEAT NARRATION =================
+   Every sentence is cut at its punctuation and spoken piece by piece, with a real pause after
+   each piece (comma short, colon medium, full stop long, “...” longest) at a warm, slow pace.
+   onBeat(k, ms) fires the instant piece k starts, with its spoken length, so pictures move
+   exactly with the voice. Works with the neural voice, the device voice, or no sound at all. */
+const BEAT_GAP = { ',': 320, ';': 440, ':': 440, '.': 680, '!': 680, '?': 680, '...': 600 };
+function splitBeats(raw) {
+  const prot = String(raw || '').replace(/(\d)([,.])(?=\d)/g, (m, d, sep) => d + (sep === ',' ? '\u0001' : '\u0002'));
+  const re = /[^.!?…,;:]+(?:\.\.\.|…|[.!?]+|[,;:])?|(?:\.\.\.|…|[.!?]+|[,;:])/g;
+  const out = [];
+  let m;
+  while ((m = re.exec(prot))) {
+    const t = m[0].replace(/\u0001/g, ',').replace(/\u0002/g, '.').trim();
+    if (!t) continue;
+    const p = (t.match(/(\.\.\.|…|[.!?]+|[,;:])$/) || [''])[0];
+    const gap = /\.\.\.|…/.test(p) ? BEAT_GAP['...'] : /[.!?]/.test(p) ? BEAT_GAP['.'] : BEAT_GAP[p] || 0;
+    if (out.length && t.replace(/[^\p{L}\p{N}]/gu, '').length < 1) { out[out.length - 1].t += t; out[out.length - 1].gap = Math.max(out[out.length - 1].gap, gap); continue; }
+    out.push({ t, gap });
   }
-  if (!save.sound || !text) return;
-  BGM.duck(Math.min(14000, text.length * 65));
-  const tok0 = window.__sceneTok;
-  const seq0 = window.__speakSeq;
-  say._t = _rawST(async () => {
-    if (tok0 !== window.__sceneTok || seq0 !== window.__speakSeq) return;
-    const playedNeural = await playNeuralVoice(text, lang, rate, seq0, tok0);
-    if (playedNeural || tok0 !== window.__sceneTok || seq0 !== window.__speakSeq) return;
-    // Offline fallback: ONLY speak if an authentic matching-language voice (fr* or en*) exists on device!
-    // Never let a Linux container's default Thai/foreign voice read French bytes as gibberish.
-    if (!('speechSynthesis' in window)) return;
+  return out;
+}
+function narrRate(rate) { return rate || (D() <= 1 ? 0.8 : 0.85); }
+function showCaption(rawText) {
+  try {
+    const lc = document.getElementById('live-caption');
+    if (!lc || !rawText) return;
+    lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
+    lc.classList.add('on');
+    clearTimeout(say._capT);
+    say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(12000, Math.max(3200, rawText.length * 80)));
+  } catch (e) {}
+}
+const NT_INFLIGHT = new Map();
+function ntFetch(clean, lang, rate) {
+  const rVal = String(Math.round(Math.max(0.78, Math.min(0.96, rate || 0.86)) * 100) / 100);
+  const txt = clean.slice(0, 560);
+  const key = lang + '|' + rVal + '|' + txt;
+  if (NTTS.cache.has(key)) return Promise.resolve(NTTS.cache.get(key));
+  if (NT_INFLIGHT.has(key)) return NT_INFLIGHT.get(key);
+  const p = (async () => {
+    try {
+      if (NTTS.state === 'unknown' || NTTS.state === 'probing') { const ok = await probeNTTS(); if (!ok) return null; }
+      if (NTTS.state !== 'on') return null;
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctl ? _rawST(() => ctl.abort(), 8000) : null;
+      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&text=' + encodeURIComponent(txt), ctl ? { signal: ctl.signal } : {});
+      if (tid) _rawCT(tid);
+      if (!r.ok) throw new Error('tts ' + r.status);
+      const ab = await r.arrayBuffer();
+      if (!ab || ab.byteLength < 100) throw new Error('empty');
+      if (NTTS.cache.size >= 160) NTTS.cache.delete(NTTS.cache.keys().next().value);
+      NTTS.cache.set(key, ab);
+      NTTS.fails = 0;
+      return ab;
+    } catch (e) {
+      NTTS.fails = (NTTS.fails || 0) + 1;
+      if (NTTS.fails >= 4) { NTTS.state = 'off'; _rawST(() => { NTTS.state = 'unknown'; NTTS.probePromise = null; }, 25000); }
+      return null;
+    } finally { NT_INFLIGHT.delete(key); }
+  })();
+  NT_INFLIGHT.set(key, p);
+  return p;
+}
+/* plays one neural piece; onStart(ms) at the first sound; resolves true when it ends, false if it could not play */
+function ntPlay(ab, alive, onStart) {
+  return new Promise(resolve => {
+    let settled = false;
+    const end = v => { if (!settled) { settled = true; resolve(v); } };
+    (async () => {
+      const ctx = ac();
+      try {
+        if (ctx && typeof ctx.decodeAudioData === 'function') {
+          if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+          if (ctx.state === 'running') {
+            const dec = await ctx.decodeAudioData(ab.slice(0));
+            if (!alive()) return end(true);
+            const src = ctx.createBufferSource();
+            src.buffer = dec;
+            src.connect(ctx.destination);
+            NTTS.src = src;
+            const ms = Math.round(dec.duration * 1000);
+            src.onended = () => { if (NTTS.src === src) NTTS.src = null; end(true); };
+            _rawST(() => end(true), ms + 1500); // safety net if onended is lost
+            src.start(0);
+            onStart(ms);
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const url = URL.createObjectURL(new Blob([ab], { type: 'audio/mpeg' }));
+        const a = new Audio(url);
+        NTTS.audio = a;
+        a.onended = () => { URL.revokeObjectURL(url); if (NTTS.audio === a) NTTS.audio = null; end(true); };
+        a.onerror = () => end(false);
+        await a.play();
+        const ms = isFinite(a.duration) && a.duration > 0 ? Math.round(a.duration * 1000) : 1500;
+        _rawST(() => end(true), ms + 1500);
+        onStart(ms);
+      } catch (e) { end(false); }
+    })();
+  });
+}
+function webVoiceFor(lang) {
+  try {
+    if (!('speechSynthesis' in window)) return null;
     loadVoices();
-    let best = bestVoice(lang);
-    if (!best || String(best.lang || '').slice(0, 2).toLowerCase() !== lang.slice(0, 2).toLowerCase()) return;
-    const parts = (String(text).match(/[^.!?]+[.!?]*/g) || [text]).map(s9 => s9.trim()).filter(Boolean);
-    const speakAt = k9 => {
-      if (k9 >= parts.length || tok0 !== window.__sceneTok || seq0 !== window.__speakSeq) return;
-      const u = new SpeechSynthesisUtterance(parts[k9]);
-      u.lang = lang;
-      u.voice = best;
-      u.rate = Math.max(0.68, Math.min(0.88, rate || (D() <= 1 ? 0.74 : 0.80)));
-      u.pitch = 1.04;
-      u.volume = 1;
-      let adv = false;
-      const go9 = () => { if (adv) return; adv = true; speakAt(k9 + 1); };
-      u.onend = go9; u.onerror = go9;
-      try { speechSynthesis.speak(u); } catch (e) {}
-    };
-    speakAt(0);
-  }, 45);
+    const b = bestVoice(lang);
+    return b && String(b.lang || '').slice(0, 2).toLowerCase() === lang.slice(0, 2).toLowerCase() ? b : null;
+  } catch (e) { return null; }
+}
+function webSay(text, lang, rate, voice, alive, onStart, est) {
+  return new Promise(resolve => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; resolve(); } };
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.voice = voice;
+      u.rate = Math.max(0.68, Math.min(0.9, rate * 0.94));
+      u.pitch = 1.04; u.volume = 1;
+      let started = false;
+      u.onstart = () => { if (!started) { started = true; onStart(est); } };
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+      _rawST(() => { if (!started) { started = true; onStart(est); } }, 400);
+      _rawST(fin, est * 2 + 1800);
+    } catch (e) { onStart(est); _rawST(fin, est); }
+  });
+}
+function narrate(fr, en, opts) {
+  opts = opts || {};
+  const lang = opts.lang || (isEN() ? 'en-US' : 'fr-FR');
+  const raw = String(T(fr, en == null ? fr : en) || '').trim();
+  const pieces = splitBeats(raw);
+  stopVoice();
+  if (!opts.noCaption) showCaption(raw);
+  const tok0 = window.__sceneTok, seq0 = window.__speakSeq;
+  const alive = () => tok0 === window.__sceneTok && seq0 === window.__speakSeq;
+  const rate = narrRate(opts.rate);
+  const young = D() <= 1 ? 1.2 : 1;
+  const est = p => Math.max(600, speakable(p.t, lang).length * 68 / rate);
+  const beat = (k, ms) => { try { opts.onBeat && opts.onBeat(k, ms, pieces[k]); } catch (e) {} };
+  const finish = () => { if (alive()) { try { opts.onDone && opts.onDone(); } catch (e) {} } };
+  const wait = ms => new Promise(r => _rawST(r, ms));
+  if (!pieces.length) { _rawST(finish, 0); return pieces; }
+  const total = pieces.reduce((a, p) => a + est(p) + p.gap * young, 0);
+  if (save.sound) { try { BGM.duck(Math.min(24000, total + 800)); } catch (e) {} }
+  (async () => {
+    await wait(45);
+    if (!alive()) return;
+    let mode = save.sound ? 'neural' : 'silent', bufs = null, voice = null;
+    const cleans = pieces.map(p => speakable(p.t, lang));
+    if (mode === 'neural') {
+      bufs = cleans.map(c => (c ? ntFetch(c, lang, rate) : Promise.resolve(null))); // all pieces fetched at once, played in order
+      const first = await bufs[0];
+      if (!alive()) return;
+      if (!first) { voice = webVoiceFor(lang); mode = voice ? 'web' : 'silent'; }
+    }
+    for (let k = 0; k < pieces.length; k++) {
+      if (!alive()) return;
+      const e = est(pieces[k]);
+      if (mode === 'neural') {
+        const ab = await bufs[k];
+        if (!alive()) return;
+        let started = false;
+        const ok = ab ? await ntPlay(ab, alive, ms => { started = true; beat(k, ms); }) : false;
+        if (!alive()) return;
+        if (!ok && !started) { beat(k, e); await wait(e); }
+      } else if (mode === 'web' && cleans[k]) {
+        await webSay(cleans[k], lang, rate, voice, alive, ms => beat(k, ms), e);
+      } else {
+        beat(k, e);
+        await wait(e);
+      }
+      if (!alive()) return;
+      if (k < pieces.length - 1) await wait(Math.round(pieces[k].gap * young));
+    }
+    finish();
+  })();
+  return pieces;
 }
 
 /* ================= DRAWN-ART LIBRARY (no emoji sprites) ================= */
@@ -1740,7 +1918,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.74.0';
+const APP_VERSION = '1.75.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1782,7 +1960,7 @@ const Frame = {
       if (ing && chip.parentNode !== hud) hud.insertBefore(chip, sp.nextSibling);
       if (!ing && chip.parentNode === hud) $('app').insertBefore(chip, $('grade-dock'));
     } catch (e) {}
-    if (!ing) { this.m = { top: 0, wide: false, r1: 0, r2: 0 }; return; }
+    if (!ing) { this.m = { top: 0, wide: false, r1: 0, r2: 0 }; try { mapFit(); } catch (e) {} return; }
     let r1 = 0;
     try { const r = $('hud').getBoundingClientRect(); if (r.height > 20) r1 = Math.round(r.bottom); } catch (e) {}
     if (!r1) r1 = Wd < 330 ? 46 : Wd <= 560 ? 56 : Wd <= 760 ? 66 : 74;
@@ -1809,7 +1987,7 @@ function goBack() {
   try { $('cheer-card').classList.remove('on'); document.body.classList.remove('cheering'); } catch (e) {}
   const menu9 = ZONE_MENUS[activeZone] ? ZONE_MENUS[activeZone](D()) : null;
   const onMenu9 = !!$('scene-game').querySelector('.act-menu');
-  if (menu9 && menu9.length > 1 && !onMenu9) enterZone(activeZone); else showMap();
+  if (menu9 && menu9.length > 1 && !onMenu9 && !ZoneAct.intro) enterZone(activeZone); else { ZoneAct.intro = false; showMap(); }
 }
 /* v1.73 ADAPTIVE STAGE: the design rect (850x1500 portrait / 1500x850 landscape) is fitted into the
    screen area BELOW the reserved HUD band (Frame.m.top), on every shape of screen — phone, fold,
@@ -2736,14 +2914,37 @@ function demoIntro(z, actId, cb, forceShow) {
     const s9 = steps9[k9];
     const last9 = k9 >= steps9.length - 1;
     ov.querySelector('#chd-head').textContent = '🎬 ' + T('DÉMO 3D • ÉTAPE ', '3D DEMO • STEP ') + (k9 + 1) + ' / ' + steps9.length;
-    ov.querySelector('#chd-txt').innerHTML = (last9 ? '✨ ' : '') + T(s9[0], s9[1]);
+
     const nb9 = ov.querySelector('#chd-next');
     nb9.textContent = !last9 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
     try { card9.animate([{ opacity: 0.4, transform: 'rotateY(22deg)' }, { opacity: 1, transform: 'rotateY(0)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
     render3DSimulatorStage(scene9, z.key, actId, k9);
-    say(s9[0], s9[1], 0.78);
+    // v1.75 VOICE-CLOCKED: every part of the scene waits for its phrase, then appears while it is said
+    const txt9 = ov.querySelector('#chd-txt');
+    const pcs9 = splitBeats(T(s9[0], s9[1]));
+    txt9.innerHTML = '';
+    if (last9) txt9.appendChild(document.createTextNode('✨ '));
+    const spans9 = pcs9.map(pc => { const sp = document.createElement('span'); sp.className = 'kb'; sp.textContent = pc.t + ' '; txt9.appendChild(sp); return sp; });
+    const pops9 = [...scene9.querySelectorAll('.dm-pop')];
+    const groups9 = {};
+    pops9.forEach(el => { const dl = parseFloat(el.style.animationDelay) || 0; (groups9[dl] = groups9[dl] || []).push(el); el.style.animationDelay = '0s'; el.style.animationPlayState = 'paused'; });
+    const keys9 = Object.keys(groups9).map(Number).sort((a, b) => a - b);
+    const byBeat9 = {};
+    keys9.forEach((dl, j) => { const bt = Math.min(Math.max(0, pcs9.length - 1), Math.floor((j * pcs9.length) / Math.max(1, keys9.length))); (byBeat9[bt] = byBeat9[bt] || []).push(groups9[dl]); });
+    const run9 = grp => grp.forEach(el => { el.style.animationPlayState = 'running'; });
+    narrate(s9[0], s9[1], {
+      rate: replay9 ? 0.74 : 0.8, noCaption: true,
+      onBeat: (bt, ms) => {
+        spans9.forEach((sp, j) => { sp.className = 'kb' + (j < bt ? ' kb-done' : j === bt ? ' kb-on' : ''); });
+        const L9 = byBeat9[bt] || [];
+        L9.forEach((grp, q) => _rawST(() => run9(grp), (q * ms * 0.85) / Math.max(1, L9.length)));
+      },
+      onDone: () => { pops9.forEach(el => { el.style.animationPlayState = 'running'; }); spans9.forEach(sp => { sp.className = 'kb'; }); }
+    });
+    replay9 = false;
   };
-  ov.querySelector('#chd-replay').addEventListener('click', () => { const s9 = steps9[k9]; say(s9[0], s9[1], 0.76); });
+  let replay9 = false;
+  ov.querySelector('#chd-replay').addEventListener('click', () => { replay9 = true; show9(); });
   ov.querySelector('#chd-next').addEventListener('click', () => {
     sfx.tap();
     k9++;
@@ -3298,71 +3499,104 @@ function nextClass() {
   showMap();
   say('Bienvenue en classe ' + GRADES[save.grade].code + ' ! De nouvelles leçons t\u2019attendent sur chaque île !', 'Welcome to ' + GRADES[save.grade].code + '! New lessons await on every island!');
 }
+/* v1.75 ADAPTIVE ISLAND TRAIL — one map for every screen. The number of columns follows the
+   screen width (1 on tiny phones … 6 on big desktops) so a station is never narrower than
+   ~215 css px and every label stays readable; labels wrap inside their own cell; the path
+   snakes row by row; the page scrolls. */
+function trailCols() { return innerWidth < 330 ? 1 : Math.max(2, Math.min(6, Math.floor(innerWidth / 215))); }
+function wrapWords(txt, maxW, size, maxLines) {
+  const words = String(txt).split(' ');
+  const lines = [];
+  let cur = '';
+  const w = s => lsEstW(s, size);
+  words.forEach(wd => {
+    const t = cur ? cur + ' ' + wd : wd;
+    if (w(t) <= maxW || !cur) cur = t; else { lines.push(cur); cur = wd; }
+  });
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    const keep = lines.slice(0, maxLines);
+    let last = keep[maxLines - 1] + ' ' + lines.slice(maxLines).join(' ');
+    while (w(last + '…') > maxW && last.length > 4) last = last.slice(0, -1);
+    keep[maxLines - 1] = last.trim() + '…';
+    return keep;
+  }
+  return lines;
+}
 function buildTrailMap(host) {
   host.classList.add('scroll');
-  const W = 850, rowH = 408, topPad = 640;
+  const N = trailCols(), CW = 425;
+  const W = N === 1 ? 560 : N * CW;
+  const compact = innerWidth > innerHeight; // landscape screens: shorter header so islands show at once
+  const rowH = 480;
+  const side0 = (N === 1 ? 560 : N * CW) >= 1250;
+  const nbShown = (Mastery.classCount() >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1;
+  const short = innerHeight < 520;
+  const topPad = (short ? 440 : compact ? 520 : 640) + (nbShown ? (side0 ? 40 : 130) : 0);
   const VZ = visibleZones().filter(zonePicked);
-  const TH = topPad + (VZ.length - 1) * rowH + 430;
+  const rows = Math.ceil(VZ.length / N);
+  const TH = topPad + (rows - 1) * rowH + 470;
   const svg = S('svg', { class: 'stage trail', viewBox: `0 0 ${W} ${TH}` }, host);
   gradDefs(svg);
   S('rect', { width: W, height: TH, fill: 'url(#gSky)' }, svg);
-  // the long island
-  S('rect', { x: 24, y: 470, width: W - 48, height: TH - 760, rx: 200, fill: 'url(#gSand)', stroke: '#E8B567', 'stroke-width': 8 }, svg);
-  S('rect', { x: 64, y: 508, width: W - 128, height: TH - 836, rx: 165, fill: 'url(#gGrass)' }, svg);
-  // bottom sea + waves
-  S('rect', { x: 0, y: TH - 180, width: W, height: 180, fill: 'url(#gSea)' }, svg);
-  let wd = `M 0 ${TH - 180}`;
+  S('rect', { x: 24, y: topPad - 170, width: W - 48, height: TH - topPad - 20, rx: Math.min(200, W / 4), fill: 'url(#gSand)', stroke: '#E8B567', 'stroke-width': 8 }, svg);
+  S('rect', { x: 64, y: topPad - 132, width: W - 128, height: TH - topPad - 96, rx: Math.min(165, W / 5), fill: 'url(#gGrass)' }, svg);
+  S('rect', { x: 0, y: TH - 160, width: W, height: 160, fill: 'url(#gSea)' }, svg);
+  let wd = `M 0 ${TH - 160}`;
   for (let x = 0; x <= W + 60; x += 60) wd += ' q 30 -14 60 0';
   S('path', { d: wd, fill: 'none', stroke: 'rgba(255,255,255,0.5)', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
-  drawSun(svg, 706, 142, 1.05);
+  drawSun(svg, W - 144, 142, 1.05);
   [[-60, 90, 0.9, 80], [300, 50, 0.75, 110]].forEach(([x, y, s2, dur]) => {
     const c = drawCloud(svg, x, y, s2, 'rgba(255,255,255,0.95)');
     c.animate([{ transform: `translate(${x}px,${y}px) scale(${s2})` }, { transform: `translate(${x + W + 260}px,${y}px) scale(${s2})` }], { duration: dur * 1000, iterations: Infinity });
   });
-  // title banner with gold trim + Léo greeting
-  const tg = S('g', { transform: `translate(${W / 2},318)` }, svg);
-  S('rect', { x: -325, y: -62, width: 650, height: 118, rx: 59, fill: '#fff', stroke: '#F3C14B', 'stroke-width': 7, filter: 'drop-shadow(0 10px 18px rgba(43,45,66,0.28))' }, tg);
+  // title banner + class progress: side by side on wide maps, stacked on narrow ones
+  const side = W >= 1250;
+  const bw = Math.min(650, W - 80);
+  const titleX = side ? W / 2 - 230 : W / 2, titleY = short ? 200 : compact ? 250 : 318;
+  const tg = S('g', { transform: `translate(${titleX},${titleY})` }, svg);
+  S('rect', { 'data-ui': 'title', x: -bw / 2, y: -62, width: bw, height: 118, rx: 59, fill: '#fff', stroke: '#F3C14B', 'stroke-width': 7, filter: 'drop-shadow(0 10px 18px rgba(43,45,66,0.28))' }, tg);
   S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
-  S('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Suis le chemin, touche une île !", 'Follow the path, tap an island!') }, tg);
-  leoMapAvatar = drawCompanionAt(svg, 128, 180, 1.05);
-  fxBob(leoMapAvatar, 14, 2400);
-  // class mastery progress pill
+  S('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': Math.min(24, (bw - 40) / 18), 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T('Suis le chemin, touche une île !', 'Follow the path, tap an island!') }, tg);
+  if (!short || !side) { leoMapAvatar = drawCompanionAt(svg, 118, compact ? 120 : 180, 1.0); fxBob(leoMapAvatar, 14, 2400); } else leoMapAvatar = null;
   const mc = Mastery.classCount();
-  const pg = S('g', { transform: `translate(${W / 2},446)` }, svg);
-  S('rect', { x: -195, y: -34, width: 390, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
-  drawCrown(pg, -150, -2, 0.78);
-  S('text', { x: 18, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('îles', 'islands') }, pg);
+  const pw = Math.min(390, W - 100);
+  const pg = S('g', { transform: side ? `translate(${titleX + bw / 2 + 40 + pw / 2},${titleY})` : `translate(${W / 2},${titleY + 128})` }, svg);
+  S('rect', { 'data-ui': 'progress', x: -pw / 2, y: -34, width: pw, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
+  drawCrown(pg, -pw / 2 + 45, -2, 0.78);
+  S('text', { x: 24, y: 11, 'text-anchor': 'middle', 'font-size': Math.min(30, (pw - 100) / 9), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('îles', 'islands') }, pg);
   if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
-    const nb = S('g', { transform: `translate(${W / 2},540)`, class: 'grab' }, svg);
-    S('rect', { x: -255, y: -46, width: 510, height: 92, rx: 46, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
-    S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\uD83C\uDF93 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
-    S('text', { x: 0, y: 30, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 800, fill: '#FFE9A8', 'font-family': 'inherit', text: T('Passe en ' + GRADES[save.grade + 1].code + ' \u2192', 'Move up to ' + GRADES[save.grade + 1].code + ' \u2192') }, nb);
+    const nbw = Math.min(510, W - 80);
+    const nb = S('g', { transform: `translate(${W / 2},${side ? titleY + 116 : titleY + 222})`, class: 'grab' }, svg);
+    S('rect', { 'data-ui': 'next-class', x: -nbw / 2, y: -40, width: nbw, height: 80, rx: 40, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
+    S('text', { x: 0, y: -6, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '🎓 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
+    S('text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 800, fill: '#FFE9A8', 'font-family': 'inherit', text: T('Passe en ' + GRADES[save.grade + 1].code + ' →', 'Move up to ' + GRADES[save.grade + 1].code + ' →') }, nb);
     mlPulse(nb, 10);
     nb.addEventListener('click', () => { sfx.boing(); nextClass(); });
   }
-  // the winding golden path
-  const XS = [238, 612];
+  // station positions: snake row by row
+  const pos = VZ.map((z, i) => {
+    if (N === 1) return [W / 2 + (i % 2 ? 60 : -60), topPad + i * rowH];
+    const r = Math.floor(i / N), c = i % N, col = r % 2 === 0 ? c : N - 1 - c;
+    return [CW / 2 + col * CW, topPad + r * rowH + (col % 2 ? 46 : 0)];
+  });
   let pd = '';
-  VZ.forEach((z, i) => { pd += (i ? ' L ' : 'M ') + XS[i % 2] + ' ' + (topPad + i * rowH); });
+  pos.forEach(([x, y], i) => { pd += (i ? ' L ' : 'M ') + x + ' ' + y; });
   S('path', { d: pd, fill: 'none', stroke: '#FFF4D6', 'stroke-width': 44, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.95 }, svg);
   S('path', { d: pd, fill: 'none', stroke: '#E8B567', 'stroke-width': 9, 'stroke-dasharray': '2 40', 'stroke-linecap': 'round' }, svg);
-  // side décor: trees, flowers and friends
-  VZ.forEach((z, i) => {
-    if (i % 3 === 1) {
-      const x = XS[(i + 1) % 2], y = topPad + i * rowH - 30;
-      const t = S('g', { transform: `translate(${x},${y})`, style: 'transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite;' }, svg);
-      S('rect', { x: -9, y: -10, width: 18, height: 64, rx: 8, fill: 'url(#gWood)' }, t);
-      [-36, 0, 36].forEach((dx, k) => S('path', { d: `M 0 -8 Q ${dx} ${-58 - (k % 2) * 16} ${dx * 1.6} ${-24 - (k % 2) * 10}`, stroke: '#3FA34D', 'stroke-width': 13, fill: 'none', 'stroke-linecap': 'round' }, t));
-    } else if (i % 3 === 2) {
-      const x = XS[(i + 1) % 2], y = topPad + i * rowH;
-      [[-34, 10], [0, -14], [34, 10]].forEach(([dx, dy]) => { const f = S('g', { transform: `translate(${x + dx},${y + dy})` }, svg); [0, 72, 144, 216, 288].forEach(a => S('ellipse', { cx: 0, cy: -10, rx: 7, ry: 12, fill: ['#FF9BC0', '#FFD23F', '#C9B6F5'][(i + a) % 3], transform: `rotate(${a})` }, f)); S('circle', { r: 6, fill: '#FF9F1C' }, f); });
-    }
+  // décor in the gaps between rows (never on a label)
+  if (N >= 2) pos.forEach(([x, y], i) => {
+    if (i % 4 !== 1 || i + 1 >= pos.length) return;
+    const gx = Math.min(W - 90, Math.max(90, (x + pos[i + 1][0]) / 2)), gy = y - 150;
+    if (Math.abs(pos[i + 1][1] - y) > 60) return; // only between two stations of the same row
+    const t = S('g', { transform: `translate(${gx},${gy})`, style: 'transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite;' }, svg);
+    S('rect', { x: -9, y: -10, width: 18, height: 64, rx: 8, fill: 'url(#gWood)' }, t);
+    [-36, 0, 36].forEach((dx, k) => S('path', { d: `M 0 -8 Q ${dx} ${-58 - (k % 2) * 16} ${dx * 1.6} ${-24 - (k % 2) * 10}`, stroke: '#3FA34D', 'stroke-width': 13, fill: 'none', 'stroke-linecap': 'round' }, t));
   });
-  const mk2 = drawMonkey(svg, XS[1], topPad + 7 * rowH - 170, 0.8); fxBob(mk2, 10, 2800);
-  const fg2 = drawFrog(svg, XS[0], topPad + 2 * rowH - 165, 0.85); fxBob(fg2, 9, 2300);
-  // BIG stations
   VZ.forEach((z, i) => {
-    const x = XS[i % 2], y = topPad + i * rowH;
+    const [x, y] = pos[i];
+    const half = Math.min(x - 18, W - 18 - x, N === 1 ? 260 : 200);
+    const maxW = half * 2;
     const st = S('g', { class: 'station', transform: `translate(${x},${y})` }, svg);
     const ring = S('g', { class: 'ring' }, st);
     S('circle', { cx: 0, cy: 9, r: 94, fill: 'rgba(0,0,0,0.17)' }, ring);
@@ -3373,20 +3607,25 @@ function buildTrailMap(host) {
     for (let k = 0; k < 3; k++) { const sg2 = S('g', { transform: `translate(${k * 41},0)` }, starRow); drawStarIcon(sg2, 1.55, (save.stars[z.key] || 0) > k ? '#FFD23F' : '#E6E9F5'); }
     const zActs = Mastery.zoneActs(z.key), zDone = zActs.filter(a => Mastery.has(z.key, a.id)).length;
     if (Mastery.zoneDone(z.key)) { const cw = drawCrown(st, 0, -118, 1.15); fxBob(cw, 6, 2600); }
-    else if (zActs.length > 1) S('text', { x: 78, y: -78, 'font-size': 27, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: zDone + '/' + zActs.length + ' \u2B50' }, st);
-    const subW = Math.max(190, T(z.subject.fr, z.subject.en).length * 17 + 44);
+    else if (zActs.length > 1) S('text', { x: 64, y: -84, 'font-size': 27, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: zDone + '/' + zActs.length + ' ⭐' }, st);
+    const subj = T(z.subject.fr, z.subject.en);
+    const subW = Math.min(maxW, Math.max(190, lsEstW(subj, 25) + 44));
     S('rect', { x: -subW / 2, y: 168, width: subW, height: 50, rx: 25, fill: z.subject.color, stroke: '#fff', 'stroke-width': 4, class: 'st-pill' }, st);
-    S('text', { x: 0, y: 203, 'text-anchor': 'middle', 'font-size': Math.min(25, (subW - 26) / (T(z.subject.fr, z.subject.en).length * 0.6)), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(z.subject.fr, z.subject.en) }, st);
-    S('text', { x: 0, y: 258, 'text-anchor': 'middle', 'font-size': Math.min(37, 340 / (T(z.fr, z.en).length * 0.56)), 'font-weight': 800, fill: '#2B2D42', stroke: '#FFFFFF', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(z.fr, z.en) }, st);
-    { const lvP = zLv(z, D()); S('text', { x: 0, y: 300, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#5E60CE', stroke: '#FFFFFF', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(GRADES[save.grade].code + ' \u00B7 ' + lvP[0], GRADES[save.grade].code + ' \u00B7 ' + lvP[1]) }, st); }
+    S('text', { x: 0, y: 203, 'text-anchor': 'middle', 'font-size': Math.min(25, (subW - 30) / Math.max(1, lsEstW(subj, 1))), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: subj }, st);
+    const nm = T(z.fr, z.en);
+    S('text', { x: 0, y: 260, 'text-anchor': 'middle', 'font-size': Math.max(24, Math.min(37, (maxW - 10) / Math.max(1, lsEstW(nm, 1)))), 'font-weight': 800, fill: '#2B2D42', stroke: '#FFFFFF', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: nm }, st);
+    const lvP = zLv(z, D());
+    const sub = GRADES[save.grade].code + ' · ' + T(lvP[0], lvP[1]);
+    wrapWords(sub, maxW - 10, 24, 2).forEach((ln, k) => S('text', { x: 0, y: 296 + k * 29, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#5E60CE', stroke: '#FFFFFF', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln }, st));
     st.addEventListener('click', () => { sfx.boing(); window.__trailScroll = host.scrollTop; enterZone(z.key); });
   });
   requestAnimationFrame(() => { host.scrollTop = window.__trailScroll || 0; });
 }
+
 function buildMap() {
   const host = $('scene-map'); host.innerHTML = '';
   const landscape = innerWidth >= innerHeight * 1.02;
-  if (!landscape) { buildTrailMap(host); return; }
+  buildTrailMap(host); requestAnimationFrame(() => { try { mapFit(); } catch (e) {} }); return; // v1.75: one adaptive trail for every screen
   host.classList.remove('scroll'); host.scrollTop = 0;
   const W = landscape ? 1500 : 850, H = landscape ? 850 : 1500;
   const svg = S('svg', { class: 'stage', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice' }, host);
@@ -3458,12 +3697,12 @@ function buildMap() {
   const bw = Math.min(660, W - cropX * 2 - 40);
   const titleCy = topSafe + 48;
   const tg = S('g', { transform: `translate(${W / 2},${titleCy})` }, svg);
-  S('rect', { x: -bw / 2, y: -44, width: bw, height: 84, rx: 42, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 6, filter: 'drop-shadow(0 8px 14px rgba(43,45,66,0.25))' }, tg);
+  S('rect', { 'data-ui': 'title', x: -bw / 2, y: -44, width: bw, height: 84, rx: 42, fill: '#fff', stroke: '#FFD23F', 'stroke-width': 6, filter: 'drop-shadow(0 8px 14px rgba(43,45,66,0.25))' }, tg);
   S('text', { x: 0, y: 2, 'text-anchor': 'middle', 'font-size': landscape ? 38 : 32, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
   S('text', { x: 0, y: 29, 'text-anchor': 'middle', 'font-size': landscape ? 17 : 15, 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T("Touche une île d'aventure !", 'Tap an adventure spot!') }, tg);
   const mcL = Mastery.classCount();
   const pgl = S('g', { transform: `translate(${bw / 2 + 120},0)` }, tg);
-  S('rect', { x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
+  S('rect', { 'data-ui': 'progress', x: -104, y: -30, width: 208, height: 60, rx: 30, fill: 'rgba(255,255,255,0.95)', stroke: mcL >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 4 }, pgl);
   drawCrown(pgl, -72, 0, 0.5);
   S('text', { x: 14, y: 8, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: mcL + ' / ' + visibleZones().length }, pgl);
   if ((mcL >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
@@ -4042,25 +4281,416 @@ function lvDeal(g, N, nB, done) {
   }
   if (done) for (let i2 = 0; i2 < nB; i2++) { const bd = S('circle', { cx: bx(i2), cy: 150, r: 24, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 4 }, g); lvTxt(g, bx(i2), 159, per, 24, '#2E9E5B'); mlPulse(bd, 2); }
 }
+/* ================= v1.75 SYNCED LESSON KIT =================
+   A lesson step is a list of spoken pieces; draw(g, at) builds the picture and at(k, fn)
+   books fn(ms) for the moment piece k is spoken (ms = how long it lasts). Expert breakdown:
+   concrete scene → one idea per step → the child's own numbers, units and shape → tokens
+   that appear exactly when said → answer → one short trick. Nothing ever sits on top of a
+   number: tokens are laid out in rows from their measured widths. */
+const lsK = () => (innerWidth < 430 ? 1.28 : 1); // phones: bigger labels and numbers in lesson pictures
+function lsEstW(txt, size) {
+  let w = 0;
+  for (const ch of String(txt)) w += /[0-9]/.test(ch) ? 0.6 : ch === ' ' ? 0.3 : /[×÷+=−?²]/.test(ch) ? 0.66 : /[mwMW]/.test(ch) ? 0.86 : /[il.,:;'’!|()]/.test(ch) ? 0.32 : 0.6;
+  return w * size;
+}
+function lsTxt(g, x, y, txt, size, fill, anchor) {
+  return S('text', { x, y, 'text-anchor': anchor || 'middle', 'font-size': size, 'font-weight': 800, fill: fill || '#2B2D42', 'font-family': 'inherit', stroke: '#fff', 'stroke-width': Math.max(3, Math.round(size / 6)), 'paint-order': 'stroke', 'stroke-linejoin': 'round', text: txt }, g);
+}
+function lsHide(el) { if (el) el.style.opacity = '0'; return el; }
+function lsShow(el) { if (el) el.style.opacity = '1'; return el; }
+function lsPop(el, ms) {
+  if (!el) return;
+  el.style.opacity = '1'; el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+  try { el.animate([{ transform: 'scale(0.2)', opacity: 0 }, { transform: 'scale(1.22)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: Math.min(700, Math.max(320, ms || 500)), easing: 'cubic-bezier(0.3,1.4,0.5,1)' }); } catch (e) {}
+}
+function lsLater(el, delay, dur) { // appear after delay (used to fill a row cell by cell while the voice speaks)
+  if (!el) return;
+  try { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur || 200, delay: Math.max(0, delay), fill: 'both' }); } catch (e) {}
+  _rawST(() => { try { el.style.opacity = '1'; } catch (e) {} }, Math.max(0, delay) + (dur || 200) + 30);
+}
+function lsGlow(el, n) { try { el.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 520, iterations: n || 2 }); } catch (e) {} }
+function lsConfetti(g, x, y) {
+  const cols = ['#FF4D57', '#FFD23F', '#57CC57', '#4CC9F0', '#9B5DE5', '#FF9F1C'];
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2, R = 70 + (i % 3) * 26;
+    const c = S('rect', { x: x - 4, y: y - 6, width: 8, height: 12, rx: 2, fill: cols[i % 6] }, g);
+    try {
+      const an = c.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.round(Math.cos(a) * R)}px,${Math.round(Math.sin(a) * R)}px) rotate(${200 + i * 20}deg)`, opacity: 0 }], { duration: 1150, easing: 'cubic-bezier(0.2,0.8,0.4,1)', fill: 'forwards' });
+      an.onfinish = () => { try { c.remove(); } catch (e) {} };
+    } catch (e) { try { c.remove(); } catch (e2) {} }
+  }
+  try { sfx.fanfare(); } catch (e) {}
+}
+/* a row of tokens laid out left to right from their real widths: never overlapping */
+function lsRow(g, y, toks, size, hidden) {
+  let sz = Math.round(size * lsK());
+  const meas = s => toks.map(t => lsEstW(typeof t === 'object' ? t.t : t, s) + (typeof t === 'object' && t.pill ? s * 0.9 : 0));
+  let ws = meas(sz), gap = sz * 0.34, tot = ws.reduce((a, b) => a + b, 0) + gap * (toks.length - 1);
+  while (tot > 556 && sz > 14) { sz -= 1; ws = meas(sz); gap = sz * 0.34; tot = ws.reduce((a, b) => a + b, 0) + gap * (toks.length - 1); }
+  let x = 300 - tot / 2;
+  return toks.map((t, i) => {
+    const o = typeof t === 'object' ? t : { t };
+    const grp = S('g', {}, g);
+    const cx = x + ws[i] / 2;
+    if (o.pill) S('rect', { class: 'ls-pill', x: x, y: y - sz * 0.92, width: ws[i], height: sz * 1.3, rx: sz * 0.65, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, grp);
+    lsTxt(grp, cx, y, o.t, sz, o.pill ? '#7A4E00' : (o.fill || '#5E60CE'));
+    x += ws[i] + gap;
+    if (hidden) lsHide(grp);
+    return grp;
+  });
+}
+function lsBug(g, x, y) {
+  const outer = S('g', {}, g);
+  const inner = S('g', {}, outer);
+  S('ellipse', { cx: 0, cy: 12, rx: 13, ry: 4, fill: 'rgba(0,0,0,0.18)' }, inner);
+  S('circle', { cx: 0, cy: -13, r: 7, fill: '#2B2D42' }, inner);
+  S('circle', { cx: -3, cy: -15, r: 1.9, fill: '#fff' }, inner); S('circle', { cx: 3, cy: -15, r: 1.9, fill: '#fff' }, inner);
+  S('circle', { cx: 0, cy: 0, r: 13, fill: '#E5252A', stroke: '#7A1015', 'stroke-width': 2.5 }, inner);
+  S('path', { d: 'M 0 -12 L 0 12', stroke: '#7A1015', 'stroke-width': 2 }, inner);
+  [[-6, -4], [6, -4], [-5, 6], [5, 6]].forEach(([dx, dy]) => S('circle', { cx: dx, cy: dy, r: 2.7, fill: '#2B2D42' }, inner));
+  const bug = { el: outer, x, y };
+  outer.style.transform = `translate(${x}px,${y}px)`;
+  bug.go = (x2, y2, ms) => {
+    const from = `translate(${bug.x}px,${bug.y}px)`, to = `translate(${x2}px,${y2}px)`;
+    bug.x = x2; bug.y = y2;
+    try { outer.animate([{ transform: from }, { transform: to }], { duration: Math.max(300, ms), easing: 'ease-in-out' }); } catch (e) {}
+    outer.style.transform = to;
+    try { inner.animate([{ transform: 'rotate(-8deg)' }, { transform: 'rotate(8deg)' }], { duration: 260, iterations: Math.max(2, Math.round(ms / 260)), direction: 'alternate' }); } catch (e) {}
+  };
+  bug.hop = () => { try { inner.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }], { duration: 420, iterations: 3 }); } catch (e) {} };
+  return bug;
+}
+function lsFit(raw, box, minH) {
+  const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]);
+  const w = Math.max(...xs) - Math.min(...xs) || 1, h = Math.max(...ys) - Math.min(...ys) || 1;
+  const bw = box[2] - box[0], bh = box[3] - box[1];
+  const s = Math.min(bw / w, bh / h);
+  const sy = Math.min(bh / h, Math.max(s, (minH || 46) / h));
+  const ox = (box[0] + box[2]) / 2 - (w * s) / 2 - Math.min(...xs) * s, oy = (box[1] + box[3]) / 2 - (h * sy) / 2 - Math.min(...ys) * sy;
+  return raw.map(p => [ox + p[0] * s, oy + p[1] * sy]);
+}
+function lsSideLabel(g, a, b, cen, txt, size, fill) {
+  size = Math.round(size * lsK());
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+  const ln = Math.hypot(nx, ny) || 1; nx /= ln; ny /= ln;
+  if ((mx - cen[0]) * nx + (my - cen[1]) * ny < 0) { nx = -nx; ny = -ny; }
+  const off = 14;
+  const x = mx + nx * off, y = my + ny * off;
+  const anchor = nx > 0.35 ? 'start' : nx < -0.35 ? 'end' : 'middle';
+  const yy = ny > 0.35 ? y + size * 0.8 : ny < -0.35 ? y - 4 : y + size * 0.36;
+  return lsTxt(g, x, yy, txt, size, fill, anchor);
+}
+const LS_COL = ['#1C7ED6', '#E5252A', '#0CA678', '#9B5DE5'];
+const PA = (pcs, draw, trick) => ({ fr: pcs.map(p => p[0]).join(' '), en: pcs.map(p => p[1]).join(' '), trick, pcs: pcs.length,
+  // without a voice clock (replays, tests) the cues still play, one after the other
+  draw: (g, at) => draw(g, at || ((k, fn) => _rawST(() => { try { fn(700); } catch (e) {} }, 150 + k * 520))) });
+
+/* ---------- PERIMETER: triangle, rectangle, square (find a side) ---------- */
+function lessonPerim(q) {
+  const qf = String(q.qf), nums = (qf.match(/\d+/g) || []).map(Number);
+  const u = (qf.match(/\d\s*(cm|km|m)\b/) || [])[1] || 'm';
+  const UW = { cm: ['centimètres', 'centimeters'], m: ['mètres', 'meters'], km: ['kilomètres', 'kilometers'] }[u];
+  const ORD = [['Premier côté', 'First side'], ['Deuxième côté', 'Second side'], ['Troisième côté', 'Third side'], ['Quatrième côté', 'Fourth side']];
+  let kind, sides, raw, P, name;
+  if (/triangle/i.test(qf)) {
+    kind = 'tri'; const [a, b, c] = nums; if (!a || !b || !c) return null;
+    sides = [a, b, c]; P = a + b + c;
+    const cx = (a * a + c * c - b * b) / (2 * a), cy = Math.sqrt(Math.max(1, c * c - cx * cx));
+    raw = [[0, 0], [a, 0], [cx, -cy]];
+    name = ['le triangle', 'the triangle'];
+  } else if (/CARRÉ a un périmètre/i.test(qf)) {
+    kind = 'sqinv'; P = nums[0]; if (!P || P % 4) return null;
+    const c = P / 4; sides = [c, c, c, c]; raw = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    name = ['le jardin carré', 'the square garden'];
+  } else {
+    kind = 'rect'; const L = nums[0], l = nums[1]; if (!L || !l) return null;
+    sides = [L, l, L, l]; P = 2 * (L + l); raw = [[0, 0], [L, 0], [L, l], [0, l]];
+    name = ['le champ', 'the field'];
+  }
+  const n = sides.length, ans = kind === 'sqinv' ? sides[0] : P;
+  const KP = lsK(), BIG = [118, 46, 482, KP > 1 ? 160 : 172], SMALL = [210, KP > 1 ? 42 : 34, 390, 100];
+  const shape = (g, box, o) => {
+    o = o || {};
+    const pts = lsFit(raw, box, 50);
+    const cen = [pts.reduce((s, p) => s + p[0], 0) / n, pts.reduce((s, p) => s + p[1], 0) / n];
+    S('path', { d: 'M ' + pts.map(p => p.join(' ')).join(' L ') + ' Z', fill: '#D3F9D8', stroke: '#B2D8BE', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+    const sideEls = pts.map((p, i) => {
+      const q2 = pts[(i + 1) % n];
+      const el = S('path', { d: `M ${p[0]} ${p[1]} L ${q2[0]} ${q2[1]}`, stroke: LS_COL[i % 4], 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
+      if (i >= (o.walked || 0)) el.style.opacity = '0.22';
+      return el;
+    });
+    const lsize = box === SMALL ? 18 : 22;
+    const lbls = pts.map((p, i) => lsSideLabel(g, p, pts[(i + 1) % n], cen, (o.q && i >= (o.known || 0)) ? '?' : sides[i] + ' ' + u, lsize, LS_COL[i % 4]));
+    const bug = o.bug === false ? null : lsBug(g, ...(o.bugAt != null ? pts[o.bugAt % n] : pts[0]));
+    return { pts, cen, sideEls, lbls, bug };
+  };
+  const walkTo = (s, i, ms) => { const p = s.pts[(i + 1) % n]; s.bug.go(p[0], p[1], ms * 0.92); s.sideEls[i].style.opacity = '1'; lsGlow(s.sideEls[i], 1); };
+  const st = [];
+  // 1 · hook: meet Lola, trace all the way around
+  st.push(PA([['Voici Lola la coccinelle.', 'Here is Lola the ladybug.'], ['Elle va marcher tout autour ' + name[0].replace(/^le /, 'du ') + '.', 'She will walk all the way around ' + name[1] + '.']], (g, at) => {
+    const s = shape(g, BIG, { q: kind === 'sqinv', known: 0 });
+    lsHide(s.bug.el);
+    at(0, () => { lsPop(s.bug.el, 600); s.bug.hop(); });
+    at(1, ms => { s.sideEls.forEach((el, i) => _rawST(() => { el.style.opacity = '1'; lsGlow(el, 1); }, (i * ms) / n)); });
+  }));
+  if (kind !== 'sqinv') {
+    // 2 · walk side by side: each side lights up and its number joins the sum WHILE it is said
+    const pcs = [];
+    sides.forEach((v, i) => { pcs.push([ORD[i][0] + ' :', ORD[i][1] + ':']); pcs.push([v + ' ' + UW[0] + '.', v + ' ' + UW[1] + '.']); });
+    pcs.push(['Lola est revenue au départ !', 'Lola is back where she started!']);
+    st.push(PA(pcs, (g, at) => {
+      const s = shape(g, BIG, { walked: 0 });
+      const toks = []; sides.forEach((v, i) => { if (i) toks.push('+'); toks.push(String(v)); });
+      const row = lsRow(g, 242, toks, 32, true);
+      sides.forEach((v, i) => {
+        at(2 * i, () => { lsGlow(s.lbls[i], 3); s.sideEls[i].style.opacity = '0.6'; });
+        at(2 * i + 1, ms => { walkTo(s, i, ms); if (i) lsPop(row[2 * i - 1], 400); lsPop(row[2 * i], ms); });
+      });
+      at(2 * n, () => s.bug.hop());
+    }));
+    // 3 · add them up, one addition per line, each result appears when it is said
+    const add = [['J’additionne.', 'I add them up.']];
+    let run = sides[0];
+    const rows = [];
+    for (let i = 1; i < n; i++) {
+      const nx = run + sides[i];
+      add.push([(i > 1 ? 'Puis ' : '') + run + ' plus ' + sides[i] + ',', (i > 1 ? 'Then ' : '') + run + ' plus ' + sides[i] + ',']);
+      add.push(['ça fait ' + nx + '.', 'makes ' + nx + '.']);
+      rows.push([run, sides[i], nx]); run = nx;
+    }
+    st.push(PA(add, (g, at) => {
+      const s = shape(g, SMALL, { walked: n, bug: false });
+      const y0 = KP > 1 ? 174 : 160, dy = rows.length > 1 ? Math.min(42, (KP > 1 ? 82 : 82) / (rows.length - 1)) : 0;
+      rows.forEach((r, k) => {
+        const last = k === rows.length - 1;
+        const row = lsRow(g, y0 + k * dy, [String(r[0]), '+', String(r[1]), '=', last ? { t: String(r[2]), pill: true } : String(r[2])], 28, true);
+        at(2 * k + 1, ms => { lsPop(row[0], ms); lsPop(row[1], ms); lsPop(row[2], ms); lsGlow(s.sideEls[k + 1], 2); });
+        at(2 * k + 2, ms => { lsPop(row[3], ms); lsPop(row[4], ms); });
+      });
+      at(0, () => s.sideEls.forEach(el => lsGlow(el, 1)));
+    }));
+  } else {
+    const c = sides[0];
+    st.push(PA([['Ses 4 côtés sont égaux.', 'Its 4 sides are equal.'], ['Le tour fait ' + P + ' ' + UW[0] + '.', 'All the way around is ' + P + ' ' + UW[1] + '.']], (g, at) => {
+      const s = shape(g, BIG, { q: true, known: 0, walked: 4 });
+      const tag = lsRow(g, 254, [{ t: T('Tour = ', 'Around = ') + P + ' ' + u, pill: true }], 26, true);
+      at(0, () => s.lbls.forEach((l2, i) => _rawST(() => lsPop(l2, 400), i * 180)));
+      at(1, ms => lsPop(tag[0], ms));
+    }));
+    const pcs = [['Je partage ' + P + ' en 4 parts égales :', 'I share ' + P + ' into 4 equal parts:']];
+    for (let i = 0; i < 4; i++) pcs.push([c + (i < 3 ? ',' : '.'), c + (i < 3 ? ',' : '.')]);
+    st.push(PA(pcs, (g, at) => {
+      const s = shape(g, BIG, { q: true, known: 0, walked: 0 });
+      const row = lsRow(g, 236, [String(P), '÷', '4', '=', String(c)], 30, true);
+      at(0, ms => { lsPop(row[0], ms); lsPop(row[1], ms); lsPop(row[2], ms); });
+      for (let i = 0; i < 4; i++) at(i + 1, ms => { walkTo(s, i, ms); s.lbls[i].textContent = c + ' ' + u; lsPop(s.lbls[i], ms); if (i === 3) { lsPop(row[3], ms); lsPop(row[4], ms); } });
+    }));
+  }
+  // 4 · the answer, celebrated
+  const ansPcs = kind === 'sqinv'
+    ? [['Un côté mesure ' + ans + ' ' + UW[0] + '.', 'One side is ' + ans + ' ' + UW[1] + '.'], ['Bravo !', 'Well done!']]
+    : [['Le périmètre est ' + ans + ' ' + UW[0] + '.', 'The perimeter is ' + ans + ' ' + UW[1] + '.'], ['Bravo !', 'Well done!']];
+  st.push(PA(ansPcs, (g, at) => {
+    const s = shape(g, BIG, { walked: n, bugAt: 0 });
+    const row = lsRow(g, 250, [{ t: ans + ' ' + u, pill: true }], 34, true);
+    at(0, ms => { lsPop(row[0], ms); lsConfetti(g, 300, 210); s.bug.hop(); });
+    at(1, () => s.sideEls.forEach(el => lsGlow(el, 2)));
+  }));
+  // 5 · one short trick to remember
+  const trick = kind === 'tri'
+    ? [['✨ L’astuce :', '✨ The trick:'], ['j’additionne les 3 côtés du triangle.', 'add the 3 sides of the triangle.'], [sides.join(' + ') + ' = ' + P + '.', sides.join(' + ') + ' = ' + P + '.']]
+    : kind === 'rect'
+      ? [['✨ L’astuce :', '✨ The trick:'], ['longueur plus largeur puis fois 2.', 'length plus width then times 2.'], ['(' + sides[0] + ' + ' + sides[1] + ') × 2 = ' + P + '.', '(' + sides[0] + ' + ' + sides[1] + ') × 2 = ' + P + '.']]
+      : [['✨ L’astuce :', '✨ The trick:'], ['je divise le tour du carré par 4.', 'divide the perimeter of the square by 4.'], [P + ' ÷ 4 = ' + ans + '.', P + ' ÷ 4 = ' + ans + '.']];
+  st.push(PA(trick, (g, at) => {
+    shape(g, SMALL, { walked: n, bug: false });
+    const f = trick[2][0].replace(/\.$/, '');
+    const row = lsRow(g, 200, f.split(' ').map((t, i, arr) => i === arr.length - 1 ? { t, pill: true } : t), 30, true);
+    at(1, ms => row.forEach((r, i) => _rawST(() => lsPop(r, 400), (i * ms) / row.length)));
+    at(2, () => row.forEach(r => lsShow(r)));
+  }, true));
+  return st;
+}
+
+/* ---------- AREA: rug (count tiles), rectangle, square, right triangle ---------- */
+function lessonArea(q) {
+  const qf = String(q.qf), nums = (qf.match(/\d+/g) || []).map(Number);
+  const u = (qf.match(/\d\s*(cm|km|m)\b/) || [])[1] || '';
+  const UW = { cm: ['centimètre', 'centimeter'], m: ['mètre', 'meter'], km: ['kilomètre', 'kilometer'] }[u] || null;
+  const pl = (w, k) => (k > 1 ? w + 's' : w);
+  let kind, L, l;
+  if (/tapis|rug/i.test(qf)) { kind = 'count'; l = nums[0]; L = nums[1]; }
+  else if (/triangle/i.test(qf)) { kind = 'tri'; L = nums[0]; l = nums[1]; }
+  else if (/carré mesure|square tile/i.test(qf)) { kind = 'sq'; L = l = nums[0]; }
+  else { kind = 'rect'; L = nums[0]; l = nums[1]; }
+  if (!L || !l || L > 18 || l > 12) return null;
+  const A = kind === 'tri' ? (L * l) / 2 : L * l, R = L * l;
+  const unitTxt = u ? ' ' + u + '²' : '';
+  const ufr = UW ? UW[0] : '', uen = UW ? UW[1] : '';
+  const grid = (g, box, o) => {
+    o = o || {};
+    const cs = Math.min((box[2] - box[0]) / L, (box[3] - box[1]) / l);
+    const gx0 = (box[0] + box[2]) / 2 - (L * cs) / 2, gy0 = (box[1] + box[3]) / 2 - (l * cs) / 2, gx1 = gx0 + L * cs, gy1 = gy0 + l * cs;
+    S('rect', { x: gx0, y: gy0, width: L * cs, height: l * cs, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3, rx: 3 }, g);
+    const lines = S('g', {}, g);
+    for (let c = 1; c < L; c++) S('path', { d: `M ${gx0 + c * cs} ${gy0} L ${gx0 + c * cs} ${gy1}`, stroke: '#C9D3EE', 'stroke-width': 1.5 }, lines);
+    for (let r = 1; r < l; r++) S('path', { d: `M ${gx0} ${gy0 + r * cs} L ${gx1} ${gy0 + r * cs}`, stroke: '#C9D3EE', 'stroke-width': 1.5 }, lines);
+    if (o.noLines) lsHide(lines);
+    const cells = [];
+    for (let r = 0; r < l; r++) { cells.push([]); for (let c = 0; c < L; c++) { const el = S('rect', { x: gx0 + c * cs + 1.5, y: gy0 + r * cs + 1.5, width: cs - 3, height: cs - 3, rx: Math.min(4, cs / 5), fill: o.cellFill || '#8CE99A', stroke: '#2F9E44', 'stroke-width': 1 }, g); if (!(o.filled && o.filled(r, c))) lsHide(el); cells[r].push(el); } }
+    const top = lsTxt(g, (gx0 + gx1) / 2, gy0 - 8, kind === 'count' ? L + ' ' + T('carreaux', 'tiles') : L + (u ? ' ' + u : ''), Math.round(20 * lsK()), '#1C7ED6');
+    const left = lsTxt(g, gx0 - 10, (gy0 + gy1) / 2 + 7, kind === 'count' ? l + ' ' + T(pl('rangée', l), pl('row', l)) : l + (u ? ' ' + u : ''), Math.round(20 * lsK()), '#E5252A', 'end');
+    if (o.noLabels) { lsHide(top); lsHide(left); }
+    return { cs, gx0, gy0, gx1, gy1, cells, lines, top, left };
+  };
+  const KA = lsK(), BIG = [150, KA > 1 ? 38 : 30, 450, 176], SM = [175, KA > 1 ? 36 : 22, 425, 140];
+  const triOn = (g, G) => S('path', { d: `M ${G.gx0} ${G.gy1} L ${G.gx1} ${G.gy1} L ${G.gx0} ${G.gy0} Z`, fill: '#B2F2BB', stroke: '#2F9E44', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+  const st = [];
+  const fillRow = (G, r, ms, delay) => G.cells[r].forEach((el, c) => lsLater(el, (delay || 0) + (c * ms) / L, 160));
+  if (kind !== 'tri') {
+    const intro = kind === 'count' ? [['Voici le tapis :', 'Here is the rug:'], [l + ' ' + pl('rangée', l) + ' de ' + L + ' carreaux.', l + ' ' + pl('row', l) + ' of ' + L + ' tiles.']]
+      : kind === 'sq' ? [['Voici le carreau carré :', 'Here is the square tile:'], [L + ' ' + pl(ufr, L) + ' de côté.', L + ' ' + pl(uen, L) + ' on each side.']]
+        : [['Voici la salle de classe :', 'Here is the classroom:'], [L + ' ' + pl(ufr, L) + ' sur ' + l + ' ' + pl(ufr, l) + '.', L + ' ' + pl(uen, L) + ' by ' + l + ' ' + pl(uen, l) + '.']];
+    st.push(PA(intro, (g, at) => {
+      const G = grid(g, BIG, { noLines: true, noLabels: true });
+      at(0, () => lsGlow(G.lines, 1));
+      at(1, ms => { lsPop(G.top, ms); lsPop(G.left, ms); });
+    }));
+    const unitPcs = kind === 'count'
+      ? [['L’aire est le nombre de petits carrés dedans.', 'Area is the number of little squares inside.'], ['Chaque carreau compte pour 1.', 'Each tile counts as 1.']]
+      : [['Je couvre l’intérieur de petits carrés de 1 ' + ufr + '.', 'I cover the inside with little squares of 1 ' + uen + '.'], ['Un petit carré,', 'One little square,'], ['c’est 1 ' + ufr + ' carré.', 'is 1 square ' + uen + '.']];
+    st.push(PA(unitPcs, (g, at) => {
+      const G = grid(g, BIG, { noLines: true });
+      const tag = lsTxt(g, G.gx1 + 10, G.gy0 + Math.min(G.cs, 28) * 0.8, kind === 'count' ? '= 1' : '= 1' + unitTxt, 20, '#2F9E44', 'start');
+      lsHide(tag);
+      at(0, () => { lsShow(G.lines); lsGlow(G.lines, 2); });
+      at(unitPcs.length - 1, ms => { lsPop(G.cells[0][0], ms); lsPop(tag, ms); });
+    }));
+    st.push(PA([['Une rangée :', 'One row:'], [L + ' petits carrés.', L + ' little squares.']], (g, at) => {
+      const G = grid(g, BIG, {});
+      at(0, () => lsGlow(G.top, 3));
+      at(1, ms => fillRow(G, 0, ms * 0.9));
+    }));
+    st.push(PA([['Il y a ' + l + ' ' + pl('rangée', l) + ' pareilles.', 'There are ' + l + ' ' + pl('row', l) + ' the same.'], ['Je les remplis toutes !', 'I fill them all!']], (g, at) => {
+      const G = grid(g, BIG, { filled: r => r === 0 });
+      at(0, ms => { lsGlow(G.left, 3); for (let r = 1; r < l; r++) fillRow(G, r, (ms * 0.6) / Math.max(1, l - 1), ((r - 1) * ms) / Math.max(1, l - 1)); });
+    }));
+    // multiply, with a split into tens when a factor passes 10 (granular mental-maths breakdown)
+    const mul = [[l + ' ' + pl('rangée', l) + ' de ' + L + ',', l + ' ' + pl('row', l) + ' of ' + L + ','], ['c’est ' + l + ' fois ' + L + '.', 'is ' + l + ' times ' + L + '.'], ['Et ' + l + ' fois ' + L + ',', 'And ' + l + ' times ' + L + ','], ['ça fait ' + R + '.', 'makes ' + R + '.']];
+    st.push(PA(mul, (g, at) => {
+      const G = grid(g, SM, { filled: () => true });
+      const row = lsRow(g, 232, [String(l), '×', String(L), '=', String(R)], 32, true);
+      at(1, ms => { lsPop(row[0], ms); lsPop(row[1], ms); lsPop(row[2], ms); });
+      at(3, ms => { lsPop(row[3], ms); lsPop(row[4], ms); });
+    }));
+    if (L > 10 && l > 1) {
+      const r2 = L - 10;
+      const sp = [['Je coupe ' + L + ' en 10 et ' + r2 + ' pour calculer.', 'I cut ' + L + ' into 10 and ' + r2 + ' to work it out.'],
+        [l + ' fois 10,', l + ' times 10,'], ['ça fait ' + l * 10 + '.', 'makes ' + l * 10 + '.'],
+        [l + ' fois ' + r2 + ',', l + ' times ' + r2 + ','], ['ça fait ' + l * r2 + '.', 'makes ' + l * r2 + '.'],
+        [l * 10 + ' plus ' + l * r2 + ',', l * 10 + ' plus ' + l * r2 + ','], ['ça fait ' + R + '.', 'makes ' + R + '.']];
+      st.push(PA(sp, (g, at) => {
+        const G = grid(g, [175, KA > 1 ? 40 : 34, 425, 124], { filled: () => true });
+        G.cells.forEach(rw => rw.forEach((el, c) => { if (c >= 10) el.setAttribute('fill', '#FFD8A8'); }));
+        const cut = S('path', { d: `M ${G.gx0 + 10 * G.cs} ${G.gy0 - 6} L ${G.gx0 + 10 * G.cs} ${G.gy1 + 6}`, stroke: '#E5252A', 'stroke-width': 4, 'stroke-dasharray': '7 5' }, g);
+        lsHide(cut);
+        const rA = lsRow(g, 160, [String(l), '×', '10', '=', String(l * 10)], 26, true);
+        const rB = lsRow(g, 204, [String(l), '×', String(r2), '=', String(l * r2)], 26, true);
+        const rC = lsRow(g, 248, [String(l * 10), '+', String(l * r2), '=', { t: String(R), pill: true }], 26, true);
+        at(0, ms => lsPop(cut, ms));
+        at(1, ms => rA.slice(0, 3).forEach(e => lsPop(e, ms))); at(2, ms => rA.slice(3).forEach(e => lsPop(e, ms)));
+        at(3, ms => rB.slice(0, 3).forEach(e => lsPop(e, ms))); at(4, ms => rB.slice(3).forEach(e => lsPop(e, ms)));
+        at(5, ms => rC.slice(0, 3).forEach(e => lsPop(e, ms))); at(6, ms => rC.slice(3).forEach(e => lsPop(e, ms)));
+      }));
+    }
+  } else {
+    st.push(PA([['Voici le triangle.', 'Here is the triangle.'], ['Sa base mesure ' + L + ' ' + pl(ufr, L) + '.', 'Its base is ' + L + ' ' + pl(uen, L) + '.'], ['Sa hauteur mesure ' + l + ' ' + pl(ufr, l) + '.', 'Its height is ' + l + ' ' + pl(uen, l) + '.']], (g, at) => {
+      const G = grid(g, BIG, { noLines: true, noLabels: true });
+      g.firstChild && lsHide(g.firstChild);
+      const tri = S('path', { d: `M ${G.gx0} ${G.gy1} L ${G.gx1} ${G.gy1} L ${G.gx0} ${G.gy0} Z`, fill: '#B2F2BB', stroke: '#2F9E44', 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+      lsHide(tri);
+      const base = lsTxt(g, (G.gx0 + G.gx1) / 2, G.gy1 + 24, L + ' ' + u, Math.round(22 * lsK()), '#1C7ED6'); lsHide(base);
+      const hgt = lsTxt(g, G.gx0 - 10, (G.gy0 + G.gy1) / 2 + 7, l + ' ' + u, Math.round(22 * lsK()), '#E5252A', 'end'); lsHide(hgt);
+      at(0, ms => lsPop(tri, ms)); at(1, ms => lsPop(base, ms)); at(2, ms => lsPop(hgt, ms));
+    }));
+    st.push(PA([['Je dessine le rectangle autour :', 'I draw the rectangle around it:'], [L + ' sur ' + l + '.', L + ' by ' + l + '.']], (g, at) => {
+      const G = grid(g, BIG, { noLines: true, noLabels: false });
+      const tri = S('path', { d: `M ${G.gx0} ${G.gy1} L ${G.gx1} ${G.gy1} L ${G.gx0} ${G.gy0} Z`, fill: '#B2F2BB', stroke: '#2F9E44', 'stroke-width': 4 }, g);
+      const other = S('path', { d: `M ${G.gx0} ${G.gy0} L ${G.gx1} ${G.gy0} L ${G.gx1} ${G.gy1} Z`, fill: 'none', stroke: '#9B5DE5', 'stroke-width': 4, 'stroke-dasharray': '8 6' }, g);
+      lsHide(other); lsHide(G.top); lsHide(G.left);
+      at(0, ms => lsPop(other, ms)); at(1, ms => { lsPop(G.top, ms); lsPop(G.left, ms); lsGlow(tri, 1); });
+    }));
+    st.push(PA([['Le rectangle a une aire de ' + L + ' fois ' + l + ',', 'The rectangle has an area of ' + L + ' times ' + l + ','], ['ça fait ' + R + '.', 'which makes ' + R + '.']], (g, at) => {
+      const G = grid(g, SM, {});
+      const row = lsRow(g, 232, [String(L), '×', String(l), '=', String(R)], 32, true);
+      at(0, ms => { for (let r = 0; r < l; r++) fillRow(G, r, ms * 0.4, (r * ms * 0.6) / l); row.slice(0, 3).forEach(e => lsPop(e, ms)); });
+      at(1, ms => row.slice(3).forEach(e => lsPop(e, ms)));
+    }));
+    st.push(PA([['Le triangle :', 'The triangle:'], ['c’est la moitié du rectangle.', 'it is half of the rectangle.'], ['Regarde :', 'Look:'], ['les deux moitiés sont pareilles !', 'the two halves are the same!']], (g, at) => {
+      const G = grid(g, BIG, { noLines: true });
+      const tri = S('path', { d: `M ${G.gx0} ${G.gy1} L ${G.gx1} ${G.gy1} L ${G.gx0} ${G.gy0} Z`, fill: '#B2F2BB', stroke: '#2F9E44', 'stroke-width': 4 }, g);
+      const other = S('path', { d: `M ${G.gx0} ${G.gy0} L ${G.gx1} ${G.gy0} L ${G.gx1} ${G.gy1} Z`, fill: 'rgba(155,93,229,0.35)', stroke: '#9B5DE5', 'stroke-width': 4 }, g);
+      at(1, () => { lsGlow(tri, 2); lsGlow(other, 2); });
+      at(3, ms => { other.style.transformBox = 'view-box'; other.style.transformOrigin = ((G.gx0 + G.gx1) / 2) + 'px ' + ((G.gy0 + G.gy1) / 2) + 'px'; try { other.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }, { transform: 'rotate(180deg)' }, { transform: 'rotate(0deg)' }], { duration: Math.max(1800, ms * 1.6), easing: 'ease-in-out' }); } catch (e) {} });
+    }));
+    st.push(PA([['La moitié de ' + R + ',', 'Half of ' + R + ','], ['c’est ' + A + '.', 'is ' + A + '.']], (g, at) => {
+      triOn(g, grid(g, SM, { noLines: true }));
+      const row = lsRow(g, 232, [String(R), '÷', '2', '=', String(A)], 32, true);
+      at(0, ms => row.slice(0, 3).forEach(e => lsPop(e, ms)));
+      at(1, ms => row.slice(3).forEach(e => lsPop(e, ms)));
+    }));
+  }
+  const ansP = kind === 'count'
+    ? [['Il y a ' + A + ' carreaux en tout.', 'There are ' + A + ' tiles in all.'], ['Bravo !', 'Well done!']]
+    : [['L’aire ' + (kind === 'tri' ? 'du triangle ' : '') + 'est ' + A + ' ' + pl(ufr, A) + ' carrés.', 'The area ' + (kind === 'tri' ? 'of the triangle ' : '') + 'is ' + A + ' square ' + pl(uen, A) + '.'], ['Bravo !', 'Well done!']];
+  st.push(PA(ansP, (g, at) => {
+    const G6 = grid(g, SM, { filled: kind === 'tri' ? null : () => true, noLines: kind === 'tri' }); if (kind === 'tri') triOn(g, G6);
+    const row = lsRow(g, 236, [{ t: A + (kind === 'count' ? ' ' + T('carreaux', 'tiles') : unitTxt), pill: true }], 36, true);
+    at(0, ms => { lsPop(row[0], ms); lsConfetti(g, 300, 200); });
+  }));
+  const tr = kind === 'tri' ? [['✨ L’astuce :', '✨ The trick:'], ['base fois hauteur puis divisé par 2.', 'base times height then divided by 2.'], [L + ' × ' + l + ' ÷ 2 = ' + A + '.', L + ' × ' + l + ' ÷ 2 = ' + A + '.']]
+    : kind === 'sq' ? [['✨ L’astuce :', '✨ The trick:'], ['côté fois côté.', 'side times side.'], [L + ' × ' + L + ' = ' + A + '.', L + ' × ' + L + ' = ' + A + '.']]
+      : kind === 'count' ? [['✨ L’astuce :', '✨ The trick:'], ['rangées fois carreaux par rangée.', 'rows times tiles per row.'], [l + ' × ' + L + ' = ' + A + '.', l + ' × ' + L + ' = ' + A + '.']]
+        : [['✨ L’astuce :', '✨ The trick:'], ['longueur fois largeur.', 'length times width.'], [L + ' × ' + l + ' = ' + A + '.', L + ' × ' + l + ' = ' + A + '.']];
+  st.push(PA(tr, (g, at) => {
+    const G7 = grid(g, SM, { filled: () => kind !== 'tri', noLines: kind === 'tri' }); if (kind === 'tri') triOn(g, G7);
+    const f = tr[2][0].replace(/\.$/, '');
+    const row = lsRow(g, 232, f.split(' ').map((t, i, arr) => i === arr.length - 1 ? { t, pill: true } : t), 30, true);
+    at(1, ms => row.forEach((r, i) => _rawST(() => lsPop(r, 400), (i * ms) / row.length)));
+    at(2, () => row.forEach(r => lsShow(r)));
+  }, true));
+  return st;
+}
+
 function lessonScript(tid, q) {
   const nums = (String(q.qf).match(/\d+/g) || []).map(Number);
   const A = (fr, en, draw, trick) => ({ fr, en, draw, trick });
-  const shareScript = (N, nB, label) => {
+  const shareScript = (N, nB, label, num) => {
     const k = Math.floor(N / nB);
-    return [
+    num = num || 1;
+    const many = num > 1 && nB === Math.round(N / k) ? [
+      A('On veut ' + num + ' sur ' + nB + ' : je prends ' + num + ' paniers. ' + Array.from({ length: num }, () => k).join(' plus ') + ', ça fait ' + num * k + ' !', 'We want ' + num + ' over ' + nB + ': I take ' + num + ' baskets. ' + Array.from({ length: num }, () => k).join(' plus ') + ' makes ' + num * k + '!', g => { lvDeal(g, N, nB, true); for (let i2 = 0; i2 < num; i2++) { const bx2 = 90 + i2 * (420 / Math.max(1, nB - 1)); S('rect', { x: bx2 - 40, y: 120, width: 80, height: 150, rx: 16, fill: 'none', stroke: '#E5252A', 'stroke-width': 5 }, g); } lvTxt(g, 300, 40, num + ' × ' + k + ' = ' + num * k, 30, '#E5252A'); }),
+      A('✨ L’astuce : je divise par le bas, puis je multiplie par le haut. ' + N + ' ÷ ' + nB + ' = ' + k + ', puis ' + k + ' × ' + num + ' = ' + num * k + ' !', '✨ The trick: divide by the bottom, then multiply by the top. ' + N + ' ÷ ' + nB + ' = ' + k + ', then ' + k + ' × ' + num + ' = ' + num * k + '!', g => { lvDeal(g, N, nB, true); lvTxt(g, 300, 40, N + ' ÷ ' + nB + ' = ' + k + '   ' + k + ' × ' + num + ' = ' + num * k, 26, '#E5252A'); }, true)
+    ] : null;
+    const base = [
       A('Regarde ! Voici ' + N + ' billes. Comptons-les ensemble, elles arrivent une par une !', 'Look! Here are ' + N + ' marbles. Let’s count them together, they arrive one by one!', g => { lvPopDots(g, N, 70, 60, 12, 42, '#FFD23F', 180); lvTxt(g, 300, 250, N + T(' billes', ' marbles'), 32, '#5E60CE'); }),
       A(label[0] + ' Alors je pose ' + nB + ' paniers, bien égaux.', label[1] + ' So I set out ' + nB + ' equal baskets.', g => { lvPopDots(g, N, 70, 50, 12, 38, '#FFD23F', 0); for (let i2 = 0; i2 < nB; i2++) { lvBasket(g, 90 + i2 * (420 / Math.max(1, nB - 1)), 225, 1); } }),
       A('Maintenant je distribue UNE bille à la fois : panier 1... panier 2... ' + (nB >= 3 ? 'panier 3... ' : '') + 'et je recommence, jusqu’à la DERNIÈRE bille !', 'Now I deal ONE marble at a time: basket 1... basket 2... ' + (nB >= 3 ? 'basket 3... ' : '') + 'and around again, until the LAST marble!', g => lvDeal(g, N, nB, false)),
       A('Comptons un panier : ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + ' ! Chaque panier a ' + k + ' billes. La réponse est ' + k + ' !', 'Count one basket: ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + '! Every basket holds ' + k + ' marbles. The answer is ' + k + '!', g => lvDeal(g, N, nB, true)),
       A('✨ L’astuce magique : partager ' + N + ' en ' + nB + ', c’est faire ' + N + ' divisé par ' + nB + '. ' + N + ' ÷ ' + nB + ' = ' + k + ' !', '✨ The magic trick: sharing ' + N + ' among ' + nB + ' means ' + N + ' divided by ' + nB + '. ' + N + ' ÷ ' + nB + ' = ' + k + '!', g => { lvDeal(g, N, nB, true); const bd = S('rect', { x: 150, y: 10, width: 300, height: 52, rx: 26, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 300, 44, N + ' ÷ ' + nB + ' = ' + k, 30, '#7A4E00'); mlPulse(bd, 3); }, true)
     ];
+    if (!many) return base;
+    base[3] = A('Comptons un panier : ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + ' ! Chaque panier a ' + k + ' billes.', 'Count one basket: ' + Array.from({ length: k }, (x, i2) => i2 + 1).join(', ') + '! Every basket holds ' + k + ' marbles.', base[3].draw);
+    return base.slice(0, 4).concat(many);
   };
   switch (tid) {
     case 'fractions': {
       if (/de \d+|of \d+/.test(q.qf + q.qe) && nums.length >= 3) {
-        const n = nums[1], N = nums[2];
-        if (N > 24 || n > 6) return null;
-        return shareScript(N, n, ['1 sur ' + n + ', ça veut dire : couper en ' + n + ' parts ÉGALES et en prendre une.', '1 over ' + n + ' means: cut into ' + n + ' EQUAL parts and take one.']);
+        const n = nums[1], N = nums[2], num = nums[0] || 1;
+        if (N > 24 || n > 6 || num >= n) return null;
+        return shareScript(N, n, ['1 sur ' + n + ', ça veut dire : couper en ' + n + ' parts ÉGALES et en prendre une.', '1 over ' + n + ' means: cut into ' + n + ' EQUAL parts and take one.'], num);
       }
       return null;
     }
@@ -4101,28 +4731,7 @@ function lessonScript(tid, q) {
         A('✨ L’astuce : pars de ' + a + ' et recule de ' + b + ' pas : ' + Array.from({ length: Math.min(b, 6) }, (x, i2) => a - i2 - 1).join(', ') + (b > 6 ? '...' : '') + ' !', '✨ The trick: start at ' + a + ' and step back ' + b + ' times!', g => scene(g, b, true), true)
       ];
     }
-    case 'perimetre': {
-      const L = nums[0], l = nums[1];
-      if (!L || !l) return null;
-      const P = 2 * (L + l);
-      const scene = (g, walked, badge) => {
-        const sc = Math.min(340 / L, 130 / l), W2 = L * sc, H2 = l * sc, x0 = 300 - W2 / 2, y0 = 120 - H2 / 2;
-        S('rect', { x: x0, y: y0, width: W2, height: H2, fill: '#D3F9D8', stroke: '#2E9E5B', 'stroke-width': 5, rx: 8 }, g);
-        lvTxt(g, 300, y0 - 12, L + ' m', 24, '#1C7ED6'); lvTxt(g, x0 - 28, 125, l + ' m', 24, '#E5252A');
-        const sides = [[x0, y0, x0 + W2, y0, '#1C7ED6'], [x0 + W2, y0, x0 + W2, y0 + H2, '#E5252A'], [x0 + W2, y0 + H2, x0, y0 + H2, '#1C7ED6'], [x0, y0 + H2, x0, y0, '#E5252A']];
-        sides.slice(0, walked).forEach(([xa, ya, xb, yb, c2]) => S('path', { d: `M ${xa} ${ya} L ${xb} ${yb}`, stroke: c2, 'stroke-width': 9, 'stroke-linecap': 'round' }, g));
-        if (walked) { const w2 = S('circle', { r: 11, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 3 }, g); const pts = [[x0, y0]].concat(sides.slice(0, walked).map(s3 => [s3[2], s3[3]])); try { w2.animate(pts.map(([px2, py2]) => ({ transform: `translate(${px2}px,${py2}px)` })), { duration: 700 * walked }); } catch (e) {} w2.setAttribute('cx', pts[pts.length - 1][0]); w2.setAttribute('cy', pts[pts.length - 1][1]); }
-        lvTxt(g, 300, 235, walked === 0 ? '' : walked <= 2 ? L + ' + ' + l + ' + ...' : L + ' + ' + l + ' + ' + L + ' + ' + l + (badge ? ' = ' + P + ' m' : ''), 28, '#5E60CE');
-        if (badge) { const bd = S('rect', { x: 400, y: 210, width: 170, height: 50, rx: 25, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4 }, g); lvTxt(g, 485, 243, P + ' m', 28, '#7A4E00'); mlPulse(bd, 2); }
-      };
-      return [
-        A('Voici le champ : ' + L + ' mètres de long, ' + l + ' mètres de large. Le périmètre, c’est TOUT LE TOUR !', 'Here is the field: ' + L + ' meters long, ' + l + ' meters wide. The perimeter is ALL THE WAY AROUND!', g => scene(g, 0)),
-        A('Je marche sur le bord ! Premier côté : ' + L + '... je tourne... deuxième côté : ' + l + ' !', 'I walk along the edge! First side: ' + L + '... I turn... second side: ' + l + '!', g => scene(g, 2)),
-        A('Je continue tout le tour : encore ' + L + '... encore ' + l + '... Me revoilà au départ !', 'I keep going all the way around: another ' + L + '... another ' + l + '... Back to the start!', g => scene(g, 4)),
-        A('J’additionne mes pas : ' + L + ' + ' + l + ' + ' + L + ' + ' + l + ' = ' + P + ' mètres !', 'I add up my steps: ' + L + ' + ' + l + ' + ' + L + ' + ' + l + ' = ' + P + ' meters!', g => scene(g, 4, true)),
-        A('✨ L’astuce rapide : (' + L + ' + ' + l + ') × 2 = ' + (L + l) + ' × 2 = ' + P + '. Longueur plus largeur, FOIS DEUX !', '✨ The fast trick: (' + L + ' + ' + l + ') × 2 = ' + (L + l) + ' × 2 = ' + P + '. Length plus width, TIMES TWO!', g => scene(g, 4, true), true)
-      ];
-    }
+    case 'perimetre': return lessonPerim(q);
     case 'compter': {
       const n = parseInt(q.ch[q.ci][0], 10);
       if (!n || n > 14) return null;
@@ -4133,16 +4742,7 @@ function lessonScript(tid, q) {
         A('✨ L’astuce : le DERNIER nombre que tu dis, c’est la réponse : ' + n + ' !', '✨ The trick: the LAST number you say is the answer: ' + n + '!', g => scene(g, n), true)
       ];
     }
-    case 'aire': {
-      const L = Math.min(nums[0] || 4, 10), l = Math.min(nums[1] || 3, 6);
-      const scene = (g, rows, badge) => { const cs = Math.min(380 / L, 160 / l), x0 = 300 - L * cs / 2, y0 = 110 - l * cs / 2; for (let r2 = 0; r2 < l; r2++) for (let c2 = 0; c2 < L; c2++) S('rect', { x: x0 + c2 * cs + 2, y: y0 + r2 * cs + 2, width: cs - 4, height: cs - 4, rx: 5, fill: r2 < rows ? '#A5D8FF' : '#fff', stroke: '#1C7ED6', 'stroke-width': 2 }, g); lvTxt(g, 300, 235, rows === 0 ? '' : rows === 1 ? '1 rangée = ' + L : L + ' × ' + l + (badge ? ' = ' + L * l + T(' carrés !', ' squares!') : ''), 28, '#5E60CE'); if (badge) mlPulse(g, 2); };
-      return [
-        A('L’aire, c’est combien de CARRÉS remplissent le champ. Voici le champ vide, quadrillé.', 'Area is how many SQUARES fill the field. Here is the empty field, with its grid.', g => scene(g, 0)),
-        A('Je remplis UNE rangée : ' + L + ' carrés, comptés un par un !', 'I fill ONE row: ' + L + ' squares, counted one by one!', g => scene(g, 1)),
-        A('Il y a ' + l + ' rangées pareilles. Je les remplis toutes !', 'There are ' + l + ' rows the same. I fill them all!', g => scene(g, l)),
-        A('✨ L’astuce : ' + L + ' carrés par rangée, ' + l + ' rangées : ' + L + ' × ' + l + ' = ' + L * l + '. Longueur FOIS largeur !', '✨ The trick: ' + L + ' squares per row, ' + l + ' rows: ' + L + ' × ' + l + ' = ' + L * l + '. Length TIMES width!', g => scene(g, l, true), true)
-      ];
-    }
+    case 'aire': return lessonArea(q);
     case 'syllabes': {
       const word = (String(q.qf + ' ' + q.qe).match(/[A-ZÀ-Ü]{3,}/g) || []).sort((a, b) => b.length - a.length)[0];
       const n = parseInt(q.ch[q.ci][0], 10);
@@ -4223,12 +4823,12 @@ function lessonScript(tid, q) {
 // UNIVERSAL teaching logic: topics without a hand-made scene still get the SAME acted structure,
 // built from their trick steps + their visual stages — intro, one narrated step per scene, final trick.
 const PLAIN_WORDS = {
-  fractions: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; const n2 = m2[1], N2 = m2[2]; return n2 && N2 ? ['1 sur ' + n2 + ' de ' + N2 + ', en mots TOUT SIMPLES, c\u2019est : ' + N2 + ' divisé par ' + n2 + ' !', '1 over ' + n2 + ' of ' + N2 + ', in PLAIN WORDS, is: ' + N2 + ' divided by ' + n2 + '!', '1/' + n2 + ' de ' + N2 + '  =  ' + N2 + ' ÷ ' + n2] : null; },
+  fractions: q2 => { if (!/ de \d+| of \d+/.test(q2.qf + ' ' + q2.qe)) return null; const m2 = String(q2.qf).match(/\d+/g) || []; const n2 = m2[1], N2 = m2[2]; if (+m2[0] > 1) return n2 && N2 ? [m2[0] + ' sur ' + n2 + ' de ' + N2 + ', en mots TOUT SIMPLES, c\u2019est : ' + N2 + ' divisé par ' + n2 + ', puis fois ' + m2[0] + ' !', m2[0] + ' over ' + n2 + ' of ' + N2 + ', in PLAIN WORDS, is: ' + N2 + ' divided by ' + n2 + ', then times ' + m2[0] + '!', m2[0] + '/' + n2 + ' = ' + N2 + ' ÷ ' + n2 + ' × ' + m2[0]] : null; return n2 && N2 ? ['1 sur ' + n2 + ' de ' + N2 + ', en mots TOUT SIMPLES, c\u2019est : ' + N2 + ' divisé par ' + n2 + ' !', '1 over ' + n2 + ' of ' + N2 + ', in PLAIN WORDS, is: ' + N2 + ' divided by ' + n2 + '!', '1/' + n2 + ' de ' + N2 + '  =  ' + N2 + ' ÷ ' + n2] : null; },
   division: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return m2[0] ? [m2[0] + ' divisé par ' + m2[1] + ', en mots simples, c\u2019est : partager ' + m2[0] + ' en ' + m2[1] + ' parts égales !', m2[0] + ' divided by ' + m2[1] + ', in plain words, means: share ' + m2[0] + ' into ' + m2[1] + ' equal parts!', m2[0] + ' ÷ ' + m2[1] + '  =  ' + T('partager', 'share')] : null; },
   tables: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return m2[0] ? [m2[0] + ' fois ' + m2[1] + ', en mots simples, c\u2019est : ' + m2[0] + ' paquets de ' + m2[1] + ' !', m2[0] + ' times ' + m2[1] + ', in plain words, means: ' + m2[0] + ' packs of ' + m2[1] + '!', m2[0] + ' × ' + m2[1] + '  =  ' + m2[0] + ' ' + T('paquets de', 'packs of') + ' ' + m2[1]] : null; },
   addition: q2 => ['Additionner, en mots simples, c\u2019est : METTRE ENSEMBLE et tout compter !', 'Adding, in plain words, means: PUT TOGETHER and count everything!', '+  =  ' + T('mettre ensemble', 'put together')],
   soustraction: q2 => ['Soustraire, en mots simples, c\u2019est : ENLEVER, et compter ce qui reste !', 'Subtracting, in plain words, means: TAKE AWAY, and count what is left!', '\u2212  =  ' + T('enlever', 'take away')],
-  perimetre: q2 => ['Le périmètre, en mots simples, c\u2019est : la longueur de TOUT LE TOUR, comme une fourmi qui marche sur le bord !', 'Perimeter, in plain words, is: the length of ALL THE WAY AROUND, like an ant walking the edge!', T('périmètre = tout le tour', 'perimeter = all around')],
+  perimetre: q2 => ['Le périmètre, en mots simples, c\u2019est : la longueur de TOUT LE TOUR, comme une coccinelle qui marche sur le bord !', 'Perimeter, in plain words, is: the length of ALL THE WAY AROUND, like a ladybug walking the edge!', T('périmètre = tout le tour', 'perimeter = all around')],
   aire: q2 => ['L\u2019aire, en mots simples, c\u2019est : COMBIEN DE CARRÉS remplissent l\u2019intérieur !', 'Area, in plain words, is: HOW MANY SQUARES fill the inside!', T('aire = carrés dedans', 'area = squares inside')],
   pourcentages: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return [m2[0] + ' pour cent, en mots simples, c\u2019est : ' + m2[0] + ' sur 100 !', m2[0] + ' percent, in plain words, is: ' + m2[0] + ' out of 100!', m2[0] + '%  =  ' + m2[0] + '/100']; },
   syllabes: q2 => ['Une syllabe, en mots simples, c\u2019est : un morceau de mot dit d\u2019UN SEUL COUP de voix !', 'A syllable, in plain words, is: a chunk of a word said in ONE beat of your voice!', T('syllabe = 1 coup de voix', 'syllable = 1 voice beat')]
@@ -4324,7 +4924,7 @@ function buildIslandLesson(host, z) {
       const dotEls = script.map((x2, k) => { const d2 = H('span', {}, dots); d2.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#C9D3EE;display:inline-block;'; return d2; });
       const stepLbl = H('span', {}, dots);
       stepLbl.style.cssText = 'font-weight:800;color:#5E60CE;font-size:0.95rem;margin-left:8px;white-space:nowrap;';
-      const show = k => {
+      const show = (k, slow) => {
         if (activeZone !== z.key) return;
         clearTimeout(stepTimer);
         i = k;
@@ -4336,12 +4936,22 @@ function buildIslandLesson(host, z) {
         try { vsv.animate([{ transform: 'rotateY(70deg) translateZ(-120px)', opacity: 0.2 }, { transform: 'rotateY(-10deg) translateZ(14px)', opacity: 1 }, { transform: 'rotateY(0) translateZ(0)' }], { duration: 620, easing: 'cubic-bezier(0.22,0.9,0.36,1)' }); } catch (e) {} // 3D page-flip into each step
         dotEls.forEach((d2, j) => d2.style.background = j < i ? '#57CC57' : j === i ? '#FFD23F' : '#C9D3EE');
         vg.innerHTML = '';
-        try { a.draw(vg); } catch (e) {}
-        stepCap.textContent = T(a.fr, a.en);
-        say(a.fr, a.en, 0.88);
-        const dur = Math.max(4000, T(a.fr, a.en).length * 95);
-        // NO auto-advance: the child taps Continuer. After the narration, the button pulses to invite the tap.
-        stepTimer = setTimeout(() => { cont.style.animation = 'bob 1.1s ease-in-out infinite'; cont.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.55)'; }, dur);
+        // v1.75 VOICE-CLOCKED DEMO: the picture moves exactly when each phrase is spoken, and the
+        // phrase being said lights up in the caption (karaoke), at a warm slow pace
+        const cues = {};
+        const at = (n2, fn) => { (cues[n2] = cues[n2] || []).push(fn); };
+        try { a.draw(vg, at); } catch (e) {}
+        const pcs = splitBeats(T(a.fr, a.en));
+        stepCap.innerHTML = '';
+        const spans = pcs.map(pc => { const s9 = H('span', { class: 'kb' }, stepCap); s9.textContent = pc.t + ' '; return s9; });
+        const invite = () => { cont.style.animation = 'bob 1.1s ease-in-out infinite'; cont.style.boxShadow = '0 0 0 6px rgba(255,210,63,0.55)'; };
+        narrate(a.fr, a.en, {
+          rate: slow ? 0.74 : (d <= 1 ? 0.8 : 0.84), noCaption: true,
+          onBeat: (n2, ms) => { spans.forEach((s9, j) => { s9.className = 'kb' + (j < n2 ? ' kb-done' : j === n2 ? ' kb-on' : ''); }); (cues[n2] || []).forEach(f => { try { f(ms); } catch (e) {} }); },
+          onDone: () => { spans.forEach(s9 => { s9.className = 'kb'; }); invite(); }
+        });
+        // NO auto-advance: the child taps Continuer; it pulses once the voice is done (safety net if audio stalls)
+        stepTimer = setTimeout(invite, Math.max(6000, T(a.fr, a.en).length * 130));
       };
       const next = () => {
         if (activeZone !== z.key) return;
@@ -4349,7 +4959,7 @@ function buildIslandLesson(host, z) {
         else { clearTimeout(stepTimer); nav.remove(); finishDemo(T(script[script.length - 1].fr, script[script.length - 1].en).replace('\u2728 ', '')); }
       };
       cont.addEventListener('click', () => { sfx.tap(); next(); });
-      vsv.addEventListener('pointerdown', () => { const a = script[i]; say(a.fr, a.en, 0.6); }); // tap the scene = hear it again
+      vsv.addEventListener('pointerdown', () => { show(i, true); }); // tap the scene = watch and hear it again, slower
       show(0);
     }
   }
@@ -4931,12 +5541,14 @@ function enterZone(key, act) {
     const chip0 = $('mission-subject');
     chip0.textContent = T(z.subject.fr, z.subject.en) + ' \u00B7 ' + (GRADES[save.grade] ? GRADES[save.grade].code : '');
     chip0.style.background = z.subject.color;
+    ZoneAct.intro = true; // ⬅ on the intro card leaves the island
     showIslandIntro(host, z, () => enterZone2(key, act));
     return;
   }
   enterZone2(key, act);
 }
 function enterZone2(key, act) {
+  ZoneAct.intro = false;
   const host = $('scene-game'); host.innerHTML = '';
   document.body.classList.remove('cheering');
   try { Frame.apply(); $('more-pop').classList.remove('on'); } catch (e) {}
@@ -9508,7 +10120,7 @@ const QUIZ_TOPICS = [
         ['Un carré a 4 côtés ÉGAUX : P = 4 × côté.', `Pour trouver 1 côté, divise par 4 : ${P} ÷ 4.`, `Côté = ${c} m.`],
         ['A square has 4 EQUAL sides: P = 4 × side.', `Divide by 4 to find 1 side: ${P} ÷ 4.`, `Side = ${c} m.`]), { tpl: 'perim_sq_inv' });
     }
-    const a = ri(5, 12), b = ri(6, 14), c = ri(5, 11), P = a + b + c;
+    const a = ri(5, 12), b = ri(6, 14), c = ri(Math.max(5, Math.abs(a - b) + 1), Math.min(11, a + b - 1)), P = a + b + c; // always a real triangle
     return Object.assign(nQ(`Un triangle a trois côtés de ${a} cm, ${b} cm et ${c} cm. Quel est son périmètre (en cm) ?`, `A triangle has sides of ${a} cm, ${b} cm and ${c} cm. What is its perimeter (in cm)?`, P,
       ['Le périmètre d’un triangle est la somme de ses 3 côtés.', `${a} + ${b} = ${a + b}, puis ${a + b} + ${c}.`, `Périmètre = ${P} cm.`],
       ['A triangle’s perimeter is the sum of its 3 sides.', `${a} + ${b} = ${a + b}, then ${a + b} + ${c}.`, `Perimeter = ${P} cm.`]), { tpl: 'perim_tri' });
@@ -13589,6 +14201,360 @@ function buildHudIcons() {
   $('btn-sound').appendChild(iconSvg(svg => { S('path', { d: 'M 4 10 L 8 10 L 13 5 L 13 19 L 8 14 L 4 14 Z', fill: '#7A4E00' }, svg); S('path', { d: 'M 16 9 Q 19 12 16 15 M 18 6 Q 23 12 18 18', stroke: '#7A4E00', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, svg); }));
   $('star-art').appendChild(iconSvg(svg => drawStarIcon(svg, 1.05), '0 0 24 24'));
 }
+/* ================= v1.75 GROUP RACE — a class or group plays the SAME questions =================
+   A teacher, parent or child creates a race (name, class, number of questions, the gift) and
+   gets a 6-letter code. Children join with the code, play the same seeded questions, and see a
+   live leaderboard: most points first, then who finished first. Parents and teachers watch live
+   with the code. At the end everyone gets a gift (gold/silver/bronze + the promised prize for
+   the podium, a sticker for every finisher). Offline: a same-tablet race (code starts with L). */
+const Race = {
+  base: null,
+  bases() { let o = ''; try { o = localStorage.getItem('nateiva_race_url') || ''; } catch (e) {} return (o ? [o] : []).concat(['api/race', SYNC.base + '/v1/race']); },
+  async call(path, opts) {
+    const list = this.base ? [this.base] : this.bases();
+    for (const b of list) {
+      try {
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const t = ctl ? _rawST(() => ctl.abort(), 7000) : null;
+        const r = await fetch(b + path, Object.assign({ cache: 'no-store' }, ctl ? { signal: ctl.signal } : {}, opts || {}));
+        if (t) _rawCT(t);
+        if (!/json/.test((r.headers && r.headers.get && r.headers.get('content-type')) || '')) continue;
+        const j = await r.json();
+        if (j && j.reason === 'route') continue;
+        this.base = b;
+        return j;
+      } catch (e) {}
+    }
+    return null;
+  },
+  local() { try { return JSON.parse(localStorage.getItem('nateiva_races_local') || '{}'); } catch (e) { return {}; } },
+  saveLocal(x) { try { localStorage.setItem('nateiva_races_local', JSON.stringify(x)); } catch (e) {} },
+  async create(o) {
+    const j = await this.call('', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
+    if (j && j.ok && j.code) return { code: j.code, race: j.race, online: true };
+    const all = this.local();
+    let c;
+    do { c = 'L' + Array.from({ length: 5 }, () => SYNC.A32[Math.floor(Math.random() * 32)]).join(''); } while (all[c]);
+    const race = Object.assign({}, o, { created: Date.now(), v: 1 });
+    all[c] = { race, members: {} };
+    this.saveLocal(all);
+    return { code: c, race, online: false };
+  },
+  async get(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (/^L[A-Z2-9]{5}$/.test(code)) { const r = this.local()[code]; return r ? { ok: true, code, race: r.race, members: Object.entries(r.members).map(([id, m]) => Object.assign({ id }, m)), online: false } : { ok: false, notFound: true }; }
+    if (!/^[A-Z2-9]{6}$/.test(code)) return { ok: false, notFound: true };
+    const j = await this.call('/' + code);
+    if (j && j.ok) return Object.assign(j, { online: true });
+    if (j && j.reason === 'not-found') return { ok: false, notFound: true };
+    return null; // network problem
+  },
+  async post(code, m) {
+    if (code[0] === 'L') { const all = this.local(); if (all[code]) { all[code].members[m.id] = Object.assign({}, m, { updated: Date.now() }); this.saveLocal(all); } return true; }
+    const j = await this.call('/' + code + '/member', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) });
+    return !!(j && j.ok);
+  },
+  /* the same questions in the same order on every device: every generator runs on a seeded random */
+  questions(race) {
+    let a = (race.seed >>> 0) || 1;
+    const rnd = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const d = race.grade;
+    const pool = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && (d <= 2 || t.id !== 'compter'));
+    const subs = ['m', 'l', 's', 'g'];
+    const orig = Math.random;
+    const out = [];
+    Math.random = rnd;
+    try {
+      for (let i = 0, guard = 0; out.length < race.n && guard < race.n * 12; i++, guard++) {
+        let cand = pool.filter(t => t.sub === subs[i % 4]);
+        if (!cand.length) cand = pool;
+        const t = cand[Math.floor(rnd() * cand.length)];
+        try { const q = t.gen(d); if (q && q.ch && q.ci != null && q.ch[q.ci] && !out.some(o => o.qf === q.qf)) out.push(Object.assign({ topic: t.id }, q)); } catch (e) {}
+      }
+    } finally { Math.random = orig; }
+    return out;
+  },
+  rank(members) {
+    return members.slice().sort((x, y) => (y.pts - x.pts) || ((y.finished ? 1 : 0) - (x.finished ? 1 : 0)) || ((x.ms || 9e9) - (y.ms || 9e9)));
+  },
+  myId() { save.raceId = save.raceId || Array.from({ length: 10 }, () => SYNC.A32[Math.floor(Math.random() * 32)]).join(''); persist(); return save.raceId; },
+  myName() { return (typeof CUR_KID !== 'undefined' && CUR_KID) || save.raceName || ''; }
+};
+const RACE_GIFTS = [['🥇', 'Trophée d’or', 'Gold trophy'], ['🥈', 'Médaille d’argent', 'Silver medal'], ['🥉', 'Médaille de bronze', 'Bronze medal']];
+function raceShell(title, sub) {
+  let ov = document.getElementById('race-ov');
+  if (!ov) {
+    ov = H('div', { id: 'race-ov' }, document.body);
+    ov.addEventListener('click', e9 => { if (e9.target === ov) closeRace(); });
+  }
+  ov.innerHTML = '';
+  const card = H('div', { id: 'race-card' }, ov);
+  const x = H('button', { class: 'rc-x', 'aria-label': T('Fermer', 'Close') }, card); x.textContent = '✕';
+  x.addEventListener('click', () => { sfx.tap(); closeRace(); });
+  H('h2', {}, card).textContent = title;
+  if (sub) H('p', { class: 'rc-sub' }, card).textContent = sub;
+  ov.classList.add('on');
+  return card;
+}
+function closeRace() { _rawCT(Race._poll); Race._poll = null; const ov = document.getElementById('race-ov'); if (ov) ov.remove(); }
+function rcBtn(card, txt, cls, fn) { const b = H('button', { class: 'rc-btn' + (cls ? ' ' + cls : '') }, card); b.textContent = txt; b.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); fn(); }); return b; }
+function rcBoard(host, info, meId, max) {
+  host.innerHTML = '';
+  const n = info.race.n;
+  const list = Race.rank(info.members || []);
+  if (!list.length) { H('p', { class: 'rc-sub' }, host).textContent = T('Personne n’a encore rejoint. Partage le code !', 'Nobody has joined yet. Share the code!'); return list; }
+  list.slice(0, max || 60).forEach((m, i) => {
+    const row = H('div', { class: 'rc-row' + (m.id === meId ? ' me' : '') }, host);
+    H('span', { class: 'rc-rank' }, row).textContent = m.finished && i < 3 && m.pts > 0 ? RACE_GIFTS[i][0] : String(i + 1);
+    H('span', { class: 'rc-name' }, row).textContent = (m.finished ? '🏁 ' : '') + m.name;
+    const bar = H('span', { class: 'rc-bar' }, row); const fill = H('i', {}, bar); fill.style.width = Math.round((100 * (m.done || 0)) / n) + '%';
+    H('span', { class: 'rc-pts' }, row).textContent = (m.pts || 0) + ' pts';
+  });
+  return list;
+}
+function openRace() {
+  closeRace();
+  const card = raceShell('🏁 ' + T('Course de groupe', 'Group race'), T('Toute la classe joue les mêmes questions. Le plus de points gagne, puis le plus rapide !', 'The whole class plays the same questions. Most points wins, then the fastest!'));
+  rcBtn(card, '➕ ' + T('Créer une course', 'Create a race'), '', raceCreate);
+  rcBtn(card, '🔑 ' + T('Rejoindre avec un code', 'Join with a code'), 'alt', () => raceJoin(''));
+  rcBtn(card, '👀 ' + T('Suivre une course (parents, enseignants)', 'Watch a race (parents, teachers)'), 'ghost', () => raceAskCode(raceWatch));
+  const mine = Object.entries(save.races || {}).sort((a, b) => (b[1].date || 0) - (a[1].date || 0)).slice(0, 6);
+  if (mine.length) {
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Mes courses', 'My races');
+    mine.forEach(([code, r]) => {
+      const row = H('div', { class: 'rc-row' }, card);
+      H('span', { class: 'rc-rank' }, row).textContent = r.medal || (r.rank ? String(r.rank) : '·');
+      H('span', { class: 'rc-name' }, row).textContent = r.name + ' · ' + code;
+      H('span', { class: 'rc-pts' }, row).textContent = (r.pts || 0) + ' pts';
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', () => { sfx.tap(); raceResults(code); });
+    });
+  }
+  const gifts = save.gifts || [];
+  if (gifts.length) {
+    H('div', { class: 'rc-lbl' }, card).textContent = T('Mes cadeaux', 'My gifts');
+    const shelf = H('div', { class: 'rc-shelf' }, card);
+    gifts.slice(-12).forEach(g => { const s9 = H('span', { title: T(g.fr, g.en) }, shelf); s9.textContent = g.icon; });
+  }
+}
+function raceAskCode(next) {
+  const card = raceShell('🔑 ' + T('Le code de la course', 'The race code'), T('6 lettres, données par l’enseignant ou le parent.', '6 letters, given by the teacher or parent.'));
+  const inp = H('input', { class: 'rc-in rc-codein', maxlength: '6', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'ABC123' }, card);
+  const msg = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, T('Continuer ▶', 'Continue ▶'), '', () => { const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { msg.textContent = T('Il faut 6 lettres ou chiffres.', 'It needs 6 letters or digits.'); return; } next(c); });
+  rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
+  try { inp.focus(); } catch (e) {}
+}
+function raceCreate() {
+  const card = raceShell('➕ ' + T('Nouvelle course', 'New race'), T('Pour une classe, un groupe d’amis ou la famille.', 'For a class, a group of friends or the family.'));
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Nom de la course', 'Race name');
+  const nm = H('input', { class: 'rc-in', maxlength: '40' }, card); nm.value = T('Course ', 'Race ') + GRADES[save.grade].code;
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Classe', 'Class');
+  const gr = H('select', { class: 'rc-in' }, card);
+  GRADES.forEach((g, i) => { const o = H('option', { value: String(i) }, gr); o.textContent = g.code + ' · ' + T(g.fr, g.en); if (i === save.grade) o.selected = true; });
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Nombre de questions', 'Number of questions');
+  const nq = H('select', { class: 'rc-in' }, card);
+  [5, 10, 15, 20].forEach(v => { const o = H('option', { value: String(v) }, nq); o.textContent = String(v); if (v === 10) o.selected = true; });
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Le cadeau du podium (optionnel)', 'The podium gift (optional)');
+  const pz = H('input', { class: 'rc-in', maxlength: '60', placeholder: T('ex. un livre, une sortie au parc', 'e.g. a book, a trip to the park') }, card);
+  const msg = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, '🏁 ' + T('Créer et obtenir le code', 'Create and get the code'), '', async () => {
+    msg.textContent = T('Création…', 'Creating…');
+    const o = { name: nm.value.trim() || 'Course', grade: +gr.value, n: +nq.value, prize: pz.value.trim(), country: save.country || 'CM', lang: save.lang, seed: 1 + Math.floor(Math.random() * 2147483000) };
+    const r = await Race.create(o);
+    raceCreated(r);
+  });
+  rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
+}
+function raceCreated(r) {
+  const card = raceShell('✅ ' + T('Course prête !', 'Race ready!'), r.online ? T('Donne ce code aux enfants. Ils le tapent dans ⋯ → Course de groupe → Rejoindre.', 'Give this code to the children. They type it in ⋯ → Group race → Join.') : T('Pas d’internet : course sur CETTE tablette. Les enfants jouent chacun leur tour.', 'No internet: a race on THIS tablet. Children take turns.'));
+  H('div', { class: 'rc-code' }, card).textContent = r.code;
+  const info = H('p', { class: 'rc-sub' }, card);
+  info.textContent = r.race.name + ' · ' + GRADES[r.race.grade].code + ' · ' + r.race.n + ' ' + T('questions', 'questions') + (r.race.prize ? ' · 🎁 ' + r.race.prize : '');
+  if (navigator.share && r.online) rcBtn(card, '📤 ' + T('Partager le code', 'Share the code'), 'ghost', () => { try { navigator.share({ title: 'Natclass', text: T('Rejoins ma course Natclass ! Code : ', 'Join my Natclass race! Code: ') + r.code }); } catch (e) {} });
+  rcBtn(card, '🎮 ' + T('Je joue aussi', 'I play too'), '', () => raceJoin(r.code));
+  rcBtn(card, '👀 ' + T('Suivre en direct', 'Watch live'), 'alt', () => raceWatch(r.code));
+  (save.racesOwned = save.racesOwned || {})[r.code] = { name: r.race.name, date: Date.now() }; persist();
+}
+async function raceJoin(code) {
+  if (!code) { raceAskCode(raceJoin); return; }
+  const card = raceShell('🔑 ' + T('Rejoindre ', 'Join ') + code, T('Chargement…', 'Loading…'));
+  const info = await Race.get(code);
+  if (!document.getElementById('race-card')) return;
+  const sub = card.querySelector('.rc-sub');
+  if (!info) { sub.textContent = T('Pas de connexion. Réessaie dans un instant.', 'No connection. Try again in a moment.'); rcBtn(card, T('Réessayer', 'Retry'), '', () => raceJoin(code)); rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace); return; }
+  if (!info.ok) { sub.textContent = T('Ce code n’existe pas. Vérifie les lettres.', 'This code does not exist. Check the letters.'); rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', () => raceJoin('')); return; }
+  const r = info.race;
+  sub.textContent = r.name + ' · ' + GRADES[r.grade].code + ' · ' + r.n + ' ' + T('questions', 'questions') + (r.prize ? ' · 🎁 ' + r.prize : '');
+  const me = (info.members || []).find(m => m.id === Race.myId());
+  if (me && me.finished) { raceResults(code); return; }
+  H('label', { class: 'rc-lbl' }, card).textContent = T('Ton prénom', 'Your first name');
+  const nm = H('input', { class: 'rc-in', maxlength: '24' }, card); nm.value = (me && me.name) || Race.myName();
+  H('div', { class: 'rc-lbl' }, card).textContent = T('Déjà dans la course', 'Already in the race') + ' (' + (info.members || []).length + ')';
+  const board = H('div', {}, card); rcBoard(board, info, Race.myId(), 8);
+  const msg = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, '🏁 ' + T('C’EST PARTI !', 'GO!'), '', () => {
+    const name = nm.value.trim();
+    if (!name) { msg.textContent = T('Écris ton prénom pour que tes amis te voient.', 'Type your first name so your friends can see you.'); return; }
+    save.raceName = name; persist();
+    racePlay(code, info, name);
+  });
+}
+function racePlay(code, info, name) {
+  const r = info.race, qs = Race.questions(r), id = Race.myId();
+  window.__raceQs = qs; // test hook: the seeded question list
+  const st = { i: 0, pts: 0, correct: 0, streak: 0, t0: Date.now(), qT: Date.now() };
+  const push = fin => Race.post(code, { id, name, avatar: (save.companion && save.companion.kind) || '', pts: st.pts, done: st.i, correct: st.correct, ms: Date.now() - st.t0, finished: !!fin });
+  push(false);
+  const card = raceShell('🏁 ' + r.name, '');
+  const top = H('div', { class: 'rc-top' }, card);
+  const prog = H('span', {}, top), score = H('span', {}, top);
+  const qEl = H('div', { class: 'rc-q' }, card);
+  const ch = H('div', { class: 'rc-ch' }, card);
+  const fb = H('p', { class: 'rc-sub' }, card);
+  H('div', { class: 'rc-lbl' }, card).textContent = T('En direct', 'Live');
+  const mini = H('div', {}, card);
+  const poll = async () => { const inf = await Race.get(code); if (!document.getElementById('race-card')) return; if (inf && inf.ok) rcBoard(mini, inf, id, 4); Race._poll = _rawST(poll, 6000); };
+  poll();
+  const show = () => {
+    if (st.i >= qs.length) { finish(); return; }
+    const q = qs[st.i];
+    prog.textContent = T('Question ', 'Question ') + (st.i + 1) + ' / ' + qs.length;
+    score.textContent = '⭐ ' + st.pts + ' pts' + (st.streak >= 2 ? ' · 🔥 ×' + st.streak : '');
+    qEl.textContent = T(q.qf, q.qe);
+    say(q.qf, q.qe);
+    ch.innerHTML = ''; fb.textContent = '';
+    st.qT = Date.now();
+    let done = false;
+    q.ch.forEach((c, k) => {
+      const b = H('button', {}, ch); b.textContent = T(c[0], c[1]);
+      b.addEventListener('click', () => {
+        if (done) return; done = true;
+        const ok = k === q.ci, sec = (Date.now() - st.qT) / 1000;
+        if (ok) {
+          st.streak++; st.correct++;
+          const gain = 100 + Math.max(0, Math.round(50 - sec * 2.5)) + Math.min(40, 10 * (st.streak - 1));
+          st.pts += gain; b.classList.add('ok'); fb.textContent = '✅ +' + gain + ' pts'; sfx.good();
+        } else {
+          st.streak = 0; b.classList.add('no'); ch.children[q.ci].classList.add('ok'); sfx.bad();
+          fb.textContent = T('La bonne réponse : ', 'The right answer: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]);
+        }
+        st.i++; push(st.i >= qs.length);
+        _rawST(show, ok ? 900 : 2200);
+      });
+    });
+  };
+  const finish = () => {
+    sfx.fanfare();
+    save.races = save.races || {};
+    save.races[code] = Object.assign(save.races[code] || {}, { name: r.name, grade: r.grade, pts: st.pts, correct: st.correct, n: qs.length, date: Date.now(), ms: Date.now() - st.t0 });
+    save.gifts = save.gifts || [];
+    if (!save.gifts.some(g => g.race === code && g.kind === 'finisher')) save.gifts.push({ icon: '🎁', fr: 'Coureur de la course ' + r.name, en: 'Finisher of ' + r.name, race: code, kind: 'finisher', date: Date.now() });
+    persist();
+    raceResults(code, true);
+  };
+  show();
+}
+async function raceResults(code, justFinished) {
+  const card = raceShell('🏆 ' + T('Résultats', 'Results') + ' · ' + code, justFinished ? T('Bravo, tu as fini ! Le classement bouge tant que les autres jouent.', 'Well done, you finished! The ranking moves while the others play.') : '');
+  const gift = H('div', { class: 'rc-gift' }, card);
+  const gtxt = H('p', { class: 'rc-sub' }, card);
+  const board = H('div', {}, card);
+  rcBtn(card, T('◀ Mes courses', '◀ My races'), 'ghost', openRace);
+  const id = Race.myId();
+  if (justFinished) { try { const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 600 200'); svg.style.cssText = 'width:100%;height:90px;'; card.insertBefore(svg, gift); lsConfetti(svg, 300, 100); } catch (e) {} }
+  const tick = async () => {
+    const inf = await Race.get(code);
+    if (!document.getElementById('race-card')) return;
+    if (inf && inf.ok) {
+      const list = rcBoard(board, inf, id);
+      const pos = list.findIndex(m => m.id === id);
+      const allDone = list.length && list.every(m => m.finished);
+      const closed = allDone || Date.now() - (inf.race.created || 0) > 3 * 3600000;
+      if (pos >= 0) {
+        const medal = pos < 3 && list[pos].pts > 0 ? RACE_GIFTS[pos] : null; // a podium needs at least one right answer
+        gift.textContent = medal ? medal[0] : '🎁';
+        gtxt.textContent = (closed ? T('Classement final : ', 'Final ranking: ') : T('Pour l’instant : ', 'For now: ')) + (pos + 1) + ' / ' + list.length +
+          (medal ? ' · ' + T(medal[1], medal[2]) + (inf.race.prize ? T(' · Ton cadeau : ', ' · Your gift: ') + inf.race.prize : '') : ' · ' + T('Cadeau : un autocollant de coureur !', 'Gift: a runner sticker!'));
+        save.races = save.races || {};
+        const rec = save.races[code] = Object.assign(save.races[code] || {}, { name: inf.race.name, rank: pos + 1, of: list.length, date: (save.races[code] || {}).date || Date.now() });
+        if (closed && medal && !rec.medal) {
+          rec.medal = medal[0];
+          save.gifts = save.gifts || [];
+          save.gifts.push({ icon: medal[0], fr: medal[1] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), en: medal[2] + ' · ' + inf.race.name + (inf.race.prize ? ' · ' + inf.race.prize : ''), race: code, kind: 'medal', date: Date.now() });
+          sfx.fanfare();
+          say('Bravo ! ' + medal[1] + ' !' + (inf.race.prize ? ' Ton cadeau : ' + inf.race.prize + '.' : ''), 'Well done! ' + medal[2] + '!' + (inf.race.prize ? ' Your gift: ' + inf.race.prize + '.' : ''));
+        }
+        persist();
+      }
+      if (closed) return;
+    }
+    Race._poll = _rawST(tick, 6000);
+  };
+  tick();
+}
+async function raceWatch(code) {
+  const card = raceShell('👀 ' + T('Suivi en direct', 'Live tracking') + ' · ' + code, T('Mise à jour toutes les 5 secondes.', 'Updates every 5 seconds.'));
+  const head = H('p', { class: 'rc-sub' }, card);
+  const board = H('div', {}, card);
+  const stats = H('p', { class: 'rc-sub' }, card);
+  rcBtn(card, T('◀ Retour', '◀ Back'), 'ghost', openRace);
+  const tick = async () => {
+    const inf = await Race.get(code);
+    if (!document.getElementById('race-card')) return;
+    if (!inf) head.textContent = T('Connexion perdue, nouvel essai…', 'Connection lost, retrying…');
+    else if (!inf.ok) { head.textContent = T('Ce code n’existe pas.', 'This code does not exist.'); return; }
+    else {
+      const r = inf.race;
+      head.textContent = r.name + ' · ' + GRADES[r.grade].code + ' · ' + r.n + ' questions' + (r.prize ? ' · 🎁 ' + r.prize : '');
+      const list = rcBoard(board, inf, null);
+      const fin = list.filter(m => m.finished).length;
+      const acc = list.reduce((a, m) => a + (m.done ? m.correct / m.done : 0), 0) / Math.max(1, list.filter(m => m.done).length);
+      stats.textContent = list.length + ' ' + T('joueurs', 'players') + ' · ' + fin + ' ' + T('ont fini', 'finished') + ' · ' + T('réussite moyenne ', 'average success ') + Math.round(acc * 100) + ' %';
+    }
+    Race._poll = _rawST(tick, 5000);
+  };
+  tick();
+}
+
+/* ---- v1.75 MAP FRAME: on the map nothing may overlap and every class stays visible. Buttons that
+   do not fit fold into ⋯ (also on phones with large text or zoom), the class dock goes to two rows
+   when one row would be cut, and the companion chip steps above the dock instead of covering it. ---- */
+function mapFit() {
+  if (activeZone) return;
+  const b = document.body, hud = $('hud'), dock = $('grade-dock');
+  if (!hud || !dock) return;
+  const hit = (a, c) => a.width > 0 && c.width > 0 && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
+  const fold = ['btn-search', 'btn-help', 'btn-parent', 'btn-music', 'btn-sound', 'btn-lang'];
+  fold.forEach(id => { const e = $(id); if (e) e.classList.remove('mh'); });
+  b.classList.toggle('mapc', innerWidth < 1100);
+  const over = () => {
+    const kids = [...hud.children].filter(e => e.offsetWidth > 0 && getComputedStyle(e).position !== 'absolute');
+    if (!kids.length) return false;
+    const t0 = kids[0].getBoundingClientRect().top;
+    return kids.some(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 4 || Math.abs(r.top - t0) > 8; });
+  };
+  if (over()) b.classList.add('mapc');
+  for (let k = 0; k < fold.length && over(); k++) $(fold[k]).classList.add('mh');
+  try { b.style.setProperty('--r1h', Math.round(hud.getBoundingClientRect().bottom) + 'px'); } catch (e) {}
+  // class dock: one row when it fits, otherwise two balanced rows — every class always visible
+  dock.classList.remove('two'); dock.style.width = '';
+  const pills = [...dock.querySelectorAll('.gpill')];
+  if (pills.length && (dock.scrollWidth > dock.clientWidth + 2 || dock.getBoundingClientRect().width > innerWidth - 8 || pills.some(p => { const r = p.getBoundingClientRect(); return r.left < 2 || r.right > innerWidth - 2; }))) {
+    dock.classList.add('two');
+    const pw = Math.max(...pills.map(p => p.offsetWidth)) + 2;
+    const per = Math.ceil(pills.length / 2);
+    dock.style.width = Math.min(innerWidth - 8, per * (pw + 6) + 20) + 'px';
+  }
+  const d = dock.getBoundingClientRect();
+  const chip = $('companion-chip');
+  if (chip && chip.parentNode !== hud) {
+    chip.classList.remove('mini'); chip.style.bottom = '';
+    if (hit(chip.getBoundingClientRect(), d)) chip.classList.add('mini'); // no room beside the dock: the buddy lives on the map and in ⋯
+  }
+  const vt = $('ver-tag');
+  if (vt && getComputedStyle(vt).display !== 'none') { vt.style.bottom = ''; if (hit(vt.getBoundingClientRect(), d)) { vt.style.top = 'auto'; vt.style.bottom = Math.round(innerHeight - d.top + 6) + 'px'; } }
+}
 /* ---- COUNTRY MODE: relabel the 7 class bands with the chosen country's own class names ---- */
 function applyCountry() {
   const c = curCountry();
@@ -13642,6 +14608,7 @@ function buildGradeDock() {
   GRADES.forEach((g, i) => {
     const b = H('button', { class: 'gpill' + (i === save.grade ? ' on' : '') }, dock);
     b.innerHTML = `${g.code}<small>${g.age ? T(g.age + ' ans', 'age ' + g.age) : g.sub}</small>`;
+    requestAnimationFrame(() => { try { mapFit(); } catch (e) {} });
     b.addEventListener('click', () => {
       sceneBump();
       ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'net-toast'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
@@ -13856,6 +14823,7 @@ document.addEventListener('click', ev => {
   if (['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay'].includes(id9)) ev.target.classList.remove('on');
   if (['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].includes(id9)) ev.target.remove();
 });
+document.addEventListener('click', ev9 => { const b9 = ev9.target && ev9.target.closest && ev9.target.closest('.pp-race-watch'); if (b9) { ev9.stopPropagation(); sfx.tap(); raceAskCode(raceWatch); } });
 $('btn-back').addEventListener('click', () => { sfx.tap(); goBack(); });
 $('btn-tip').addEventListener('click', () => { sfx.tap(); try { $('btn-help').click(); } catch (e) {} });
 $('btn-say').addEventListener('click', () => { sfx.tap(); if (currentMission) say(currentMission[0], currentMission[1], 0.86); });
@@ -13863,9 +14831,9 @@ $('btn-more').addEventListener('click', ev => {
   ev.stopPropagation(); sfx.tap();
   const pop = $('more-pop');
   if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
-  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country']];
+  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country'], ['🔄', 'v' + APP_VERSION + ' · ' + T('Vider le cache', 'Clear cache'), 'ver-tag'], ['🏁', T('Course de groupe', 'Group race'), '#race'], ['🦜', T('Mon copain', 'My buddy'), 'companion-edit']];
   pop.innerHTML = '';
-  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else $(id).click(); }); pop.appendChild(b9); });
+  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else if (id === '#race') openRace(); else $(id).click(); }); pop.appendChild(b9); });
   pop.classList.add('on');
 });
 document.addEventListener('click', () => { try { $('more-pop').classList.remove('on'); } catch (e) {} });
@@ -14129,7 +15097,7 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+window.__WORLD__ = { Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>

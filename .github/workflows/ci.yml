@@ -1,43 +1,87 @@
-# Nateiva CI Standard — see ~/workspace/your_files/Nateiva-CI-Standard.md
-# Pipeline: install -> lint -> repo test suites -> serve built web app -> e2e + phone test.
-# NOTE: this repo has no "build" or "typecheck" script. The deployed web app is the
-# static public/ folder (that is what deploy-ovh.yml ships), so CI serves public/
-# directly. See the package README for the TODO list.
+# Natclass CI — the WHOLE game, audited end to end on every push, every pull request and every
+# Monday. A red run means a law in docs/TEST-LAWS.md is broken; the failing screenshots are
+# uploaded as artifacts. Laws: VIS · BAND · BOX · OVER · DUP · DEMO · FLOW (all-games),
+# CURR (curriculum), LESS (lessons: true, voice-synced, clear), MAP, RACE, JOURNEY.
 name: CI
 on:
   push: { branches: [main] }
   pull_request: { branches: [main] }
   schedule:
-    - cron: '0 6 * * 1'   # weekly full run, Mondays 06:00 UTC, even with no push
+    - cron: '0 6 * * 1'   # weekly full audit, Mondays 06:00 UTC, even with no push
   workflow_dispatch: {}
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  logic:
+    name: Game logic, every screen, every class, every activity
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - name: Install (stage 1)
-        run: npm ci
-      - name: Lint (stage 2)
+      - run: npm ci
+      - name: Lint (versions in sync, play.html = public/play.html)
         run: npm run lint
-      - name: Repo test suites (stage 3)
+      - name: Repo suites
         run: |
           npm run test:games
           npm run test:world
-      - name: Install browser test tooling
+      - name: ALL-GAMES gate — 10 screens × MAT→CM2 × every activity (VIS BAND BOX OVER DUP DEMO FLOW)
+        run: node scripts/all-games.mjs
+      - name: New games played to the end (FR + EN)
+        run: node scripts/new-games-test.mjs
+      - name: Legacy world smoke — 4 screen shapes
+        run: |
+          node scripts/world-smoke.mjs
+          PORTRAIT=1 node scripts/world-smoke.mjs
+          PORTRAIT=390 node scripts/world-smoke.mjs
+          PORTRAIT=250 node scripts/world-smoke.mjs
+      - name: Chess duel
+        run: node scripts/duel-test.mjs
+      - name: CURR — country curricula (FR BE CH IT ES QC ON US + Africa)
+        run: node scripts/curriculum-gate.mjs
+      - name: LESS — every lesson true, voice-synced and clear (phone + desktop)
+        run: |
+          node scripts/lesson-test.mjs
+          WIDTH=1366 node scripts/lesson-test.mjs
+  browser:
+    name: Real browser — map, group race, full journey, every button, 250px
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { CI: 'true' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Serve the game on the single dev port (8081)
+        run: |
+          node scripts/dev-server.mjs &
+          for i in $(seq 1 30); do curl -sf http://localhost:8081/play.html >/dev/null && break; sleep 1; done
+      - name: MAP — 12 screens × 3 classes × FR/EN, no overlap, every class visible
+        run: node scripts/map-gate.mjs
+      - name: RACE — teacher creates, 3 devices race, parent watches, gifts, offline tablet
+        run: node scripts/race-test.mjs
+      - name: JOURNEY — every island, every chapter, demo, game, back (phone + laptop)
+        run: node scripts/journey-test.mjs
+      - name: Every button + 250px phone (CI standard)
         run: |
           npm --prefix e2e install
-          npx --prefix e2e playwright install --with-deps chromium
-      - name: Serve the web app (public/)
-        run: |
           node scripts/ci-server.mjs &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
-      - name: End-to-end — every single button (stage 5)
-        run: node e2e/every-button.spec.mjs
-      - name: Phone test at 250px (stage 6)
-        run: node e2e/phone-250.spec.mjs
+          node e2e/every-button.spec.mjs
+          node e2e/phone-250.spec.mjs
       - name: Keep failure screenshots
         if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: phone-250-failures, path: phone-250-failures/ }
+        with:
+          name: failure-screenshots
+          path: |
+            map-failures/
+            journey-failures/
+            phone-250-failures/
+          if-no-files-found: ignore

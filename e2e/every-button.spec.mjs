@@ -90,7 +90,7 @@ async function snapshot(page) {
   }).catch(() => ({ url: '', len: -1, hash: 0 }));
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const context = await browser.newContext();
 const page = await context.newPage();
 const routes = await discoverRoutes(page);
@@ -104,7 +104,7 @@ for (const route of routes) {
   const probe = await context.newPage();
   const errors = [];
   probe.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  probe.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  probe.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); }); // network-only (offline TTS/sync probes) is not a game error
   probe.on('dialog', async (d) => { await d.accept().catch(() => {}); });
   try {
     await probe.goto(base.origin + route, { waitUntil: 'domcontentloaded', timeout: 20000 });
@@ -128,7 +128,7 @@ for (const route of routes) {
     let networkFired = false;
     let dialogFired = false;
     p.on('pageerror', (e) => clickErrors.push(`pageerror: ${e.message}`));
-    p.on('console', (m) => { if (m.type() === 'error') clickErrors.push(`console: ${m.text()}`); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) clickErrors.push(`console: ${m.text()}`); });
     p.on('request', () => { networkFired = true; });
     p.on('dialog', async (d) => { dialogFired = true; await d.accept().catch(() => {}); });
     try {

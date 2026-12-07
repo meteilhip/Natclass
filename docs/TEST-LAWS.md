@@ -8,6 +8,11 @@ Every release MUST pass ALL of these before push:
 | New-games play-through | `node scripts/new-games-test.mjs` | Word Arena, Kofi's Fields, Code-Cartoon, Languages played to the end, FR + EN |
 | Legacy world smoke | `node scripts/world-smoke.mjs` (+ `PORTRAIT=1`, `PORTRAIT=390`, `PORTRAIT=250`) | quiz fuzz, map, intro, mic fallback, Grand Défi |
 | Chess duel | `node scripts/duel-test.mjs` | vs-AI chess: coach, select, move, AI reply, hint |
+| **Lesson gate** (v1.75) | `node scripts/lesson-test.mjs` (+ `WIDTH=1366`) | **LESS law** over every topic × band × template (≈3 300 lessons): TRUE (the worked example uses the question's own shape, numbers and unit and states its exact answer), SYNC (every picture cue has a spoken phrase in FR and EN), CLEAR (no number or word overlaps another or leaves the picture, pills included), VOICE (pauses at , : . …, never inside 2,5; phrases play in order) |
+| **Map gate** (v1.75, real Chrome) | `node scripts/map-gate.mjs` | **MAP law**: 12 screens × MAT/CE1/CM2 × FR/EN — no HUD button, counter, title, progress pill, version tag, buddy chip or class dock overlaps another; every class pill fully on screen and tappable; island labels inside the screen, never on another label, ≥ 9 px |
+| **Race test** (v1.75, real Chrome + race server) | `node scripts/race-test.mjs` | **RACE law**: teacher creates → 3 devices (one 250 px) join → identical seeded questions → live board ranks points then finish → parent watches live → podium medals + promised prize, sticker for all, history for parents → offline same-tablet race |
+| **Journey test** (v1.75, real Chrome) | `node scripts/journey-test.mjs` | **JOURNEY law**: phone + laptop × MAT/CE1/CM2 — enter every island, open every chapter, watch its voice-synced demo, the game stage really draws, ⬅ returns to the menu then the map, intro ⬅ leaves, zero page errors |
+| **CI** (v1.75) | `.github/workflows/ci.yml` | every push, PR and Monday: logic job (all jsdom gates) + browser job (map, race, journey, every button, 250 px) |
 | **Curriculum gate** (v1.74) | `node scripts/curriculum-gate.mjs` | **CURR law**: 9 countries show their own 7 class names; 26 class anchors (FR, US, ON, QC, IT, ES, BE, CH) can reach the maths taught that year; *Mon pays* never asks a European/American child about Cameroon (sources: `docs/CURRICULA.md`) |
 
 ## The 10 screen shapes (all-games gate)
