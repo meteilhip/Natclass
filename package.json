@@ -1,7 +1,7 @@
 {
   "name": "nateiva-school-game",
   "main": "expo-router/entry",
-  "version": "1.63.0",
+  "version": "1.71.0",
   "dependencies": {
     "@expo/metro-runtime": "^57.0.16",
     "@expo/ui": "~57.0.19",
@@ -52,7 +52,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "node scripts/lint-check.mjs",
     "test:smoke": "node scripts/smoke-test.mjs",
     "test:quality": "node scripts/age-adaptive-audit.mjs",
     "test:games": "node scripts/smoke-test.mjs && node scripts/age-adaptive-audit.mjs",

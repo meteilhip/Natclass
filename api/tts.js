@@ -11,13 +11,14 @@ module.exports = async (req, res) => {
     const text = String(q.text || 'ok').slice(0, 600);
     const lang = String(q.lang || 'fr-FR').toLowerCase();
     const voice = lang.startsWith('en') ? 'en-US-JennyNeural' : 'fr-FR-DeniseNeural';
-    // game sends rate 0.5..1.2 (1 = normal); Edge wants a percent offset string
+    // game sends rate 0.5..1.2 (1 = normal); clamp to -16%..+10% so Edge Neural voices stay crystal-clear with zero vocoder slurring
     const r = parseFloat(q.rate);
-    const pct = Math.max(-45, Math.min(25, Math.round(((isNaN(r) ? 1 : r) - 1) * 100)));
+    const pct = Math.max(-16, Math.min(10, Math.round(((isNaN(r) ? 0.9 : r) - 1) * 100)));
+    const rateStr = (pct >= 0 ? '+' : '') + pct + '%';
 
     const tts = new MsEdgeTTS();
-    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(text, { rate: pct + '%' });
+    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(text, { rate: rateStr });
 
     res.statusCode = 200;
     res.setHeader('Content-Type', 'audio/mpeg');

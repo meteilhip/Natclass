@@ -9,5 +9,29 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nateiva-school-game.vercel.app"
+        }
+      ],
+      "destination": "https://nateiva-dashboard.pages.dev/moved.html?host=natclass.pages.dev&path=/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "nateiva-school-game.vercel.app"
+        }
+      ],
+      "destination": "https://nateiva-dashboard.pages.dev/moved.html?host=natclass.pages.dev&path=/:path*",
+      "permanent": true
+    }
   ]
 }

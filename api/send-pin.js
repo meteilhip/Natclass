@@ -3,7 +3,7 @@
 // Requires the Vercel env var RESEND_API_KEY and the nateiva.com domain verified in Resend.
 // Without the key the endpoint answers 501 and the app falls back to the family-name reset.
 
-const FROM = 'NATEIVA School Game <support@nateiva.com>';
+const FROM = 'Natclass <support@nateiva.com>';
 const MAX_PER_INSTANCE = 40; // soft brake per warm serverless instance
 let sent = 0;
 
@@ -26,22 +26,22 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const subject = 'Votre code PIN Espace Parents — NATEIVA School Game';
+  const subject = 'Votre code PIN Espace Parents — Natclass';
   const text =
     'Bonjour,\n\n' +
     'Voici le code PIN de l’Espace Parents pour la famille « ' + family + ' » :\n\n' +
     '    ' + pin + '\n\n' +
-    'Ce code ouvre l’Espace Parents dans NATEIVA School Game (suivi des enfants, choix des thèmes, temps d’écran).\n' +
+    'Ce code ouvre l’Espace Parents dans Natclass (suivi des enfants, choix des thèmes, temps d’écran).\n' +
     'Si vous n’avez pas demandé cet e-mail, vous pouvez l’ignorer : le code ne quitte jamais votre appareil autrement.\n\n' +
-    '— L’équipe NATEIVA · support@nateiva.com';
+    '— L’équipe Natclass · support@nateiva.com';
   const html =
     '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:18px;border:2px solid #FFD23F;border-radius:14px">' +
-    '<h2 style="color:#5E60CE;margin-top:0">🔒 Espace Parents — NATEIVA School Game</h2>' +
+    '<h2 style="color:#5E60CE;margin-top:0">🔒 Espace Parents — Natclass</h2>' +
     '<p>Voici le code PIN pour la famille <b>« ' + family.replace(/</g, '&lt;') + ' »</b> :</p>' +
     '<p style="font-size:34px;font-weight:800;letter-spacing:10px;text-align:center;color:#E5252A;margin:18px 0">' + pin + '</p>' +
     '<p style="color:#555;font-size:13px">Ce code ouvre l’Espace Parents (suivi des enfants, thèmes, temps d’écran). ' +
     'Si vous n’avez pas demandé cet e-mail, ignorez-le.</p>' +
-    '<p style="color:#888;font-size:12px">— L’équipe NATEIVA · support@nateiva.com</p></div>';
+    '<p style="color:#888;font-size:12px">— L’équipe Natclass · support@nateiva.com</p></div>';
 
   try {
     const r = await fetch('https://api.resend.com/emails', {

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Nateiva School Game",
-    "slug": "nateiva-school-game",
-    "version": "1.1.1",
+    "name": "Natclass",
+    "slug": "natclass",
+    "version": "1.67.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "nateivaschoolgame",
+    "scheme": "natclass",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

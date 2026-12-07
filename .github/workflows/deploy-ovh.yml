@@ -107,17 +107,47 @@ jobs:
 
           CADDY_ROUTE=/etc/caddy/nateiva-school-game.caddy
           CADDYFILE=/etc/caddy/Caddyfile
+          # Caddy isolation: this deploy owns ONLY its route file above. The
+          # import line for it lives in the School Add-On's own site file
+          # (/etc/caddy/sites/school-add-on.caddy), because the game is a path
+          # route on that app's hostname; this deploy never edits the shared
+          # Caddyfile or any other app's file. It only validates the shared
+          # config (read-only) before the reload further down, and the public
+          # route check at the end fails loud if the route is not served.
           sudo install -m 0644 "$OPS_DIR/nateiva-school-game.caddy" "$CADDY_ROUTE"
-          if ! sudo grep -Fqx '    import /etc/caddy/nateiva-school-game.caddy' "$CADDYFILE"; then
-            sudo cp -a "$CADDYFILE" "$CADDYFILE.nateiva-school-game.bak"
-            sudo sed -i '/^    reverse_proxy 127\.0\.0\.1:5101$/i\    import /etc/caddy/nateiva-school-game.caddy' "$CADDYFILE"
-          fi
           if ! sudo caddy validate --config "$CADDYFILE"; then
-            if [ -f "$CADDYFILE.nateiva-school-game.bak" ]; then
-              sudo cp "$CADDYFILE.nateiva-school-game.bak" "$CADDYFILE"
-            fi
+            echo "ERROR: the shared Caddy config does not validate; refusing to reload" >&2
             exit 1
           fi
+          # Caddy is the front door for every site on this box: if it is stopped,
+          # every site answers 521 while deploys still report success. Make sure
+          # it is running, enabled on boot, restarts itself after a crash, and
+          # is watched every 5 minutes (same pattern as the NateivaNEMT fix;
+          # the watchdog lives here because this deploy user has the sudo
+          # scope to install it).
+          sudo systemctl enable caddy || true
+          sudo install -d /etc/systemd/system/caddy.service.d || true
+          printf '[Service]\nRestart=on-failure\nRestartSec=5s\n' | sudo tee /etc/systemd/system/caddy.service.d/restart-on-failure.conf > /dev/null || true
+          sudo systemctl daemon-reload || true
+          sudo systemctl start caddy || true
+          printf '%s\n' '#!/bin/bash' 'for i in 1 2; do' '  if curl --fail --silent --max-time 10 https://nateivanemt-15-204-82-200.sslip.io/healthz > /dev/null; then exit 0; fi' '  sleep 20' 'done' 'systemctl restart caddy' | sudo tee /usr/local/bin/caddy-watchdog.sh > /dev/null || true
+          sudo chmod +x /usr/local/bin/caddy-watchdog.sh || true
+          printf '[Unit]\nDescription=Caddy watchdog for the OVH front door\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/caddy-watchdog.sh\n' | sudo tee /etc/systemd/system/caddy-watchdog.service > /dev/null || true
+          printf '[Unit]\nDescription=Run the Caddy watchdog every 5 minutes\n\n[Timer]\nOnBootSec=2min\nOnUnitActiveSec=5min\nUnit=caddy-watchdog.service\n\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/caddy-watchdog.timer > /dev/null || true
+          sudo systemctl daemon-reload || true
+          sudo systemctl enable --now caddy-watchdog.timer || true
+          # Box-level prerequisite for NateivaNEMT OCR: its document OCR
+          # (ovh/ocr.cjs) shells out to the `tesseract` binary and to
+          # `pdftoppm` from poppler-utils; without them the app reports OCR
+          # unavailable. Installed from here because this deploy user has
+          # the sudo scope (same precedent as the Caddy watchdog above).
+          # Idempotent: installs only when one of the binaries is missing.
+          if ! command -v tesseract >/dev/null 2>&1 || ! command -v pdftoppm >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq tesseract-ocr poppler-utils
+          fi
+          echo "tesseract: $(tesseract --version 2>/dev/null | head -n 1)"
+          echo "pdftoppm: $(pdftoppm -v 2>&1 | head -n 1)"
           sudo systemctl reload caddy
           curl --fail --silent --show-error http://127.0.0.1:8091/arcade.html >/dev/null
           curl --fail --silent --show-error https://vps-6964d2a4.vps.ovh.us/school-game/arcade.html >/dev/null

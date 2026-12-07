@@ -1,6 +1,9 @@
 # Changelog
 
-## v1.63.0 — Owner asks (Natclass): the BLOCK METHOD, the pure Miss Law, the named companion, island sum-ups, typo-proof codes
+## v1.71.0 — Merge: owner-asks build (block method, pure Miss Law, sum-ups, check-digit codes) onto the v1.70 line
+
+- Carries everything below from the parallel v1.63 build:
+## (was v1.63.0) — Owner asks (Natclass): the BLOCK METHOD, the pure Miss Law, the named companion, island sum-ups, typo-proof codes
 
 - **🧱 The block method** (`blockSolve`): every maths question can open a 1-2-3-4 numbered STEP STRIP — each step highlighted as it happens, narrated in sync at a slow warm pace, one tap per step, always skippable. The visual tool is inferred from the topic + the question's own numbers: ten-frame for additions, number line for subtraction, Singapore BAR MODEL for fractions/percent (the block approach), equal groups for ×/÷, part-whole box for equations, aligned-comma column for decimals. Reached from the 🧱 BLOCS button on exam/training questions and from every miss.
 - **The MISS LAW, pure**: on any miss the child chooses — 👀 VOIR COMMENT (blocks) / 🔁 RÉESSAYER / ⏭ PASSER — wired into the Grand Défi race (same question re-asked after see-how or retry; the answer is only revealed if the child chooses to skip) and the Théâtre quiz (the automatic two-miss reveal is gone). One miss is logged once for the corrections sheet, however many retries follow; a retried success earns praise, never a hidden score.
@@ -9,6 +12,96 @@
 - **Typo-proof family codes**: the 10-character sync code now ends in a check digit (mod-32 polynomial): 4,000 simulated single-letter typos produced 0 false accepts — a typo can never open another family.
 - **docs/OWNER-ASKS.md** published: the owner's own asks, item by item with status, carried into every future brief and test report (Dec 6 rule); TEST-LAWS references it.
 - Four-configuration gate (incl. 250×540) ALL CLEAR.
+## v1.70.2 — Finish stack updated: tranche v1.69.2 board fix merged under Playtime Control (Dec 5, 2026)
+
+- The v1.69.2 "Reste" board layout fix (below) merged in stack order under the playtime build; the stack version is now v1.70.2. All v1.70.1 verification re-run on this exact build before merge to main.
+
+## v1.70.1 — Finish stack: play-test fixes (v1.69.1) merged under Playtime Control (v1.70.0) (Dec 5, 2026)
+
+- The full v1.69.1 owner play-test fix pass (below) merged in stack order under the v1.70.0 Parent Playtime Control build (below): bubbles soft-lock + teach-first demos, orchard fractions lesson, companion art everywhere, celebration ✕, journal/mastery and fresh-start picker fixes — with the playtime presets, 5-minute warning, companion break screen and once-a-day +15 extension intact.
+- Verified as one stack: lint, smoke 154/154, release gate, world test in all four configurations (landscape, 412×915, 390×844, 250×540), plus a live-browser play-through of the fixed bubble games.
+
+## v1.70.0 — Parent Playtime Control completed (owner-approved Dec 5, 2026)
+
+- **Daily-limit presets aligned to the owner's spec**: the Parent Space daily limit now offers Sans limite / 15 / 30 / 45 / 60 / 90 / 120 min (was 20/30/45/60/90). A legacy saved value outside the presets (e.g. 20) stays visible and selected in the panel — never silently dropped — and keeps being enforced until the parent changes it.
+- **5-minute warning**: when 5 minutes of the daily limit remain, the child gets a gentle warning — spoken ("Encore 5 minutes de jeu, puis {copain} va se reposer !") and shown as a toast — once per limit per day, so the break never lands without notice. It re-arms if the parent extends the limit.
+- **Break screen wears the child's own companion**: the time-up screen now shows the child's chosen cartoon buddy (its art and its name — "{name} va se reposer !") instead of a generic lion, plus a clear line saying when play comes back (tomorrow / next week / at the start of the allowed-hours window / on a play day), derived from the very limits that were enforced.
+- **+15-minute extension is now once a day**: the PIN-gated extension on the break screen records its use (`save.pExtDay`); a second time-up the same day shows "already used today" instead of a fresh +15 button. Settings access stays available.
+- **Migration safety**: existing saves are untouched — `playLog`, `pLimits`, `pBonus` and `companion` keep their exact meaning; `pExtDay` is a new optional field read defensively. The minute tick remains the only timer (one check per minute, no per-frame work).
+- **Audit package**: `docs/AUDIT-PACKAGE.md` gains the full parent checklist (progression view, weak-skill visibility, pedagogical recommendation, playtime display, limit setting, allowed-hours window, break-screen enforcement, PIN extension) in the same change, per the owner's keep-current rule.
+
+## v1.69.2 — "Reste" board layout, measured (Dec 5, 2026)
+
+- Follow-up to v1.69.1, caught by the finish run's own live play-through at desktop size: the Bubble Lagoon target board sat at landscape x=135, where the stage's cropped band cuts its left half off-screen on desktop — the actual mechanism behind the owner's "counter clipped" report. The board moves to x=235 (portrait position unchanged), and the sum counter is set to font-size 38: measured in a real browser, "Reste : 8" was 211px wide at size 50 against the 190px board; at 38 the two-digit worst case ("Reste : 14") fits inside with margin.
+
+## v1.69.1 — Owner play-test fix pass on the D1–D3 tranche (Dec 5, 2026)
+
+Fixes from the owner's hands-on play-test of v1.69.0 (full report: natclass-d1-d2-d3-tranche-review-2026-12-05):
+
+- **Bubble Lagoon soft-lock killed**: both bubble games are now self-healing — spawns are exception-guarded, the popping game runs a watchdog that refills an empty sea and restarts a dead spawner, and Bubble Sorting's float loop reschedules itself even if a frame faults (plus a spawner watchdog that restarts a stalled loop). A live round can never sit on an empty/frozen sea; recovery never requires leaving and re-entering.
+- **Teach-first in Bubble Lagoon**: round 1 of every bubble game now opens with an in-game worked example (a demo bubble is named and popped / two demo bubbles glide into their tanks with the rule spoken) before the child plays. The chapter "Démo 3D" now draws the actual sea, rising bubbles and — for Bubble Sorting — the PAIRS/IMPAIRS tanks with a worked example, instead of the generic number line; new demo scripts teach sorting (last-digit rule), sums (the RESTE counter) and the mystery number (work backwards). The 💡 trick for the sorting chapter is now the sorting trick, not complements to ten.
+- **Orchard LEÇON teaches fractions at CM**: 'fractions' joins the orchard lesson pool and is guaranteed a slot at CM1/CM2 (it previously fell back to unrelated topics such as time conversion).
+- **The chosen companion appears everywhere**: island intros, chapter-demo scenes and the boss-battle hero now draw the child's own companion instead of the default lion (story-cast Léo in tales is unchanged).
+- **Celebration card has a ✕ close button** (dismisses the card only).
+- **"Reste : 14" no longer clipped**: the sum counter fits the target board (font 50 instead of 86).
+- **Orchard fractions title no longer hidden**: the round title/equation paint above the fruit layer.
+- **Journal + mastery fixed for single-chapter zones**: entering a one-chapter zone records that chapter's real id, so the Parent journal shows the activity's name (was blank) and the island counts toward "îles maîtrisées" (was stuck at 0); the journal also falls back to the island name rather than ever printing a blank.
+- **Fresh-start companion flow**: the companion picker now fires on a truly fresh start too (it previously required an existing child profile, so new families got the unnamed fallback lion); it still never stacks over "Qui joue ?" or the family setup.
+
+## v1.69.0 — D1 Cartoon Companion + D2/D3 first tranche (owner-approved Dec 5, 2026)
+
+- **D1 — Cartoon companion**: at the very start the child chooses a cartoon buddy — look (6 types from the game's own cast: Léo the lion, Momo the monkey, Fela the frog, Coco the parrot, Gloup the monster, Sage the owl) and a name (typed or picked from suggestions). The buddy replaces Léo as the map avatar, rides in every game as a chip (bottom-left, with its name and level; ✏️ re-opens the picker), is named in the island welcome narration, and **gains a level every time an activity is passed**, announced on the celebration card. Stored as `save.companion {kind, name, level}` — added by the default-merge on load, so every existing save migrates safely and is never lost; changing the look later never resets the level.
+- **D2 — Unique mechanics per class, tranche 1**: new CM1/CM2 chapter in Bubble Lagoon — **Le tri des bulles / Bubble Sorting**: a drag-sort game (drag rising numbered bubbles into EVEN/ODD tanks; CM2 alternates rounds to multiples of 3), genuinely different from the popping games of the younger classes. Full island-by-island, class-by-class spec in `docs/D2-D3-DESIGN.md` (benchmarked against Khan Academy Kids, Duolingo ABC, Lingokids, Toca Boca, Endless Numbers).
+- **D3 — Varied rounds inside an activity, tranche 1**: Bubble Lagoon's catch activity now rotates its mechanic across its 5 rounds (pure counting → colour hunt → counting → a sum-composing round → colour hunt), and the sum activity flips round 3 to its inverse (mystery number); the Orchard's addition activity flips round 3 to a single compute-the-total basket, and multiplication round 4 hides the per-basket number (missing factor from the total). Stale board badges are cleaned when a round flips mechanic. Per-zone round plans for all 23 zones are specified in `docs/D2-D3-DESIGN.md`.
+- **Fluidity**: the new drag-sort game runs on ONE shared time-based rAF loop with transform-only updates and a hard cap of 4 live bubbles; the companion chip is a single small DOM node with a transform animation — no new timers, no layout work per frame.
+
+## v1.68.0 — Correction Pass (Retest 8 fixes + Maternelle question pools + uniqueness)
+
+- **Star counter fixed**: the header total now sums the best stars of every ACTIVITY (new per-activity record, with a one-time seed for old saves) plus exam slots — it matches the Parent Space journal exactly. The map still shows each island's best (max 3). Cartoon Studio's save path now records the same 3 stars its journal entry claims.
+- **Parent journal accuracy**: a finished Grand Défi is now logged as "Grand Défi" (it was logged under chapter 1's name), and the celebration modal only says "island mastered" when the island is actually complete — a finished chapter now reads "Chapitre terminé : X/Y activités".
+- **"DÉFI FINAL" banner** now appears only during a real Grand Défi, not on the last round of every activity.
+- **Maternelle exams fixed**: question identity is now wording + correct answer (template questions with different numbers/objects are different questions); counting questions rotate the counted object (marbles, apples, stars, fish, flowers, bananas) over a wider range; new Maternelle-band topics — comparer les quantités, formes, premiers sons, les 5 sens, ma maison/mon village — plus "mon pays" for SIL, and sentence/vocabulary banks widened to Maternelle. A French test can no longer draw counting questions, and no question repeats inside a test.
+- **Cherche & Trouve**: found targets stop intercepting taps immediately, decor never blocks a tap, hit circles are bigger, and the hunted kind rotates without repetition inside an activity (the 5th round is a harder variant: one more target + decoys at every level).
+- **Parent Space**: no more one-tap direct access when no PIN exists — creating the 4-digit PIN is the way in; the panel is capped to the viewport height and scrolls inside.
+- **Layout**: Memory Match cards no longer slide under the header (smaller cards + a safe top line); Sage answer text wraps instead of clipping mid-word; Académie option chips keep clear bottom room on small screens; the Bubbles fishing counter ("caught / need") no longer hides under the target-preview badge, and the catch progress dots fill again (r=10 check).
+
+## v1.67.0 — Rename App to Natclass
+
+- **App rebrand to Natclass**: updated all user-facing app titles, headings, island map banners, PWA manifest (`public/manifest.json`), Expo config (`app.json`), synced HTML targets (`index.html`, `play.html`, `arcade.html`, and `public/*`), service worker (`sw.js`, `public/sw.js`), Expo screens/locales (`src/`), and Parent-Space PIN email copy (`api/send-pin.js`) to **Natclass** while preserving existing family save keys and backend endpoints.
+
+## v1.66.0 — Re-test 5 Full Fixes (Volcano Lab, Guaranteed-Solvable Bubbles, Grand Défi Unlock, Live Captions, Tap-to-Spell, Earned Stars & Plausible Distractors)
+
+- **Volcano Lab fixed**: prediction now immediately triggers an animated rAF lava eruption + persistent written verdict card (CO₂ explanation) + explicit Next/Finish button + mastery & Parent Space science logging.
+- **Bubble-Pair game & Grand Défi**: guaranteed solvable bubble values on screen, slower gentle rise, labelled "Reste : X" counter, visible oversized-bubble feedback, zero ghost bubbles, and fishing progress dots filled on every catch. Grand Défi now unlocks after completing any 1 chapter/lesson on the island.
+- **Accessibility & Live On-Screen Captions**: added persistent #live-caption bar displaying every spoken prompt in full (even when muted / deaf-accessible); cleared cleanly on navigation; eliminated mid-word clipping and duplicate blue+yellow astuce boxes in lessons.
+- **Unearned stars & Parent Space accuracy**: unearned island stars render with muted grey outlines instead of gold; Parent Space "Difficultés" surfaces any topic with wrong answers (<80%); labs and games log into per-subject Parent Space counters.
+- **Density Lab, Jardin de Nana, Mots Pièges, Sage Search & Cartoon Studio**: persistent written verdict on free PLONGE!, "Passer au défi" moved below tank (zero overlap), snappy balanceDemo (1.5s); labelled meters in Jardin de Nana; 1-tap letter placement + feedback in Mots Pièges; Sage Search no longer contradicts itself with "Aucun résultat"; Cartoon Studio action row clear of #act-fab with distinct timestamped film labels; Island Intro stops auto-advancing and moves Leo clear of the title.
+- **Question Generator quality**: fixed whole-number pupil counts in percentages (never "12,5 élèves") and scale-matched plausible distractors in numCh (no absurd 1447/1389).
+
+## v1.65.0 — Live Re-Test Line-by-Line Fixes (Bubbles Hit-Testing, Mastery Counters, 96kbps Neural Voice, Lesson Captions & Zero Overlaps)
+
+- **Bubbles game 100% playable (CM2, CP, Maternelle)**: replaced WAAPI CSS transform animation with rAF SVG transform updates + pointer-events:all + pointerdown/click fallback so every bubble tap/click registers reliably; fixed CP make-ten trick text.
+- **Chapter & Island Mastery Counters + Grand Défi Unlock**: passing Academy exams, winning 2 Code with Momo levels (3-level arc), completing 1 MathLab lesson, finishing Archimedes Lab (3 crisp rounds), or saving 1 Cartoon immediately records Mastery.mark() and Parent Space activity logs so island progress counters (1/4..4/4, 1/22..22/22) increment and unlock Grand Défi. Clicking a locked Grand Défi now displays a clear visible unlock banner (#act-lock-msg) and accurate 8Q (6/8) CM1/CM2 pass labels.
+- **Crystal-Clear 96kbps Neural Voice & Visible Lesson Captions**: upgraded /api/tts to AUDIO_24KHZ_96KBITRATE_MONO_MP3 with natural speed clamp (-16%..+10%, 0.86..0.96 in play.html) eliminating vocoder slurring. Added visible on-screen caption box (#ls-cap) on every step 1..N of buildIslandLesson so lessons are never audio-only.
+- **Archimedes Density Lab, Quiz Battle & Cartoon Studio**: added written density question banner (Densité = m ÷ V = ?), removed balance scale before FLOTTE!/COULE! (zero overlap), sank dense objects cleanly to the tank bottom with explicit verdict pill + Next button. Added immediate Question suivante button in Quiz Battle (no 5s dead wait). Upgraded Cartoon Studio playback to smooth tween animations preserving the selected hero.
+- **Demo 3D, Map, Parent Space & Content Polish**: removed Demo 3D "+10!" overlap with distinct visual states per step 1/2/3 and direct Chapter 1 launch on JOUER MAINTENANT; expanded desktop map row pitch to 240px with compact non-overlapping subtitles; fixed Parent Space "Tout afficher" button overlap with subject grid; completed money-change Astuce calculation (= 1200 F); aligned topic label to "Problèmes, Vitesse & Moyenne"; fixed #mission-subject grade-switch lag.
+
+## v1.64.0 — End-to-End Zero-Friction & Easy-to-Use Polish
+
+- **Play-first, zero modal walls**: tapping any chapter launches the game immediately; 🎬 Démo 3D is 1 tap away on the chapter menu and inside the Help button.
+- **Instant island entry**: showIslandIntro accepts a tap anywhere on screen and auto-advances in 2.6s.
+- **Safari Discovery 1-tap skip**: added 🎮 Quiz direct button alongside PAYS SUIVANT.
+- **Clear controls everywhere**: #act-fab is now labelled 📚 Chapitres; Painting canvas shows ✅ TERMINER from the very 1st stamp; pressing Escape or tapping any modal backdrop closes it cleanly; 🏠 Home closes all overlays.
+
+## v1.63.0 — Full Live Re-test Report Fixes (Zero Pre-Seeded Scores, WebAudio Studio Neural Voice, 3D Simulators, Trimester Exams & 20-Q CM Official Exam)
+
+- **Zero pre-seeded scores & working one-click reset**: one-time nateiva_clean_v163 boot migration wipes legacy demo artefacts so every profile starts at 0. One-click Vider Cache (#ver-tag) and Parent Space Reset execute hardResetZero() without window.confirm(). Stars, passport, topicStats, and Mastery.has() are strictly isolated per grade. Fixed zoneComplete() Chapitres 0/4 bug (a9.id).
+- **Studio Neural Voice (fr-FR-DeniseNeural / en-US-JennyNeural) & zero stale audio backlog**: replaced <audio canplaythrough> probe with fetch(/api/tts) + AbortController + Web Audio API decodeAudioData + 80-entry cache + SW cache-first. Scene-scoped timer registry clears 100% of queued speech/timers on navigation. Offline WebSpeech strictly requires matching fr*/en* voice (eliminates foreign gibberish).
+- **Skill-specific 3D Isometric Cartoon Simulators + Play-First**: replaced flat monkey-on-path demoIntro with custom 3D isometric simulators per domain + 1-tap Jouer direct button and unlocked regular chapters.
+- **Per-class Trimester Prep Tests, 5 pure subjects & 20-Q CM Official Exam**: added Trimestre 1/2/3 tabs with independent score slots across Maths, Français, Anglais (separated from Français), Sciences, Histoire-Géo. Expanded QUIZ_TOPICS with multi-archetype tpl keys + 8 new upper-primary topics and template-aware freshQ() anti-repetition. Upgraded CM1/CM2 Official Final Exam to 20 questions with live 25:00 countdown timer, long multi-paragraph reading comprehension passages, and written-answer inputs. Fixed CP (CE1) and CM1 (Préparation CM2) labels.
+- **No CM1/CM2 balloon-pop clones & fixed Labo lessons**: CM1/CM2 Grand Défi runs an 8-question Boss Challenge. Clamped prereqGap in buildIslandLesson so CM1/CM2 never gets Maternelle counting, fixed tryIt stale lastTrick bug (9 vs 10), and added explicit Next buttons.
+- **Code with Momo, Safari Balloon, Map, Search & Parent Space**: animated Momo step-by-step per block with live block highlight and persistent program + Next button; widened SI POISSON block for zero overlap; Safari balloon pointer-events:none + Atlantic auto-return + Discovery PAYS SUIVANT clear of South Africa; 7-grade differentiated map subtitles (ZONE_LV_7) + balanced 3-row desktop layout (225px pitch); removed quiz header clipping & button popIn overlap; real Search filtering; zero-friction Parent Space with accurate exam/journal reporting.
+- **Verified**: All 4 world-smoke.mjs configs (1920x1080, 412x915, 390x844, 250x540) ALL CLEAR, learning-core.test.mjs 6/6 PASS, and 19/19 live Chromium E2E checks PASS.
 
 ## v1.62.0 — Cross-device family sync on YOUR OVH server (no third party)
 
