@@ -10,14 +10,51 @@
 const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural' };
 const TRUSTED = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 
+/* Sec-MS-GEC v2 — "<CS64 checksum>-<SHA-256>" of Edge's copyright line + the v1 ticks+token
+   input (ported from msedge-tts/dist/SecMsGec.js, which the Node runtime used on Vercel;
+   pure Web Crypto + DataView, so it runs unchanged on Workers). */
+const EDGE_COPYRIGHT = 'Copyright (C) Microsoft Corporation. All rights reserved.';
+const SWAP_FIRST_WORD = { swappedWord: 0xEF0569FB, swappedSum: 0x76F50F34, swappedProduct: 0xC3EFEA97 };
+const SWAP_SECOND_WORD = { swappedWord: 0xC31713DB, swappedSum: 0x1881CE3C, swappedProduct: 0x35BD1EC9 };
+const MIX_FIRST_WORD = [0xCF98B111, 0x87085B9F, 0x12CEB96D, 0x257E1D83];
+const MIX_SECOND_WORD = [0xA27416F5, 0xD38396FF, 0x7C932B89, 0xBFA49F69];
+const swapHalves = v => ((v << 16) | (v >>> 16)) >>> 0;
+function swapTerm(word, key, m) {
+  const sum = Math.imul(word, key) + Math.imul(swapHalves(word), m.swappedWord);
+  const product = Math.imul(swapHalves(sum), m.swappedSum) >>> 0;
+  return (Math.imul(swapHalves(product), m.swappedProduct) + product) >>> 0;
+}
+function swapAndMultiply(value, ms) { for (const m of ms) value = Math.imul(swapHalves(value), m) >>> 0; return value; }
+function cs64(message, digest) {
+  const dv = new DataView(digest.buffer, digest.byteOffset, digest.byteLength);
+  const k1 = (dv.getUint32(0, true) | 1) >>> 0, k2 = (dv.getUint32(4, true) | 1) >>> 0;
+  const padded = new Uint8Array(Math.ceil(message.length / 8) * 8);
+  padded.set(message);
+  const words = new DataView(padded.buffer);
+  let swapSum = 0, lastSwap = 0, mix = 0, mixSum = 0;
+  for (let off = 0; off < padded.length; off += 8) {
+    const w1 = words.getUint32(off, true), w2 = words.getUint32(off + 4, true);
+    const s1 = swapTerm(w1, k1, SWAP_FIRST_WORD);
+    lastSwap = swapTerm(w2, k2, SWAP_SECOND_WORD);
+    swapSum = (swapSum + s1 + lastSwap) >>> 0;
+    mix = swapAndMultiply(Math.imul(mix + w1, k1), MIX_FIRST_WORD);
+    mixSum = (mixSum + mix) >>> 0;
+    mix = swapAndMultiply(Math.imul(mix + w2, k2), MIX_SECOND_WORD);
+    mixSum = (mixSum + mix) >>> 0;
+  }
+  const out = new Uint8Array(8);
+  const ov = new DataView(out.buffer);
+  ov.setUint32(0, (lastSwap ^ mix) >>> 0, true);
+  ov.setUint32(4, (swapSum ^ mixSum) >>> 0, true);
+  return out;
+}
+const upHex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 async function secMsGec() {
-  // DRM token: SHA-256 of (windows-epoch ticks rounded down to 5 min) + trusted token, upper hex
-  let s = Math.floor(Date.now() / 1000) + 11644473600;
-  s -= s % 300;
-  const ticks = s * 10000000;
-  const data = new TextEncoder().encode(String(ticks) + TRUSTED);
-  const h = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const ticks = Math.floor(Date.now() / 1000) + 11644473600;
+  const windowsTicks = (ticks - (ticks % 300)) * 10000000;
+  const message = new TextEncoder().encode(EDGE_COPYRIGHT + String(windowsTicks) + TRUSTED);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', message));
+  return upHex(cs64(message, digest)) + '-' + upHex(digest);
 }
 
 function reqId() {
@@ -48,7 +85,7 @@ export async function onRequestGet(context) {
   const gec = await secMsGec();
   if (dbg === 'pre') return new Response(JSON.stringify({ dbg: 'pre', gecLen: gec.length, textLen: text.length, lang }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   const wsUrl = 'https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1'
-    + '?TrustedClientToken=' + TRUSTED + '&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=1-130.0.2849.68'
+    + '?TrustedClientToken=' + TRUSTED + '&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=2-143.0.3650.96'
     + '&ConnectionId=' + reqId();
   const upgrade = await fetch(wsUrl, {
     headers: {
