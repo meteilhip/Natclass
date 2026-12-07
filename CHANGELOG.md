@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.74.0 — 2026-12-07
+**Country curriculum mode — France, Belgium, Switzerland, Italy, Spain, Canada (Québec, Ontario) and the US.**
+- **Pick your country** with the new flag pill at the start of the class dock (or ⋯ → *Mon pays*). The 7 class pills then show that country's own classes (PS–MS…CM2, M1–M2…P5–P6, 1H…7H–8H, Infanzia…5ª, Infantil 3–4…5º–6º, Maternelle 4 ans…5e–6e, JK…Gr.5–6, Pre-K…Gr.5–6) with the child's age. Each pill opens the band whose lessons match that class. Africa (MAT→CM2) stays the default, and progress is kept.
+- **Curriculum audit, three fixes:**
+  - Area (tile counting) and first fractions (1/n of a number, which slice is bigger) now start one year earlier, matching US Grade 3, Italian 3ª and French CE2.
+  - Times tables continue to 10×10 at band 5 and 12×12 at band 6, matching Ontario and French CM1–CM2.
+  - *Mon pays* asks about the chosen country.
+- The end-of-primary mock exam takes the country's name (CEB, INVALSI 5ª, EQAO, Repères CM2, State test…).
+- New release gate `scripts/curriculum-gate.mjs` (CURR law) and the source-backed record `docs/CURRICULA.md`.
+
 ## v1.73.0 — 2026-12-07
 **Every screen, every class, every activity — and four new islands.**
 - **Adaptive game frame**: the game now fits phones (250px+), folds, tablets, laptops and desktops. A reserved HUD band (⬅ back · 🏠 · FR·EN · 🔊 · 💡 · 🗣 · ⋯ · ⭐) and a caption/progress band sit ABOVE the stage, so nothing can hide under them. The stage fits below the bands, squarish screens pick the bigger layout, backgrounds bleed to the edges, and over-long text auto-shrinks to fit.

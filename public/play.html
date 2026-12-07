@@ -461,6 +461,18 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-
 body.cheering #scene-game{ pointer-events:none; }
 #more-pop{ position:absolute; top:calc(var(--r1h) + 4px); right:10px; display:none; flex-direction:column; gap:8px; background:#fff; border:3px solid rgba(17,24,39,0.24); border-radius:20px; padding:10px; z-index:60; box-shadow:var(--shadow); }
 #more-pop.on{ display:flex; }
+#cty-overlay{ position:fixed; inset:0; z-index:9500; background:rgba(17,24,39,0.45); display:none; align-items:center; justify-content:center; padding:10px; }
+#cty-overlay.on{ display:flex; }
+#cty-card{ width:min(440px,94vw); max-height:90vh; overflow-y:auto; background:#fff; border-radius:24px; border:2px solid rgba(17,24,39,0.24); padding:14px; box-shadow:0 18px 40px rgba(17,24,39,0.3); }
+#cty-card h3{ margin:0 0 4px 0; font-size:1.05rem; color:#2B2D42; }
+#cty-card p{ margin:0 0 10px 0; font-size:0.8rem; color:#5C6784; line-height:1.3; }
+.cty-opt{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:2px solid rgba(17,24,39,0.14); background:#F6F8FD; border-radius:16px; padding:8px 11px; margin:0 0 7px 0; font-family:inherit; font-weight:800; font-size:0.9rem; color:#2B2D42; cursor:pointer; min-height:46px; }
+.cty-opt > span:last-child{ min-width:0; }
+.cty-opt small{ display:block; font-weight:600; color:#8A93AD; font-size:0.68rem; overflow-wrap:anywhere; line-height:1.25; }
+.cty-opt.on{ border-color:#E5252A; background:#FFF1F1; }
+.cty-opt .fl{ font-size:1.5rem; flex:none; }
+.cty-close{ width:100%; min-height:44px; border-radius:999px; border:2px solid rgba(17,24,39,0.18); background:linear-gradient(135deg,#FF2A32 0%,#E5252A 100%); color:#fff; font-family:inherit; font-weight:800; font-size:0.95rem; cursor:pointer; }
+.gpill.cty{ min-width:40px; font-size:1.05rem; }
 #more-pop button{ font-family:inherit; font-weight:800; font-size:1rem; min-height:46px; padding:6px 16px; border-radius:999px; border:2px solid rgba(17,24,39,0.18); background:#F4F6FF; color:#2B2D42; cursor:pointer; text-align:left; white-space:nowrap; }
 @media(max-width:560px){ body.ingame .hbtn{ width:clamp(30px,10.4vw,46px); height:clamp(30px,10.4vw,46px); } body.ingame #btn-back,body.ingame #btn-tip,body.ingame #btn-say,body.ingame #btn-more{ font-size:clamp(0.95rem,4.6vw,1.35rem); } body.ingame .hbtn svg{ width:58%; height:58%; } }
 </style>
@@ -611,6 +623,42 @@ const GRADES = [
   { code: 'CM1', fr: 'CM1', en: 'Grade 5', sub: 'Gr.5', d: 5 },
   { code: 'CM2', fr: 'CM2', en: 'Grade 6', sub: 'Gr.6', d: 6 }
 ];
+/* ---- COUNTRY CURRICULUM MODE (v1.74): each country shows its OWN class names, mapped to the
+   game band whose content matches what that class is taught (see docs/CURRICULA.md).
+   cls[d] = [code, full FR name, full EN name, typical age]. One game band per year; the last band
+   covers the final primary year(s). ---- */
+const COUNTRIES = {
+  CM: { flag: '🇨🇲', fr: 'Afrique (Cameroun, CEMAC)', en: 'Africa (Cameroon, CEMAC)', ref: 'MINEDUB · CONFEMEN-PASEC · NERDC · CBC', lang: null,
+    cls: null, exam: ['CEP / FSLC', 'CEP / FSLC'] },
+  FR: { flag: '🇫🇷', fr: 'France', en: 'France', ref: 'Programmes cycles 1–3 (2024–2025)', lang: 'fr',
+    cls: [['PS–MS', 'Petite & moyenne section', 'Pre-school (PS–MS)', '3–4'], ['GS', 'Grande section', 'Reception (GS)', '5'], ['CP', 'CP', 'Year 1 (CP)', '6'], ['CE1', 'CE1', 'Year 2 (CE1)', '7'], ['CE2', 'CE2', 'Year 3 (CE2)', '8'], ['CM1', 'CM1', 'Year 4 (CM1)', '9'], ['CM2', 'CM2', 'Year 5 (CM2)', '10']],
+    exam: ['Repères CM2', 'CM2 national checkpoint'] },
+  BE: { flag: '🇧🇪', fr: 'Belgique (FWB)', en: 'Belgium (FWB)', ref: 'Référentiels du tronc commun', lang: 'fr',
+    cls: [['M1–M2', '1re–2e maternelle', 'Nursery M1–M2', '3–4'], ['M3', '3e maternelle', 'Nursery M3', '5'], ['P1', '1re primaire', 'Primary 1', '6'], ['P2', '2e primaire', 'Primary 2', '7'], ['P3', '3e primaire', 'Primary 3', '8'], ['P4', '4e primaire', 'Primary 4', '9'], ['P5–P6', '5e–6e primaire', 'Primary 5–6', '10–11']],
+    exam: ['CEB', 'CEB'] },
+  CH: { flag: '🇨🇭', fr: 'Suisse (HarmoS, PER)', en: 'Switzerland (HarmoS)', ref: 'Plan d’études romand / Lehrplan 21', lang: 'fr',
+    cls: [['1H', '1re HarmoS', 'Kindergarten 1H', '4'], ['2H', '2e HarmoS', 'Kindergarten 2H', '5'], ['3H', '3e HarmoS', 'Year 3H', '6'], ['4H', '4e HarmoS', 'Year 4H', '7'], ['5H', '5e HarmoS', 'Year 5H', '8'], ['6H', '6e HarmoS', 'Year 6H', '9'], ['7H–8H', '7e–8e HarmoS', 'Years 7H–8H', '10–11']],
+    exam: ['Épreuves 8H', '8H tests'] },
+  IT: { flag: '🇮🇹', fr: 'Italie', en: 'Italy', ref: 'Indicazioni Nazionali (2012, 2025)', lang: null,
+    cls: [['Infanz.', 'Scuola dell’infanzia (3–4)', 'Infanzia (3–4)', '3–4'], ['5 anni', 'Infanzia, 5 anni', 'Infanzia, age 5', '5'], ['1ª', 'Classe 1ª primaria', 'Primary class 1', '6'], ['2ª', 'Classe 2ª primaria', 'Primary class 2', '7'], ['3ª', 'Classe 3ª primaria', 'Primary class 3', '8'], ['4ª', 'Classe 4ª primaria', 'Primary class 4', '9'], ['5ª', 'Classe 5ª primaria', 'Primary class 5', '10']],
+    exam: ['INVALSI 5ª', 'INVALSI 5ª'] },
+  ES: { flag: '🇪🇸', fr: 'Espagne', en: 'Spain', ref: 'LOMLOE · RD 157/2022', lang: null,
+    cls: [['Inf.3–4', 'Infantil 3–4 años', 'Infantil 3–4', '3–4'], ['Inf.5', 'Infantil 5 años', 'Infantil 5', '5'], ['1º', '1º de Primaria', 'Primary year 1', '6'], ['2º', '2º de Primaria', 'Primary year 2', '7'], ['3º', '3º de Primaria', 'Primary year 3', '8'], ['4º', '4º de Primaria', 'Primary year 4', '9'], ['5º–6º', '5º–6º de Primaria', 'Primary years 5–6', '10–11']],
+    exam: ['Évaluation 6º', 'Year 6 diagnostic test'] },
+  QC: { flag: '🇨🇦', fr: 'Canada · Québec', en: 'Canada · Quebec', ref: 'PFEQ · Progression des apprentissages', lang: 'fr',
+    cls: [['Mat. 4', 'Maternelle 4 ans', 'Pre-K (age 4)', '4'], ['Mat. 5', 'Maternelle 5 ans', 'Kindergarten (age 5)', '5'], ['1re', '1re année', 'Grade 1', '6'], ['2e', '2e année', 'Grade 2', '7'], ['3e', '3e année', 'Grade 3', '8'], ['4e', '4e année', 'Grade 4', '9'], ['5e–6e', '5e–6e année', 'Grades 5–6', '10–11']],
+    exam: ['Épreuve 6e', 'Grade 6 ministry exam'] },
+  ON: { flag: '🇨🇦', fr: 'Canada · Ontario', en: 'Canada · Ontario', ref: 'Ontario Curriculum (Math 2020)', lang: 'en',
+    cls: [['JK', 'Maternelle (JK)', 'Junior Kindergarten', '4'], ['SK', 'Jardin (SK)', 'Senior Kindergarten', '5'], ['Gr.1', '1re année', 'Grade 1', '6'], ['Gr.2', '2e année', 'Grade 2', '7'], ['Gr.3', '3e année', 'Grade 3', '8'], ['Gr.4', '4e année', 'Grade 4', '9'], ['Gr.5–6', '5e–6e année', 'Grades 5–6', '10–11']],
+    exam: ['OQRE 6e', 'EQAO Grade 6'] },
+  US: { flag: '🇺🇸', fr: 'États-Unis', en: 'United States', ref: 'Common Core State Standards', lang: 'en',
+    cls: [['Pre-K', 'Pré-maternelle', 'Pre-K', '3–4'], ['K', 'Kindergarten', 'Kindergarten', '5'], ['Gr.1', '1re année (Grade 1)', 'Grade 1', '6'], ['Gr.2', '2e année (Grade 2)', 'Grade 2', '7'], ['Gr.3', '3e année (Grade 3)', 'Grade 3', '8'], ['Gr.4', '4e année (Grade 4)', 'Grade 4', '9'], ['Gr.5–6', '5e–6e année', 'Grades 5–6', '10–11']],
+    exam: ['Test d’État', 'State test'] }
+};
+const COUNTRY_ORDER = ['CM', 'FR', 'BE', 'CH', 'IT', 'ES', 'QC', 'ON', 'US'];
+const GRADES_CM = GRADES.map(g => Object.assign({}, g));
+function curCountry() { return COUNTRIES[save && save.country] || COUNTRIES.CM; }
+function examName() { const e = curCountry().exam; return T(e[0], e[1]); }
 /* ---- ZERO PRE-SEEDED SCORES LAW: purge any pre-v1.63 test/demo artefacts once so every profile starts at 0 ---- */
 const CLEAN_MIGRATION_KEY = 'nateiva_clean_v163';
 try {
@@ -631,6 +679,7 @@ const SAVE_KEY = 'nateiva_world_v1' + (CUR_KID ? '_k_' + kidSlug(CUR_KID) : '');
 const kidSaveRaw = n9 => { try { return JSON.parse(localStorage.getItem('nateiva_world_v1_k_' + kidSlug(n9)) || 'null'); } catch (e) { return null; } };
 let save = { grade: 0, lang: 'fr', sound: true, stars: {}, starsByGrade: {}, passportByGrade: {}, topicStatsByGrade: {}, done: {}, acts: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+if (!COUNTRIES[save.country]) save.country = 'CM';
 save.starsByGrade = save.starsByGrade || {};
 save.passportByGrade = save.passportByGrade || {};
 save.topicStatsByGrade = save.topicStatsByGrade || {};
@@ -1691,7 +1740,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.73.0';
+const APP_VERSION = '1.74.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -9389,16 +9438,30 @@ const QUIZ_TOPICS = [
       ['Pense à ta maison et à ton village…', 'Chaque endroit sert à quelque chose !', 'C’est : ' + b.good[0].split(' ').slice(1).join(' ') + ' !'],
       ['Think about your home and your village…', 'Every place is for something!', 'It is: ' + b.good[1].split(' ').slice(1).join(' ') + '!']);
   } },
-  { id: 'pays_sil', f: 'Mon pays', e: 'My country', sub: 'g', lo: 1, hi: 2, kw: ['pays', 'country', 'cameroun', 'cameroon', 'afrique', 'africa', 'capitale'], gen() {
+  { id: 'pays_sil', f: 'Mon pays', e: 'My country', sub: 'g', lo: 1, hi: 2, kw: ['pays', 'country', 'cameroun', 'cameroon', 'afrique', 'africa', 'capitale', 'france', 'belgique', 'suisse', 'italie', 'espagne', 'canada', 'usa'], gen() {
+    const EU = ['🌐 l’Europe', '🌐 Europe'], AF = ['🌍 l’Afrique', '🌍 Africa'], NA = ['🌎 l’Amérique du Nord', '🌎 North America'], AS = ['🌏 l’Asie', '🌏 Asia'];
+    const P = {
+      CM: ['le Cameroun', 'Cameroon', AF, ['Yaoundé', 'Douala', 'Lagos', 'Paris'], ['Le Sahara est un très grand…', 'The Sahara is a very big…', ['🏜 désert', '🏜 desert'], [['🌊 océan', '🌊 ocean'], ['🌳 forêt', '🌳 forest']]], 'en Afrique centrale', 'in Central Africa'],
+      FR: ['la France', 'France', EU, ['Paris', 'Lyon', 'Marseille', 'Bruxelles'], ['La Seine est un…', 'The Seine is a…', ['🏞 fleuve', '🏞 river'], [['🏔 volcan', '🏔 volcano'], ['🏜 désert', '🏜 desert']]], 'en Europe de l’Ouest', 'in Western Europe'],
+      BE: ['la Belgique', 'Belgium', EU, ['Bruxelles', 'Anvers', 'Liège', 'Paris'], ['La Meuse est une…', 'The Meuse is a…', ['🏞 rivière', '🏞 river'], [['🏔 montagne', '🏔 mountain'], ['🏜 désert', '🏜 desert']]], 'en Europe de l’Ouest', 'in Western Europe'],
+      CH: ['la Suisse', 'Switzerland', EU, ['Berne', 'Zurich', 'Genève', 'Rome'], ['Les Alpes sont des…', 'The Alps are…', ['🏔 montagnes', '🏔 mountains'], [['🌊 océans', '🌊 oceans'], ['🏜 déserts', '🏜 deserts']]], 'au centre de l’Europe', 'in the middle of Europe'],
+      IT: ['l’Italie', 'Italy', EU, ['Rome', 'Milan', 'Naples', 'Madrid'], ['Sur la carte, l’Italie a la forme d’une…', 'On the map, Italy is shaped like a…', ['👢 botte', '👢 boot'], [['⚽ balle', '⚽ ball'], ['⭐ étoile', '⭐ star']]], 'au sud de l’Europe', 'in Southern Europe'],
+      ES: ['l’Espagne', 'Spain', EU, ['Madrid', 'Barcelone', 'Séville', 'Lisbonne'], ['Les Pyrénées sont des…', 'The Pyrenees are…', ['🏔 montagnes', '🏔 mountains'], [['🏞 fleuves', '🏞 rivers'], ['🏝 îles', '🏝 islands']]], 'au sud-ouest de l’Europe', 'in South-West Europe'],
+      QC: ['le Canada', 'Canada', NA, ['Ottawa', 'Montréal', 'Québec', 'Toronto'], ['Le Saint-Laurent est un…', 'The St. Lawrence is a…', ['🏞 fleuve', '🏞 river'], [['🏜 désert', '🏜 desert'], ['🏔 volcan', '🏔 volcano']]], 'en Amérique du Nord', 'in North America'],
+      ON: ['le Canada', 'Canada', NA, ['Ottawa', 'Toronto', 'Montréal', 'Vancouver'], ['Les Grands Lacs sont faits d’…', 'The Great Lakes are made of…', ['💧 eau douce', '💧 fresh water'], [['🏜 sable', '🏜 sand'], ['🧊 glace toute l’année', '🧊 ice all year']]], 'en Amérique du Nord', 'in North America'],
+      US: ['les États-Unis', 'the United States', NA, ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago'], ['Le Mississippi est un…', 'The Mississippi is a…', ['🏞 fleuve', '🏞 river'], [['🏔 volcan', '🏔 volcano'], ['🏜 désert', '🏜 desert']]], 'en Amérique du Nord', 'in North America']
+    };
+    const c = P[save.country] || P.CM;
+    const cont = [c[2]].concat([AF, EU, NA, AS].filter(x => x !== c[2]).slice(0, 3));
     const BANK = [
-      { qf: 'Le Cameroun est un pays de quel continent ?', qe: 'Cameroon is a country on which continent?', good: ['🌍 l’Afrique', '🌍 Africa'], bad: [['🌎 l’Amérique', '🌎 America'], ['🌏 l’Asie', '🌏 Asia'], ['🌐 l’Europe', '🌐 Europe']] },
-      { qf: 'Quelle est la CAPITALE du Cameroun ?', qe: 'What is the CAPITAL of Cameroon?', good: ['Yaoundé', 'Yaoundé'], bad: [['Douala', 'Douala'], ['Paris', 'Paris'], ['Lagos', 'Lagos']] },
-      { qf: 'Le Sahara est un très grand…', qe: 'The Sahara is a very big…', good: ['🏜 désert', '🏜 desert'], bad: [['🌊 océan', '🌊 ocean'], ['🌳 forêt', '🌳 forest'], ['🏔 volcan', '🏔 volcano']] }
+      { qf: 'Mon pays, ' + c[0] + ', est sur quel continent ?', qe: 'My country, ' + c[1] + ', is on which continent?', good: c[2], bad: cont.slice(1) },
+      { qf: 'Quelle est la CAPITALE ' + (/^le /.test(c[0]) ? 'du ' + c[0].slice(3) : /^les /.test(c[0]) ? 'des ' + c[0].slice(4) : 'de ' + c[0]) + ' ?', qe: 'What is the CAPITAL of ' + c[1].replace(/^the /, '') + '?', good: [c[3][0], c[3][0]], bad: c[3].slice(1).map(x => [x, x]) },
+      { qf: c[4][0], qe: c[4][1], good: c[4][2], bad: c[4][3] }
     ];
     const b = BANK[ri(0, BANK.length - 1)];
     return listQ(b.qf, b.qe, [b.good].concat(b.bad), 0,
-      ['Pense à la carte de l’Afrique…', 'Le Cameroun est en Afrique centrale.', 'C’est : ' + b.good[0] + ' !'],
-      ['Think about the map of Africa…', 'Cameroon is in Central Africa.', 'It is: ' + b.good[1] + '!']);
+      ['Pense à la carte de ton pays…', 'Mon pays est ' + c[5] + '.', 'C’est : ' + b.good[0] + ' !'],
+      ['Think about the map of your country…', 'My country is ' + c[6] + '.', 'It is: ' + b.good[1] + '!']);
   } },
   { id: 'addition', f: 'Addition', e: 'Addition', sub: 'm', lo: 1, hi: 2, kw: ['addition', 'ajouter', 'plus', 'somme', 'add', 'sum', 'calcul mental', 'mental math'], gen(d) {
     if (d <= 1) { const a = ri(2, 9), b = ri(1, 9); return nQ(`${a} + ${b} = ?`, `${a} + ${b} = ?`, a + b,
@@ -9418,8 +9481,9 @@ const QUIZ_TOPICS = [
       [`Enlève d’abord les dizaines : ${a} − ${t} = ${a - t}.`, `Puis les unités : ${a - t} − ${u} = ${a - b}.`, 'Astuce : découpe le nombre en dizaines et unités !'],
       [`Take away the tens first: ${a} − ${t} = ${a - t}.`, `Then the ones: ${a - t} − ${u} = ${a - b}.`, 'Trick: split the number into tens and ones!']);
   } },
-  { id: 'tables', f: 'Tables de multiplication', e: 'Times tables', sub: 'm', lo: 3, hi: 4, kw: ['multiplication', 'tables', 'fois', 'times', 'multiplier'], gen(d) {
-    const t = d <= 3 ? ri(2, 5) : ri(6, 9), k = ri(2, 9), r = t * k;
+  { id: 'tables', f: 'Tables de multiplication', e: 'Times tables', sub: 'm', lo: 3, hi: 6, kw: ['multiplication', 'tables', 'fois', 'times', 'multiplier'], gen(d) {
+    // band 3: tables 2–5 · band 4: 6–9 · band 5: all facts to 10×10 · band 6: facts to 12×12 (Ontario G5, fluency checks)
+    const t = d <= 3 ? ri(2, 5) : d === 4 ? ri(6, 9) : d === 5 ? ri(2, 10) : ri(3, 12), k = d >= 6 ? ri(3, 12) : d === 5 ? ri(2, 10) : ri(2, 9), r = t * k;
     return nQ(`${t} × ${k} = ?`, `${t} × ${k} = ?`, r,
       [`${t} × ${k}, c’est ${t} ajouté ${k} fois : la multiplication est une addition répétée.`, `Astuce : ${t} × ${k} = ${k} × ${t} — choisis la table la plus facile !`, `${t} × ${k} = ${r}.`],
       [`${t} × ${k} means ${t} added ${k} times: multiplication is repeated addition.`, `Trick: ${t} × ${k} = ${k} × ${t} — pick the easier table!`, `${t} × ${k} = ${r}.`]);
@@ -9449,7 +9513,14 @@ const QUIZ_TOPICS = [
       ['Le périmètre d’un triangle est la somme de ses 3 côtés.', `${a} + ${b} = ${a + b}, puis ${a + b} + ${c}.`, `Périmètre = ${P} cm.`],
       ['A triangle’s perimeter is the sum of its 3 sides.', `${a} + ${b} = ${a + b}, then ${a + b} + ${c}.`, `Perimeter = ${P} cm.`]), { tpl: 'perim_tri' });
   } },
-  { id: 'aire', f: 'Aire & Surfaces', e: 'Area & Surfaces', sub: 'm', lo: 5, hi: 6, kw: ['aire', 'area', 'surface', 'rectangle', 'triangle', 'carré'], gen() {
+  { id: 'aire', f: 'Aire & Surfaces', e: 'Area & Surfaces', sub: 'm', lo: 4, hi: 6, kw: ['aire', 'area', 'surface', 'rectangle', 'triangle', 'carré'], gen(d) {
+    if (d != null && d <= 4) {
+      // first area: count unit squares in a small rectangle (rows × columns)
+      const L = ri(3, 8), l = ri(2, 5), A = L * l;
+      return Object.assign(nQ(`Un tapis est fait de carreaux : ${l} rangées de ${L} carreaux. Combien de carreaux en tout ?`, `A rug is made of tiles: ${l} rows of ${L} tiles. How many tiles in all?`, A,
+        ['L’aire = le nombre de petits carrés qui couvrent la surface.', `${l} rangées × ${L} carreaux = ${A}.`, `Aire = ${A} carreaux !`],
+        ['Area = how many little squares cover the surface.', `${l} rows × ${L} tiles = ${A}.`, `Area = ${A} squares!`]), { tpl: 'aire_count' });
+    }
     const mode = ri(0, 2);
     if (mode === 0) {
       const L = ri(6, 12), l = ri(3, 9), A = L * l;
@@ -9468,7 +9539,22 @@ const QUIZ_TOPICS = [
       ['Aire du carré = côté × côté.', `${c} × ${c} = ${A} cm².`, 'Ne confonds pas avec le périmètre (4 × côté) !'],
       ['Square area = side × side.', `${c} × ${c} = ${A} cm².`, 'Do not confuse with perimeter (4 × side)!']), { tpl: 'aire_sq' });
   } },
-  { id: 'fractions', f: 'Fractions', e: 'Fractions', sub: 'm', lo: 5, hi: 6, kw: ['fraction', 'fractions', 'moitié', 'quart', 'tiers', 'half', 'quarter'], gen() {
+  { id: 'fractions', f: 'Fractions', e: 'Fractions', sub: 'm', lo: 4, hi: 6, kw: ['fraction', 'fractions', 'moitié', 'quart', 'tiers', 'half', 'quarter'], gen(d) {
+    if (d != null && d <= 4) {
+      // first fractions: unit fractions of a small number, and comparing unit fractions
+      if (ri(0, 1) === 0) {
+        const n = [2, 3, 4][ri(0, 2)], k = ri(2, 6), N = n * k;
+        return Object.assign(nQ(`Combien font 1/${n} de ${N} bonbons ?`, `How much is 1/${n} of ${N} sweets?`, k,
+          [`1/${n}, c’est partager en ${n} parts égales.`, `${N} ÷ ${n} = ${k}.`, `Donc 1/${n} de ${N} = ${k} !`],
+          [`1/${n} means sharing into ${n} equal parts.`, `${N} ÷ ${n} = ${k}.`, `So 1/${n} of ${N} = ${k}!`]), { tpl: 'frac_unit' });
+      }
+      const pr = [[2, 4], [2, 3], [3, 4], [2, 8], [4, 8], [3, 6]][ri(0, 5)];
+      const opts = shuffle(['1/' + pr[0], '1/' + pr[1]]);
+      return { tpl: 'frac_cmp', qf: `Quelle part du même gâteau est la plus GRANDE ?`, qe: `Which slice of the same cake is BIGGER?`,
+        ch: opts.map(o => [o, o]), ci: opts.indexOf('1/' + pr[0]),
+        sf: ['Le bas = en combien de parts on coupe.', `Couper en ${pr[0]} donne des parts plus grosses qu’en ${pr[1]}.`, `Donc 1/${pr[0]} est plus grand !`],
+        se: ['The bottom = how many parts we cut.', `Cutting into ${pr[0]} gives bigger parts than into ${pr[1]}.`, `So 1/${pr[0]} is bigger!`] };
+    }
     const mode = ri(0, 2);
     if (mode === 0) {
       const n = ri(2, 5), num = ri(2, n - 1), k = ri(3, 8), N = n * k, ans = num * k;
@@ -10249,8 +10335,8 @@ ZONE_BUILDERS.academy = function (host) {
       { id: 1, icon: '🌱', fr: 'Bilan Trimestre 1', en: 'Term 1 Assessment', subFr: '10 Qs variées · ' + gradeName, subEn: '10 varied Qs · ' + gradeName, qn: 10, grad: 'linear-gradient(135deg,#06D6A0,#118AB2)' },
       { id: 2, icon: '🌿', fr: 'Bilan Trimestre 2', en: 'Term 2 Assessment', subFr: '10 Qs variées · ' + gradeName, subEn: '10 varied Qs · ' + gradeName, qn: 10, grad: 'linear-gradient(135deg,#4EA8DE,#5E60CE)' },
       { id: 3, icon: '🎓',
-        fr: d >= 6 ? 'Grand Examen Blanc CEP / FSLC' : 'Examen Blanc Officiel ' + gradeName,
-        en: d >= 6 ? 'Official CEP / FSLC Mock Exam' : 'Official ' + gradeName + ' Mock Exam',
+        fr: d >= 6 ? 'Grand Examen Blanc ' + curCountry().exam[0] : 'Examen Blanc Officiel ' + gradeName,
+        en: d >= 6 ? 'Official ' + curCountry().exam[1] + ' Mock Exam' : 'Official ' + gradeName + ' Mock Exam',
         subFr: isCM ? '20 Qs · ⏱ 25 min · Texte long + Rédaction' : '10 Qs · Bilan complet ' + gradeName,
         subEn: isCM ? '20 Qs · ⏱ 25 min · Reading passage + Writing' : '10 Qs · Full ' + gradeName + ' check-up',
         qn: isCM ? 20 : 10,
@@ -10488,7 +10574,7 @@ ZONE_BUILDERS.academy = function (host) {
       ? T('Bilan Trimestre 1', 'Term 1 Assessment')
       : sessionNum === 2
       ? T('Bilan Trimestre 2', 'Term 2 Assessment')
-      : (d >= 6 ? T('Grand Examen Blanc CEP / FSLC', 'Official CEP / FSLC Mock Exam') : T('Examen Blanc Officiel ' + gradeName, 'Official ' + gradeName + ' Mock Exam'));
+      : (d >= 6 ? T('Grand Examen Blanc ' + curCountry().exam[0], 'Official ' + curCountry().exam[1] + ' Mock Exam') : T('Examen Blanc Officiel ' + gradeName, 'Official ' + gradeName + ' Mock Exam'));
 
     // Build exam items upfront for Full 20-Q CM Exam (4 reading passage Qs + 3 written-answer Qs + 13 varied multi-subject Qs)
     const records = [];
@@ -13503,11 +13589,59 @@ function buildHudIcons() {
   $('btn-sound').appendChild(iconSvg(svg => { S('path', { d: 'M 4 10 L 8 10 L 13 5 L 13 19 L 8 14 L 4 14 Z', fill: '#7A4E00' }, svg); S('path', { d: 'M 16 9 Q 19 12 16 15 M 18 6 Q 23 12 18 18', stroke: '#7A4E00', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, svg); }));
   $('star-art').appendChild(iconSvg(svg => drawStarIcon(svg, 1.05), '0 0 24 24'));
 }
+/* ---- COUNTRY MODE: relabel the 7 class bands with the chosen country's own class names ---- */
+function applyCountry() {
+  const c = curCountry();
+  GRADES.forEach((g, i) => {
+    const o = GRADES_CM[i];
+    if (!c.cls) { g.code = o.code; g.fr = o.fr; g.en = o.en; g.sub = o.sub; g.age = ''; return; }
+    const k = c.cls[i]; g.code = k[0]; g.fr = k[1]; g.en = k[2]; g.age = k[3]; g.sub = k[3];
+  });
+  const ex = c.exam;
+  try {
+    Object.keys(ZONE_LV_7).forEach(zk => (ZONE_LV_7[zk] || []).forEach(pr => {
+      if (!Array.isArray(pr)) return;
+      if (pr.__o == null) pr.__o = [pr[0], pr[1]];
+      if (/CEP \/ FSLC/.test(pr.__o[0] + pr.__o[1])) { pr[0] = pr.__o[0].replace('CEP / FSLC', ex[0]); pr[1] = pr.__o[1].replace('CEP / FSLC', ex[1]); }
+    }));
+  } catch (e) {}
+}
+function openCountryPicker() {
+  let ov = document.getElementById('cty-overlay');
+  if (!ov) { ov = H('div', { id: 'cty-overlay' }, document.body); ov.addEventListener('click', e9 => { if (e9.target === ov) ov.classList.remove('on'); }); }
+  ov.innerHTML = '';
+  const card = H('div', { id: 'cty-card' }, ov);
+  H('h3', {}, card).textContent = T('Mon pays et mon programme', 'My country and my curriculum');
+  H('p', {}, card).textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme.', 'Classes take your country\u2019s names, and each class plays the lessons of its own curriculum.');
+  COUNTRY_ORDER.forEach(k => {
+    const c = COUNTRIES[k];
+    const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, card);
+    const names = c.cls ? c.cls.map(x => x[0]).join(' · ') : GRADES_CM.map(x => x.code).join(' · ');
+    b.innerHTML = '<span class="fl">' + c.flag + '</span><span>' + T(c.fr, c.en) + '<small>' + names + '</small><small>' + c.ref + '</small></span>';
+    b.addEventListener('click', ev9 => {
+      ev9.stopPropagation(); sfx.tap();
+      save.country = k;
+      if (c.lang && c.lang !== save.lang) { save.lang = c.lang; paintLang(); }
+      applyCountry(); persist(); updateStarPill(); buildGradeDock();
+      ov.classList.remove('on');
+      if (activeZone) enterZone(activeZone); else buildMap();
+      const g = GRADES[save.grade];
+      say('Programme ' + c.fr + ' ! Ta classe : ' + g.fr + ' !', c.en + ' curriculum! Your class: ' + g.en + '!');
+    });
+  });
+  const x = H('button', { class: 'cty-close' }, card); x.textContent = T('Fermer', 'Close');
+  x.addEventListener('click', ev9 => { ev9.stopPropagation(); ov.classList.remove('on'); });
+  ov.classList.add('on');
+}
 function buildGradeDock() {
+  applyCountry();
   const dock = $('grade-dock'); dock.innerHTML = '';
+  const cf = H('button', { class: 'gpill cty', 'aria-label': T('Choisir mon pays', 'Choose my country') }, dock);
+  cf.innerHTML = curCountry().flag + '<small>' + T('pays', 'country') + '</small>';
+  cf.addEventListener('click', ev9 => { ev9.stopPropagation(); sfx.tap(); openCountryPicker(); });
   GRADES.forEach((g, i) => {
     const b = H('button', { class: 'gpill' + (i === save.grade ? ' on' : '') }, dock);
-    b.innerHTML = `${g.code}<small>${g.sub}</small>`;
+    b.innerHTML = `${g.code}<small>${g.age ? T(g.age + ' ans', 'age ' + g.age) : g.sub}</small>`;
     b.addEventListener('click', () => {
       sceneBump();
       ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'net-toast'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
@@ -13729,9 +13863,9 @@ $('btn-more').addEventListener('click', ev => {
   ev.stopPropagation(); sfx.tap();
   const pop = $('more-pop');
   if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
-  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent']];
+  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country']];
   pop.innerHTML = '';
-  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); $(id).click(); }); pop.appendChild(b9); });
+  items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else $(id).click(); }); pop.appendChild(b9); });
   pop.classList.add('on');
 });
 document.addEventListener('click', () => { try { $('more-pop').classList.remove('on'); } catch (e) {} });
@@ -13995,7 +14129,7 @@ setTimeout(() => { if (!navigator.onLine) netToast('\uD83D\uDCF4 ' + T('Hors-lig
 $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); enterZone(activeZone); } });
 updateStarPill();
 showMap();
-window.__WORLD__ = { ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+window.__WORLD__ = { COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>

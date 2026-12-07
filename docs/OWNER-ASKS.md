@@ -23,6 +23,7 @@ check the owner's own asks is incomplete.**
 | 15 | Coding game: type code, see it build, play to animate a mini cartoon | ✅ v1.73 | **Studio Code-Cartoon**: typed FR/EN commands, live build, ▶ animation, loops, friendly "did you mean…?" |
 | 16 | Help kids with Spanish, German and Chinese | ✅ v1.73 | **Tour du Monde des Langues**: learn-first cards + passport duel vs Zazou, native neural voices es-ES / de-DE / zh-CN (pinyin shown) |
 | 17 | Premium quality: harsh critique and fix until 9/10; no activity duplication | ✅ v1.73 | Screenshot critique loop at phone/fold/tablet/desktop; DUP law found and fixed 2 duplicates (MAT puzzles, safari capitals) |
+| 18 | Match what children in France, Italy, Belgium, Switzerland, Spain, Canada and the US are taught; local class names; exercises per curriculum | ✅ v1.74 | **Country curriculum mode**: flag pill + picker, 9 curricula, local class names mapped by content (docs/CURRICULA.md); area + first fractions moved to band 4, tables extended to 12×12, *Mon pays* and the final mock exam follow the country; CURR gate checks 26 class anchors |
 
 ## The block method (owner ask, Dec 6: "block approach to solve")
 Adapted from the teaching tools the top-rated apps document publicly — the Singapore **bar model**

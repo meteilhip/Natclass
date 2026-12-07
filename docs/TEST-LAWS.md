@@ -8,6 +8,7 @@ Every release MUST pass ALL of these before push:
 | New-games play-through | `node scripts/new-games-test.mjs` | Word Arena, Kofi's Fields, Code-Cartoon, Languages played to the end, FR + EN |
 | Legacy world smoke | `node scripts/world-smoke.mjs` (+ `PORTRAIT=1`, `PORTRAIT=390`, `PORTRAIT=250`) | quiz fuzz, map, intro, mic fallback, Grand Défi |
 | Chess duel | `node scripts/duel-test.mjs` | vs-AI chess: coach, select, move, AI reply, hint |
+| **Curriculum gate** (v1.74) | `node scripts/curriculum-gate.mjs` | **CURR law**: 9 countries show their own 7 class names; 26 class anchors (FR, US, ON, QC, IT, ES, BE, CH) can reach the maths taught that year; *Mon pays* never asks a European/American child about Cameroon (sources: `docs/CURRICULA.md`) |
 
 ## The 10 screen shapes (all-games gate)
 
