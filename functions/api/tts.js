@@ -29,13 +29,13 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   if (url.searchParams.get('ping')) {
-    return new Response(JSON.stringify({ ok: true, service: 'natclass-tts', runtime: 'cloudflare-pages' }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    return new Response(JSON.stringify({ ok: true, service: 'natclass-tts', runtime: 'cloudflare-pages', tEcho: url.searchParams.get('t'), all: [...url.searchParams.keys()].join(',') }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
   const text = (url.searchParams.get('t') || '').slice(0, 600);
   const lang = url.searchParams.get('l') === 'en' ? 'en' : 'fr';
   const voice = url.searchParams.get('v') || VOICES[lang];
   const rate = url.searchParams.get('r') || '-10%';
-  if (!text.trim()) return new Response(JSON.stringify({ ok: false, reason: 'no-text' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  if (!text.trim()) return new Response(JSON.stringify({ ok: false, reason: 'no-text', all: [...url.searchParams.keys()].join(',') }), { status: url.searchParams.get('dbg') ? 200 : 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   // edge cache first: the same sentence is asked thousands of times
   const cache = caches.default;
