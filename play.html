@@ -151,6 +151,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* D1 cartoon companion chip: the buddy rides along in every game (transform/opacity only — no layout cost) */
 #companion-chip{ position:fixed; left:10px; bottom:10px; z-index:65; display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.94); border:2px solid rgba(17,24,39,0.24); border-radius:999px; padding:3px 12px 3px 3px; box-shadow:0 8px 20px rgba(27,31,75,0.25); font-weight:800; color:#2B2D42; cursor:pointer; }
 #companion-chip.on{ display:flex; }
+@media (max-width:360px){ #companion-chip{ transform:scale(0.76); transform-origin:left bottom; } }
 #companion-art{ display:block; line-height:0; }
 #companion-art svg{ width:44px; height:44px; display:block; }
 #companion-lvl{ font-style:normal; color:#5E60CE; font-size:0.82em; margin-left:6px; }
@@ -1593,7 +1594,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.71.2';
+const APP_VERSION = '1.72.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2958,7 +2959,9 @@ const ZONE_MENUS = {
   chess: d => {
     const base = d <= 1 ? ['pawn', 'rook'] : d === 2 ? ['pawn', 'rook', 'bishop'] : d === 3 ? ['rook', 'bishop', 'knight'] : d === 4 ? ['bishop', 'knight', 'queen'] : ['knight', 'queen', 'king', 'bishop'];
     const names = { pawn: ['Le pion', 'The pawn', '♟'], rook: ['La tour', 'The rook', '♜'], bishop: ['Le fou', 'The bishop', '♝'], knight: ['Le cavalier', 'The knight', '♞'], queen: ['La dame', 'The queen', '♛'], king: ['Le roi', 'The king', '♚'] };
-    return base.map(k2 => ({ id: k2, fr: names[k2][0], en: names[k2][1], ic: names[k2][2] })).concat([{ id: 'all', fr: 'Tous mélangés !', en: 'All mixed!', ic: '🏰' }]);
+    const doors9 = base.map(k2 => ({ id: k2, fr: names[k2][0], en: names[k2][1], ic: names[k2][2] })).concat([{ id: 'all', fr: 'Tous mélangés !', en: 'All mixed!', ic: '🏰' }]);
+    if (d >= 2) doors9.unshift({ id: 'duelai', fr: 'Défie Bongo l’IA !', en: 'Challenge Bongo the AI!', ic: '⚔️' });
+    return doors9;
   },
   words: d => [
     d <= 2 && { id: 'first', fr: d <= 1 ? 'Première lettre' : 'Lettre éclair', en: d <= 1 ? 'First letter' : 'Lightning letter', ic: 'A' },
@@ -4828,8 +4831,8 @@ function buildLigne(ST) {
     S('text', { x: X9(target), y: LY - 64, 'text-anchor': 'middle', 'font-size': 46, 'font-family': 'inherit', text: '\u{1F3C1}' }, lay);
     let pos = a;
     const frog = S('text', { x: X9(a), y: LY - 16, 'text-anchor': 'middle', 'font-size': 52, 'font-family': 'inherit', text: '\u{1F438}' }, lay);
-    const posLbl = S('text', { x: PT(750, 425), y: PT(120, 300), 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, lay);
-    const qLbl = S('text', { x: PT(750, 425), y: PT(122, 210), 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: (sub ? a + ' − ' + b : a + ' + ' + b) + ' = ?' }, lay);
+    const posLbl = S('text', { x: PT(750, 425), y: PT(196, 345), 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, lay);
+    const qLbl = S('text', { x: PT(750, 425), y: PT(132, 250), 'text-anchor': 'middle', 'font-size': 38, 'font-weight': 800, fill: '#C2255C', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: (sub ? a + ' − ' + b : a + ' + ' + b) + ' = ?' }, lay);
     const paintPos = () => { posLbl.textContent = T('Tu es sur ', 'You are on ') + pos; };
     paintPos();
     const hop = (dv, big) => {
@@ -10757,6 +10760,187 @@ ZONE_BUILDERS.chess = function (host) {
   };
   let bandSet = d <= 1 ? ['pawn', 'rook'] : d === 2 ? ['pawn', 'rook', 'bishop'] : d === 3 ? ['rook', 'bishop', 'knight'] : d === 4 ? ['bishop', 'knight', 'queen'] : ['knight', 'queen', 'king', 'bishop'];
   if (ZoneAct.cur && ZoneAct.cur !== 'all' && PIECES[ZoneAct.cur]) bandSet = [ZoneAct.cur];
+  /* ======== ⚔️ DUEL CONTRE BONGO L'IA — act 'duelai' : vrais mini-échecs 6×6 ======== */
+  if (ZoneAct.cur === 'duelai') {
+    const VAL9 = { pawn: 100, knight: 300, bishop: 320, rook: 500, queen: 900, king: 99999 };
+    const dirsR9 = [[1, 0], [-1, 0], [0, 1], [0, -1]], dirsB9 = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    let B9 = null, myTurn9 = false, over9 = true, sel9 = null, aiLvl9 = 1, wins9 = 0, losses9 = 0, hintOn9 = false;
+    const ui9 = S('g', {}, svg);
+    const coachT9 = S('text', { x: PT(750, 425), y: PT(135, 262), 'text-anchor': 'middle', 'font-size': PT(26, 27), 'font-weight': 800, fill: '#FFD23F', stroke: '#3B2353', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, ui9);
+    const scoreT9 = S('text', { x: PT(1270, 425), y: PT(185, 396), 'text-anchor': 'middle', 'font-size': PT(26, 26), 'font-weight': 800, fill: '#fff', stroke: '#3B2353', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, ui9);
+    const thinkT9 = S('text', { x: PT(1270, 425), y: PT(238, 396), 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#9BE0E8', stroke: '#3B2353', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', opacity: 0, text: '' }, ui9);
+    const LVLS9 = [['🙂', 'Facile', 'Easy'], ['💪', 'Costaud', 'Strong'], ['👑', 'Champion', 'Champion']];
+    const scoreUpd9 = () => { scoreT9.textContent = T('Toi ', 'You ') + wins9 + ' ⚔ ' + losses9 + ' Bongo ' + LVLS9[aiLvl9][0]; };
+    const btn9 = (x, y, w, fr9, en9, fill9, on9) => {
+      const g9 = S('g', { transform: 'translate(' + x + ',' + y + ')', class: 'grab' }, ui9);
+      S('rect', { x: -w / 2, y: -30, width: w, height: 60, rx: 18, fill: fill9, stroke: '#2B1540', 'stroke-width': 4 }, g9);
+      S('text', { y: 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(fr9, en9) }, g9);
+      g9.addEventListener('pointerdown', e9 => { e9.stopPropagation(); on9(); });
+      return g9;
+    };
+    btn9(PT(1270, 215), PT(305, 1172), PT(260, 300), '💡 INDICE', '💡 HINT', '#5E60CE', () => showHint9());
+    btn9(PT(1270, 635), PT(375, 1172), PT(260, 320), '🔁 REVANCHE', '🔁 REMATCH', '#E5252A', () => { if (over9) newGame9(true); });
+    const setup9 = () => {
+      B9 = Array.from({ length: N }, () => Array(N).fill(null));
+      const back9 = d <= 2 ? ['rook', null, 'king', null, null, 'rook'] : d <= 4 ? ['rook', 'knight', 'king', 'bishop', 'knight', 'rook'] : ['rook', 'knight', 'queen', 'king', 'knight', 'rook'];
+      const pw9 = d <= 2 ? [1, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
+      back9.forEach((k9, c9) => { if (k9) { B9[0][c9] = { k: k9, s: 1 }; B9[N - 1][c9] = { k: k9, s: 0 }; } });
+      pw9.forEach(c9 => { B9[1][c9] = { k: 'pawn', s: 1 }; B9[N - 2][c9] = { k: 'pawn', s: 0 }; });
+    };
+    const paint9 = () => {
+      pieceLayer.innerHTML = '';
+      for (let r9 = 0; r9 < N; r9++) for (let c9 = 0; c9 < N; c9++) {
+        const p9 = B9[r9][c9]; if (!p9) continue;
+        const g9 = S('g', { transform: 'translate(' + cx(c9) + ',' + cy(r9) + ')' }, pieceLayer);
+        S('circle', { cy: 30, r: 32, fill: p9.s ? 'rgba(229,37,42,0.4)' : 'rgba(76,201,240,0.4)' }, g9);
+        const in9 = S('g', { transform: PT('scale(0.82)', 'scale(0.94)') }, g9);
+        PIECES[p9.k].draw(in9);
+        p9.el = g9;
+      }
+    };
+    function gen9(b9, c9, r9) {
+      const p9 = b9[r9][c9]; if (!p9) return [];
+      const out9 = [], own9 = p9.s;
+      const push9 = (c2, r2) => { if (!inB(c2, r2)) return false; const q9 = b9[r2][c2]; if (q9 && q9.s === own9) return false; out9.push([c2, r2]); return !q9; };
+      if (p9.k === 'pawn') {
+        const dr9 = own9 ? 1 : -1;
+        if (inB(c9, r9 + dr9) && !b9[r9 + dr9][c9]) out9.push([c9, r9 + dr9]);
+        [[c9 - 1, r9 + dr9], [c9 + 1, r9 + dr9]].forEach(([c2, r2]) => { if (inB(c2, r2) && b9[r2][c2] && b9[r2][c2].s !== own9) out9.push([c2, r2]); });
+      } else if (p9.k === 'knight') [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(([a9, b2]) => push9(c9 + a9, r9 + b2));
+      else if (p9.k === 'king') dirsR9.concat(dirsB9).forEach(([a9, b2]) => push9(c9 + a9, r9 + b2));
+      else { const ds9 = p9.k === 'rook' ? dirsR9 : p9.k === 'bishop' ? dirsB9 : dirsR9.concat(dirsB9); ds9.forEach(([a9, b2]) => { for (let k9 = 1; k9 < N; k9++) if (!push9(c9 + a9 * k9, r9 + b2 * k9)) break; }); }
+      return out9;
+    }
+    const allMoves9 = (b9, s9) => { const ms9 = []; for (let r9 = 0; r9 < N; r9++) for (let c9 = 0; c9 < N; c9++) { const p9 = b9[r9][c9]; if (p9 && p9.s === s9) gen9(b9, c9, r9).forEach(([c2, r2]) => ms9.push([c9, r9, c2, r2])); } return ms9; };
+    const apply9 = (b9, m9) => { const nb9 = b9.map(rw9 => rw9.slice()); const p9 = nb9[m9[1]][m9[0]], cap9 = nb9[m9[3]][m9[2]]; nb9[m9[3]][m9[2]] = p9.k === 'pawn' && (m9[3] === 0 || m9[3] === N - 1) ? { k: 'queen', s: p9.s } : { k: p9.k, s: p9.s }; nb9[m9[1]][m9[0]] = null; return { nb9, cap9 }; };
+    const eval9 = b9 => { let sc9 = 0; for (let r9 = 0; r9 < N; r9++) for (let c9 = 0; c9 < N; c9++) { const p9 = b9[r9][c9]; if (!p9) continue; let v9 = VAL9[p9.k] + (2.5 - Math.abs(c9 - 2.5)) * 4; if (p9.k === 'pawn') v9 += (p9.s ? r9 : N - 1 - r9) * 8; sc9 += p9.s ? v9 : -v9; } return sc9; };
+    function search9(b9, dep9, s9, al9, be9) {
+      const ms9 = allMoves9(b9, s9);
+      if (!ms9.length) return [s9 ? -50000 : 50000, null];
+      let best9 = null, bs9 = s9 ? -1e9 : 1e9;
+      for (const m9 of ms9) {
+        const { nb9, cap9 } = apply9(b9, m9);
+        let sc9;
+        if (cap9 && cap9.k === 'king') sc9 = s9 ? 60000 + dep9 * 100 : -60000 - dep9 * 100;
+        else if (dep9 <= 1) sc9 = eval9(nb9);
+        else sc9 = search9(nb9, dep9 - 1, 1 - s9, al9, be9)[0];
+        if (s9 ? sc9 > bs9 : sc9 < bs9) { bs9 = sc9; best9 = m9; }
+        if (s9) al9 = Math.max(al9, bs9); else be9 = Math.min(be9, bs9);
+        if (al9 >= be9) break;
+      }
+      return [bs9, best9];
+    }
+    const glow9 = (c9, r9, col9, ring9) => S(ring9 ? 'circle' : 'circle', ring9
+      ? { cx: cx(c9), cy: cy(r9), r: CELL * 0.42, fill: 'none', stroke: col9, 'stroke-width': 6, class: 'pulse-soft' }
+      : { cx: cx(c9), cy: cy(r9), r: 13, fill: col9, stroke: '#fff', 'stroke-width': 3, class: 'pulse-soft' }, boardFx);
+    const clearSel9 = () => { boardFx.innerHTML = ''; sel9 = null; };
+    function showHint9() {
+      if (over9 || !myTurn9) return;
+      const m9 = search9(B9, 2, 0, -1e9, 1e9)[1];
+      if (!m9) return;
+      sfx.tap(); clearSel9();
+      glow9(m9[0], m9[1], '#FFD23F', true); glow9(m9[2], m9[3], '#FFD23F', true);
+      say('Mon indice : regarde les cases dorées. Pièce ici... et hop, là !', 'My hint: look at the golden squares. Piece here... then hop, there!');
+    }
+    function endGame9(won9) {
+      over9 = true; myTurn9 = false; clearSel9();
+      if (won9) {
+        wins9++; scoreUpd9(); sfx.good(); confetti(26);
+        say('VICTOIRE ! Tu as capturé le roi de Bongo ! Quel champion des échecs !', 'VICTORY! You captured Bongo’s king! What a chess champion!');
+        if (aiLvl9 < 2) aiLvl9++;
+        if (Rounds.gem()) return setTimeout(zoneComplete, 1100);
+        if (Rounds.gem()) return setTimeout(zoneComplete, 1100);
+        coachT9.textContent = T('Bongo revient PLUS FORT ' + LVLS9[aiLvl9][0] + ' — REVANCHE ?', 'Bongo comes back STRONGER ' + LVLS9[aiLvl9][0] + ' — REMATCH?');
+      } else {
+        losses9++; scoreUpd9(); Rounds.miss(); sfx.bad();
+        say('Oh non, Bongo a capturé ton roi ! Protège-le mieux : garde des pièces près de lui. Revanche ?', 'Oh no, Bongo captured your king! Guard him better: keep pieces near him. Rematch?');
+        coachT9.textContent = T('🛡 Protège ton roi ! Touche 🔁 REVANCHE', '🛡 Guard your king! Tap 🔁 REMATCH');
+        hintOn9 = true;
+      }
+    }
+    function doMove9(m9, side9) {
+      const p9 = B9[m9[1]][m9[0]], el9 = p9 && p9.el;
+      const res9 = apply9(B9, m9); B9 = res9.nb9;
+      const x0 = cx(m9[0]), y0 = cy(m9[1]), x1 = cx(m9[2]), y1 = cy(m9[3]);
+      if (side9 === 0 && coach9 >= 0) { coach9 = -1; moved9 = true; if (coachBtn9) coachBtn9.remove(); if (skipB9) skipB9.remove(); coachT9.textContent = T('👑 Capture le roi de Bongo !', '👑 Capture Bongo’s king!'); }
+      if (el9) tween(420, k9 => { const e9 = easeOut(k9); el9.setAttribute('transform', 'translate(' + (x0 + (x1 - x0) * e9) + ',' + (y0 + (y1 - y0) * e9 - Math.sin(k9 * Math.PI) * 30) + ')'); }, () => {
+        paint9();
+        if (res9.cap9) { sfx.whoosh(); fxPop(S('text', { x: x1, y: y1, 'text-anchor': 'middle', 'font-size': 40, 'font-family': 'inherit', text: '💥' }, boardFx)); setTimeout(() => { boardFx.innerHTML = ''; }, 600); }
+        if (res9.cap9 && res9.cap9.k === 'king') return endGame9(side9 === 0);
+        if (side9 === 0) aiTurn9(); else { myTurn9 = true; if (!allMoves9(B9, 0).length) endGame9(false); }
+      });
+    }
+    function aiTurn9() {
+      myTurn9 = false;
+      thinkT9.textContent = T('Bongo réfléchit… 💭', 'Bongo is thinking… 💭'); thinkT9.setAttribute('opacity', 1);
+      setTimeout(() => {
+        thinkT9.setAttribute('opacity', 0);
+        let m9;
+        if (aiLvl9 === 0) {
+          const ms9 = allMoves9(B9, 1).map(mm9 => { const { nb9, cap9 } = apply9(B9, mm9); return [cap9 && cap9.k === 'king' ? 60000 : eval9(nb9), mm9]; }).sort((a9, b2) => b2[0] - a9[0]);
+          m9 = (ms9[ri(0, Math.min(2, ms9.length - 1))] || ms9[0])[1];
+        } else m9 = search9(B9, aiLvl9 === 1 ? 2 : 3, 1, -1e9, 1e9)[1];
+        if (!m9) return endGame9(true);
+        glow9(m9[0], m9[1], '#FF8FA3', true); glow9(m9[2], m9[3], '#FF8FA3', true);
+        setTimeout(() => { boardFx.innerHTML = ''; doMove9(m9, 1); }, 520);
+      }, 620);
+    }
+    function tapDuel9(c9, r9) {
+      if (over9 || !myTurn9) return;
+      const p9 = B9[r9][c9];
+      if (sel9) {
+        const ok9 = sel9.mv.some(([a9, b2]) => a9 === c9 && b2 === r9);
+        if (ok9) { const m9 = [sel9.c, sel9.r, c9, r9]; clearSel9(); myTurn9 = false; sfx.tap(); return doMove9(m9, 0); }
+        clearSel9();
+      }
+      if (p9 && p9.s === 0) {
+        const mv9 = gen9(B9, c9, r9);
+        if (!mv9.length) { sfx.bad(); fxWobble(p9.el); return say('Cette pièce est bloquée ! Choisis-en une autre.', 'That piece is stuck! Pick another one.'); }
+        sfx.tap(); clearSel9();
+        sel9 = { c: c9, r: r9, mv: mv9 };
+        glow9(c9, r9, '#FFD23F', true);
+        mv9.forEach(([a9, b2]) => { if (B9[b2][a9]) glow9(a9, b2, '#FF4D57', true); else glow9(a9, b2, 'rgba(87,204,87,0.95)'); });
+      } else if (p9 && p9.s === 1) { sfx.bad(); say('Ça, c’est une pièce de Bongo ! Les tiennes sont sur les ronds BLEUS.', 'That is Bongo’s piece! Yours sit on the BLUE discs.'); }
+    }
+    for (let rr9 = 0; rr9 < N; rr9++) for (let cc9 = 0; cc9 < N; cc9++) {
+      const h9 = S('rect', { x: BX + cc9 * CELL, y: BY + rr9 * CELL, width: CELL, height: CELL, fill: 'rgba(0,0,0,0)', class: 'grab' }, hitLayer);
+      h9.addEventListener('pointerdown', () => tapDuel9(cc9, rr9));
+    }
+    function newGame9(quick9) {
+      setup9(); paint9(); clearSel9(); over9 = false; myTurn9 = true; scoreUpd9();
+      coachT9.textContent = T('👑 Capture le roi de Bongo !', '👑 Capture Bongo’s king!');
+      if (hintOn9) { hintOn9 = false; setTimeout(showHint9, 700); }
+      if (quick9) say('C’est reparti ! À toi de jouer.', 'Here we go again! Your move.');
+    }
+    /* — coach en 4 ÉTAPES (méthode des blocs), sautable — */
+    let coach9 = 0, moved9 = false, skipB9 = null;
+    const COACH9 = [
+      ['♟ ÉTAPE 1 : touche une pièce, ses cases s’allument !', '♟ STEP 1: tap a piece, its squares light up!', 'Chaque pièce bouge à sa façon. Touche une de tes pièces et regarde ses cases s’allumer en vert !', 'Each piece moves its own way. Tap one of your pieces and watch its squares light up green!'],
+      ['⚔ ÉTAPE 2 : case ROUGE = capture !', '⚔ STEP 2: RED square = capture!', 'Pour capturer, va sur la case d’un ennemi. Attention : le pion capture en diagonale !', 'To capture, land on an enemy’s square. Careful: the pawn captures diagonally!'],
+      ['🛡 ÉTAPE 3 : protège ton ROI !', '🛡 STEP 3: protect your KING!', 'Si Bongo capture ton roi, il gagne. Garde des amis autour de lui !', 'If Bongo captures your king, he wins. Keep friends around him!'],
+      ['👑 ÉTAPE 4 : capture SON roi pour gagner !', '👑 STEP 4: capture HIS king to win!', 'Capture le roi de Bongo et tu gagnes ! Le bouton indice t’aide si tu hésites. À toi !', 'Capture Bongo’s king and you win! The hint button helps when unsure. Your move!']
+    ];
+    let coachBtn9 = null;
+    function coachStep9() {
+      boardFx.innerHTML = '';
+      if (coach9 >= COACH9.length) { coach9 = -1; if (coachBtn9) coachBtn9.remove(); if (skipB9) skipB9.remove(); if (!moved9) newGame9(false); else { over9 = false; myTurn9 = true; } return; }
+      const st9 = COACH9[coach9];
+      coachT9.textContent = T(st9[0], st9[1]);
+      say(st9[2], st9[3], 0.86);
+      if (coach9 === 0) gen9(B9, 0, N - 1).forEach(([a9, b2]) => glow9(a9, b2, 'rgba(87,204,87,0.95)'));
+      if (coach9 === 1) { glow9(2, N - 3, '#FF4D57', true); glow9(1, N - 2, '#FFD23F', true); }
+      if (coach9 === 2) glow9(back0k9(), N - 1, '#9BE0E8', true);
+      coach9++;
+    }
+    const back0k9 = () => { for (let c9 = 0; c9 < N; c9++) if (B9[N - 1][c9] && B9[N - 1][c9].k === 'king') return c9; return 2; };
+    setup9(); paint9(); scoreUpd9(); over9 = false; myTurn9 = true;
+    coachBtn9 = btn9(PT(750, 425), PT(735, 1255), PT(340, 380), '▶ SUITE (ou joue !)', '▶ NEXT (or play!)', '#12B886', () => { sfx.tap(); if (coach9 >= 0) coachStep9(); });
+    skipB9 = btn9(PT(750, 635), PT(735, 1332), PT(220, 300), '⏭ PASSER', '⏭ SKIP', '#8E44AD', () => { sfx.tap(); coach9 = COACH9.length; coachStep9(); skipB9.remove(); });
+    mission('Le grand duel ! Touche une pièce, puis une case allumée. Capture le roi de Bongo pour gagner !',
+      'The great duel! Tap a piece, then a lit square. Capture Bongo’s king to win!', ZONE_ICONS.chess);
+    coachStep9();
+    return;
+  }
   let cur = null, roundLive = false;
   function clearFx() { boardFx.innerHTML = ''; hitLayer.innerHTML = ''; pieceLayer.innerHTML = ''; }
   function nextRound() {

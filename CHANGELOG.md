@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.72.0 — 2026-12-07
+- **Échecs rebâtis : ⚔️ Défie Bongo l'IA !** (porte `duelai`, CP→CM2) — de vrais mini-échecs 6×6 contre une IA minimax (3 niveaux 🙂💪👑 qui montent quand l'enfant gagne), coaching en 4 ÉTAPES bloc par bloc (sautable, jouable pendant le coach), cases légales allumées (vert = libre, rouge = capture), pion qui capture en diagonale, promotion en dame, 💡 INDICE (le moteur montre le meilleur coup), 🔁 REVANCHE à volonté — Loi du Raté respectée (jamais forcé).
+- **Grenouille des nombres réparée** : « Tu es sur N » et « a + b = ? » s'imprimaient l'un sur l'autre (y 120/122) et sous la barre du téléphone — désormais séparés et sous le HUD dans les deux orientations.
+- **Nouveau palier tablette au portail de test** : la suite impose maintenant 5 formats — paysage bureau, 412×915, 390×844, 250×540 et **768×1024 (tablette)** — zéro débordement/chevauchement partout.
+- Pastille copain réduite sur écrans ≤ 360 px pour ne jamais couvrir le contenu du jeu.
+
 ## v1.71.2 — Voice on Cloudflare, solved: OVH synthesizes, the edge caches
 
 - Diagnosis trail (live, step by step): the Pages function answered ping but synthesis died → the test fetcher was stripping the bare `t` param (added `q` alias) → with params fixed, the Edge speech service answered **403 Invalid Request** to the WebSocket upgrade → ported the exact **Sec-MS-GEC v2** token (CS64+SHA-256, verified byte-identical to the msedge-tts library) → still 403: **Microsoft blocks Cloudflare egress IPs**, not the token.

@@ -30,8 +30,8 @@ vc.on('jsdomError', e => { const m = String(e.detail?.stack || e.stack || e); if
 const dom = new JSDOM(html, { url: 'http://localhost:8081/play.html', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
 const { window } = dom;
 const PORTRAIT = !!process.env.PORTRAIT;
-const PW = process.env.PORTRAIT === '390' ? 390 : process.env.PORTRAIT === '250' ? 250 : 412;
-const PH = process.env.PORTRAIT === '390' ? 844 : process.env.PORTRAIT === '250' ? 540 : 915;
+const PW = process.env.PORTRAIT === '390' ? 390 : process.env.PORTRAIT === '250' ? 250 : process.env.PORTRAIT === '768' ? 768 : 412;
+const PH = process.env.PORTRAIT === '390' ? 844 : process.env.PORTRAIT === '250' ? 540 : process.env.PORTRAIT === '768' ? 1024 : 915;
 // the TRUE visible x-band on this screen (mkStage: preserveAspectRatio slice, sc = max(w/850, h/1500));
 // centers may sit 23px into the crop (big tap targets stay half-visible) — same slack the 412x915 law used.
 const SC_P = Math.max(PW / 850, PH / 1500);
