@@ -7,7 +7,10 @@
 // GET /api/tts?t=<text>&l=fr|en[&v=<voice>][&r=<-20|0|+10>]  -> audio/mpeg
 // GET /api/tts?ping=1                                        -> {"ok":true} (deploy check)
 
-const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural' };
+const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural', es: 'es-ES-ElviraNeural', de: 'de-DE-KatjaNeural', zh: 'zh-CN-XiaoxiaoNeural' };
+// accepts BOTH param dialects: t|q|text, l|lang (fr, en-US, es-ES, de-DE, zh-CN…), r (-10%) | rate (0.88 multiplier)
+const pickLang = v => { const k = String(v || 'fr').slice(0, 2).toLowerCase(); return VOICES[k] ? k : 'fr'; };
+const pickRate = (r, mult) => { if (r) return r; const m = parseFloat(mult); if (m > 0.3 && m < 2) { const p = Math.round((m - 1) * 100); return (p >= 0 ? '+' : '') + p + '%'; } return '-10%'; };
 const TRUSTED = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 
 /* Sec-MS-GEC v2 — "<CS64 checksum>-<SHA-256>" of Edge's copyright line + the v1 ticks+token
@@ -68,10 +71,11 @@ export async function onRequestGet(context) {
   if (url.searchParams.get('ping')) {
     return new Response(JSON.stringify({ ok: true, service: 'natclass-tts', runtime: 'cloudflare-pages', tEcho: url.searchParams.get('t'), all: [...url.searchParams.keys()].join(',') }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
-  const text = (url.searchParams.get('t') || url.searchParams.get('q') || '').slice(0, 600); // q = alias (some fetchers strip bare 't')
-  const lang = url.searchParams.get('l') === 'en' ? 'en' : 'fr';
-  const voice = url.searchParams.get('v') || VOICES[lang];
-  const rate = url.searchParams.get('r') || '-10%';
+  const text = (url.searchParams.get('t') || url.searchParams.get('q') || url.searchParams.get('text') || '').slice(0, 600); // q = alias (some fetchers strip bare 't'); text = the app's own dialect
+  const lang = pickLang(url.searchParams.get('l') || url.searchParams.get('lang'));
+  const v0 = url.searchParams.get('v');
+  const voice = v0 && /^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/.test(v0) ? v0 : VOICES[lang];
+  const rate = pickRate(url.searchParams.get('r'), url.searchParams.get('rate'));
   if (!text.trim()) return new Response(JSON.stringify({ ok: false, reason: 'no-text', all: [...url.searchParams.keys()].join(',') }), { status: url.searchParams.get('dbg') ? 200 : 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   // edge cache first: the same sentence is asked thousands of times
@@ -138,7 +142,7 @@ export async function onRequestGet(context) {
   ws.send('X-Timestamp:' + new Date().toString() + '\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n'
     + JSON.stringify({ context: { synthesis: { audio: { metadataoptions: { sentenceBoundaryEnabled: 'false', wordBoundaryEnabled: 'false' }, outputFormat: 'audio-24khz-48kbitrate-mono-mp3' } } } }));
   ws.send('X-RequestId:' + rid + '\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:' + new Date().toString() + '\r\nPath:ssml\r\n\r\n'
-    + "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='" + (lang === 'en' ? 'en-US' : 'fr-FR') + "'>"
+    + "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='" + voice.slice(0, 5) + "'>"
     + "<voice name='" + voice + "'><prosody pitch='+0Hz' rate='" + rate + "' volume='+0%'>" + esc(text) + '</prosody></voice></speak>');
 
   try { await done; } catch (e) {

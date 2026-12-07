@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.73.0 — 2026-12-07
+**Every screen, every class, every activity — and four new islands.**
+- **Adaptive game frame**: the game now fits phones (250px+), folds, tablets, laptops and desktops. A reserved HUD band (⬅ back · 🏠 · FR·EN · 🔊 · 💡 · 🗣 · ⋯ · ⭐) and a caption/progress band sit ABOVE the stage, so nothing can hide under them. The stage fits below the bands, squarish screens pick the bigger layout, backgrounds bleed to the edges, and over-long text auto-shrinks to fit.
+- **⬅ Back button in every game** (plus the phone/browser back gesture). The old 📚 button was hidden under the companion chip.
+- **No more "restart after completion"**: completion is final (scene frozen, no round spawns behind the cheer card), ✕ returns to the chapters, and "next chapter" can never be the same one.
+- **The right demo for every exercise**: ~70 per-activity 3D worked examples. Each uses the same exercise type and class numbers, with a ring and hand on each step's focus, and auto-plays on the first visit of each activity. Fixed: counting showed a number line; "19 + ? = 21" showed "? + 4 = 9"; the demo card overflowed the screen.
+- **New island — Arène des Mots** (replaces Studio Rythmo), played against Kiko the chameleon: vocabulary tug-of-war, grammar kart race (drag-and-drop) and dictionary steal-duel. Pre-readers (MAT/SIL) get listen-and-touch-picture versions. FR + EN, rematch on loss.
+- **New island — Champs de Kofi** (replaces the Biscuit clinic): drag-and-place farm strategy against Bouki the hyena, who grabs land and raids unguarded fields. Includes guard dogs, changing market prices and 50 % raids at CM; a little 3×3 field for MAT/SIL.
+- **New island — Studio Code-Cartoon**: type real FR/EN commands, watch the picture build line by line, then ▶ animate a mini cartoon. Includes loops and friendly "did you mean…?" help; tap-chips for SIL/CP.
+- **New island — Tour du Monde des Langues**: Spanish, German and Chinese (with pinyin) via native neural voices. Children learn first, then win passport stamps against Zazou the zebra; CE2+ play a reading-and-meaning duel.
+- **Native voice fixed on Cloudflare**: the app asked `?text=&lang=&rate=` but the function only read `t/l/r`, so every child heard the device fallback voice. Both dialects are now accepted, and es-ES / de-DE / zh-CN voices were added (Pages function + OVH TTS).
+- **Bugs found by the new gate and fixed**:
+  - Number-frog flag could land past the end of the line (CE1+, unwinnable).
+  - Memory cards drawn above the screen.
+  - Bubbles "?" overprinted the equation.
+  - Landscape jigsaw tray fell off-screen.
+  - Builder and jigsaw pieces were cut at phone edges, and jigsaw pieces overlapped.
+  - Crossword clue off-screen.
+  - Duplicate activities: MAT "Puzzles images" was the same game as "Formes"; the Safari capitals tour copied the countries tour.
+  - Map subject pills overprinted neighbours, and the phone class dock covered islands.
+- **Gates**:
+  - `scripts/all-games.mjs`: 10 screen shapes × MAT→CM2 × all 442 activities, with laws VIS, BAND, BOX, OVER, DUP, DEMO, FLOW and CRASH.
+  - `scripts/new-games-test.mjs`: plays the 4 new islands to the end in FR + EN.
+  - Legacy world smoke now reads the real viewBox.
+
 ## v1.72.0 — 2026-12-07
 - **Échecs rebâtis : ⚔️ Défie Bongo l'IA !** (porte `duelai`, CP→CM2) — de vrais mini-échecs 6×6 contre une IA minimax (3 niveaux 🙂💪👑 qui montent quand l'enfant gagne), coaching en 4 ÉTAPES bloc par bloc (sautable, jouable pendant le coach), cases légales allumées (vert = libre, rouge = capture), pion qui capture en diagonale, promotion en dame, 💡 INDICE (le moteur montre le meilleur coup), 🔁 REVANCHE à volonté — Loi du Raté respectée (jamais forcé).
 - **Grenouille des nombres réparée** : « Tu es sur N » et « a + b = ? » s'imprimaient l'un sur l'autre (y 120/122) et sous la barre du téléphone — désormais séparés et sous le HUD dans les deux orientations.

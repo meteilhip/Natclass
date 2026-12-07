@@ -6,17 +6,21 @@
 const http = require('http');
 const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 const PORT = process.env.PORT || 8093;
-const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural' };
+const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural', es: 'es-ES-ElviraNeural', de: 'de-DE-KatjaNeural', zh: 'zh-CN-XiaoxiaoNeural' };
+// accepts BOTH param dialects: t|q|text, l|lang (fr, en-US, es-ES, de-DE, zh-CN…), r (-10%) | rate (0.88 multiplier)
+const pickLang = v => { const k = String(v || 'fr').slice(0, 2).toLowerCase(); return VOICES[k] ? k : 'fr'; };
+const pickRate = (r, mult) => { if (r) return r; const m = parseFloat(mult); if (m > 0.3 && m < 2) { const p = Math.round((m - 1) * 100); return (p >= 0 ? '+' : '') + p + '%'; } return '-10%'; };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (url.pathname === '/healthz') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ ok: true, service: 'natclass-tts-ovh' })); return; }
   if (url.pathname !== '/tts') { res.statusCode = 404; res.end('{"ok":false}'); return; }
-  const text = (url.searchParams.get('t') || url.searchParams.get('q') || '').slice(0, 600);
-  const lang = url.searchParams.get('l') === 'en' ? 'en' : 'fr';
-  const voice = url.searchParams.get('v') || VOICES[lang];
-  const rate = url.searchParams.get('r') || '-10%';
+  const text = (url.searchParams.get('t') || url.searchParams.get('q') || url.searchParams.get('text') || '').slice(0, 600); // q = alias (some fetchers strip bare 't'); text = the app's own dialect
+  const lang = pickLang(url.searchParams.get('l') || url.searchParams.get('lang'));
+  const v0 = url.searchParams.get('v');
+  const voice = v0 && /^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/.test(v0) ? v0 : VOICES[lang];
+  const rate = pickRate(url.searchParams.get('r'), url.searchParams.get('rate'));
   if (!text.trim()) { res.statusCode = 400; res.end('{"ok":false,"reason":"no-text"}'); return; }
   try {
     const tts = new MsEdgeTTS();

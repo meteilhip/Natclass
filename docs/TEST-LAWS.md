@@ -1,32 +1,46 @@
-# TEST LAWS — Nateiva School Game (NATEIVA WORLD)
+# TEST LAWS — Natclass (Nateiva School Game)
 
-Every release MUST pass `node scripts/world-smoke.mjs` in **all four configurations** before push:
+Every release MUST pass ALL of these before push:
 
-| Config | Command | Screen simulated |
+| Gate | Command | What it covers |
 |---|---|---|
-| Desktop landscape | `node scripts/world-smoke.mjs` | 1920×1080-class desktop |
-| Phone tall | `PORTRAIT=1 node scripts/world-smoke.mjs` | 412×915 |
-| Phone standard | `PORTRAIT=390 node scripts/world-smoke.mjs` | 390×844 |
-| **Tiny phone 250px** | `PORTRAIT=250 node scripts/world-smoke.mjs` | **250×540** |
+| **All-games gate** (v1.73) | `node scripts/all-games.mjs` | **10 screen shapes × every class (MAT→CM2) × every activity** (446 activities) |
+| New-games play-through | `node scripts/new-games-test.mjs` | Word Arena, Kofi's Fields, Code-Cartoon, Languages played to the end, FR + EN |
+| Legacy world smoke | `node scripts/world-smoke.mjs` (+ `PORTRAIT=1`, `PORTRAIT=390`, `PORTRAIT=250`) | quiz fuzz, map, intro, mic fallback, Grand Défi |
+| Chess duel | `node scripts/duel-test.mjs` | vs-AI chess: coach, select, move, AI reply, hint |
 
-## The 250px law (and every phone width)
+## The 10 screen shapes (all-games gate)
 
-**No overflow and no overlap/overshadow — of boxes, writing, images, symbols or text — on any screen, down to 250px wide.** Concretely, enforced by the suite on every door of every island at 3 class bands (MAT / CE1 / CM2):
+| Name | Size | Why |
+|---|---|---|
+| tiny | 250×540 | smallest phone we support |
+| phone360 / phone390 / phone412 | 360×740 · 390×844 · 412×915 | common Android/iPhone |
+| fold | 860×850 | squarish fold phones (Noah's screenshots) |
+| tabletP / tabletL | 768×1024 · 1024×768 | tablets both ways |
+| phoneL | 844×390 | phone turned sideways |
+| laptop / desktop | 1366×657 · 1920×969 | browsers with toolbars |
 
-1. **Whole-box edge law**: every tappable element's full box (rect/ellipse/circle extents, accumulated transforms), not just its centre, must sit inside the TRUE visible window, derived from the viewport (`sc = max(w/850, h/1500)`, crop = `(850 − w/sc)/2`).
-2. **Desktop crop law**: on landscape screens nothing tappable may start below stage y 780 (the 1920×998 crop line).
-3. **Self-healing guard** (in the game itself, `clampBand()`): on portrait phones, any tappable box that would cross the screen edge is auto-nudged back inside after every scene build or mutation (cap 320px). The suite runs the guard, then verifies the healed scene — the law tests what children actually see.
-4. **Fluid HUD law**: the top bar is sized with `clamp()` from the viewport so all 7 buttons + the star pill hold ONE row at every width; at ≤330px the star pill may wrap and the mission pill drops below it — never over game content.
-5. **Map pitch law**: a map station's visual height (crown −66 … level-line +150 ≈ 216px) must be smaller than the row pitch; subtitles sit BELOW the full island name, shrink with length, and are never cut below 33 characters.
-6. **Chrome overlap law**: the mission pill and HUD may never cover question text; the pill is wiped and un-mini'd on every zone entry and on Home.
+## The no-overflow / no-overlap law
 
-## Other standing laws in the suite
+**No box, writing, image or symbol may be cut by a screen edge, hidden under the HUD, or printed over another — on any screen from 250px phones to desktops.** Enforced per activity:
 
-- **Door differentiation law**: `ZONE_MENUS[zone](0)` vs `(6)` must differ on every multi-class island — babies and CM2 never get the same door set (GAME-MATRIX.md is the burn-down list for still-shared mechanics).
-- **Mic never-block law**: with speech recognition failing (`not-allowed`), tapping the mic must still produce tappable fallback cards.
-- **Grand Défi format law**: the Défi runs and accepts answers in both DOM-quiz and SVG-balloon formats; readiness contract = taught ∪ practised topics only.
-- **Release guard**: `APP_VERSION`, `package.json` and both `sw.js` cache names must match before push; live `sw.js` is fetched after deploy to confirm.
+1. **VIS** — every piece of writing and every tappable box lies fully on the visible screen (real viewBox, accumulated transforms).
+2. **BAND** — nothing sits under the reserved HUD/caption band.
+3. **BOX** — outlined UI boxes (cards, pills, panels) are never cut by a screen edge (clipped art inside jigsaw pieces is exempt: it is cut on purpose).
+4. **OVER** — no two pieces of writing overprint each other (the frog "Tu es sur / a + b" bug class).
+5. **DUP** — two activities of one island at one class are never the same game.
+6. **DEMO** — every activity has its OWN worked-example demo (never the island's generic one), and every demo step renders.
+7. **FLOW** — finishing an activity completes it exactly once: the cheer card shows, no new round spawns behind it, the "next chapter" is never the same activity (the "game restarts after completion" bug).
+8. **CRASH** — no JS error while building any activity.
 
-*Added 1 Dec 2026 on Noah's order: the 250px no-overflow/no-overlap/no-overshadow test is a permanent, documented release gate.*
+## How the game itself guarantees it (v1.73 game frame)
+
+- **Adaptive stage** (`mkStage` + `stageFit`): the design rect is fitted into the screen area *below* the HUD band; squarish screens automatically use the wide layout when it draws the game bigger. Only tall phones keep a small side crop, healed by `clampBand()`.
+- **Reserved bands**: row 1 = HUD (⬅ back, 🏠, FR·EN, 🔊, 💡, 🗣, ⋯, ⭐, companion); row 2 = progress gems + 2-line caption. On wide screens both share row 1's middle lane.
+- **Background bleed**: full-stage backgrounds extend to every screen edge, so letterboxes never show.
+- **Text auto-fit** (`fitTexts`): any line wider than the visible screen shrinks (to 55% min) and slides back inside, measured with real glyph widths on devices.
+- **Back button** on every game (and the phone/browser back gesture) returns to the chapter list, then the map.
+
+*1 Dec 2026: 250px gate made permanent. 7 Dec 2026 (v1.73, Noah's order "check all games at all levels"): the 10-screen × all-classes × all-activities gate replaces the 4-config door sample.*
 
 **Owner-asks gate**: every test report also checks `docs/OWNER-ASKS.md` item by item (Dec 6 rule).

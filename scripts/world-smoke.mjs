@@ -99,6 +99,9 @@ const d = window.document;
   function bandCheck(svg, tag) {
     if (!svg) return;
     try { W.clampBand && W.clampBand(); } catch (e) {} // the game's own self-healing guard runs first — the law then verifies the healed scene
+    // v1.73: the visible window is the stage's REAL viewBox (adaptive frame), not a formula
+    const vb9 = (svg.getAttribute('viewBox') || '0 0 850 1500').split(/[\s,]+/).map(Number);
+    const BAND_LO = Math.round(vb9[0] - 23), BAND_HI = Math.round(vb9[0] + vb9[2] + 23), LANDY = vb9[1] + vb9[3] - 8;
     const acc = (el, idx) => {
       let v = 0, n2 = el;
       while (n2 && n2 !== svg) {
@@ -133,7 +136,7 @@ const d = window.document;
         const cyA = parseFloat(el.getAttribute('cy') || el.getAttribute('y') || '0') || 0;
         if (!hasOwn && !cyA && el.tagName !== 'g') return;
         const y = acc(el, 2) + (hasOwn ? 0 : cyA);
-        if (y > 782) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' y=' + Math.round(y); }
+        if (y > LANDY) { bb++; if (!bbEx) bbEx = (el.tagName || '?') + ' y=' + Math.round(y); }
       }
     });
     if (bb) errs.push(tag + (PORTRAIT ? ' [BAND]: ' : ' [LANDY]: ') + bb + ' interactive el outside the visible screen (' + bbEx + ')');
@@ -149,7 +152,7 @@ const d = window.document;
       await sleep(40);
       const svg = d.querySelector('#scene-game svg');
       const quizHtml = d.querySelector('#scene-game .quiz-wrap');
-      if (z.key === 'academy' || z.key === 'mathlab' || z.key === 'griot' || z.key === 'themes') { if (!quizHtml || !quizHtml.textContent.trim()) errs.push(z.key + '@g' + grade + ': quiz UI empty'); }
+      if (z.key === 'academy' || z.key === 'mathlab' || z.key === 'griot' || z.key === 'themes' || z.key === 'codecart') { if (!quizHtml || !quizHtml.textContent.trim()) errs.push(z.key + '@g' + grade + ': quiz UI empty'); }
       else if (!svg || svg.childNodes.length < 3) errs.push(z.key + '@g' + grade + ': stage looks empty');
       // off-canvas detector: no element may sit beyond the stage width (depth <= 2)
       if (svg) {
@@ -208,7 +211,7 @@ const d = window.document;
   console.log('MISSION VARIETY (zone:distinct across MAT/CE1/CM2):', diffReport.join(' '));
   // DOOR DIFFERENTIATION LAW: on curriculum islands the chapter set itself must change
   // between MAT (g0) and CM2 (g6) — baby doors retire, upper-class doors appear
-  for (const zk of ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'river', 'puzzle', 'create', 'music', 'seek', 'pets', 'marche']) {
+  for (const zk of ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'river', 'puzzle', 'create', 'arena', 'seek', 'farm', 'langs', 'marche']) {
     const mFn = W.ZONE_MENUS[zk];
     if (!mFn) { errs.push('doors: no menu for ' + zk); continue; }
     const ids0 = mFn(0).map(a => a.id).sort().join(','), ids6 = mFn(6).map(a => a.id).sort().join(',');
@@ -216,7 +219,7 @@ const d = window.document;
     if (mFn(0).length < 1 || mFn(6).length < 2) errs.push('doors ' + zk + ': not enough doors (g0 ' + mFn(0).length + ', g6 ' + mFn(6).length + ')');
   }
   // every activity door opens and builds a stage (pre-master everything so all chapters are unlocked for the crawl)
-  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'music', 'pets', 'puzzle', 'parrot', 'mathlab', 'river', 'seek', 'create', 'academy', 'marche'];
+  const MENUZ = ['orchard', 'bubbles', 'paint', 'splash', 'garden', 'safari', 'chess', 'words', 'builder', 'arena', 'farm', 'codecart', 'langs', 'puzzle', 'parrot', 'mathlab', 'river', 'seek', 'create', 'academy', 'marche'];
   for (const g of [0, 6]) { W.save.grade = g; for (const z of W.ZONES) for (const a of W.Mastery.zoneActs(z.key)) W.Mastery.mark(z.key, a.id); }
   for (const zk of MENUZ) {
     for (const g of [0, 6]) {

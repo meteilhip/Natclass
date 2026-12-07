@@ -418,6 +418,25 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @keyframes dmHand{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-4px,-10px); } }
 .dm-hand{ transform-box:fill-box; animation:dmHand 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce){ .dm-pop,.dm-ring,.dm-hand{ animation:none; } }
+/* v1.73 Code-Cartoon Studio */
+.cc-panel{ max-width:min(760px,96vw); width:100%; box-sizing:border-box; }
+.cc-goal{ font-weight:800; color:#5F3DC4; background:#F3F0FF; border:3px solid #B197FC; border-radius:16px; padding:8px 12px; margin:6px 0; font-size:clamp(0.85rem,3.4vw,1rem); }
+.cc-scene{ width:100%; height:auto; max-height:30vh; display:block; border-radius:18px; border:3px solid rgba(17,24,39,0.24); background:#BDE0FE; }
+.cc-lines{ max-height:18vh; overflow-y:auto; margin:8px 0; background:#1B1E3B; border-radius:14px; padding:6px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+.cc-line{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:#E9ECEF; padding:4px 6px; border-radius:8px; font-size:clamp(0.85rem,3.4vw,1rem); }
+.cc-line.bad{ background:rgba(255,77,87,0.22); }
+.cc-n{ color:#868E96; min-width:1.4em; text-align:right; } .cc-code{ flex:1 1 auto; color:#B2F2BB; word-break:break-word; } .cc-line.bad .cc-code{ color:#FFC9C9; }
+.cc-st{ font-weight:900; } .cc-x{ border:none; background:#495057; color:#fff; border-radius:8px; min-width:34px; min-height:34px; cursor:pointer; }
+.cc-why{ flex-basis:100%; color:#FFD8A8; font-family:inherit; font-weight:700; font-size:0.85rem; padding-left:2em; }
+.cc-empty{ color:#ADB5BD; font-family:inherit; font-weight:700; padding:8px; text-align:center; }
+.cc-row{ display:flex; gap:8px; margin:6px 0; }
+.cc-in{ flex:1 1 auto; min-width:0; min-height:48px; font-size:1.05rem; font-family:ui-monospace,Menlo,Consolas,monospace; border:3px solid #7048E8; border-radius:14px; padding:6px 12px; }
+.cc-btn{ font-family:inherit; font-weight:900; font-size:1rem; min-height:48px; padding:6px 16px; border-radius:999px; border:3px solid #fff; background:linear-gradient(135deg,#9775FA,#7048E8); color:#fff; cursor:pointer; white-space:nowrap; }
+.cc-play{ flex:1 1 auto; background:linear-gradient(135deg,#FF2A32,#E5252A); font-size:1.15rem; } .cc-clr{ background:linear-gradient(135deg,#868E96,#495057); }
+.cc-chips{ display:flex; flex-wrap:wrap; gap:6px; } .cc-chips.big .cc-chip{ font-size:1.1rem; min-height:54px; padding:6px 14px; } .cc-chip{ font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; font-size:0.9rem; min-height:40px; padding:4px 10px; border-radius:12px; border:2px solid #B197FC; background:#F3F0FF; color:#5F3DC4; cursor:pointer; }
+/* v1.73 map: one compact scrollable class row on phones (it wrapped into a 3-row block over the islands) */
+@media(max-width:760px){ #grade-dock{ flex-wrap:nowrap; justify-content:flex-start; border-radius:999px; gap:4px; padding:4px 6px; } #grade-dock .gpill{ min-width:42px; padding:4px 6px; font-size:0.72rem; } #grade-dock .gpill small{ font-size:0.52rem; } #grade-dock .gpill.on{ transform:scale(1.06); } }
+@media(max-width:760px){ #ver-tag{ top:calc(clamp(32px,9vw,44px) + 18px); bottom:auto; right:6px; } }
 /* ===== v1.73 GAME FRAME (after every other rule on purpose: these win) ===== */
 .hbtn.ig{ display:none; }
 body.ingame .hbtn.ig{ display:flex; }
@@ -434,8 +453,9 @@ body.ingame #act-fab, body.ingame #ver-tag, body.ingame #grade-dock{ display:non
 body.ingame.narrow #hud #companion-chip{ display:none !important; }
 body.ingame #round-gems{ top:calc(var(--r1h) + (var(--r2h) - 17px) / 2); }
 body.ingame.wide #round-gems{ top:30px; left:calc((var(--capL) + 100vw - var(--capR)) / 2); }
-body.ingame #live-caption{ top:calc(var(--r1h) + 1px); bottom:auto; left:6px; right:6px; transform:none; max-width:none; height:calc(var(--r2h) - 2px); box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:0.8rem; line-height:1.22; padding:3px 12px; border-radius:14px; text-align:center; pointer-events:none; z-index:41; }
-body.ingame.wide #live-caption{ top:9px; left:var(--capL); right:var(--capR); height:56px; font-size:0.92rem; }
+body.ingame #live-caption{ top:calc(var(--r1h) + var(--r2h) / 2); bottom:auto; left:6px; right:6px; transform:translateY(-50%); max-width:none; height:auto; box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:0.8rem; line-height:1.22; max-height:calc(2.44em + 8px); padding:4px 12px; border-radius:14px; text-align:center; pointer-events:none; z-index:41; background:rgb(27,31,75); }
+body.ingame.wide #live-caption{ top:calc(var(--r1h) / 2); left:var(--capL); right:var(--capR); font-size:0.95rem; }
+body.ingame:has(#live-caption.on) #round-gems{ visibility:hidden; }
 body.ingame .act-menu{ padding-top:calc(var(--stageTop) + 6px); }
 body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-top:calc(var(--stageTop) + 6px); }
 body.cheering #scene-game{ pointer-events:none; }
@@ -1671,7 +1691,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.72.0';
+const APP_VERSION = '1.73.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -1769,9 +1789,15 @@ function bleedRect(el, W, H) {
   if (fullW) { el.setAttribute('x', x - 3000); el.setAttribute('width', w + 6000); if (y <= 2) { el.setAttribute('y', y - 3000); el.setAttribute('height', h + 3000); } if (y + h >= H - 2) el.setAttribute('height', parseFloat(el.getAttribute('height')) + 3000); }
   else { el.setAttribute('y', y - 3000); el.setAttribute('height', h + 6000); if (x <= 2) { el.setAttribute('x', x - 3000); el.setAttribute('width', w + 3000); } if (x + w >= W - 2) el.setAttribute('width', parseFloat(el.getAttribute('width')) + 3000); }
 }
+/* the game picks whichever stage shape draws it BIGGER on this screen (squarish folds/tablets → wide) */
+function stageLandscape() {
+  const top = (typeof Frame !== 'undefined' && Frame.m && Frame.m.top) || 110;
+  const aH = Math.max(80, innerHeight - top - 6);
+  return Math.min(innerWidth / 1500, aH / 850) >= Math.min(innerWidth / 850, aH / 1500);
+}
 function mkStage(host) {
   try { Frame.apply(); } catch (e) {}
-  const landscape = innerWidth >= innerHeight * 1.02;
+  const landscape = stageLandscape();
   const W = landscape ? 1500 : 850, H = landscape ? 850 : 1500;
   const svg = S('svg', { class: 'stage', preserveAspectRatio: 'xMidYMid meet' }, host);
   const st = { svg, W, H, landscape, P: (l, p) => landscape ? l : p };
@@ -1836,6 +1862,10 @@ function showGdCorrections(list9) {
 }
 /* CH_DEMO: 3-step acted intro per island — what you'll see, what YOU do, the named trick */
 const CH_DEMO = {
+  arena: [['L’Arène des Mots : Kiko le caméléon te défie en vocabulaire, grammaire et définitions !', 'The Word Arena: Kiko the chameleon challenges you in vocabulary, grammar and definitions!', '🦎⚔️'], ['TOI, tu trouves le bon mot, tu le glisses au bon endroit, tu voles ses cartes', 'YOU find the right word, drag it to the right place, steal his cards', '👆📖'], ['L’astuce : lis jusqu’au bout et relis la phrase avec ton mot — si ça sonne juste, c’est juste !', 'The trick: read to the end and reread the sentence with your word — if it sounds right, it is right!', '💡']],
+  farm: [['Les champs de Kofi : plante, récolte, deviens riche… mais Bouki la hyène rôde !', 'Kofi’s fields: plant, harvest, get rich… but Bouki the hyena prowls!', '🌽🐺'], ['TOI, tu glisses tes graines sur les champs et tu places des chiens de garde', 'YOU drag seeds onto plots and place guard dogs', '👆🐕'], ['L’astuce : un champ à 3 soleils rapporte 3 fois plus — prends-les en premier !', 'The trick: a 3-sun plot earns 3 times more — grab them first!', '💡']],
+  codecart: [['Le Studio Code-Cartoon : tu ÉCRIS du code et ton dessin se construit !', 'The Code-Cartoon Studio: you WRITE code and your picture builds itself!', '💻🎬'], ['TOI, tu tapes « fond bleu », « soleil », « avance 2 », puis ▶ JOUER', 'YOU type “background blue”, “sun”, “move 2”, then ▶ PLAY', '⌨️▶'], ['L’astuce : une commande par ligne ; si une ligne est rouge, lis l’aide et corrige !', 'The trick: one command per line; if a line is red, read the help and fix it!', '💡']],
+  langs: [['Le Tour du Monde des Langues : espagnol, allemand, chinois avec de vraies voix !', 'The World Languages Tour: Spanish, German, Chinese with real voices!', '🌍🛂'], ['TOI, tu écoutes, tu découvres 5 mots, puis tu bats Zazou le zèbre au duel des tampons', 'YOU listen, discover 5 words, then beat Zazou the zebra in the stamp duel', '👂🦓'], ['L’astuce : répète chaque mot à voix haute en touchant sa carte !', 'The trick: repeat each word out loud as you tap its card!', '💡']],
   bubbles: [['Des bulles montent dans la mer, avec des nombres dedans', 'Bubbles rise in the sea, with numbers inside', '\u{1FAE7}\u{1F522}'], ['TOI, tu touches la bonne bulle avec ton doigt — POP !', 'YOU tap the right bubble with your finger — POP!', '\u{1F446}\u{1FAE7}'], ['L’astuce : lis la mission en haut, PUIS vise la bulle qui répond !', 'The trick: read the mission first, THEN pop the bubble that answers it!', '\u{1F4A1}']],
   orchard: [['Momo le singe a besoin d’aide avec ses fruits et ses nombres', 'Momo the monkey needs help with his fruit and numbers', '\u{1F435}\u{1F96D}'], ['TOI, tu comptes, tu sautes ou tu déplaces pour trouver le résultat', 'YOU count, jump or move to find the result', '\u{1F438}➡'], ['L’astuce : les GRANDS sauts de 10 d’abord, les petits sauts de 1 ensuite !', 'The trick: BIG jumps of 10 first, little jumps of 1 after!', '\u{1F4A1}']],
   river: [['Des syllabes et des sons arrivent sur la rivière', 'Syllables and sounds float down the river', '\u{1F30A}\u{1F524}'], ['TOI, tu touches les pierres dans l’ordre pour construire le mot', 'YOU tap the stones in order to build the word', '\u{1F446}\u{1FAA8}'], ['L’astuce : dis chaque syllabe à voix haute, puis colle-les : BA + NANE !', 'The trick: say each syllable out loud, then glue them: BA + NANA!', '\u{1F4A1}']],
@@ -1984,6 +2014,7 @@ function missChoice(opts9) { // { onSee, onRetry, onSkip }
 }
 /* what each island's demo ACTS OUT: the items enter one by one, counted and tapped */
 const DEMO_SEQ = {
+  arena: ['A', 'B', 'C'], farm: ['🌽', '🥜', '🐕'], codecart: ['</>', '▶', '🎬'], langs: ['¡Hola!', 'Hallo!', '你好'],
   orchard: ['\u{1F96D}', '\u{1F96D}', '\u{1F96D}'], bubbles: ['1', '2', '3'], river: ['BA', 'NA', 'NE'],
   parrot: ['A', 'O', 'I'], music: ['\u{1F535}', '\u{1F7E1}', '\u{1F534}'], chess: ['\u265F', '\u265E', '\u265B'],
   paint: ['\u{1F534}', '\u{1F7E1}', '\u{1F535}'], splash: ['\u{1FAA8}', '\u{1F343}', '\u{1F986}'],
@@ -2117,8 +2148,9 @@ function actDemo(zKey, actId) {
           if (k === 0) DMK.ring(svg, x0 + pa + (tot - pa) / 2, 160, 30);
           if (k >= 1) DMK.t(svg, 260, 214, c + ' − ' + a + ' = ' + m, 22, '#5E2CA5');
         } else {
-          for (let r = 0; r < a; r++) for (let cc = 0; cc < (k >= 1 ? m : 0); cc++) DMK.cube(svg, 150 + cc * 30 + r * 6, 74 + r * 24, '#4CC9F0', 0.8);
-          DMK.t(svg, 260, 240, k >= 1 ? a + T(' rangées de ', ' rows of ') + m + ' = ' + c : a + T(' rangées de ? = ', ' rows of ? = ') + c, 20, '#fff', { stroke: '#1C7ED6' });
+          for (let r = 0; r < a; r++) { DMK.t(svg, 120, 92 + r * 23, r + 1, 15, '#fff', { stroke: '#1C7ED6' }); if (k === 0) { S('rect', { x: 140, y: 76 + r * 23, width: m * 30 - 4, height: 19, rx: 6, fill: 'rgba(255,255,255,0.25)', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg); DMK.t(svg, 140 + m * 15, 91 + r * 23, '?', 15, '#fff', { stroke: '#1C7ED6' }); continue; } for (let cc = 0; cc < m; cc++) { const on = k >= 1; S('rect', { x: 140 + cc * 30, y: 76 + r * 23, width: 26, height: 19, rx: 4, fill: on ? '#FFD23F' : 'rgba(255,255,255,0.25)', stroke: on ? '#E58E09' : '#fff', 'stroke-width': 2, 'stroke-dasharray': on ? '' : '4 3' }, svg); } }
+          if (k === 0) DMK.ring(svg, 140 + m * 15, 76 + a * 11.5, 70);
+          DMK.t(svg, 260, 240 + 14, k >= 1 ? a + T(' rangées de ', ' rows of ') + m + ' = ' + c : a + T(' rangées de ? = ', ' rows of ? = ') + c, 20, '#fff', { stroke: '#1C7ED6' });
         }
         if (k === 2) { const g = S('g', {}, svg); S('circle', { cx: 440, cy: 230, r: 28, fill: 'rgba(255,255,255,0.9)' }, g); DMK.t(svg, 440, 239, m, 26, '#1C7ED6'); DMK.ring(svg, 440, 230, 36, '#57CC57'); DMK.hand(svg, 440, 230); }
       } };
@@ -2140,14 +2172,14 @@ function actDemo(zKey, actId) {
     L('J’arrive à ' + n + ' : STOP ! Le panier a ' + n + ' mangues, comme les ' + n + ' points. À TOI !', 'I reach ' + n + ': STOP! The basket has ' + n + ' mangoes, like the ' + n + ' dots. YOUR TURN!')],
     scene(svg, k) {
       DMK.bg(svg, '#FFF9DB', '#FFE8A3', '#C9A36A');
-      S('rect', { x: 92, y: 110, width: 26, height: 112, rx: 8, fill: '#8A5A33' }, svg); S('circle', { cx: 105, cy: 90, r: 72, fill: '#3FA34D' }, svg);
-      for (let i = 0; i < 8; i++) { const picked = k >= 1 && i < n; if (!picked) DMK.em(svg, 60 + (i % 4) * 30, 70 + Math.floor(i / 4) * 40, '🥭', 26); }
-      drawMonkey(svg, 440, 180, 0.42);
-      DMK.pill(svg, 430, 70, n + ' ' + '●'.repeat(n), '#fff', '#E58E09', 18);
+      S('rect', { x: 100, y: 120, width: 28, height: 104, rx: 8, fill: '#8A5A33' }, svg); S('circle', { cx: 114, cy: 98, r: 84, fill: '#3FA34D' }, svg);
+      [[74, 70], [114, 60], [154, 70], [64, 112], [104, 106], [144, 112], [84, 148], [134, 148]].forEach(([x, y], i) => { const picked = k >= 1 && i < n; if (!picked) DMK.em(svg, x, y + 9, '🥭', 24); });
+      drawMonkey(svg, 446, 196, 0.72);
+      DMK.pill(svg, 430, 64, n + ' ' + '●'.repeat(n), '#fff', '#E58E09', 18);
       S('path', { d: 'M 230 230 L 350 230 L 335 270 L 245 270 Z', fill: '#C77B2E', stroke: '#8A5A33', 'stroke-width': 3 }, svg);
       if (k >= 1) for (let i = 0; i < n; i++) { DMK.pop(DMK.em(svg, 252 + i * 20, 236, '🥭', 22), i); DMK.pop(DMK.t(svg, 252 + i * 20, 210, i + 1, 18, '#E5252A'), i); }
-      if (k === 0) DMK.ring(svg, 430, 70, 50);
-      if (k === 1) DMK.hand(svg, 150, 90);
+      if (k === 0) DMK.ring(svg, 430, 64, 50);
+      if (k === 1) DMK.hand(svg, 154, 70);
       if (k === 2) { DMK.ring(svg, 290, 240, 60, '#57CC57'); DMK.t(svg, 290, 196, '= ' + n + ' ✓', 26, '#2F9E44'); }
     } }; };
   A['orchard/add'] = () => { const a = d <= 1 ? 3 : 6, b = d <= 1 ? 4 : 7, s = a + b, ten = s > 10; return { steps: [L('Momo a ' + a + ' mangues dans un panier et ' + b + ' dans l’autre. Combien en tout ? ' + a + ' + ' + b + ' = ?', 'Momo has ' + a + ' mangoes in one basket and ' + b + ' in the other. How many altogether? ' + a + ' + ' + b + ' = ?'),
@@ -2324,7 +2356,33 @@ function actDemo(zKey, actId) {
   A['academy/battle'] = () => ({ steps: [L('Quiz battle contre Quizzo 🤖 : le premier à 5 étoiles gagne !', 'Quiz battle against Quizzo 🤖: first to 5 stars wins!'), L('Je lis la question DEUX fois, puis je choisis : la bonne réponse → +1 ⭐ !', 'I read the question TWICE, then choose: right answer → +1 ⭐!'), L('Quizzo répond aussi. Pas de panique : vitesse ET justesse !', 'Quizzo answers too. No panic: speed AND accuracy!'), L('Une erreur ? L’astuce s’affiche pas à pas, puis on continue. À TOI !', 'A mistake? The trick shows step by step, then we go on. YOUR TURN!')], scene(svg, k) { _dmVsScene(svg, k, '🦁', '🤖', T('Capitale du Cameroun ?', 'Capital of Cameroon?')); } });
   A['mathlab/lessons'] = () => ({ steps: [L('Le labo des maths : chaque leçon se résout en BLOCS, en 1-2-3-4 étapes.', 'The math lab: every lesson is solved with BLOCKS, in 1-2-3-4 steps.'), L('Exemple : 3 × 4. Étape 1 : je dessine 3 rangées. Étape 2 : 4 blocs par rangée.', 'Example: 3 × 4. Step 1: I draw 3 rows. Step 2: 4 blocks per row.'), L('Étape 3 : je compte par 4 : 4, 8, 12. Étape 4 : je vérifie ✓. À TOI !', 'Step 3: I count by 4s: 4, 8, 12. Step 4: I check ✓. YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC'); for (let i = 0; i < 4; i++) { S('rect', { x: 30 + i * 120, y: 230, width: 100, height: 40, rx: 12, fill: i <= k + (k === 2 ? 1 : 0) ? '#F77F00' : '#fff', stroke: '#F77F00', 'stroke-width': 3 }, svg); DMK.t(svg, 80 + i * 120, 257, i + 1, 20, i <= k ? '#fff' : '#F77F00', { stroke: 'none' }); } if (k >= 1) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) DMK.cube(svg, 180 + c * 40 + r * 8, 80 + r * 40, '#F77F00', 0.9); if (k === 2) [4, 8, 12].forEach((v, r) => DMK.t(svg, 380, 104 + r * 40, v, 20, '#E5252A')); DMK.pill(svg, 260, 40, '3 × 4', '#fff', '#F77F00', 20); } });
   A['academy/revision'] = () => ({ steps: [L('L’académie : des tests par trimestre et des examens blancs, comme à l’école.', 'The academy: tests by term and mock exams, just like school.'), L('Je lis la question, je cherche les MOTS-CLÉS (combien ? qui ? pourquoi ?), puis je réponds.', 'I read the question, find the KEY WORDS (how many? who? why?), then answer.'), L('Après, je relis MES erreurs avec l’astuce pas à pas : c’est là qu’on apprend le plus ! À TOI !', 'After, I review MY mistakes with the step-by-step trick: that’s where we learn most! YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#E5DBFF', '#B197FC'); DMK.pill(svg, 260, 60, T('Combien de pattes a une araignée ?', 'How many legs does a spider have?'), '#fff', '#5E60CE', 16); if (k >= 1) { DMK.ring(svg, 120, 60, 40); } ['6', '8 ✓', '4'].forEach((o, i) => DMK.pill(svg, 140 + i * 120, 150, o, i === 1 && k >= 1 ? '#B2F2BB' : '#fff', '#5E60CE', 20)); if (k === 2) DMK.pill(svg, 260, 240, '💡 ' + T('araignée = 8 pattes', 'spider = 8 legs'), '#FFF3BF', '#E58E09', 16); } });
-  const fn = A[zKey + '/' + actId];
+  // ---------- WORD ARENA ----------
+  A['arena/vocab0'] = () => { const it = ARENA.vocab[isEN() ? 'en' : 'fr'][0][0], o = ARENA.vocab[isEN() ? 'en' : 'fr'][0]; return { steps: [L('Tir à la corde contre Kiko 🦎 ! J’écoute le mot : « ' + it[1] + ' » 🔊.', 'Tug-of-war against Kiko 🦎! I listen to the word: “' + it[1] + '” 🔊.'), L('Je regarde les 3 images et je touche celle du mot : ' + it[0] + ' ✓', 'I look at the 3 pictures and tap the word’s picture: ' + it[0] + ' ✓'), L('Bonne image = la corde vient vers MOI 🦁. Tu peux réécouter le mot en touchant 🔊. À TOI !', 'Right picture = the rope comes to ME 🦁. You can hear the word again by tapping 🔊. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F3F0FF', '#E5DBFF'); DMK.pill(svg, 260, 46, '🔊 ' + it[1], '#fff', '#9B5DE5', 22); [it[0], o[1][0], o[2][0]].forEach((e, i) => { const x = 130 + i * 130; S('rect', { x: x - 48, y: 190, width: 96, height: 84, rx: 16, fill: k >= 1 && i === 0 ? '#B2F2BB' : '#fff', stroke: '#9B5DE5', 'stroke-width': 3 }, svg); DMK.em(svg, x, 246, e, 44); }); const off = k === 2 ? -40 : 0; S('line', { x1: 60 + off, x2: 460 + off, y1: 130, y2: 130, stroke: '#C77B2E', 'stroke-width': 8 }, svg); DMK.em(svg, 50 + off, 144, '🦁', 34); DMK.em(svg, 470 + off, 144, '🦎', 34); if (k === 0) DMK.ring(svg, 260, 46, 70); if (k === 1) { DMK.ring(svg, 130, 232, 52); DMK.hand(svg, 130, 232); } } }; };
+  A['arena/defs0'] = () => { const it = ARENA.defs[isEN() ? 'en' : 'fr'][0][1]; return { steps: [L('Devinettes en images 🖼️ : Kiko et moi jouons CHACUN SON TOUR. J’écoute la devinette : « ' + it[0] + ' »', 'Picture riddles 🖼️: Kiko and I take TURNS. I listen to the riddle: “' + it[0] + '”'), L('Je touche la bonne IMAGE : 🍌 ✓ → une étoile pour moi !', 'I tap the right PICTURE: 🍌 ✓ → a star for me!'), L('Au tour de Kiko 🦎 : s’il se trompe, je VOLE sa carte en touchant la bonne image ! À TOI !', 'Kiko’s turn 🦎: if he misses, I STEAL his card by tapping the right picture! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC'); DMK.pill(svg, 260, 46, '🔊 ' + it[0].slice(0, 34), '#FFF3BF', '#E58E09', 15); ['🍌', '🐱', '☀️', '🐟'].forEach((e, i) => { const x = 140 + (i % 2) * 240, y = 120 + Math.floor(i / 2) * 90; S('rect', { x: x - 60, y: y - 36, width: 120, height: 72, rx: 14, fill: k >= 1 && i === 0 ? '#B2F2BB' : '#fff', stroke: '#E58E09', 'stroke-width': 3 }, svg); DMK.em(svg, x, y + 14, e, 40); }); if (k === 1) { DMK.ring(svg, 140, 120, 56); DMK.hand(svg, 140, 120); } if (k === 2) { DMK.em(svg, 460, 250, '🦎', 36); DMK.t(svg, 260, 272, T('VOLE ! 💨', 'STEAL! 💨'), 20, '#C2255C'); } } }; };
+  A['arena/vocab'] = () => { const b = Math.max(1, ARENA.band(d)), it = ARENA.vocab[isEN() ? 'en' : 'fr'][b][0]; const pic = /\p{Extended_Pictographic}/u.test(it[0]); return { steps: [L('Tir à la corde contre Kiko 🦎 ! Une question s’affiche : ' + (pic ? 'une image ' + it[0] : '« ' + it[0] + ' »') + '.', 'Tug-of-war against Kiko 🦎! A question appears: ' + (pic ? 'a picture ' + it[0] : '“' + it[0] + '”') + '.'), L('Je lis les 3 cartes et je choisis « ' + it[1] + ' » avant que la barre de Kiko soit pleine.', 'I read the 3 cards and pick “' + it[1] + '” before Kiko’s bar fills up.'), L('Bonne réponse = la corde vient vers MOI 🦁. Le premier à 5 étoiles fait tomber l’autre dans la boue ! À TOI !', 'Right answer = the rope comes to ME 🦁. First to 5 stars drops the other into the mud! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#F3F0FF', '#E5DBFF'); DMK.pill(svg, 260, 46, pic ? it[0] : it[0].slice(0, 30), '#fff', '#9B5DE5', pic ? 26 : 15); const off = k === 2 ? -40 : 0; S('line', { x1: 60 + off, x2: 460 + off, y1: 200, y2: 200, stroke: '#C77B2E', 'stroke-width': 8 }, svg); DMK.em(svg, 50 + off, 214, '🦁', 40); DMK.em(svg, 470 + off, 214, '🦎', 40); S('ellipse', { cx: 260, cy: 250, rx: 60, ry: 16, fill: '#8A5A33', opacity: 0.6 }, svg); [it[1], it[2], it[3]].forEach((w, i) => DMK.pill(svg, 110 + i * 150, 120, w, k >= 1 && i === 0 ? '#B2F2BB' : '#fff', '#9B5DE5', 17)); if (k === 1) { DMK.ring(svg, 110, 120, 56); DMK.hand(svg, 110, 120); } if (k === 2) DMK.arc(svg, 300, 160, 186, 30, '#2F9E44', '⬅'); } }; };
+  A['arena/gram'] = () => { const b = d <= 1 ? 0 : Math.max(1, ARENA.band(d)), set = ARENA.gram[isEN() ? 'en' : 'fr'][b], it = set.items[0]; const word = set.baskets ? (b === 0 ? it[0] : (it[0].match(/[A-ZÀ-ÖØ-Þ’']{2,}/) || [it[0]])[0]) : it[1]; const target = set.baskets ? set.baskets[it[1]] : '___'; return { steps: [L('Course de grammaire 🏎️ contre Kiko ! Chaque bonne réponse fait avancer ta voiture.', 'Grammar race 🏎️ against Kiko! Every right answer drives your kart forward.'), L(set.baskets ? 'J’ATTRAPE la carte « ' + word + ' » avec le doigt et je la GLISSE dans le panier ' + target + '.' : 'Je lis la phrase « ' + it[0] + ' » et je GLISSE « ' + word + ' » dans le trou.', set.baskets ? 'I GRAB the card “' + word + '” and DRAG it into the ' + target + ' basket.' : 'I read “' + it[0] + '” and DRAG “' + word + '” into the gap.'), L('Elle s’emboîte ✓ et ma voiture 🦁 avance ! L’astuce : relis la phrase entière avec ton mot. À TOI !', 'It snaps in ✓ and my kart 🦁 moves! The trick: reread the whole sentence with your word. YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#E7F5FF', '#D0EBFF'); [0, 1].forEach(l => S('rect', { x: 30, y: 30 + l * 34, width: 460, height: 28, rx: 14, fill: l ? '#FFE3EC' : '#E6FCF5' }, svg)); DMK.em(svg, k === 2 ? 140 : 60, 54, '🦁', 22); DMK.em(svg, 60, 88, '🦎', 22); DMK.em(svg, 480, 72, '🏁', 24); if (set.baskets) set.baskets.forEach((bk, i) => { const x = 260 + (i - (set.baskets.length - 1) / 2) * 150; S('path', { d: 'M ' + (x - 60) + ' 210 L ' + (x + 60) + ' 210 L ' + (x + 48) + ' 270 L ' + (x - 48) + ' 270 Z', fill: '#FFD8A8', stroke: '#8A5A33', 'stroke-width': 3 }, svg); DMK.t(svg, x, 250, bk, 16, '#7A4E00'); }); else { DMK.pill(svg, 260, 140, it[0].replace('___', '____'), '#fff', '#1C7ED6', 15); } const tx = set.baskets ? 260 + (it[1] - (set.baskets.length - 1) / 2) * 150 : 260; DMK.pill(svg, k >= 1 ? tx : 260, k >= 1 ? (set.baskets ? 196 : 190) : 150, word, k === 2 ? '#B2F2BB' : '#FFF9DB', '#1C7ED6', 18); if (k === 1) { DMK.arc(svg, 260, tx, 170, 50, '#E5252A'); DMK.hand(svg, tx, 196); } } }; };
+  A['arena/defs'] = () => { const b = Math.max(1, ARENA.band(d)), set = ARENA.defs[isEN() ? 'en' : 'fr'][b], it = set[0], others = set.slice(1, 4).map(x => x[1]); return { steps: [L('Duel du dictionnaire 📖 : on joue CHACUN SON TOUR. Je lis la définition : « ' + it[0] + ' »', 'Dictionary duel 📖: we take TURNS. I read the definition: “' + it[0] + '”'), L('Je cherche le mot qui correspond parmi les cartes : « ' + it[1] + ' » ✓ → une étoile pour moi !', 'I look for the matching word among the cards: “' + it[1] + '” ✓ → a star for me!'), L('Au tour de Kiko 🦎 : s’il se trompe, je VOLE sa carte en touchant le bon mot ! À TOI !', 'Kiko’s turn 🦎: if he misses, I STEAL his card by tapping the right word! YOUR TURN!')],
+    scene(svg, k) { DMK.bg(svg, '#FFF4E6', '#FFE8CC'); DMK.pill(svg, 260, 46, '📖 ' + it[0].slice(0, 38) + (it[0].length > 38 ? '…' : ''), '#FFF3BF', '#E58E09', 14); [it[1]].concat(others).forEach((w, i) => { const x = 130 + (i % 2) * 260, y = 120 + Math.floor(i / 2) * 70; DMK.pill(svg, x, y, w, k >= 1 && i === 0 ? '#B2F2BB' : k === 2 && i === 1 ? '#FFE3E3' : '#fff', '#E58E09', 17); }); if (k === 1) { DMK.ring(svg, 130, 120, 60); DMK.hand(svg, 130, 120); } if (k === 2) { DMK.em(svg, 460, 240, '🦎', 40); DMK.t(svg, 260, 262, T('VOLE ! 💨', 'STEAL! 💨'), 22, '#C2255C'); } } }; };
+  // ---------- KOFI'S FIELDS ----------
+  const farmScene = (svg, k, mode) => { DMK.bg(svg, '#E9F5DB', '#C5E1A5'); const f = [3, 1, 2, 2, 1, 3]; f.forEach((v, i) => { const x = 110 + (i % 3) * 90, y = 80 + Math.floor(i / 3) * 90; S('rect', { x: x - 40, y: y - 40, width: 80, height: 80, rx: 10, fill: ['#E6C89A', '#C49A6C', '#8B5E3C'][v - 1], stroke: mode === 'guard' && k >= 1 && (i === 0 || i === 1 || i === 3) ? '#12B886' : '#6B421D', 'stroke-width': mode === 'guard' && k >= 1 && (i === 0 || i === 1 || i === 3) ? 5 : 3 }, svg); DMK.t(svg, x - 22, y - 22, '☀'.repeat(v), 11, '#FFD23F', { stroke: '#7A4E00' }); }); if (k >= 1) { DMK.em(svg, 110, 92, '🌽', 34); if (mode !== 'plant') DMK.em(svg, 110, 182, '🐕', 32); else DMK.em(svg, 290, 92, '🌽', 34); } if (k === 0) DMK.ring(svg, 110, 80, 50); DMK.pill(svg, 430, 60, '🌽 1🪙', '#FFF9DB', '#E58E09', 16); if (mode === 'invest') DMK.pill(svg, 430, 110, '🍫 4🪙 ×3', '#FFF9DB', '#C2255C', 16); if (k === 2) { DMK.em(svg, 440, 210, '🐺', 40); DMK.t(svg, 400, 268, mode === 'plant' ? T('Bouki prend le reste', 'Bouki takes the rest') : mode === 'guard' ? T('🐕 = protégé ✓', '🐕 = guarded ✓') : '50 % ✂', 17, '#E5252A'); } if (k === 1) DMK.t(svg, 210, 270, '1 × 3 = 3 🪙', 20, '#2B5E1A'); };
+  A['farm/plant'] = () => ({ steps: [L('Chaque champ a des soleils ☀️ : 1, 2 ou 3. Plus il y a de soleils, plus il rapporte !', 'Every plot has suns ☀️: 1, 2 or 3. The more suns, the more it earns!'), L('Je GLISSE le maïs 🌽 (1 pièce) sur un champ à 3 soleils : 1 × 3 = 3 pièces à la récolte !', 'I DRAG the maize 🌽 (1 coin) onto a 3-sun plot: 1 × 3 = 3 coins at harvest!'), L('Je touche RÉCOLTER : Bouki la hyène 🐺 prend les champs que j’ai laissés. Le plus riche après 3 saisons gagne ! À TOI !', 'I tap HARVEST: Bouki the hyena 🐺 takes the plots I left. The richest after 3 seasons wins! YOUR TURN!')], scene(svg, k) { farmScene(svg, k, 'plant'); } });
+  A['farm/guard'] = () => ({ steps: [L('Attention : à la récolte, Bouki 🐺 VOLE les champs les plus riches qui n’ont PAS de chien.', 'Careful: at harvest, Bouki 🐺 STEALS the richest plots that have NO dog.'), L('Je place un chien 🐕 : il garde SON champ et ses 4 voisins (le cadre devient vert).', 'I place a dog 🐕: it guards ITS plot and its 4 neighbours (the frame turns green).'), L('Bouki arrive… et repart les mains vides ✓ ! Un chien coûte 2 pièces : place-le là où c’est riche. À TOI !', 'Bouki comes… and leaves empty-handed ✓! A dog costs 2 coins: put it where it is rich. YOUR TURN!')], scene(svg, k) { farmScene(svg, k, 'guard'); } });
+  A['farm/invest'] = () => ({ steps: [L('Le grand marché : les PRIX changent chaque saison. Ce tableau dit : cacao 🍫 × 3 cette saison !', 'The big market: PRICES change every season. This board says: cocoa 🍫 × 3 this season!'), L('Je calcule : cacao = 4 × 3 soleils × 3 = 36 pièces, pour 4 pièces dépensées. Bénéfice : 32 !', 'I work it out: cocoa = 4 × 3 suns × 3 = 36 coins, for 4 coins spent. Profit: 32!'), L('Mais Bouki vole 50 % (la MOITIÉ) des champs sans chien : protège ton cacao ! À TOI !', 'But Bouki steals 50% (HALF) of unguarded plots: protect your cocoa! YOUR TURN!')], scene(svg, k) { farmScene(svg, k, 'invest'); } });
+  // ---------- CODE-CARTOON ----------
+  const ccScene = (svg, lines, k, draw) => { DMK.bg(svg, '#1B1E3B', '#1B1E3B'); S('rect', { x: 290, y: 20, width: 210, height: 250, rx: 14, fill: draw.bg || '#BDE0FE' }, svg); S('rect', { x: 290, y: 220, width: 210, height: 50, fill: '#8CE99A' }, svg); lines.forEach((ln, i) => { const on = i <= k; DMK.t(svg, 30, 50 + i * 34, (i + 1) + '  ' + ln, 17, on ? '#B2F2BB' : '#5C6784', { 'text-anchor': 'start', stroke: '#1B1E3B' }); if (on) DMK.t(svg, 270, 50 + i * 34, '✓', 17, '#57CC57', { stroke: '#1B1E3B' }); }); (draw.items || []).forEach(([e, x, y, fs, at]) => { if (k >= at) DMK.pop(DMK.em(svg, x, y, e, fs), 0); }); };
+  A['codecart/draw'] = () => { const EN = isEN(); const ls = EN ? ['background blue', 'sun', 'tree 2'] : ['fond bleu', 'soleil', 'arbre 2']; const tap9 = d <= 2; return { steps: [L(tap9 ? 'Ici, on DESSINE avec du code ! Je touche la puce « ' + ls[0] + ' » : elle écrit une ligne et le ciel devient bleu.' : 'Ici, on DESSINE avec du code ! Je tape « ' + ls[0] + ' » et je touche Ajouter : le ciel devient bleu.', tap9 ? 'Here we DRAW with code! I tap the chip “' + ls[0] + '”: it writes a line and the sky turns blue.' : 'Here we DRAW with code! I type “' + ls[0] + '” and tap Add: the sky turns blue.'), L('Ligne 2 : « ' + ls[1] + ' » → un soleil apparaît. Chaque ligne = une chose dans le dessin.', 'Line 2: “' + ls[1] + '” → a sun appears. Each line = one thing in the picture.'), L('Ligne 3 : « ' + ls[2] + ' » → DEUX arbres. Le nombre dit combien ! Refais le dessin demandé. À TOI !', 'Line 3: “' + ls[2] + '” → TWO trees. The number says how many! Rebuild the asked picture. YOUR TURN!')], scene(svg, k) { ccScene(svg, ls, k, { bg: '#4CC9F0', items: [['☀️', 470, 60, 32, 1], ['🌳', 330, 230, 40, 2], ['🌳', 380, 230, 40, 2]] }); } }; };
+  A['codecart/anim'] = () => { const EN = isEN(); const ls = EN ? ['move 2', 'jump', 'move 1'] : ['avance 2', 'saute', 'avance 1']; return { steps: [L('Le héros doit attraper l’étoile ⭐ sur la case 5, mais un rocher 🪨 est sur la case 3 !', 'The hero must catch the star ⭐ on tile 5, but a rock 🪨 sits on tile 3!'), L('J’écris : « ' + ls[0] + ' » (cases 1-2), « ' + ls[1] + ' » (2 cases d’un bond, par-dessus le rocher), « ' + ls[2] + ' ».', 'I write: “' + ls[0] + '” (tiles 1-2), “' + ls[1] + '” (2 tiles in one leap, over the rock), “' + ls[2] + '”.'), L('▶ JOUER : le héros exécute chaque ligne dans l’ordre et attrape l’étoile ✓ ! Compte les cases avant d’écrire. À TOI !', '▶ PLAY: the hero runs each line in order and catches the star ✓! Count the tiles before writing. YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#BDE0FE', '#BDE0FE'); S('rect', { y: 200, width: 520, height: 90, fill: '#8CE99A' }, svg); for (let t = 0; t <= 6; t++) { S('rect', { x: 40 + t * 70 - 26, y: 194, width: 52, height: 10, rx: 4, fill: '#fff' }, svg); DMK.t(svg, 40 + t * 70, 230, t, 14); } DMK.em(svg, 250, 190, '🪨', 32); DMK.em(svg, 390, 180, '⭐', 32); const hx = k === 2 ? 390 : 40; DMK.em(svg, hx, 186, '🦁', 36); if (k >= 1) { DMK.arc(svg, 40, 180, 170, 20, '#2B2D42', ls[0]); DMK.arc(svg, 180, 320, 170, 80, '#E5252A', ls[1]); DMK.arc(svg, 320, 390, 170, 20, '#2B2D42', ls[2]); } if (k === 0) DMK.ring(svg, 250, 180, 26, '#FF4D57'); } }; };
+  A['codecart/film'] = () => { const EN = isEN(); const ls = EN ? ['hero monkey', 'background pink', 'repeat 3 jump', 'say I am a star!'] : ['héros singe', 'fond rose', 'répète 3 saute', 'dis Je suis une star !']; return { steps: [L('Ton dessin animé : d’abord le DÉCOR et le HÉROS : « ' + ls[0] + ' », « ' + ls[1] + ' ».', 'Your cartoon: first the SET and the HERO: “' + ls[0] + '”, “' + ls[1] + '”.'), L('Puis les ACTIONS. Une BOUCLE évite de répéter : « ' + ls[2] + ' » = 3 sauts d’un coup !', 'Then the ACTIONS. A LOOP saves repeating: “' + ls[2] + '” = 3 jumps at once!'), L('Enfin il PARLE : « ' + ls[3] + ' ». ▶ JOUER : ton film se joue ! Invente le tien. À TOI !', 'Finally it TALKS: “' + ls[3] + '”. ▶ PLAY: your film plays! Invent yours. YOUR TURN!')], scene(svg, k) { ccScene(svg, ls, k + (k >= 1 ? 1 : 0), { bg: '#FF8FC7', items: [['🐒', 360, 210, 40, 0]] }); if (k >= 1) for (let i = 0; i < 3; i++) DMK.arc(svg, 330 + i * 40, 370 + i * 40, 200, 50, '#5F3DC4'); if (k === 2) DMK.pill(svg, 410, 70, ls[3].replace(/^(dis|say) /, ''), '#fff', '#2B2D42', 13); } }; };
+  // ---------- WORLD LANGUAGES ----------
+  ['es', 'de', 'zh'].forEach(lg => {
+    A['langs/' + lg] = () => { const I = LANG_INFO[lg], li = { es: 3, de: 4, zh: 5 }[lg], it = LANG_BANK[d <= 1 ? 0 : d <= 3 ? 1 : 2][0]; const w = it[li] + (lg === 'zh' ? ' (' + it[6] + ')' : ''); return { steps: [L(I.flag + ' D’abord on DÉCOUVRE : je touche une carte et j’entends la VRAIE voix : « ' + w + ' » = « ' + it[1] + ' ».', I.flag + ' First we DISCOVER: I tap a card and hear the REAL voice: “' + w + '” = “' + it[2] + '”.'), L('Je répète à voix haute, puis j’écoute les 5 cartes. Après, le duel contre Zazou le zèbre 🦓 s’ouvre.', 'I repeat it out loud, then listen to all 5 cards. Then the duel against Zazou the zebra 🦓 opens.'), (d >= 4 ? L('Duel de lecture : je LIS la phrase « ' + it[li] + ' » et je touche ce qu’elle VEUT DIRE avant Zazou → un tampon 🛂 ! 5 tampons = passeport complet. À TOI !', 'Reading duel: I READ the sentence “' + it[li] + '” and tap what it MEANS before Zazou → a stamp 🛂! 5 stamps = full passport. YOUR TURN!') : L('Duel : la voix dit un mot, je touche la bonne IMAGE avant Zazou → un tampon 🛂 ! 5 tampons = passeport complet. À TOI !', 'Duel: the voice says a word, I tap the right PICTURE before Zazou → a stamp 🛂! 5 stamps = full passport. YOUR TURN!'))],
+      scene(svg, k) { DMK.bg(svg, '#E3FAFC', '#C5F6FA'); DMK.em(svg, 470, 60, I.flag, 40); if (k <= 1) { S('rect', { x: 150, y: 60, width: 220, height: 180, rx: 20, fill: '#fff', stroke: '#1098AD', 'stroke-width': 4 }, svg); DMK.em(svg, 260, 140, it[0], 56); DMK.t(svg, 260, 190, it[li], lg === 'zh' ? 28 : 22, '#0B7285'); DMK.t(svg, 260, 222, (lg === 'zh' ? it[6] + ' · ' : '') + T(it[1], it[2]), 15, '#5C6784'); DMK.em(svg, 400, 110, '🔊', 30); if (k === 0) DMK.hand(svg, 260, 140); if (k === 1) DMK.em(svg, 90, 150, '🗣️', 44); } else { DMK.pill(svg, 260, 50, '🔊 « ' + it[li] + ' »', '#fff', '#1098AD', 18); [it[0], '🐟', '🏠', '🚗'].forEach((e, i) => { const x = 110 + i * 100; S('rect', { x: x - 42, y: 110, width: 84, height: 84, rx: 14, fill: i === 0 ? '#B2F2BB' : '#fff', stroke: '#1098AD', 'stroke-width': 3 }, svg); DMK.em(svg, x, 166, e, 40); }); DMK.ring(svg, 110, 152, 52, '#57CC57'); DMK.t(svg, 260, 250, '🛂 +1   🦓', 22, '#0B7285'); } } }; };
+  });
+  const fn = A[zKey + '/' + actId] || (/^(arena|farm|codecart|langs)$/.test(zKey) && actId ? A[zKey + '/' + actId.replace(/[02]$/, '')] : null);
   return fn ? fn() : null;
 }
 
@@ -2616,8 +2674,8 @@ function demoIntro(z, actId, cb, forceShow) {
   ov.innerHTML = '<div style="perspective:950px;width:min(560px,94vw);max-width:94vw;">' +
     '<div id="chd-card" class="pp-panel" style="width:100%;max-width:100%;text-align:center;border-color:#FFD23F;transform-style:preserve-3d;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-    '<div id="chd-head" style="font-weight:900;color:#5E60CE;font-size:0.95rem;"></div>' +
-    '<button id="chd-skip" style="border:2px solid #0CA678;background:linear-gradient(135deg,#06D6A0,#0CA678);color:#fff;font-family:inherit;font-weight:900;font-size:0.86rem;padding:6px 14px;border-radius:999px;cursor:pointer;">🎮 ' + T('Jouer direct ▶', 'Play now ▶') + '</button></div>' +
+    '<div id="chd-head" style="font-weight:900;color:#5E60CE;font-size:clamp(0.74rem,3.4vw,0.95rem);white-space:nowrap;"></div>' +
+    '<button id="chd-skip" style="border:2px solid #0CA678;background:linear-gradient(135deg,#06D6A0,#0CA678);color:#fff;font-family:inherit;font-weight:900;font-size:clamp(0.72rem,3.2vw,0.86rem);padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;">🎮 ' + T('Jouer ▶', 'Play ▶') + '</button></div>' +
     '<div style="perspective:760px"><svg id="chd-scene" viewBox="0 0 520 290" style="width:100%;max-height:240px;border-radius:18px;transform:rotateX(5deg);box-shadow:0 16px 28px rgba(27,31,75,0.32);"></svg></div>' +
     '<div id="chd-txt" class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:1.02rem;font-weight:800;margin-top:10px;"></div>' +
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="pp-close" id="chd-replay" style="background:#5E60CE;margin-top:8px;">🔊 ' + T('Réécouter', 'Listen again') + '</button><button class="pp-close" id="chd-next" style="margin-top:8px;"></button></div></div></div>';
@@ -2726,7 +2784,7 @@ const Rounds = {
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
-const GD_SKILL = { music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
+const GD_SKILL = { arena: null, farm: null, codecart: null, langs: null, music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
 function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
@@ -2857,10 +2915,10 @@ const ZONES = [
     lv: [['Écoute et montre', 'Listen and point'], ['Sons + lecture syllabes', 'Sounds + syllable reading'], ['Lecture FR+EN au micro', 'FR+EN reading with mic']],
     subject: { fr: 'PRONONCIATION', en: 'PRONUNCIATION', color: '#0CA678' },
     topics: ['prononciation', 'pronunciation', 'parler', 'speak', 'speaking', 'écouter', 'listen', 'sons', 'sounds', 'oral', 'répéter', 'repeat', 'accent', 'perroquet', 'parrot', 'voix', 'voice'] },
-  { key: 'music', fr: 'Studio Rythmo', en: 'Rhythm Studio', color: '#E64980', mx: 950, my: 295, px: 0, py: 0,
-    lv: [['Xylophone libre', 'Free xylophone'], ['Mélodies de 3 notes', '3-note melodies'], ['Mélodies de 5 notes', '5-note melodies']],
-    subject: { fr: 'MUSIQUE', en: 'MUSIC', color: '#E64980' },
-    topics: ['musique', 'music', 'xylophone', 'piano', 'notes', 'mélodie', 'melody', 'chanson', 'song', 'rythme', 'rhythm', 'sons', 'jouer', 'play'] },
+  { key: 'arena', fr: 'Arène des Mots', en: 'Word Arena', color: '#E64980', mx: 950, my: 295, px: 0, py: 0,
+    lv: [['Mots et images', 'Words and pictures'], ['Contraires et nature des mots', 'Opposites and parts of speech'], ['Synonymes, accords, définitions', 'Synonyms, agreement, definitions']],
+    subject: { fr: 'VOCABULAIRE', en: 'VOCABULARY', color: '#E64980' },
+    topics: ['vocabulaire', 'vocabulary', 'grammaire', 'grammar', 'définition', 'definition', 'dictionnaire', 'dictionary', 'synonyme', 'synonym', 'contraire', 'opposite', 'antonyme', 'conjugaison', 'conjugation', 'accord', 'nom', 'verbe', 'adjectif', 'mots', 'words'] },
   { key: 'chess', lo: 1, fr: 'Échecs Magiques', en: 'Magic Chess', color: '#8E44AD', mx: 1150, my: 295, px: 240, py: 405,
     lv: [['Pion et tour', 'Pawn and rook'], ['Fou et cavalier', 'Bishop and knight'], ['Dame et roi', 'Queen and king']],
     subject: { fr: 'STRATÉGIE', en: 'STRATEGY', color: '#8E44AD' },
@@ -2881,10 +2939,18 @@ const ZONES = [
     lv: [['10 grands pays', '10 big countries'], ['Formes + régions', 'Shapes + regions'], ['Capitales expertes', 'Expert capitals']],
     subject: { fr: 'GÉOGRAPHIE', dens: '1', en: 'GEOGRAPHY', color: '#E5252A' },
     topics: ['géographie', 'geography', 'pays', 'countries', 'afrique', 'africa', 'capitales', 'capitals', 'drapeaux', 'flags', 'cartes', 'maps', 'monde', 'world', 'cameroun', 'cameroon'] },
-  { key: 'pets', hi: 4, fr: 'Clinique Câlins', en: 'Cuddle Clinic', color: '#F76707', mx: 750, my: 513, px: 0, py: 0,
-    lv: [['Soigne et compte 1-3', 'Care and count 1-3'], ['Soigne et compte 2-5', 'Care and count 2-5'], ['Soins en série', 'Care missions']],
-    subject: { fr: 'SOINS & CŒUR', en: 'CARE & HEART', color: '#F76707' },
-    topics: ['animaux', 'animals', 'soigner', 'care', 'vétérinaire', 'vet', 'docteur', 'doctor', 'chiot', 'puppy', 'chaton', 'kitten', 'lapin', 'bunny', 'nourrir', 'feed', 'laver', 'wash', 'câlin', 'cuddle'] },
+  { key: 'farm', fr: 'Champs de Kofi', en: "Kofi's Fields", color: '#F76707', mx: 750, my: 513, px: 0, py: 0,
+    lv: [['Plante et récolte', 'Plant and harvest'], ['Protège tes champs', 'Guard your fields'], ['Prix, profits et pourcentages', 'Prices, profits and percentages']],
+    subject: { fr: 'STRATÉGIE & ARGENT', en: 'STRATEGY & MONEY', color: '#F76707' },
+    topics: ['stratégie', 'strategy', 'argent', 'money', 'pièces', 'coins', 'ferme', 'farm', 'champs', 'fields', 'récolte', 'harvest', 'profit', 'bénéfice', 'budget', 'économie', 'economy', 'hyène', 'hyena', 'bouki'] },
+  { key: 'codecart', lo: 1, fr: 'Studio Code-Cartoon', en: 'Code-Cartoon Studio', color: '#7048E8', mx: 1050, my: 949, px: 0, py: 0,
+    lv: [['Dessine en code', 'Draw in code'], ['Anime ton héros', 'Animate your hero'], ['Boucles et dessin animé', 'Loops and cartoons']],
+    subject: { fr: 'CODAGE', en: 'CODING', color: '#7048E8' },
+    topics: ['code', 'coding', 'codage', 'programmer', 'programming', 'programme', 'program', 'boucle', 'loop', 'dessin animé', 'cartoon', 'animation', 'algorithme', 'algorithm', 'ordinateur', 'computer'] },
+  { key: 'langs', fr: 'Tour du Monde des Langues', en: 'World Languages Tour', color: '#1098AD', mx: 1350, my: 949, px: 0, py: 0,
+    lv: [['Bonjour, merci, couleurs', 'Hello, thanks, colours'], ['Famille, école, maison', 'Family, school, home'], ['Phrases pour se présenter', 'Sentences to introduce yourself']],
+    subject: { fr: 'LANGUES DU MONDE', en: 'WORLD LANGUAGES', color: '#1098AD' },
+    topics: ['langues', 'languages', 'espagnol', 'spanish', 'español', 'allemand', 'german', 'deutsch', 'chinois', 'chinese', 'mandarin', '中文', 'voyage', 'travel', 'passeport', 'passport'] },
   { key: 'theatre', lo: 1, fr: 'Théâtre Kalulu', en: 'Kalulu Theatre', color: '#F25CA2', mx: 550, my: 513, px: 240, py: 930,
     lv: [['2 images', '2 pictures'], ['3 images', '3 pictures'], ['Histoires complètes', 'Full stories']],
     subject: { fr: 'COMPRÉHENSION', dens: '1', en: 'COMPREHENSION', color: '#F25CA2' },
@@ -2936,6 +3002,10 @@ const ZONES = [
 ];
 // 7-grade differentiated island objectives (MAT=0, SIL=1, CP=2, CE1=3, CE2=4, CM1=5, CM2=6) — never identical across CM1 & CM2!
 const ZONE_LV_7 = {
+  arena: [['Mots en images FR/EN', 'Picture words FR/EN'], ['Mots et un / une', 'Words and a / an'], ['Contraires et catégories', 'Opposites and categories'], ['Nature des mots & définitions', 'Parts of speech & definitions'], ['Synonymes, familles, accords', 'Synonyms, families, agreement'], ['Accords, temps & dictionnaire CM1', 'CM1 agreement, tenses & dictionary'], ['Vocabulaire précis & grammaire CM2', 'CM2 precise vocabulary & grammar']],
+  farm: [['Compte les pièces de la récolte', 'Count the harvest coins'], ['Champs riches = plus de pièces', 'Rich plots = more coins'], ['Additions de récoltes', 'Adding up harvests'], ['Coûts, gains et chiens de garde', 'Costs, gains and guard dogs'], ['Multiplier les récoltes', 'Multiplying harvests'], ['Prix du marché & bénéfices CM1', 'CM1 market prices & profit'], ['Stratégie, 50 % et investissement CM2', 'CM2 strategy, 50% and investing']],
+  codecart: [['—', '—'], ['Mes premières commandes', 'My first commands'], ['Dessiner une scène en code', 'Drawing a scene in code'], ['Programmer un trajet', 'Programming a path'], ['Obstacles et sauts', 'Obstacles and jumps'], ['Boucles « répète »', '“Repeat” loops'], ['Mon dessin animé codé CM2', 'CM2 my coded cartoon']],
+  langs: [['Bonjour & merci en 3 langues', 'Hello & thanks in 3 languages'], ['Couleurs, chiffres, animaux', 'Colours, numbers, animals'], ['Famille et maison', 'Family and home'], ['École, nourriture, corps', 'School, food, body'], ['Je me présente', 'Introducing myself'], ['Météo, goûts, questions', 'Weather, likes, questions'], ['Petits dialogues du monde', 'Little world dialogues']],
   bubbles: [
     ['Compte 1 à 5', 'Count 1 to 5'], ['Compte 1 à 10', 'Count 1 to 10'], ['Compléments à 10', 'Bonds to 10'],
     ['Sommes jusqu’à 20', 'Sums up to 20'], ['Calcul mental × et +', 'Mental math × and +'],
@@ -3082,6 +3152,10 @@ function zLv(z, dVal) {
 }
 // Concept & trick coaching per zone — harder classes get real strategies (Astuces)
 const TRICKS = {
+  arena: d => ['Astuce : lis la question jusqu’au bout, puis relis la phrase avec ton mot. Si ça sonne juste, c’est juste !', 'Trick: read the question to the end, then reread the sentence with your word. If it sounds right, it is right!'],
+  farm: d => ['Astuce : soleils × valeur de la graine = pièces. Prends les champs riches d’abord' + (d >= 2 ? ' et protège-les avec un chien !' : ' !'), 'Trick: suns × seed value = coins. Grab the rich plots first' + (d >= 2 ? ' and guard them with a dog!' : '!')],
+  codecart: d => ['Astuce : une commande par ligne. « saute » fait 2 cases : saute depuis la case juste avant l’obstacle !', 'Trick: one command per line. “jump” moves 2 tiles: jump from the tile right before the obstacle!'],
+  langs: d => ['Astuce : écoute, répète à voix haute, puis touche l’image. Ta bouche apprend aussi !', 'Trick: listen, repeat out loud, then tap the picture. Your mouth learns too!'],
   bubbles: d => (typeof ZoneAct !== 'undefined' && ZoneAct.cur === 'tanks')
     ? ['Astuce : regarde le DERNIER chiffre de la bulle ! 0, 2, 4, 6, 8 → PAIR. 1, 3, 5, 7, 9 → IMPAIR. Pour les multiples de 3, additionne les chiffres : 12 → 1 + 2 = 3 ✓ !', 'Trick: look at the bubble\u2019s LAST digit! 0, 2, 4, 6, 8 → EVEN. 1, 3, 5, 7, 9 → ODD. For multiples of 3, add the digits: 12 → 1 + 2 = 3 ✓!']
     : (typeof ZoneAct !== 'undefined' && ZoneAct.cur === 'missing')
@@ -3127,6 +3201,10 @@ const TRICKS = {
 };
 // tiny drawn icon per zone for its medallion
 const ZONE_ICONS = {
+  arena: g => { S('circle', { r: 20, fill: '#E64980' }, g); S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: 'Aa' }, g); },
+  farm: g => { S('rect', { x: -20, y: -4, width: 40, height: 22, rx: 4, fill: '#8B5E3C' }, g); S('text', { y: 4, 'text-anchor': 'middle', 'font-size': 22, text: '🌽' }, g); },
+  codecart: g => { S('rect', { x: -20, y: -16, width: 40, height: 30, rx: 6, fill: '#2B2D42', stroke: '#7048E8', 'stroke-width': 3 }, g); S('text', { y: 6, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#69DB7C', 'font-family': 'monospace', text: '</>' }, g); },
+  langs: g => { S('circle', { r: 20, fill: '#1098AD' }, g); S('text', { y: 7, 'text-anchor': 'middle', 'font-size': 20, text: '🌐' }, g); },
   marche: svg => { S('circle', { r: 52, fill: '#06D6A0', stroke: '#048A66', 'stroke-width': 6 }, svg); S('text', { y: 22, 'text-anchor': 'middle', 'font-size': 60, 'font-family': 'inherit', text: '\u2699\uFE0F' }, svg); },
   bubbles: g => { S('circle', { cx: -10, cy: 4, r: 15, fill: 'url(#gBubble)', stroke: '#8FD6FF', 'stroke-width': 2 }, g); S('circle', { cx: 16, cy: -10, r: 9, fill: 'url(#gBubble)', stroke: '#8FD6FF', 'stroke-width': 2 }, g); },
   orchard: g => { S('circle', { cx: 0, cy: -6, r: 18, fill: '#57CC57' }, g); S('rect', { x: -4, y: 8, width: 8, height: 14, rx: 3, fill: '#8A5A33' }, g); S('circle', { cx: -7, cy: -8, r: 5, fill: '#FF4D57' }, g); S('circle', { cx: 8, cy: -2, r: 5, fill: '#FFD23F' }, g); },
@@ -3317,7 +3395,7 @@ function buildMap() {
       rowItems.forEach((z0, c0) => {
         const colIdx = r0 % 2 === 1 ? (cnt - 1 - c0) : c0; // serpentine adventure trail!
         const x0 = cnt === 1 ? 750 : Math.round(135 + colIdx * (1230 / (cnt - 1)));
-        posMap[z0.key] = [x0, rowY[r0]];
+        posMap[z0.key] = [x0, rowY[r0], cnt > 1 ? 1230 / (cnt - 1) : 600];
       });
     }
   }
@@ -3358,7 +3436,7 @@ function buildMap() {
     for (let i = 0; i < 3; i++) { const sg2 = S('g', { transform: `translate(${i * 24},0)` }, starRow); drawStarIcon(sg2, 0.95, (save.stars[z.key] || 0) > i ? '#FFD23F' : '#E6E9F5'); }
     if (Mastery.zoneDone(z.key)) { const cw = drawCrown(st, 0, -66, 0.68); fxBob(cw, 4, 2600); }
     // subject pill (kids always know the school subject)
-    const subW = Math.max(112, T(z.subject.fr, z.subject.en).length * 10.4 + 22);
+    const subW = Math.min(Math.max(112, T(z.subject.fr, z.subject.en).length * 10.4 + 22), landscape && posMap[z.key] ? posMap[z.key][2] - 10 : 999); // never wider than the gap to the next island
     S('rect', { x: -subW / 2, y: 60, width: subW, height: 26, rx: 13, fill: z.subject.color, stroke: '#fff', 'stroke-width': 3, class: 'st-pill' }, st);
     S('text', { x: 0, y: 79, 'text-anchor': 'middle', 'font-size': Math.min(14.5, (subW - 16) / (T(z.subject.fr, z.subject.en).length * 0.6)), 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T(z.subject.fr, z.subject.en) }, st);
     { const nm9 = T(z.fr, z.en); const wds9 = nm9.split(' '); let l9 = [nm9];
@@ -3385,11 +3463,11 @@ function buildMap() {
   world.setAttribute('transform', `translate(${(aL + aR) / 2},${(aTop + aBot) / 2}) scale(${fit}) translate(${-dcx},${-dcy})`);
 }
 let resizeTimer = null;
-window.__lastLandscape = innerWidth >= innerHeight * 1.02;
+window.__lastLandscape = stageLandscape();
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    const nowL = innerWidth >= innerHeight * 1.02;
+    const nowL = activeZone ? stageLandscape() : innerWidth >= innerHeight * 1.02;
     try { Frame.apply(); } catch (e) {}
     if (!activeZone) buildMap();
     else if (nowL !== window.__lastLandscape) enterZone(activeZone);
@@ -3428,6 +3506,38 @@ function showMap() {
 let currentTrick = null;
 const ZoneAct = { cur: null };
 const ZONE_MENUS = {
+  arena: d => d <= 1 ? [ // pre-readers: LISTEN and touch PICTURES
+    { id: 'vocab0', fr: 'Écoute et tire la corde', en: 'Listen and pull the rope', ic: '🪢' },
+    { id: 'gram0', fr: 'Un ou une ? Les paniers', en: 'A or an? The baskets', ic: '🧺' },
+    { id: 'defs0', fr: 'Devinettes en images', en: 'Picture riddles', ic: '🖼️' }
+  ] : [ // readers: READ, drag, steal
+    { id: 'vocab', fr: 'Tir à la corde des mots', en: 'Word tug-of-war', ic: '🪢' },
+    { id: 'gram', fr: 'Course de grammaire', en: 'Grammar race', ic: '🏎️' },
+    { id: 'defs', fr: 'Duel du dictionnaire', en: 'Dictionary duel', ic: '📖' }
+  ],
+  farm: d => [
+    d <= 1 && { id: 'plant0', fr: 'Mon petit champ', en: 'My little field', ic: '🌱' },
+    d >= 2 && d <= 4 && { id: 'plant', fr: 'Plante et récolte', en: 'Plant and harvest', ic: '🌽' },
+    { id: 'guard', fr: 'Chiens de garde', en: 'Guard dogs', ic: '🐕' },
+    d >= 3 && { id: 'invest', fr: 'Le grand marché', en: 'The big market', ic: '📈' }
+  ].filter(Boolean),
+  codecart: d => d <= 2 ? [ // SIL/CP: tap code chips (no keyboard yet)
+    { id: 'draw0', fr: 'Dessine avec les puces de code', en: 'Draw with code chips', ic: '🖍️' },
+    { id: 'anim0', fr: 'Fais marcher le héros', en: 'Make the hero walk', ic: '👣' }
+  ] : [ // CE1+: real typing, loops
+    { id: 'draw', fr: 'Dessine en code', en: 'Draw in code', ic: '🖌️' },
+    { id: 'anim', fr: 'Anime ton héros', en: 'Animate your hero', ic: '🏃' },
+    { id: 'film', fr: 'Mon dessin animé', en: 'My cartoon', ic: '🎬' }
+  ],
+  langs: d => d <= 3 ? [ // listen → picture
+    { id: 'es', fr: 'Español 🇪🇸', en: 'Español 🇪🇸', ic: '🇪🇸' },
+    { id: 'de', fr: 'Deutsch 🇩🇪', en: 'Deutsch 🇩🇪', ic: '🇩🇪' },
+    { id: 'zh', fr: '中文 Chinois 🇨🇳', en: '中文 Chinese 🇨🇳', ic: '🇨🇳' }
+  ] : [ // CE2+: read a sentence → pick its meaning
+    { id: 'es2', fr: 'Español : phrases 🇪🇸', en: 'Español: sentences 🇪🇸', ic: '💬' },
+    { id: 'de2', fr: 'Deutsch : Sätze 🇩🇪', en: 'Deutsch: sentences 🇩🇪', ic: '💬' },
+    { id: 'zh2', fr: '中文 : phrases 🇨🇳', en: '中文: sentences 🇨🇳', ic: '💬' }
+  ],
   orchard: d => [
     d <= 2 && { id: 'count', fr: 'Compter', en: 'Counting', ic: '1·2·3' },
     d >= 1 && d <= 2 && { id: 'add', fr: 'Additions', en: 'Addition', ic: '+' },
@@ -3616,6 +3726,10 @@ function showActMenu(host, z, acts) {
 // which quiz topics each island actually TEACHES in its chapters — the Leçon du défi and the
 // Grand Défi both draw from this same pool, so the final never asks something never shown.
 const GD_POOL = {
+  arena: ['vocab_fr', 'grammaire', 'conjugaison', 'accords_sv', 'homophones'],
+  farm: ['addition', 'tables', 'pourcentages'],
+  codecart: ['geometrie', 'comparer'],
+  langs: ['vocab'],
   bubbles: ['compter', 'addition'],
   orchard: ['compter', 'addition', 'tables', 'division', 'fractions'],
   river: ['syllabes', 'phrases'],
@@ -6945,7 +7059,8 @@ ZONE_BUILDERS.builder = function (host) {
     // tray pieces (shuffled)
     shuffle(parts.map((p, i) => i)).forEach((pi, slot) => {
       const p = parts[pi];
-      const hx = PT(180 + (slot % 2) * 220, 170 + (slot % 3) * 255), hy = PT(300 + Math.floor(slot / 2) * 170, 1130 + Math.floor(slot / 3) * 200);
+      let hx = PT(180 + (slot % 2) * 220, 170 + (slot % 3) * 255); const hy = PT(300 + Math.floor(slot / 2) * 170, 1130 + Math.floor(slot / 3) * 200);
+      { const pw9 = (p.w || (p.r ? p.r * 2 : 150)) + 12, lo9 = Math.max(0, ST.vx || 0) + 10, hi9 = Math.min(PT(1500, 850), (ST.vx || 0) + (ST.vw || PT(1500, 850))) - 10; hx = pw9 >= hi9 - lo9 ? (lo9 + hi9) / 2 : Math.max(lo9 + pw9 / 2, Math.min(hi9 - pw9 / 2, hx)); } // never cut by the phone edge
       const c = center(p);
       const g = S('g', { transform: `translate(${hx},${hy})` }, trayG);
       const art = S('g', { transform: `translate(${-c[0]},${-c[1]}) ` }, g);
@@ -7466,7 +7581,8 @@ function buildCrossword(host, ST) {
     const L = pickFresh('cross_' + (isEN() ? 'en' : 'fr'), isEN() ? X_EN : X_FR, x => x[0] + x[2]);
     const [wa, ia, wd, idd, pa, pd2] = L;
     const CSZ = Math.min(PT(88, 92), PT(900, 700) / Math.max(wa.length, wd.length));
-    const cx = PT(750, 425), cy = Math.max(PT(360, 620), 64 + (idd + 0.95) * CSZ + 62 * PT(0.55, 0.6)); // the down-word picture clue never rises above the stage
+    let cx = PT(750, 425); const cy = Math.max(PT(360, 620), 64 + (idd + 0.95) * CSZ + 62 * PT(0.55, 0.6)); // the down-word picture clue never rises above the stage
+    { const lo9 = Math.max(0, ST.vx || 0) + 12, hi9 = Math.min(PT(1500, 850), (ST.vx || 0) + (ST.vw || PT(1500, 850))) - 12; const leftE = cx - ia * CSZ - CSZ * 0.9 - 62 * PT(0.55, 0.6), rightE = cx + (wa.length - 1 - ia) * CSZ + CSZ / 2; let sh9 = 0; if (rightE > hi9) sh9 = hi9 - rightE; if (leftE + sh9 < lo9) sh9 = lo9 - leftE; cx += sh9; } // the whole grid stays on the phone
     const ax0 = cx - ia * CSZ, ay = cy;      // across row
     const dx = cx, dy0 = cy - idd * CSZ;     // down column
     const cells = [];
@@ -11519,6 +11635,783 @@ ZONE_BUILDERS.chess = function (host) {
 };
 
 
+/* ================= v1.73 NEW-GAMES TOOLKIT (arena, farm, codecart, langs) ================= */
+function ngAlive(key, act, tok) { return activeZone === key && (ZoneAct.cur || act) === act && tok === window.__sceneTok; }
+function ngLines(text, fs, maxW) {
+  const words = String(text).split(/\s+/); const lines = []; let cur = '';
+  words.forEach(w => { const t9 = cur ? cur + ' ' + w : w; if (cur && textEstW(t9, fs) > maxW) { lines.push(cur); cur = w; } else cur = t9; });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function ngText(parent, x, y, text, fs, maxW, o) {
+  o = o || {};
+  const lines = ngLines(text, fs, maxW); const lh = fs * 1.18;
+  const y0 = y - (lines.length - 1) * lh / 2;
+  return lines.map((ln, i) => S('text', Object.assign({ x, y: y0 + i * lh, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: o.fill || '#2B2D42', 'font-family': 'inherit', text: ln }, o.stroke ? { stroke: o.stroke, 'stroke-width': o.sw || 6, 'paint-order': 'stroke' } : {}), parent));
+}
+function ngCard(parent, x, y, w, h, label, o) {
+  o = o || {};
+  const g = S('g', { transform: 'translate(' + x + ',' + y + ')', class: o.noGrab ? '' : 'grab' }, parent);
+  S('rect', { x: -w / 2 + 4, y: -h / 2 + 7, width: w, height: h, rx: o.rx || 22, fill: 'rgba(27,31,75,0.18)' }, g);
+  const bg = S('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: o.rx || 22, fill: o.fill || '#fff', stroke: o.stroke || '#5E60CE', 'stroke-width': o.sw || 5 }, g);
+  const tx = ngText(g, 0, (o.fs || 32) * 0.36, label, o.fs || 32, w - 26, { fill: o.color || '#2B2D42' });
+  g.__bg = bg; g.__tx = tx;
+  return g;
+}
+function ngPt(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const m = svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 }; }
+/* drag a group around the stage; onDrop(x, y) returns true to keep it, false to spring back */
+function ngDrag(svg, g, home, onDrop, onPick) {
+  let drag = null;
+  g.__drop = onDrop; g.__home = home; // test + accessibility hook
+  const tr = (x, y) => g.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+  g.addEventListener('pointerdown', ev => {
+    if (g.__locked) return;
+    ev.preventDefault();
+    const p = ngPt(svg, ev); drag = { dx: home.x - p.x, dy: home.y - p.y };
+    try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+    g.parentNode.appendChild(g); onPick && onPick(); sfx.tap();
+  });
+  g.addEventListener('pointermove', ev => { if (!drag) return; const p = ngPt(svg, ev); tr(p.x + drag.dx, p.y + drag.dy); });
+  const end = ev => {
+    if (!drag) return; const p = ngPt(svg, ev); const x = p.x + drag.dx, y = p.y + drag.dy; drag = null;
+    if (!onDrop(x, y)) { const x0 = x, y0 = y; tween(260, k => tr(x0 + (home.x - x0) * easeOut(k), y0 + (home.y - y0) * easeOut(k))); }
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+/* a rival scoreboard + "thinking" bar shared by all duel games */
+function ngRival(svg, PT, cfg) {
+  const g = S('g', {}, svg);
+  const y = PT(62, 92);
+  const mk = (x, col) => { const p = S('g', { transform: 'translate(' + x + ',' + y + ')' }, g); S('rect', { x: -PT(170, 178), y: -30, width: PT(340, 356), height: 60, rx: 30, fill: '#fff', stroke: col, 'stroke-width': 5 }, p); return S('text', { y: 11, 'text-anchor': 'middle', 'font-size': PT(28, 27), 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, p); };
+  const L = mk(PT(330, 228), '#12B886'), R = mk(PT(1170, 622), '#E64980');
+  const barY = y + 44;
+  S('rect', { x: PT(500, 125), y: barY, width: PT(500, 600), height: 14, rx: 7, fill: '#E6E9F5' }, g);
+  const bar = S('rect', { x: PT(500, 125), y: barY, width: 0, height: 14, rx: 7, fill: '#E64980' }, g);
+  const st = { my: 0, bot: 0, goal: cfg.goal || 5, t: null };
+  st.upd = () => { L.textContent = cfg.me + ' ' + '⭐'.repeat(st.my) + '☆'.repeat(Math.max(0, st.goal - st.my)); R.textContent = cfg.bot + ' ' + '⭐'.repeat(st.bot) + '☆'.repeat(Math.max(0, st.goal - st.bot)); };
+  st.think = (ms, done) => { // the rival's reading time: bar fills, then it answers
+    st.stop(); const t0 = performance.now(); const W9 = PT(500, 600);
+    const loop = () => { const k = Math.min(1, (performance.now() - t0) / ms); bar.setAttribute('width', W9 * k); if (k >= 1) { st.t = null; done(); } else st.t = requestAnimationFrame(loop); };
+    st.t = requestAnimationFrame(loop);
+  };
+  st.stop = () => { if (st.t) cancelAnimationFrame(st.t); st.t = null; bar.setAttribute('width', 0); };
+  st.upd();
+  return st;
+}
+function ngTier(key) { return Math.max(1, Math.min(5, save[key] || 1)); }
+/* end-of-match card: win → zone complete; loss → rematch (never a dead end) */
+function ngEndMatch(svg, PT, won, cfg) {
+  const ov = S('g', {}, svg);
+  S('rect', { x: -3000, y: -3000, width: 7000, height: 7000, fill: 'rgba(27,31,75,0.55)' }, ov);
+  const cx = PT(750, 425), cy = PT(400, 700);
+  S('rect', { x: cx - PT(330, 360), y: cy - 170, width: PT(660, 720), height: 340, rx: 36, fill: '#fff', stroke: won ? '#12B886' : '#E64980', 'stroke-width': 8 }, ov);
+  S('text', { x: cx, y: cy - 90, 'text-anchor': 'middle', 'font-size': 64, text: won ? '🏆' : cfg.botIcon }, ov);
+  ngText(ov, cx, cy - 10, won ? T(cfg.winFr, cfg.winEn) : T(cfg.loseFr, cfg.loseEn), 32, PT(600, 660), { fill: '#2B2D42' });
+  if (!won) {
+    const b = ngCard(ov, cx, cy + 100, PT(380, 420), 80, T('🔁 REVANCHE !', '🔁 REMATCH!'), { fill: '#E64980', stroke: '#fff', color: '#fff', fs: 34 });
+    b.addEventListener('pointerdown', ev => { ev.stopPropagation(); sfx.boing(); ov.remove(); cfg.rematch(); });
+    fxPop(b);
+  }
+  return ov;
+}
+function sayLang(text, lang, rate) {
+  stopVoice();
+  try { const lc = document.getElementById('live-caption'); if (lc) { lc.textContent = '🔊 ' + text; lc.classList.add('on'); clearTimeout(say._capT); say._capT = _rawST(() => lc.classList.remove('on'), 3500); } } catch (e) {}
+  if (!save.sound) return;
+  const tok0 = window.__sceneTok, seq0 = window.__speakSeq;
+  say._t = _rawST(async () => {
+    if (tok0 !== window.__sceneTok || seq0 !== window.__speakSeq) return;
+    let ok = false; try { ok = await playNeuralVoice(text, lang, rate || 0.86, seq0, tok0); } catch (e) {}
+    if (ok || !('speechSynthesis' in window)) return;
+    try {
+      const vs = speechSynthesis.getVoices().filter(v => String(v.lang || '').toLowerCase().startsWith(lang.slice(0, 2)));
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang; if (vs[0]) u.voice = vs[0]; u.rate = 0.8;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) {}
+  }, 40);
+}
+
+/* ================= Z-ARENA — ARÈNE DES MOTS (vocabulary · grammar · definitions) vs Kiko the chameleon =================
+   Three DIFFERENT games, one rival: VOCAB = tug-of-war, GRAMMAR = kart race by drag-and-drop, DEFINITIONS = steal board.
+   FR content in French mode, EN content in English mode. Band = MAT/SIL, CP/CE1, CE2/CM1, CM2. */
+const ARENA = {
+  band(d) { return d <= 1 ? 0 : d <= 3 ? 1 : d <= 5 ? 2 : 3; },
+  // VOCAB: [prompt, answer, decoy, decoy] (prompt may be an emoji picture)
+  vocab: {
+    fr: [
+      [['🐱', 'chat', 'chien', 'poule'], ['🍎', 'pomme', 'poire', 'balle'], ['☀️', 'soleil', 'lune', 'étoile'], ['🏠', 'maison', 'voiture', 'arbre'], ['🐟', 'poisson', 'oiseau', 'lapin'], ['📖', 'livre', 'table', 'crayon'], ['🌸', 'fleur', 'feuille', 'fruit'], ['🚗', 'voiture', 'vélo', 'bateau'], ['🥛', 'lait', 'eau', 'jus'], ['✋', 'main', 'pied', 'tête'], ['🌙', 'lune', 'soleil', 'nuage'], ['🐦', 'oiseau', 'poisson', 'chat'], ['🍞', 'pain', 'riz', 'œuf'], ['⚽', 'ballon', 'bateau', 'banane'], ['🌳', 'arbre', 'herbe', 'fleur'], ['🐘', 'éléphant', 'girafe', 'lion']],
+      [['Le contraire de GRAND ?', 'petit', 'gros', 'long'], ['Le contraire de CHAUD ?', 'froid', 'tiède', 'mouillé'], ['Lequel est un FRUIT ?', 'mangue', 'carotte', 'pain'], ['Lequel est un ANIMAL ?', 'zèbre', 'table', 'pluie'], ['Le contraire de JOUR ?', 'nuit', 'matin', 'soleil'], ['Lequel est un VÊTEMENT ?', 'chemise', 'cuillère', 'fenêtre'], ['Le contraire de PLEIN ?', 'vide', 'lourd', 'rond'], ['Lequel est un MÉTIER ?', 'boulanger', 'bonbon', 'bateau'], ['Le contraire de RAPIDE ?', 'lent', 'fort', 'grand'], ['Lequel est un LÉGUME ?', 'tomate', 'orange', 'gâteau'], ['Le contraire de OUVRIR ?', 'fermer', 'pousser', 'sauter'], ['Lequel est une COULEUR ?', 'violet', 'carré', 'souris'], ['Le contraire de RIRE ?', 'pleurer', 'chanter', 'courir'], ['Lequel est un OUTIL ?', 'marteau', 'mouton', 'manteau'], ['Le contraire de HAUT ?', 'bas', 'loin', 'dur'], ['Lequel sert à ÉCRIRE ?', 'stylo', 'fourchette', 'ballon']],
+      [['Un SYNONYME de content ?', 'joyeux', 'fâché', 'fatigué'], ['Le contraire de COURAGEUX ?', 'peureux', 'fort', 'gentil'], ['Un SYNONYME de bâtir ?', 'construire', 'détruire', 'dormir'], ['Quel mot est de la famille de TERRE ?', 'terrain', 'tête', 'tirer'], ['Le contraire de AUGMENTER ?', 'diminuer', 'ajouter', 'grandir'], ['Un SYNONYME de rapide ?', 'vif', 'lourd', 'calme'], ['Quel mot est de la famille de DENT ?', 'dentiste', 'dans', 'danse'], ['Le contraire de PROPRE ?', 'sale', 'neuf', 'clair'], ['Un SYNONYME de effrayé ?', 'apeuré', 'ravi', 'brave'], ['Quel mot est de la famille de LAIT ?', 'laitier', 'laid', 'lait-tout'], ['Le contraire de ACCEPTER ?', 'refuser', 'recevoir', 'garder'], ['Un SYNONYME de regarder ?', 'observer', 'écouter', 'toucher'], ['Le contraire de PRÉSENT ?', 'absent', 'cadeau', 'passé'], ['Un SYNONYME de calme ?', 'paisible', 'bruyant', 'agité'], ['Quel mot est de la famille de FLEUR ?', 'fleuriste', 'flèche', 'fleuve'], ['Le contraire de ANCIEN ?', 'moderne', 'vieux', 'antique']],
+      [['Un mot plus PRÉCIS que « dire » pour poser une question ?', 'demander', 'parler', 'crier'], ['Le contraire de GÉNÉREUX ?', 'avare', 'riche', 'modeste'], ['Un SYNONYME de vaillant ?', 'courageux', 'paresseux', 'timide'], ['Un mot plus PRÉCIS que « faire » un gâteau ?', 'préparer', 'mettre', 'avoir'], ['Le contraire de OPTIMISTE ?', 'pessimiste', 'joyeux', 'patient'], ['Un SYNONYME de immense ?', 'gigantesque', 'minuscule', 'moyen'], ['Le contraire de HONNÊTE ?', 'malhonnête', 'sincère', 'juste'], ['Un mot plus PRÉCIS que « aller » vite ?', 'se précipiter', 'marcher', 'rester'], ['Un SYNONYME de fragile ?', 'délicat', 'solide', 'épais'], ['Le contraire de CONFIANCE ?', 'méfiance', 'amitié', 'espoir'], ['Un SYNONYME de soudain ?', 'brusque', 'lent', 'prévu'], ['Le contraire de MAJORITÉ ?', 'minorité', 'totalité', 'moitié'], ['Un mot plus PRÉCIS que « voir » longtemps ?', 'contempler', 'apercevoir', 'cligner'], ['Un SYNONYME de rusé ?', 'malin', 'naïf', 'lent'], ['Le contraire de EXPORTER ?', 'importer', 'vendre', 'transporter'], ['Un SYNONYME de fatigué ?', 'épuisé', 'reposé', 'énergique']]
+    ],
+    en: [
+      [['🐱', 'cat', 'dog', 'hen'], ['🍎', 'apple', 'pear', 'ball'], ['☀️', 'sun', 'moon', 'star'], ['🏠', 'house', 'car', 'tree'], ['🐟', 'fish', 'bird', 'rabbit'], ['📖', 'book', 'table', 'pencil'], ['🌸', 'flower', 'leaf', 'fruit'], ['🚗', 'car', 'bike', 'boat'], ['🥛', 'milk', 'water', 'juice'], ['✋', 'hand', 'foot', 'head'], ['🌙', 'moon', 'sun', 'cloud'], ['🐦', 'bird', 'fish', 'cat'], ['🍞', 'bread', 'rice', 'egg'], ['⚽', 'ball', 'boat', 'banana'], ['🌳', 'tree', 'grass', 'flower'], ['🐘', 'elephant', 'giraffe', 'lion']],
+      [['The opposite of BIG?', 'small', 'fat', 'long'], ['The opposite of HOT?', 'cold', 'warm', 'wet'], ['Which one is a FRUIT?', 'mango', 'carrot', 'bread'], ['Which one is an ANIMAL?', 'zebra', 'table', 'rain'], ['The opposite of DAY?', 'night', 'morning', 'sun'], ['Which one is CLOTHING?', 'shirt', 'spoon', 'window'], ['The opposite of FULL?', 'empty', 'heavy', 'round'], ['Which one is a JOB?', 'baker', 'candy', 'boat'], ['The opposite of FAST?', 'slow', 'strong', 'tall'], ['Which one is a VEGETABLE?', 'tomato', 'orange', 'cake'], ['The opposite of OPEN?', 'close', 'push', 'jump'], ['Which one is a COLOUR?', 'purple', 'square', 'mouse'], ['The opposite of LAUGH?', 'cry', 'sing', 'run'], ['Which one is a TOOL?', 'hammer', 'sheep', 'coat'], ['The opposite of UP?', 'down', 'far', 'hard'], ['Which one do we WRITE with?', 'pen', 'fork', 'ball']],
+      [['A SYNONYM of happy?', 'joyful', 'angry', 'tired'], ['The opposite of BRAVE?', 'fearful', 'strong', 'kind'], ['A SYNONYM of build?', 'construct', 'destroy', 'sleep'], ['Which word is in the family of TEACH?', 'teacher', 'tea', 'tech'], ['The opposite of INCREASE?', 'decrease', 'add', 'grow'], ['A SYNONYM of quick?', 'rapid', 'heavy', 'calm'], ['Which word is in the family of HELP?', 'helpful', 'hello', 'helmet'], ['The opposite of CLEAN?', 'dirty', 'new', 'clear'], ['A SYNONYM of scared?', 'afraid', 'delighted', 'bold'], ['Which word is in the family of PLAY?', 'player', 'plate', 'plan'], ['The opposite of ACCEPT?', 'refuse', 'receive', 'keep'], ['A SYNONYM of look?', 'observe', 'listen', 'touch'], ['The opposite of PRESENT (here)?', 'absent', 'gift', 'past'], ['A SYNONYM of calm?', 'peaceful', 'noisy', 'restless'], ['Which word is in the family of KIND?', 'kindness', 'kitten', 'king'], ['The opposite of ANCIENT?', 'modern', 'old', 'antique']],
+      [['A more PRECISE word than “say” for a question?', 'ask', 'talk', 'shout'], ['The opposite of GENEROUS?', 'stingy', 'rich', 'humble'], ['A SYNONYM of valiant?', 'courageous', 'lazy', 'shy'], ['A more PRECISE word than “make” a cake?', 'bake', 'put', 'have'], ['The opposite of OPTIMISTIC?', 'pessimistic', 'cheerful', 'patient'], ['A SYNONYM of huge?', 'gigantic', 'tiny', 'average'], ['The opposite of HONEST?', 'dishonest', 'sincere', 'fair'], ['A more PRECISE word than “go” fast?', 'rush', 'walk', 'stay'], ['A SYNONYM of fragile?', 'delicate', 'solid', 'thick'], ['The opposite of TRUST?', 'distrust', 'friendship', 'hope'], ['A SYNONYM of sudden?', 'abrupt', 'slow', 'planned'], ['The opposite of MAJORITY?', 'minority', 'totality', 'half'], ['A more PRECISE word than “look” for a long time?', 'gaze', 'glimpse', 'blink'], ['A SYNONYM of cunning?', 'clever', 'naive', 'slow'], ['The opposite of EXPORT?', 'import', 'sell', 'carry'], ['A SYNONYM of exhausted?', 'worn out', 'rested', 'energetic']]
+    ]
+  },
+  // GRAMMAR: band 0/1 = sort a word into baskets; band 2/3 = drag the right form into the gap
+  gram: {
+    fr: [
+      { baskets: ['UN', 'UNE'], items: [['chat', 0], ['pomme', 1], ['ballon', 0], ['maison', 1], ['arbre', 0], ['fleur', 1], ['livre', 0], ['voiture', 1], ['poisson', 0], ['banane', 1], ['bateau', 0], ['table', 1]] },
+      { baskets: ['NOM', 'VERBE', 'ADJECTIF'], items: [['Le chat DORT.', 1], ['Le GROS chien aboie.', 2], ['La MANGUE est sucrée.', 0], ['Awa CHANTE bien.', 1], ['Une robe ROUGE.', 2], ['Le MARCHÉ est loin.', 0], ['Les enfants COURENT.', 1], ['Un PETIT oiseau.', 2], ['Mon FRÈRE lit.', 0], ['Papa CUISINE le riz.', 1], ['Une eau FROIDE.', 2], ['Le SOLEIL brille.', 0]] },
+      { gap: true, items: [['Les enfants ___ au ballon.', 'jouent', 'joue', 'jouons'], ['Nous ___ à l’école.', 'allons', 'allez', 'vont'], ['Tu ___ très bien.', 'chantes', 'chante', 'chantent'], ['Les fleurs sont ___.', 'belles', 'beau', 'belle'], ['Demain, je ___ au marché.', 'irai', 'vais', 'allais'], ['Vous ___ vos devoirs.', 'finissez', 'finissons', 'finit'], ['Elles sont ___.', 'contentes', 'content', 'contente'], ['Hier, il ___ sous la pluie.', 'marchait', 'marchera', 'marche'], ['Ils ___ de l’eau.', 'boivent', 'boit', 'buvons'], ['La porte est ___.', 'ouverte', 'ouvert', 'ouverts'], ['Je ___ mon cahier.', 'prends', 'prend', 'prenons'], ['Mes sœurs ___ grandes.', 'sont', 'est', 'sommes']] },
+      { gap: true, items: [['Hier, nous ___ au marché.', 'sommes allés', 'allons', 'irons'], ['Si j’étais riche, j’___ une école.', 'ouvrirais', 'ouvrirai', 'ouvre'], ['Les lettres que j’ai ___ sont arrivées.', 'écrites', 'écrit', 'écrits'], ['Il faut que tu ___ attentif.', 'sois', 'es', 'seras'], ['Quand il ___, nous partirons.', 'arrivera', 'arrivait', 'arriva'], ['Elles se sont ___ tôt.', 'levées', 'levé', 'levés'], ['___ enfants jouent dehors : ce sont les miens.', 'Ces', 'Ses', 'C’est'], ['Il ___ deux heures qu’il attend.', 'y a', 'a', 'à'], ['Je ___ demande pourquoi.', 'me', 'ma', 'mes'], ['Ils ont ___ leurs chaussures.', 'mis', 'mit', 'mise'], ['Pendant que tu ___, je lisais.', 'dormais', 'dormiras', 'dors'], ['Le roi et la reine sont ___.', 'arrivés', 'arrivé', 'arrivée']] }
+    ],
+    en: [
+      { baskets: ['A', 'AN'], items: [['cat', 0], ['apple', 1], ['ball', 0], ['egg', 1], ['tree', 0], ['orange', 1], ['book', 0], ['elephant', 1], ['fish', 0], ['ant', 1], ['boat', 0], ['owl', 1]] },
+      { baskets: ['NOUN', 'VERB', 'ADJECTIVE'], items: [['The cat SLEEPS.', 1], ['The BIG dog barks.', 2], ['The MANGO is sweet.', 0], ['Awa SINGS well.', 1], ['A RED dress.', 2], ['The MARKET is far.', 0], ['The children RUN.', 1], ['A SMALL bird.', 2], ['My BROTHER reads.', 0], ['Dad COOKS rice.', 1], ['A COLD drink.', 2], ['The SUN shines.', 0]] },
+      { gap: true, items: [['The children ___ football.', 'play', 'plays', 'playing'], ['She ___ to school every day.', 'goes', 'go', 'going'], ['They ___ happy.', 'are', 'is', 'am'], ['Yesterday I ___ a mango.', 'ate', 'eat', 'eaten'], ['Tomorrow we ___ visit Grandma.', 'will', 'did', 'was'], ['He ___ a red bike.', 'has', 'have', 'having'], ['Look! The baby ___.', 'is sleeping', 'sleep', 'sleeps'], ['There are three ___.', 'boxes', 'box', 'boxs'], ['I ___ my homework now.', 'am doing', 'does', 'did'], ['These ___ are mine.', 'books', 'book', 'bookes'], ['My sister ___ English.', 'speaks', 'speak', 'speaking'], ['We ___ at home last night.', 'were', 'was', 'are']] },
+      { gap: true, items: [['If I were rich, I ___ build a school.', 'would', 'will', 'am'], ['She has ___ here since 2020.', 'lived', 'live', 'living'], ['The letters ___ yesterday.', 'were sent', 'sent', 'are sending'], ['By the time we arrived, they ___ left.', 'had', 'have', 'has'], ['Neither Ali nor Ama ___ late.', 'is', 'are', 'were'], ['___ going to rain tomorrow.', 'It’s', 'Its', 'It'], ['They lost ___ keys.', 'their', 'there', 'they’re'], ['This is the girl ___ won the prize.', 'who', 'which', 'whose'], ['I have never ___ snow.', 'seen', 'saw', 'see'], ['He runs ___ than his brother.', 'faster', 'fastest', 'more fast'], ['While I ___, the phone rang.', 'was reading', 'read', 'am reading'], ['You ___ wear a helmet: it is the rule.', 'must', 'might', 'would']] }
+    ]
+  },
+  // DEFINITIONS: [definition, word]
+  defs: {
+    fr: [
+      [['Il miaule et attrape les souris.', 'chat'], ['On le mange, il est jaune et courbé.', 'banane'], ['Il brille dans le ciel le jour.', 'soleil'], ['On y dort la nuit.', 'lit'], ['Il vole et fait cui-cui.', 'oiseau'], ['On le boit quand on a soif.', 'eau'], ['Elle a des pétales et sent bon.', 'fleur'], ['On le lit, il a des pages.', 'livre'], ['Il nage dans l’eau.', 'poisson'], ['On la porte sur la tête quand il fait soleil.', 'casquette'], ['Il a une trompe et de grandes oreilles.', 'éléphant'], ['On s’en sert pour couper.', 'ciseaux']],
+      [['Personne qui soigne les malades.', 'médecin'], ['Lieu où l’on emprunte des livres.', 'bibliothèque'], ['Personne qui fait le pain.', 'boulanger'], ['Repas que l’on prend le matin.', 'petit-déjeuner'], ['Petit de la vache.', 'veau'], ['Saison où il fait le plus chaud.', 'été'], ['Objet qui donne l’heure.', 'montre'], ['Personne qui cultive la terre.', 'agriculteur'], ['Endroit où l’on achète fruits et légumes.', 'marché'], ['Eau qui tombe des nuages.', 'pluie'], ['Animal qui a une carapace.', 'tortue'], ['Il conduit le bus.', 'chauffeur']],
+      [['Qui ne dit jamais la vérité.', 'menteur'], ['Grande étendue de sable presque sans eau.', 'désert'], ['Instrument qui mesure la température.', 'thermomètre'], ['Qui a peur de tout.', 'peureux'], ['Récit imaginaire avec une morale.', 'fable'], ['Animal qui mange de la viande.', 'carnivore'], ['Cours d’eau qui se jette dans la mer.', 'fleuve'], ['Ville où siège le gouvernement.', 'capitale'], ['Personne qui écrit des livres.', 'auteur'], ['Partie de la plante qui boit l’eau.', 'racine'], ['Qui aime partager.', 'généreux'], ['Machine qui produit le froid.', 'réfrigérateur']],
+      [['Qui dure toujours.', 'éternel'], ['Ensemble des habitants d’un pays.', 'population'], ['Raconter avec beaucoup de détails.', 'décrire'], ['Qui ne peut pas être vu.', 'invisible'], ['Personne qui vit dans un pays étranger.', 'expatrié'], ['Changer de forme, se transformer.', 'métamorphose'], ['Qui concerne le monde entier.', 'mondial'], ['Dire à l’avance ce qui va arriver.', 'prédire'], ['Accord signé entre plusieurs pays.', 'traité'], ['Qui se passe tous les ans.', 'annuel'], ['Personne qui défend une idée avec passion.', 'militant'], ['Ce qui reste d’une chose détruite.', 'vestige']]
+    ],
+    en: [
+      [['It meows and chases mice.', 'cat'], ['We eat it, it is yellow and curved.', 'banana'], ['It shines in the sky during the day.', 'sun'], ['We sleep in it at night.', 'bed'], ['It flies and says tweet-tweet.', 'bird'], ['We drink it when we are thirsty.', 'water'], ['It has petals and smells nice.', 'flower'], ['We read it, it has pages.', 'book'], ['It swims in the water.', 'fish'], ['We wear it on our head in the sun.', 'cap'], ['It has a trunk and big ears.', 'elephant'], ['We use them to cut paper.', 'scissors']],
+      [['A person who looks after sick people.', 'doctor'], ['A place where we borrow books.', 'library'], ['A person who makes bread.', 'baker'], ['The meal we eat in the morning.', 'breakfast'], ['A baby cow.', 'calf'], ['The hottest season.', 'summer'], ['An object that tells the time.', 'watch'], ['A person who grows crops.', 'farmer'], ['A place where we buy fruit and vegetables.', 'market'], ['Water that falls from clouds.', 'rain'], ['An animal with a shell on its back.', 'tortoise'], ['The person who drives the bus.', 'driver']],
+      [['Someone who never tells the truth.', 'liar'], ['A huge sandy area with almost no water.', 'desert'], ['An instrument that measures temperature.', 'thermometer'], ['Afraid of everything.', 'fearful'], ['A made-up story with a moral.', 'fable'], ['An animal that eats meat.', 'carnivore'], ['A big river that flows into the sea.', 'river'], ['The city where the government sits.', 'capital'], ['A person who writes books.', 'author'], ['The part of a plant that drinks water.', 'root'], ['Happy to share with others.', 'generous'], ['A machine that keeps food cold.', 'fridge']],
+      [['Lasting forever.', 'eternal'], ['All the people who live in a country.', 'population'], ['To tell in great detail.', 'describe'], ['Impossible to see.', 'invisible'], ['To say what will happen before it does.', 'predict'], ['A complete change of form.', 'metamorphosis'], ['Concerning the whole world.', 'global'], ['A formal agreement between countries.', 'treaty'], ['Happening once every year.', 'annual'], ['What remains of something destroyed.', 'ruin'], ['To move to live in another country.', 'emigrate'], ['A word that means the same as another.', 'synonym']]
+    ]
+  }
+};
+function arenaLang() { return isEN() ? 'en' : 'fr'; }
+ZONE_BUILDERS.arena = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D(), act0 = ZoneAct.cur || (d <= 1 ? 'vocab0' : 'vocab'), pic = /0$/.test(act0), act = act0.replace(/0$/, ''), tok = window.__sceneTok;
+  const band = pic ? 0 : Math.max(1, ARENA.band(d));
+  const alive = () => ngAlive('arena', act0, tok);
+  const EMO = { chat: '🐱', cat: '🐱', banane: '🍌', banana: '🍌', soleil: '☀️', sun: '☀️', lit: '🛏️', bed: '🛏️', oiseau: '🐦', bird: '🐦', eau: '💧', water: '💧', fleur: '🌸', flower: '🌸', livre: '📖', book: '📖', poisson: '🐟', fish: '🐟', casquette: '🧢', cap: '🧢', 'éléphant': '🐘', elephant: '🐘', ciseaux: '✂️', scissors: '✂️' };
+  const tier = ngTier('arenaTier');
+  const THINK = (d <= 1 ? 15000 : d <= 3 ? 12500 : 10500) - (tier - 1) * 900;
+  const ACC = [0.5, 0.6, 0.7, 0.8, 0.88][tier - 1];
+  const BOT = '🦎 Kiko-' + tier;
+  S('rect', { width: SW, height: SH, fill: act === 'gram' ? '#E7F5FF' : act === 'defs' ? '#FFF4E6' : '#F3F0FF' }, svg);
+  for (let i = 0; i < 10; i++) S('circle', { cx: rnd(30, SW - 30), cy: rnd(PT(130, 180), SH - 40), r: rnd(14, 46), fill: 'rgba(255,255,255,0.55)' }, svg);
+  const rv = ngRival(svg, PT, { me: '🦁 ' + T('Toi', 'You'), bot: BOT, goal: 5 });
+  const lay = S('g', {}, svg);
+  const won = () => { save.arenaTier = Math.min(5, tier + 1); persist(); };
+  const finish = (iWon) => {
+    rv.stop();
+    if (iWon) { won(); confetti(40); sfx.fanfare(); say('Victoire ! Kiko le caméléon change de couleur de surprise ! Il reviendra plus fort.', 'Victory! Kiko the chameleon changes colour in surprise! He will come back stronger.'); setTimeout(() => { if (alive()) zoneComplete(); }, 1400); }
+    else { sfx.bad(); say('Kiko gagne cette fois ! Tu as appris ses mots : la revanche est à toi !', 'Kiko wins this time! You learned his words: the rematch is yours!'); ngEndMatch(svg, PT, false, { botIcon: '🦎', loseFr: 'Kiko a gagné… mais tu connais ses pièges maintenant !', loseEn: 'Kiko won… but now you know his tricks!', rematch: () => { Rounds.start('arena', 5); rv.my = 0; rv.bot = 0; rv.upd(); round(); } }); }
+  };
+  const point = (mine, after) => {
+    if (mine) { rv.my++; Rounds.gem(); } else rv.bot++;
+    rv.upd();
+    if (rv.my >= 5) return finish(true);
+    if (rv.bot >= 5) return finish(false);
+    setTimeout(() => { if (alive()) after(); }, 1500);
+  };
+  let round = () => {};
+  /* ---------------- VOCAB: TUG-OF-WAR ---------------- */
+  if (act === 'vocab') {
+    const pool = ARENA.vocab[arenaLang()][band];
+    const ropeY = PT(410, 690);
+    const rope = S('g', {}, svg);
+    S('ellipse', { cx: PT(750, 425), cy: ropeY + 70, rx: PT(110, 90), ry: 26, fill: '#8A5A33', opacity: 0.6 }, rope);
+    S('text', { x: PT(750, 425), y: ropeY + 82, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('BOUE', 'MUD') }, rope);
+    const lineG = S('g', {}, rope);
+    S('line', { x1: PT(330, 150), x2: PT(1170, 700), y1: ropeY, y2: ropeY, stroke: '#C77B2E', 'stroke-width': 12, 'stroke-linecap': 'round' }, lineG);
+    S('text', { x: PT(300, 120), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦁' }, lineG);
+    S('text', { x: PT(1200, 730), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦎' }, lineG);
+    S('rect', { x: PT(740, 415), y: ropeY - 34, width: 20, height: 68, rx: 6, fill: '#E5252A' }, lineG);
+    const pull = () => { const off = (rv.bot - rv.my) * PT(56, 34), o0 = lineG.__o || 0; tween(450, k => lineG.setAttribute('transform', 'translate(' + (o0 + (off - o0) * easeOut(k)) + ',0)'), () => { lineG.__o = off; }); };
+    const promptG = S('g', {}, svg);
+    const cards = S('g', {}, svg);
+    round = () => {
+      promptG.innerHTML = ''; cards.innerHTML = '';
+      const it0 = pickFresh('arena_vocab_' + arenaLang() + band, pool, x => x[0]);
+      const isPic = /\p{Extended_Pictographic}/u.test(it0[0]) && it0[0].length <= 4;
+      // pre-readers: prompt = the spoken word, options = 3 PICTURES
+      const it = pic ? [it0[1], it0[0], ...shuffle(pool.filter(x => x !== it0)).slice(0, 2).map(x => x[0])] : it0;
+      S('rect', { x: PT(400, 70), y: PT(150, 200), width: PT(700, 710), height: PT(170, 210), rx: 30, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 6 }, promptG);
+      if (pic) { ngText(promptG, PT(750, 425), PT(252, 320), '🔊 ' + it[0], PT(64, 70), PT(640, 650), { fill: '#3F3D9E' }); }
+      else if (isPic) S('text', { x: PT(750, 425), y: PT(268, 340), 'text-anchor': 'middle', 'font-size': PT(120, 140), text: it[0] }, promptG);
+      else ngText(promptG, PT(750, 425), PT(242, 312), it[0], PT(40, 42), PT(640, 650), { fill: '#3F3D9E' });
+      promptG.addEventListener('pointerdown', () => { if (pic) say(it[0], it[0], 0.7); });
+      const opts = shuffle([it[1], it[2], it[3]]);
+      if (pic) say('Écoute : « ' + it[0] + ' ». Touche la bonne image !', 'Listen: “' + it[0] + '”. Tap the right picture!', 0.74);
+      else say(isPic ? 'Quel mot va avec cette image ?' : it[0], isPic ? 'Which word goes with this picture?' : it[0]);
+      let settled = false;
+      const resolve = (mine, cardG) => {
+        if (settled) return; settled = true; rv.stop();
+        [...cards.children].forEach(c9 => { c9.__locked = true; if (c9.__val === it[1]) c9.__bg.setAttribute('fill', '#B2F2BB'); });
+        if (mine) { sfx.good(); confetti(14); say('Bravo ! « ' + it[1] + ' » ! Tu tires la corde !', 'Great! “' + it[1] + '”! You pull the rope!'); }
+        else say('Kiko a trouvé « ' + it[1] + ' ». Retiens-le bien !', 'Kiko found “' + it[1] + '”. Remember it!');
+        pull(); point(mine, round);
+      };
+      opts.forEach((w, i) => {
+        const x = PT(750 + (i - 1) * 320, pic ? 425 + (i - 1) * 252 : 425), y = PT(650, pic ? 1150 : 1050 + i * 140);
+        const c = ngCard(cards, x, y, PT(290, pic ? 226 : 560), PT(pic ? 170 : 110, pic ? 200 : 116), w, { fs: pic ? 96 : 38, stroke: '#9B5DE5' });
+        c.__val = w; fxPop(c);
+        c.addEventListener('pointerdown', () => {
+          if (settled || c.__locked || !alive()) return;
+          if (w === it[1]) return resolve(true, c);
+          c.__locked = true; c.__bg.setAttribute('fill', '#FFE3E3'); fxWobble(c); sfx.bad(); Rounds.miss();
+          say('Pas celui-là… relis bien, essaie encore !', 'Not that one… read again, try once more!');
+        });
+      });
+      rv.think(THINK, () => { if (!alive() || settled) return; const ok = Math.random() < ACC; if (ok) resolve(false); else { say('Kiko s’est trompé ! Vite, à toi !', 'Kiko got it wrong! Quick, your turn!'); rv.think(THINK * 0.8, () => { if (alive() && !settled) resolve(false); }); } });
+    };
+    mission('TIR À LA CORDE DES MOTS : trouve le bon mot avant Kiko — chaque bonne réponse tire la corde vers toi !', 'WORD TUG-OF-WAR: find the right word before Kiko — every right answer pulls the rope your way!', ZONE_ICONS.arena);
+  }
+  /* ---------------- GRAMMAR: KART RACE (drag the word to the right place) ---------------- */
+  if (act === 'gram') {
+    const set = ARENA.gram[arenaLang()][band];
+    const trackY = PT(178, 232);
+    const lanes = S('g', {}, svg);
+    [0, 1].forEach(l => { S('rect', { x: PT(220, 70), y: trackY + l * 62, width: PT(1060, 710), height: 54, rx: 27, fill: l ? '#FFE3EC' : '#E6FCF5', stroke: l ? '#E64980' : '#12B886', 'stroke-width': 3 }, lanes); });
+    S('text', { x: PT(1290, 790), y: trackY + 74, 'text-anchor': 'middle', 'font-size': 44, text: '🏁' }, lanes);
+    const kart = (l, e) => S('text', { x: PT(250, 100), y: trackY + 42 + l * 62, 'text-anchor': 'middle', 'font-size': 44, text: e }, lanes);
+    const kMe = kart(0, '🦁'), kBot = kart(1, '🦎');
+    const drive = () => { const X = n => PT(250, 100) + n * PT(200, 132); kMe.setAttribute('x', X(rv.my)); kBot.setAttribute('x', X(rv.bot)); };
+    const body = S('g', {}, svg);
+    round = () => {
+      body.innerHTML = ''; drive();
+      const it = pickFresh('arena_gram_' + arenaLang() + band, set.items, x => x[0]);
+      let settled = false;
+      const resolve = (mine) => {
+        if (settled) return; settled = true; rv.stop(); [...body.querySelectorAll('.grab')].forEach(g9 => g9.__locked = true);
+        if (mine) { sfx.good(); confetti(14); } drive(); point(mine, round); setTimeout(drive, 60);
+      };
+      if (set.baskets) {
+        const nb = set.baskets.length;
+        const sentence = it[0];
+        S('rect', { x: PT(330, 60), y: PT(330, 420), width: PT(840, 730), height: 110, rx: 26, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 5 }, body);
+        ngText(body, PT(750, 425), PT(398, 488), band === 0 ? T('Glisse le mot dans le bon panier :', 'Drag the word into the right basket:') : T('Le mot en MAJUSCULES est…', 'The word in CAPITALS is…'), 30, PT(780, 690), { fill: '#1864AB' });
+        const word = band === 0 ? sentence : (sentence.match(/[A-ZÀ-ÖØ-Þ’']{2,}/) || [sentence])[0];
+        if (band > 0) ngText(body, PT(750, 425), PT(500, 590), sentence, 34, PT(800, 720), { fill: '#2B2D42' });
+        body.__basket = it[1]; // test hook
+        const bxs = set.baskets.map((b, i) => {
+          const x = PT(750 + (i - (nb - 1) / 2) * 340, 425 + (i - (nb - 1) / 2) * 270), y = PT(745, 1240);
+          const g = S('g', { transform: 'translate(' + x + ',' + y + ')' }, body);
+          S('path', { d: 'M -110 -50 L 110 -50 L 90 60 L -90 60 Z', fill: ['#FFD8A8', '#C5F6FA', '#D3F9D8'][i], stroke: '#8A5A33', 'stroke-width': 5 }, g);
+          S('text', { y: 16, 'text-anchor': 'middle', 'font-size': PT(32, 28), 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: b }, g);
+          return { x, y };
+        });
+        body.__bxs = bxs;
+        const home = { x: PT(750, 425), y: PT(600, 820) };
+        const card = ngCard(body, home.x, home.y, PT(300, 360), 96, (pic && EMO[word] ? EMO[word] + ' ' : '') + word, { fs: 38, stroke: '#1C7ED6', fill: '#FFF9DB' });
+        fxBob(card, 6, 1600);
+        ngDrag(svg, card, home, (x, y) => {
+          if (settled || !alive()) return false;
+          const hit = bxs.findIndex(b => Math.abs(b.x - x) < 130 && Math.abs(b.y - y) < 110);
+          if (hit < 0) return false;
+          if (hit === it[1]) { card.setAttribute('transform', 'translate(' + bxs[hit].x + ',' + (bxs[hit].y - 40) + ')'); say('Oui ! « ' + word.toLowerCase() + ' » va dans ' + set.baskets[hit] + ' !', 'Yes! “' + word.toLowerCase() + '” goes in ' + set.baskets[hit] + '!'); resolve(true); return true; }
+          sfx.bad(); Rounds.miss(); fxWobble(card);
+          say(band === 0 ? 'Écoute : on dit « ' + (it[1] ? 'une' : 'un') + ' ' + word + ' »… essaie encore !' : 'Pas ce panier. Pose-toi la question : est-ce une chose, une action ou une qualité ?', band === 0 ? 'Listen to how it sounds… try again!' : 'Not that basket. Ask yourself: is it a thing, an action or a quality?');
+          return false;
+        });
+        say(band === 0 ? T('Un ou une ? Glisse « ' + word + ' » dans le bon panier !', '') : T('Quelle est la nature du mot en majuscules ?', ''), band === 0 ? 'A or an? Drag “' + word + '” into the right basket!' : 'What kind of word is the one in capitals?');
+      } else {
+        const parts = it[0].split('___');
+        S('rect', { x: PT(260, 50), y: PT(330, 420), width: PT(980, 750), height: PT(150, 190), rx: 26, fill: '#fff', stroke: '#1C7ED6', 'stroke-width': 5 }, body);
+        const gapY = PT(420, 540);
+        ngText(body, PT(750, 425), PT(372, 466), T('Glisse la bonne forme dans le trou :', 'Drag the right form into the gap:'), 28, PT(900, 700), { fill: '#1864AB' });
+        ngText(body, PT(750, 425), gapY, parts[0] + ' ______ ' + (parts[1] || ''), PT(36, 32), PT(940, 720), { fill: '#2B2D42' });
+        const gap = { x: PT(750, 425), y: PT(560, 690) };
+        S('rect', { x: gap.x - 150, y: gap.y - 34, width: 300, height: 68, rx: 18, fill: '#FFF9DB', stroke: '#E58E09', 'stroke-width': 4, 'stroke-dasharray': '10 7' }, body);
+        S('text', { x: gap.x, y: gap.y + 12, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#E58E09', 'font-family': 'inherit', text: '?' }, body);
+        const opts = shuffle([it[1], it[2], it[3]]);
+        opts.forEach((w, i) => {
+          const home = { x: PT(750 + (i - 1) * 330, 425), y: PT(700, 980 + i * 130) };
+          const c = ngCard(body, home.x, home.y, PT(300, 420), 94, w, { fs: 34, stroke: '#1C7ED6', fill: '#FFF9DB' });
+          ngDrag(svg, c, home, (x, y) => {
+            if (settled || !alive()) return false;
+            if (Math.abs(x - gap.x) > 190 || Math.abs(y - gap.y) > 90) return false;
+            if (w === it[1]) { c.setAttribute('transform', 'translate(' + gap.x + ',' + gap.y + ')'); c.__bg.setAttribute('fill', '#B2F2BB'); say('Parfait : « ' + parts[0] + w + (parts[1] || '') + ' »', 'Perfect: “' + parts[0] + w + (parts[1] || '') + '”'); resolve(true); return true; }
+            sfx.bad(); Rounds.miss(); fxWobble(c); say('Relis la phrase en entier avec ce mot… ça sonne juste ? Essaie un autre !', 'Read the whole sentence with that word… does it sound right? Try another!');
+            return false;
+          });
+        });
+        say(it[0].replace('___', '…'), it[0].replace('___', '…'));
+      }
+      rv.think(THINK + 2500, () => { if (!alive() || settled) return; if (Math.random() < ACC) { say('Kiko a trouvé ! Sa voiture avance.', 'Kiko got it! His kart moves.'); resolve(false); } else { say('Kiko hésite… vite, à toi !', 'Kiko hesitates… quick, your turn!'); rv.think(THINK * 0.7, () => { if (alive() && !settled) resolve(false); }); } });
+    };
+    mission('COURSE DE GRAMMAIRE : glisse le mot au bon endroit avant Kiko — chaque bonne réponse fait avancer ta voiture !', 'GRAMMAR RACE: drag the word to the right place before Kiko — every right answer drives your kart forward!', ZONE_ICONS.arena);
+  }
+  /* ---------------- DEFINITIONS: STEAL BOARD (turn-based) ---------------- */
+  if (act === 'defs') {
+    const pool = ARENA.defs[arenaLang()][band];
+    const defG = S('g', {}, svg), board = S('g', {}, svg), turnT = S('text', { x: PT(750, 425), y: PT(150, 196), 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#C2255C', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
+    let turn = 0;
+    round = () => {
+      defG.innerHTML = ''; board.innerHTML = '';
+      const six = shuffle(pool.filter(x => !pic || EMO[x[1]]).slice()).slice(0, 6);
+      const it = pickFresh('arena_defs_' + arenaLang() + band, six, x => x[1]);
+      const mineTurn = turn % 2 === 0; turn++;
+      board.__ans = it[1]; board.__mine = mineTurn; // test hook
+      turnT.textContent = mineTurn ? (pic ? T('🦁 À TOI : touche la bonne image !', '🦁 YOUR TURN: tap the right picture!') : T('🦁 À TOI : trouve le mot !', '🦁 YOUR TURN: find the word!')) : T('🦎 Tour de KIKO… s’il se trompe, VOLE la carte !', '🦎 KIKO’s turn… if he misses, STEAL the card!');
+      S('rect', { x: PT(330, 50), y: PT(180, 230), width: PT(840, 750), height: PT(150, 190), rx: 26, fill: '#FFF3BF', stroke: '#E58E09', 'stroke-width': 6 }, defG);
+      S('text', { x: PT(380, 100), y: PT(222, 282), 'font-size': 34, text: '📖' }, defG);
+      ngText(defG, PT(770, 440), PT(258, 330), it[0], PT(34, 34), PT(700, 640), { fill: '#7A4E00' });
+      say(it[0], it[0], 0.8);
+      let settled = false, botMissed = false;
+      const tiles = six.map((w, i) => {
+        const col = i % 3, row = Math.floor(i / 3);
+        const x = PT(470 + col * 280, 290 + (i % 2) * 270), y = PT(470 + row * (pic ? 170 : 150), 560 + Math.floor(i / 2) * (pic ? 170 : 150));
+        const c = ngCard(board, x, y, PT(250, 250), pic ? 140 : 112, pic ? (EMO[w[1]] || w[1]) : w[1], { fs: pic ? 70 : 30, stroke: '#E58E09' });
+        c.__val = w[1];
+        c.addEventListener('pointerdown', () => {
+          if (settled || c.__locked || !alive()) return;
+          if (!mineTurn && !botMissed) { sfx.bad(); say('Attends, c’est le tour de Kiko ! Si Kiko se trompe, tu pourras voler la carte.', 'Wait, it is Kiko’s turn! If Kiko misses, you can steal the card.'); return; }
+          if (w[1] === it[1]) { settled = true; rv.stop(); c.__bg.setAttribute('fill', '#B2F2BB'); sfx.good(); confetti(14); say(botMissed ? 'VOLÉE ! La carte est à toi : « ' + it[1] + ' » !' : 'Oui, c’est « ' + it[1] + ' » !', botMissed ? 'STOLEN! The card is yours: “' + it[1] + '”!' : 'Yes, it is “' + it[1] + '”!'); point(true, round); return; }
+          c.__locked = true; c.__bg.setAttribute('fill', '#FFE3E3'); fxWobble(c); sfx.bad(); Rounds.miss();
+          if (mineTurn) { settled = true; rv.stop(); say('Raté ! Kiko peut voler la carte…', 'Missed! Kiko can steal the card…'); setTimeout(() => { if (!alive()) return; const ok = Math.random() < ACC; tiles.forEach(t9 => { if (t9.__val === it[1]) t9.__bg.setAttribute('fill', ok ? '#FFC9C9' : '#B2F2BB'); }); if (ok) { say('Kiko vole la carte : c’était « ' + it[1] + ' ».', 'Kiko steals the card: it was “' + it[1] + '”.'); point(false, round); } else { say('Kiko rate aussi ! La bonne réponse : « ' + it[1] + ' ». Personne ne marque.', 'Kiko misses too! The answer: “' + it[1] + '”. Nobody scores.'); setTimeout(() => { if (alive()) round(); }, 2200); } }, 1500); }
+        });
+        return c;
+      });
+      if (!mineTurn) rv.think(2600 + ri(0, 1400), () => { // Kiko's own turn is quick: the child never waits long
+        if (!alive() || settled) return;
+        if (Math.random() < ACC) { settled = true; tiles.forEach(t9 => { if (t9.__val === it[1]) t9.__bg.setAttribute('fill', '#FFC9C9'); }); say('Kiko a trouvé : « ' + it[1] + ' ».', 'Kiko found it: “' + it[1] + '”.'); point(false, round); }
+        else { botMissed = true; const wrong = tiles.find(t9 => t9.__val !== it[1]); if (wrong) { wrong.__bg.setAttribute('fill', '#FFE3E3'); wrong.__locked = true; } turnT.textContent = T('🦎 Kiko s’est trompé ! VOLE la carte !', '🦎 Kiko missed! STEAL the card!'); say('Kiko s’est trompé ! Vole la carte, touche le bon mot !', 'Kiko missed! Steal the card, tap the right word!'); rv.think(THINK, () => { if (alive() && !settled) { settled = true; say('Trop tard… c’était « ' + it[1] + ' ».', 'Too late… it was “' + it[1] + '”.'); setTimeout(() => { if (alive()) round(); }, 2000); } }); }
+      });
+    };
+    mission('DUEL DU DICTIONNAIRE : lis la définition, touche le bon mot. Chacun son tour — si Kiko se trompe, VOLE sa carte !', 'DICTIONARY DUEL: read the definition, tap the right word. Take turns — if Kiko misses, STEAL his card!', ZONE_ICONS.arena);
+  }
+  setTimeout(() => { if (alive()) round(); }, 400);
+};
+
+/* ================= Z-FARM — CHAMPS DE KOFI (drag-and-place money strategy vs Bouki the hyena) =================
+   Act 'plant': grab the rich plots before Bouki (land competition) · Act 'guard': Bouki RAIDS unguarded fields, place dogs ·
+   Act 'invest': market prices change each season, cacao is costly but rich, Bouki steals HALF (percentages). 3 seasons; richest wins. */
+const FARM_ITEMS = {
+  corn: { e: '🌽', fr: 'Maïs', en: 'Maize', cost: 1, base: 1 },
+  peanut: { e: '🥜', fr: 'Arachide', en: 'Peanut', cost: 2, base: 2 },
+  cocoa: { e: '🍫', fr: 'Cacao', en: 'Cocoa', cost: 4, base: 4 },
+  dog: { e: '🐕', fr: 'Chien', en: 'Dog', cost: 2, base: 0 }
+};
+ZONE_BUILDERS.farm = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D(), act0 = ZoneAct.cur || 'plant', small = act0 === 'plant0', act = act0.replace(/0$/, ''), tok = window.__sceneTok, alive = () => ngAlive('farm', act0, tok);
+  const tier = ngTier('farmTier');
+  const raids = act !== 'plant', invest = act === 'invest';
+  const kinds = ['corn'].concat(!small && (d >= 2 || act !== 'plant') ? ['peanut'] : []).concat(invest ? ['cocoa'] : []).concat(raids ? ['dog'] : []);
+  const NR = small ? 3 : 4, NC = small ? 3 : 4, CELL = PT(small ? 140 : 116, small ? 190 : 150);
+  const GX = PT(small ? 270 : 250, 425 - NC / 2 * CELL), GY = PT(small ? 210 : 200, 300);
+  Rounds.start('farm', 3);
+  S('rect', { width: SW, height: SH, fill: '#E9F5DB' }, svg);
+  S('rect', { y: PT(140, 230), width: SW, height: SH, fill: '#C5E1A5' }, svg);
+    // scoreboard
+  const hud = S('g', {}, svg);
+  const pill = (x, col) => { const g = S('g', { transform: 'translate(' + x + ',' + PT(62, 92) + ')' }, hud); S('rect', { x: -PT(190, 178), y: -30, width: PT(380, 356), height: 60, rx: 30, fill: '#fff', stroke: col, 'stroke-width': 5 }, g); return S('text', { y: 11, 'text-anchor': 'middle', 'font-size': PT(28, 28), 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: '' }, g); };
+  const myT = pill(PT(330, 228), '#12B886'), botT = pill(PT(1170, 622), '#E5252A');
+  const info = S('text', { x: PT(750, 425), y: PT(148, 196), 'text-anchor': 'middle', 'font-size': PT(28, 27), 'font-weight': 900, fill: '#2B5E1A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, svg);
+  const st = { coins: small ? 4 : invest ? 10 : act === 'guard' ? 8 : 6, bot: small ? 4 : invest ? 10 : act === 'guard' ? 8 : 6, season: 1, phase: 'plan', prices: { corn: 1, peanut: 1, cocoa: 1 } };
+  const paintHud = () => { myT.textContent = '🧒🏾 ' + T('Toi', 'You') + ' : ' + st.coins + ' 🪙'; botT.textContent = '🐺 Bouki : ' + st.bot + ' 🪙'; };
+  const plots = [];
+  const fieldG = S('g', {}, svg), fxG = S('g', {}, svg);
+  function newField() {
+    fieldG.innerHTML = ''; plots.length = 0;
+    const fs = small ? shuffle([3, 3, 2, 2, 1, 1, 1, 2, 3]) : shuffle([3, 3, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 3, 1]);
+    for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) {
+      const f = fs[r * NC + c], x = GX + c * CELL + CELL / 2, y = GY + r * CELL + CELL / 2;
+      const g = S('g', { transform: 'translate(' + x + ',' + y + ')' }, fieldG);
+      S('rect', { x: -CELL / 2 + 4, y: -CELL / 2 + 4, width: CELL - 8, height: CELL - 8, rx: 14, fill: ['#E6C89A', '#C49A6C', '#8B5E3C'][f - 1], stroke: '#6B421D', 'stroke-width': 3 }, g);
+      S('text', { x: 0, y: -CELL / 2 + PT(28, 34), 'text-anchor': 'middle', 'font-size': PT(22, 28), text: '☀️'.repeat(f) }, g);
+      const crop = S('text', { y: 18, 'text-anchor': 'middle', 'font-size': PT(52, 62), text: '' }, g);
+      const tag = S('text', { y: CELL / 2 - 14, 'text-anchor': 'middle', 'font-size': PT(18, 20), 'font-weight': 900, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: '' }, g);
+      const flag = S('rect', { x: CELL / 2 - 26, y: -CELL / 2 + 10, width: 14, height: 14, rx: 3, fill: 'none' }, g);
+      plots.push({ r, c, f, x, y, g, crop, tag, flag, owner: null, kind: null });
+    }
+  }
+  const val = p => p.kind && p.kind !== 'dog' ? FARM_ITEMS[p.kind].base * p.f * (st.prices[p.kind] || 1) : 0;
+  const guarded = p => plots.some(q => q.owner === 'me' && q.kind === 'dog' && Math.abs(q.r - p.r) + Math.abs(q.c - p.c) <= 1);
+  function paintPlot(p) {
+    p.crop.textContent = p.kind ? FARM_ITEMS[p.kind].e : '';
+    p.flag.setAttribute('fill', 'none');
+    if (!p.badge) p.badge = S('text', { x: -CELL / 2 + 22, y: CELL / 2 - 12, 'text-anchor': 'middle', 'font-size': PT(22, 26), text: '' }, p.g);
+    p.badge.textContent = p.owner === 'bot' ? '🐺' : p.owner === 'me' ? '🧒🏾' : '';
+    p.tag.textContent = p.kind && p.kind !== 'dog' ? (d <= 1 ? '🪙'.repeat(Math.min(6, val(p))) : FARM_ITEMS[p.kind].base + '×' + p.f + (invest && st.prices[p.kind] > 1 ? '×' + st.prices[p.kind] : '') + '=' + val(p)) : p.kind === 'dog' ? T('garde', 'guard') : '';
+  }
+  // ---- tray (drag OR tap-then-tap) ----
+  const trayG = S('g', {}, svg);
+  let armed = null;
+  function place(kind, p) {
+    const it = FARM_ITEMS[kind];
+    if (!p || p.owner || st.phase !== 'plan') return false;
+    if (st.coins < it.cost) { sfx.bad(); say('Pas assez de pièces : ' + it.fr.toLowerCase() + ' coûte ' + it.cost + ' et tu as ' + st.coins + '.', 'Not enough coins: ' + it.en.toLowerCase() + ' costs ' + it.cost + ' and you have ' + st.coins + '.'); return false; }
+    st.coins -= it.cost; p.owner = 'me'; p.kind = kind; paintPlot(p); fxPop(p.g); sfx.pop(); paintHud();
+    if (kind !== 'dog') say(it.fr + ' sur un champ ' + p.f + ' soleil' + (p.f > 1 ? 's' : '') + ' : il rapportera ' + val(p) + ' pièces !', it.en + ' on a ' + p.f + '-sun plot: it will earn ' + val(p) + ' coins!');
+    else say('Le chien garde son champ et ses 4 voisins contre Bouki !', 'The dog guards its plot and its 4 neighbours from Bouki!');
+    paintGuards(); return true;
+  }
+  function paintGuards() { plots.forEach(p => { const gd = raids && p.owner === 'me' && p.kind !== 'dog' && guarded(p); p.g.querySelector('rect').setAttribute('stroke', gd ? '#12B886' : '#6B421D'); p.g.querySelector('rect').setAttribute('stroke-width', gd ? 6 : 3); }); }
+  plots.forEach(() => {});
+  function buildTray() {
+    trayG.innerHTML = '';
+    kinds.forEach((k, i) => {
+      const it = FARM_ITEMS[k];
+      const hx = PT(1100 + (i % 2) * 190, 425 + (i - (kinds.length - 1) / 2) * 190), hy = PT(290 + Math.floor(i / 2) * 170, 1020);
+      const slot = S('g', { transform: 'translate(' + hx + ',' + hy + ')' }, trayG);
+      S('rect', { x: -82, y: -70, width: 164, height: 140, rx: 22, fill: 'rgba(255,255,255,0.7)', stroke: '#8A5A33', 'stroke-width': 3, 'stroke-dasharray': '8 6' }, slot);
+      S('text', { y: 62, 'text-anchor': 'middle', 'font-size': PT(22, 26), 'font-weight': 900, fill: '#6B421D', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': 'inherit', text: T(it.fr, it.en) + ' ' + it.cost + '🪙' }, slot);
+      const g = S('g', { transform: 'translate(' + hx + ',' + (hy - 8) + ')', class: 'grab' }, trayG);
+      S('circle', { r: 50, fill: '#FFF9DB', stroke: '#E58E09', 'stroke-width': 4 }, g);
+      S('text', { y: 20, 'text-anchor': 'middle', 'font-size': 56, text: it.e }, g);
+      const home = { x: hx, y: hy - 8 };
+      ngDrag(svg, g, home, (x, y) => {
+        const p = plots.find(q => Math.abs(q.x - x) < CELL / 2 && Math.abs(q.y - y) < CELL / 2);
+        if (p && place(k, p)) { g.setAttribute('transform', 'translate(' + home.x + ',' + home.y + ')'); return true; }
+        if (Math.hypot(x - home.x, y - home.y) < 20) { armed = k; say('Touche maintenant un champ libre pour y mettre : ' + it.fr.toLowerCase(), 'Now tap a free plot to put: ' + it.en.toLowerCase()); }
+        return false;
+      });
+    });
+    // harvest button
+    const bx = PT(1195, 425), by = PT(720, 1330);
+    const hb = ngCard(trayG, bx, by, PT(330, 460), 86, T('✅ RÉCOLTER !', '✅ HARVEST!'), { fill: '#12B886', stroke: '#fff', color: '#fff', fs: 32 });
+    hb.addEventListener('pointerdown', () => { if (st.phase === 'plan' && alive()) harvest(); });
+    fxBob(hb, 5, 1800);
+  }
+  fieldG.addEventListener('pointerdown', ev => {
+    if (!armed) return; const pt = ngPt(svg, ev);
+    const p = plots.find(q => Math.abs(q.x - pt.x) < CELL / 2 && Math.abs(q.y - pt.y) < CELL / 2);
+    if (p && place(armed, p)) armed = null;
+  });
+  const floatTxt = (x, y, txt, col) => { const t9 = S('text', { x, y, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 900, fill: col, stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: txt }, fxG); tween(1100, k => { t9.setAttribute('y', y - 60 * k); t9.setAttribute('opacity', 1 - k * 0.8); }, () => t9.remove()); };
+  function botPlants() {
+    let budget = st.bot; const free = plots.filter(p => !p.owner).sort((a, b) => b.f - a.f);
+    const crops = kinds.filter(k => k !== 'dog');
+    const take = Math.min(free.length, small ? 3 : 3 + tier + (invest ? 1 : 0));
+    for (const p of free.slice(0, take)) {
+      const best = crops.map(k => ({ k, gain: FARM_ITEMS[k].base * p.f * (st.prices[k] || 1) - FARM_ITEMS[k].cost })).filter(o => FARM_ITEMS[o.k].cost <= budget).sort((a, b) => b.gain - a.gain)[0];
+      if (!best || best.gain <= 0) continue;
+      budget -= FARM_ITEMS[best.k].cost; p.owner = 'bot'; p.kind = best.k; paintPlot(p);
+    }
+    st.bot = budget;
+  }
+  function harvest() {
+    st.phase = 'harvest'; armed = null; paintHud();
+    say('Bouki plante sur les champs libres… puis c’est la récolte !', 'Bouki plants on the free plots… then it is harvest time!');
+    botPlants();
+    let myInc = 0, botInc = 0, stolen = 0;
+    setTimeout(() => {
+      if (!alive()) return;
+      plots.forEach((p, i) => { const v = val(p); if (!v) return; setTimeout(() => { if (!alive()) return; floatTxt(p.x, p.y, '+' + v, p.owner === 'me' ? '#12B886' : '#E5252A'); sfx.pop(); }, i * 90); if (p.owner === 'me') myInc += v; else botInc += v; });
+      // RAID: Bouki takes the richest unguarded fields
+      setTimeout(() => {
+        if (!alive()) return;
+        if (raids) {
+          const n = d <= 2 ? 1 : 2;
+          const targets = plots.filter(p => p.owner === 'me' && p.kind !== 'dog' && !guarded(p)).sort((a, b) => val(b) - val(a)).slice(0, n);
+          targets.forEach((p, i) => { const take = invest ? Math.ceil(val(p) / 2) : val(p); stolen += take; setTimeout(() => { const w = S('text', { x: p.x - 60, y: p.y, 'text-anchor': 'middle', 'font-size': 56, text: '🐺' }, fxG); tween(700, k => w.setAttribute('x', p.x - 60 + 60 * k), () => { floatTxt(p.x, p.y - 20, '−' + take, '#E5252A'); sfx.bad(); setTimeout(() => w.remove(), 500); }); }, i * 800); });
+          if (targets.length) say(invest ? 'Bouki attaque ! Il vole la MOITIÉ (50 %) des champs sans chien : ' + stolen + ' pièces.' : 'Bouki attaque les champs sans chien et vole ' + stolen + ' pièces !', invest ? 'Bouki attacks! He steals HALF (50%) of the unguarded fields: ' + stolen + ' coins.' : 'Bouki raids the unguarded fields and steals ' + stolen + ' coins!');
+          else say('Bouki rôde… mais tes chiens gardent tout ! Rien volé !', 'Bouki prowls… but your dogs guard everything! Nothing stolen!');
+        }
+        setTimeout(() => {
+          if (!alive()) return;
+          st.coins += myInc - stolen; st.bot += botInc + stolen; paintHud();
+          const iWin = myInc - stolen > botInc + stolen;
+          info.textContent = T('Saison ' + st.season + ' : toi +' + (myInc - stolen) + ' · Bouki +' + (botInc + stolen), 'Season ' + st.season + ': you +' + (myInc - stolen) + ' · Bouki +' + (botInc + stolen));
+          say((iWin ? 'Saison gagnée ! ' : 'Bouki gagne cette saison. ') + 'Tu gagnes ' + (myInc - stolen) + ' pièces, Bouki ' + (botInc + stolen) + '.', (iWin ? 'Season won! ' : 'Bouki wins this season. ') + 'You earn ' + (myInc - stolen) + ' coins, Bouki ' + (botInc + stolen) + '.');
+          if (iWin) Rounds.gem(); else Rounds.miss();
+          setTimeout(() => { if (alive()) nextSeason(); }, 2600);
+        }, raids ? 1900 : 400);
+      }, plots.length * 90 + 500);
+    }, 900);
+  }
+  function nextSeason() {
+    if (st.season >= 3) {
+      const iWon = st.coins > st.bot;
+      if (iWon) { save.farmTier = Math.min(5, tier + 1); persist(); confetti(50); sfx.fanfare(); say('Tu es le meilleur fermier ! ' + st.coins + ' pièces contre ' + st.bot + ' pour Bouki !', 'You are the best farmer! ' + st.coins + ' coins against ' + st.bot + ' for Bouki!'); setTimeout(() => { if (alive()) zoneComplete(); }, 1500); }
+      else { sfx.bad(); say('Bouki finit plus riche… Prends les champs 3 soleils d’abord' + (raids ? ' et protège-les avec des chiens' : '') + ' !', 'Bouki ends richer… Grab the 3-sun plots first' + (raids ? ' and guard them with dogs' : '') + '!'); ngEndMatch(svg, PT, false, { botIcon: '🐺', loseFr: 'Bouki a ' + st.bot + ' 🪙, toi ' + st.coins + ' 🪙. Astuce : les champs à 3 soleils rapportent 3 fois plus !', loseEn: 'Bouki has ' + st.bot + ' 🪙, you ' + st.coins + ' 🪙. Tip: 3-sun plots earn 3 times more!', rematch: () => startGame() }); }
+      return;
+    }
+    st.season++; startSeason();
+  }
+  function startSeason() {
+    newField(); st.phase = 'plan';
+    if (invest) { const pr = [1, 2, 3]; st.prices = { corn: pr[ri(0, 2)], peanut: pr[ri(0, 2)], cocoa: pr[ri(0, 1)] }; }
+    plots.forEach(paintPlot); paintHud();
+    info.textContent = invest ? T('Saison ' + st.season + '/3 · prix : 🌽×' + st.prices.corn + ' 🥜×' + st.prices.peanut + ' 🍫×' + st.prices.cocoa, 'Season ' + st.season + '/3 · prices: 🌽×' + st.prices.corn + ' 🥜×' + st.prices.peanut + ' 🍫×' + st.prices.cocoa) : T('Saison ' + st.season + '/3 · plante, puis RÉCOLTE', 'Season ' + st.season + '/3 · plant, then HARVEST');
+  }
+  function startGame() { Rounds.start('farm', 3); st.coins = st.bot = small ? 4 : invest ? 10 : act === 'guard' ? 8 : 6; st.season = 1; startSeason(); }
+  buildTray(); startGame();
+  try { const p3 = plots.slice().sort((a, b) => b.f - a.f)[0]; setTimeout(() => { if (alive() && st.season === 1 && !plots.some(p => p.owner)) handHint(svg, p3.x, p3.y); }, 3500); } catch (e) {}
+  if (small) mission('MON PETIT CHAMP : glisse le maïs 🌽 sur les champs. Compte les soleils ☀️ : 3 soleils = 3 pièces ! Qui aura le plus de pièces, toi ou Bouki ?', 'MY LITTLE FIELD: drag the maize 🌽 onto the plots. Count the suns ☀️: 3 suns = 3 coins! Who gets more coins, you or Bouki?', ZONE_ICONS.farm);
+  else if (act === 'plant') mission('CHAMPS DE KOFI : GLISSE tes graines sur les champs. Plus de ☀️ = plus de pièces ! Bouki la hyène prend les champs restants. Le plus riche après 3 saisons gagne !', 'KOFI’S FIELDS: DRAG your seeds onto the plots. More ☀️ = more coins! Bouki the hyena takes the plots you leave. Richest after 3 seasons wins!', ZONE_ICONS.farm);
+  else if (act === 'guard') mission('CHIENS DE GARDE : Bouki vole les champs les plus riches SANS chien ! Un 🐕 garde son champ et ses 4 voisins. Plante malin, protège, gagne !', 'GUARD DOGS: Bouki steals the richest fields WITHOUT a dog! A 🐕 guards its plot and 4 neighbours. Plant smart, protect, win!', ZONE_ICONS.farm);
+  else mission('LE GRAND MARCHÉ : les prix changent chaque saison et Bouki vole 50 % des champs sans chien. Calcule ce qui rapporte le PLUS !', 'THE BIG MARKET: prices change each season and Bouki steals 50% of unguarded fields. Work out what earns the MOST!', ZONE_ICONS.farm);
+};
+
+/* ================= Z-CODECART — STUDIO CODE-CARTOON (type real commands → see it build → ▶ animate a mini cartoon) =================
+   'draw' = rebuild a target picture in code · 'anim' = program the hero to the star (jump the rock!) · 'film' = free cartoon + loops.
+   Commands in FR or EN, accents optional; every line gets ✓ or a friendly "did you mean…?". */
+const CC_COL = { rouge: '#FF4D57', red: '#FF4D57', bleu: '#4CC9F0', blue: '#4CC9F0', vert: '#57CC57', green: '#57CC57', jaune: '#FFD23F', yellow: '#FFD23F', orange: '#FF9F1C', violet: '#9B5DE5', purple: '#9B5DE5', rose: '#FF8FC7', pink: '#FF8FC7', noir: '#2B2D42', black: '#2B2D42', blanc: '#FFFFFF', white: '#FFFFFF', marron: '#8A5A33', brown: '#8A5A33', gris: '#ADB5BD', grey: '#ADB5BD', gray: '#ADB5BD' };
+const CC_HERO = { lion: '🦁', singe: '🐒', monkey: '🐒', robot: '🤖', oiseau: '🐦', bird: '🐦', chat: '🐱', cat: '🐱', grenouille: '🐸', frog: '🐸', elephant: '🐘', éléphant: '🐘' };
+const CC_CMDS = { // canonical → aliases
+  fond: ['fond', 'background', 'ciel', 'sky'], sol: ['sol', 'ground'], soleil: ['soleil', 'sun'], lune: ['lune', 'moon'], nuage: ['nuage', 'cloud'], etoiles: ['etoiles', 'étoiles', 'stars'],
+  arbre: ['arbre', 'tree'], maison: ['maison', 'house'], fleur: ['fleur', 'flower'], heros: ['heros', 'héros', 'hero'], couleur: ['couleur', 'color', 'colour'], taille: ['taille', 'size'],
+  avance: ['avance', 'move', 'forward'], recule: ['recule', 'back'], saute: ['saute', 'jump'], tourne: ['tourne', 'spin'], danse: ['danse', 'dance'], dis: ['dis', 'say'], attends: ['attends', 'wait'], repete: ['repete', 'répète', 'repeat']
+};
+const ccNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+function ccLev(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0))); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return dp[m][n]; }
+function ccParse(line) {
+  const raw = String(line || '').trim(); if (!raw) return null;
+  const toks = raw.split(/\s+/); const w0 = ccNorm(toks[0]).replace(/:$/, '');
+  let cmd = Object.keys(CC_CMDS).find(k => CC_CMDS[k].map(ccNorm).includes(w0));
+  if (!cmd) {
+    let best = null, bd = 9; Object.keys(CC_CMDS).forEach(k => CC_CMDS[k].forEach(a => { const dd = ccLev(w0, ccNorm(a)); if (dd < bd) { bd = dd; best = a; } }));
+    return { err: true, raw, hint: bd <= 2 ? best : null };
+  }
+  const rest = toks.slice(1).join(' ');
+  const o = { cmd, raw, arg: rest };
+  if (['fond', 'sol', 'couleur'].includes(cmd)) { const c = CC_COL[ccNorm(rest)]; if (!c) return { err: true, raw, hint: null, why: 'color' }; o.col = c; }
+  if (cmd === 'heros') { const h = CC_HERO[ccNorm(rest)] || CC_HERO[rest.toLowerCase()]; if (!h) return { err: true, raw, why: 'hero' }; o.hero = h; }
+  if (['arbre', 'fleur', 'avance', 'recule', 'attends', 'taille'].includes(cmd)) { o.n = Math.max(1, Math.min(cmd === 'taille' ? 3 : 6, parseInt(rest, 10) || 1)); }
+  if (cmd === 'repete') { const m = /^(\d+)\s*[:\[]?\s*(.+?)\]?$/.exec(rest); if (!m) return { err: true, raw, why: 'repeat' }; const inner = ccParse(m[2]); if (!inner || inner.err || inner.cmd === 'repete') return { err: true, raw, why: 'repeat' }; o.n = Math.min(5, parseInt(m[1], 10)); o.inner = inner; }
+  if (cmd === 'dis' && !rest) return { err: true, raw, why: 'say' };
+  return o;
+}
+const CC_TARGETS = d => [
+  { fr: 'Fond BLEU et un SOLEIL', en: 'BLUE background and a SUN', need: { fond: '#4CC9F0', soleil: 1 } },
+  { fr: 'Fond JAUNE, 2 ARBRES', en: 'YELLOW background, 2 TREES', need: { fond: '#FFD23F', arbre: 2 } },
+  { fr: 'Une MAISON, une LUNE et des ÉTOILES', en: 'A HOUSE, a MOON and STARS', need: { maison: 1, lune: 1, etoiles: 1 } },
+  { fr: 'Sol VERT, 3 FLEURS et un NUAGE', en: 'GREEN ground, 3 FLOWERS and a CLOUD', need: { sol: '#57CC57', fleur: 3, nuage: 1 } },
+  { fr: 'Un héros LION de couleur ROUGE, fond ORANGE', en: 'A LION hero coloured RED, ORANGE background', need: { heros: '🦁', couleur: '#FF4D57', fond: '#FF9F1C' } },
+  { fr: 'Fond NOIR, LUNE, ÉTOILES, MAISON et 2 ARBRES', en: 'BLACK background, MOON, STARS, HOUSE and 2 TREES', need: { fond: '#2B2D42', lune: 1, etoiles: 1, maison: 1, arbre: 2 } }
+].slice(0, d <= 2 ? 5 : 6);
+const CC_LEVELS = [{ star: 4, rock: 0 }, { star: 5, rock: 3 }, { star: 6, rock: 2 }, { star: 7, rock: 4 }, { star: 8, rock: 3, say: true }];
+ZONE_BUILDERS.codecart = function (host) {
+  const d = D(), act0 = ZoneAct.cur || 'draw', chipsOnly = /0$/.test(act0), act = act0.replace(/0$/, ''), tok = window.__sceneTok, alive = () => ngAlive('codecart', act0, tok);
+  const wrap = H('div', { class: 'quiz-wrap cc-wrap' }, host);
+  wrap.style.background = 'linear-gradient(160deg,#5F3DC4 0%,#7048E8 55%,#9775FA 100%)';
+  const panel = H('div', { class: 'qz-panel cc-panel' }, wrap);
+  const title = H('div', { class: 'qz-prog', text: '' }, panel);
+  const goal = H('div', { class: 'cc-goal' }, panel);
+  const sv = S('svg', { viewBox: '0 0 600 340', class: 'cc-scene' }, panel);
+  const ctl = H('div', { class: 'cc-row' }, panel);
+  const lines = H('div', { class: 'cc-lines' }, panel);
+  const row = H('div', { class: 'cc-row' }, panel);
+  const inp = H('input', { class: 'cc-in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }, row);
+  inp.setAttribute('placeholder', T('tape une commande… ex : fond bleu', 'type a command… e.g. background blue'));
+  const add = H('button', { class: 'cc-btn', text: '⏎ ' + T('Ajouter', 'Add') }, row);
+  const chips = H('div', { class: 'cc-chips' + (chipsOnly ? ' big' : '') }, panel);
+  if (chipsOnly) { row.style.display = 'none'; panel.insertBefore(H('div', { class: 'cc-goal', text: '👆 ' + T('Touche les puces : chaque puce écrit une ligne de code !', 'Tap the chips: each chip writes a line of code!') }), chips); }
+  const play = H('button', { class: 'cc-btn cc-play', text: '▶ ' + T('JOUER', 'PLAY') }, ctl);
+  const clr = H('button', { class: 'cc-btn cc-clr', text: '🧹 ' + T('Effacer', 'Clear') }, ctl);
+  let prog = [], level = 0, playing = false, used = new Set(), films = 0;
+  if (act === 'film') Rounds.start('codecart', 3);
+  const targets = CC_TARGETS(d);
+  const EN = isEN();
+  const chipSet = act === 'draw' ? (EN ? ['background blue', 'sun', 'tree 2', 'house', 'moon', 'stars', 'cloud', 'flower 3', 'ground green', 'hero lion', 'color red'] : ['fond bleu', 'soleil', 'arbre 2', 'maison', 'lune', 'étoiles', 'nuage', 'fleur 3', 'sol vert', 'héros lion', 'couleur rouge'])
+    : act === 'anim' ? (EN ? ['move 1', 'move 2', 'jump', 'say Hello!', 'spin'] : ['avance 1', 'avance 2', 'saute', 'dis Bonjour !', 'tourne'])
+    : (EN ? ['hero monkey', 'background pink', 'move 2', 'jump', 'dance', 'say I am a star!', 'repeat 3 jump', 'wait 1', 'color purple'] : ['héros singe', 'fond rose', 'avance 2', 'saute', 'danse', 'dis Je suis une star !', 'répète 3 saute', 'attends 1', 'couleur violet']);
+  chipSet.forEach(c => { const b = H('button', { class: 'cc-chip', text: c }, chips); b.addEventListener('click', () => { inp.value = c; addLine(); }); });
+  /* ---------- the scene (rebuilt live after every line) ---------- */
+  const scene = { fond: '#BDE0FE', sol: '#8CE99A', soleil: 0, lune: 0, nuage: 0, etoiles: 0, arbre: 0, maison: 0, fleur: 0, heros: act === 'draw' ? null : '🦁', couleur: null, taille: 1 };
+  let heroG = null, heroX = 0;
+  const TILE = 60, X0 = 40, GROUND = 270;
+  function computeScene() {
+    Object.assign(scene, { fond: '#BDE0FE', sol: '#8CE99A', soleil: 0, lune: 0, nuage: 0, etoiles: 0, arbre: 0, maison: 0, fleur: 0, heros: act === 'draw' ? null : '🦁', couleur: null, taille: 1 });
+    prog.forEach(p => { if (p.err) return; const c = p.cmd; if (c === 'fond') scene.fond = p.col; else if (c === 'sol') scene.sol = p.col; else if (c === 'heros') scene.heros = p.hero; else if (c === 'couleur') scene.couleur = p.col; else if (c === 'taille') scene.taille = p.n; else if (['soleil', 'lune', 'nuage', 'etoiles', 'maison'].includes(c)) scene[c] = 1; else if (c === 'arbre' || c === 'fleur') scene[c] = Math.max(scene[c], p.n); });
+  }
+  function draw() {
+    sv.innerHTML = ''; computeScene();
+    S('rect', { width: 600, height: 340, fill: scene.fond }, sv);
+    if (scene.etoiles) for (let i = 0; i < 14; i++) S('text', { x: 20 + (i * 43) % 560, y: 24 + (i * 37) % 120, 'font-size': 14, text: '✦', fill: '#FFF3B0' }, sv);
+    if (scene.soleil) S('text', { x: 520, y: 70, 'text-anchor': 'middle', 'font-size': 56, text: '☀️' }, sv);
+    if (scene.lune) S('text', { x: 80, y: 66, 'text-anchor': 'middle', 'font-size': 48, text: '🌙' }, sv);
+    if (scene.nuage) S('text', { x: 300, y: 70, 'text-anchor': 'middle', 'font-size': 52, text: '☁️' }, sv);
+    S('rect', { y: GROUND, width: 600, height: 70, fill: scene.sol }, sv);
+    for (let i = 0; i < scene.arbre; i++) S('text', { x: 470 - i * 70, y: GROUND + 4, 'text-anchor': 'middle', 'font-size': 64, text: '🌳' }, sv);
+    if (scene.maison) S('text', { x: 140, y: GROUND + 4, 'text-anchor': 'middle', 'font-size': 70, text: '🏠' }, sv);
+    for (let i = 0; i < scene.fleur; i++) S('text', { x: 230 + i * 40, y: GROUND + 40, 'text-anchor': 'middle', 'font-size': 30, text: '🌸' }, sv);
+    if (act === 'anim') { const L = CC_LEVELS[level]; for (let t = 0; t <= 8; t++) { S('rect', { x: X0 + t * TILE - 26, y: GROUND - 8, width: 52, height: 10, rx: 4, fill: 'rgba(255,255,255,0.75)' }, sv); S('text', { x: X0 + t * TILE, y: GROUND + 30, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#2B5E1A', 'font-family': 'inherit', text: t }, sv); } S('text', { x: X0 + L.star * TILE, y: GROUND - 20, 'text-anchor': 'middle', 'font-size': 40, text: '⭐' }, sv); if (L.rock) S('text', { x: X0 + L.rock * TILE, y: GROUND - 10, 'text-anchor': 'middle', 'font-size': 40, text: '🪨' }, sv); }
+    if (scene.heros) {
+      heroG = S('g', { transform: 'translate(' + (X0 + heroX * TILE) + ',' + (GROUND - 14) + ')' }, sv);
+      if (scene.couleur) S('circle', { cy: -22, r: 30 * (0.8 + scene.taille * 0.2), fill: scene.couleur, opacity: 0.55 }, heroG);
+      S('text', { 'text-anchor': 'middle', 'font-size': 48 * (0.8 + scene.taille * 0.2), text: scene.heros }, heroG);
+    }
+  }
+  function renderLines() {
+    lines.innerHTML = '';
+    if (!prog.length) { H('div', { class: 'cc-empty', text: chipsOnly ? T('Ton programme est vide. Touche une puce ⬇️', 'Your program is empty. Tap a chip ⬇️') : T('Ton programme est vide. Tape une commande ou touche une puce ⬇️', 'Your program is empty. Type a command or tap a chip ⬇️') }, lines); return; }
+    prog.forEach((p, i) => {
+      const r = H('div', { class: 'cc-line' + (p.err ? ' bad' : '') }, lines);
+      H('span', { class: 'cc-n', text: String(i + 1) }, r);
+      H('span', { class: 'cc-code', text: p.raw }, r);
+      H('span', { class: 'cc-st', text: p.err ? '✗' : '✓' }, r);
+      const x = H('button', { class: 'cc-x', text: '✕' }, r);
+      x.addEventListener('click', () => { prog.splice(i, 1); renderLines(); draw(); check(); });
+      if (p.err) H('div', { class: 'cc-why', text: p.hint ? T('Tu voulais dire « ' + p.hint + ' » ?', 'Did you mean “' + p.hint + '”?') : p.why === 'color' ? T('Couleur inconnue : rouge, bleu, vert, jaune, orange, violet, rose, noir, blanc, marron, gris', 'Unknown colour: red, blue, green, yellow, orange, purple, pink, black, white, brown, grey') : p.why === 'hero' ? T('Héros : lion, singe, robot, oiseau, chat, grenouille, éléphant', 'Heroes: lion, monkey, robot, bird, cat, frog, elephant') : p.why === 'repeat' ? T('Écris : répète 3 saute', 'Write: repeat 3 jump') : p.why === 'say' ? T('Écris ce qu’il dit : dis Bonjour !', 'Write what it says: say Hello!') : T('Je ne connais pas cette commande. Touche une puce pour voir des exemples.', 'I don’t know that command. Tap a chip to see examples.') }, r);
+    });
+    lines.scrollTop = lines.scrollHeight;
+  }
+  function addLine() {
+    const v = inp.value.trim(); if (!v || playing) return;
+    const p = ccParse(v); if (!p) return;
+    prog.push(p); inp.value = ''; renderLines(); draw();
+    if (p.err) { sfx.bad(); Rounds.miss(); say(p.hint ? 'Presque ! Tu voulais dire « ' + p.hint + ' » ?' : 'Je ne comprends pas cette ligne. Regarde l’aide en rouge.', p.hint ? 'Almost! Did you mean “' + p.hint + '”?' : 'I don’t understand that line. Look at the red help.'); }
+    else { sfx.pop(); used.add(p.cmd); if (p.inner) used.add(p.inner.cmd); }
+    check();
+  }
+  add.addEventListener('click', addLine);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addLine(); } });
+  clr.addEventListener('click', () => { if (playing) return; prog = []; heroX = 0; renderLines(); draw(); sfx.tap(); });
+  /* ---------- PLAY: run the program as a cartoon ---------- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function animHero(fromX, toX, hop, ms) { return new Promise(res => { tween(ms, k => { if (!heroG) return; const x = fromX + (toX - fromX) * k; heroG.setAttribute('transform', 'translate(' + (X0 + x * TILE) + ',' + (GROUND - 14 - (hop ? Math.sin(k * Math.PI) * 90 : Math.abs(Math.sin(k * Math.PI * 3)) * 8)) + ')'); }, res); }); }
+  async function runCmd(p, L) {
+    if (!alive() || !heroG) return 'stop';
+    const c = p.cmd;
+    if (c === 'avance' || c === 'recule') { for (let i = 0; i < p.n; i++) { const nx = heroX + (c === 'avance' ? 1 : -1); if (nx < 0 || nx > 8) return 'edge'; if (L && L.rock && nx === L.rock) { fxWobble(heroG); sfx.bad(); return 'rock'; } await animHero(heroX, nx, false, 380); heroX = nx; } }
+    else if (c === 'saute') { const nx = Math.min(8, heroX + 2); if (L && L.rock && nx === L.rock) { await animHero(heroX, heroX + 1, true, 400); heroX += 1; fxWobble(heroG); sfx.bad(); return 'rock'; } await animHero(heroX, nx, true, 650); heroX = nx; sfx.boing(); }
+    else if (c === 'tourne' || c === 'danse') { await new Promise(res => tween(c === 'danse' ? 900 : 600, k => heroG && heroG.setAttribute('transform', 'translate(' + (X0 + heroX * TILE) + ',' + (GROUND - 14) + ') rotate(' + (c === 'danse' ? Math.sin(k * Math.PI * 4) * 25 : k * 360) + ')'), res)); }
+    else if (c === 'dis') { const b = S('g', { transform: 'translate(' + Math.min(470, X0 + heroX * TILE + 20) + ',' + (GROUND - 120) + ')' }, sv); const w = Math.min(260, textEstW(p.arg, 20) + 30); S('rect', { x: 0, y: -26, width: w, height: 44, rx: 16, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3 }, b); S('text', { x: w / 2, y: 3, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, 'font-family': 'inherit', fill: '#2B2D42', text: p.arg.slice(0, 24) }, b); say(p.arg, p.arg); await wait(1600); b.remove(); }
+    else if (c === 'attends') await wait(p.n * 1000);
+    else if (c === 'repete') { for (let i = 0; i < p.n; i++) { const r = await runCmd(p.inner, L); if (r) return r; } }
+    return null;
+  }
+  play.addEventListener('click', async () => {
+    if (playing || !alive()) return;
+    const okLines = prog.filter(p => !p.err);
+    if (!okLines.length) { say('Écris d’abord une commande !', 'Write a command first!'); return; }
+    playing = true; play.disabled = true; heroX = 0; draw(); sfx.whoosh();
+    const L = act === 'anim' ? CC_LEVELS[level] : null; let res = null, said = false;
+    for (const p of okLines) { if (['fond', 'sol', 'soleil', 'lune', 'nuage', 'etoiles', 'arbre', 'maison', 'fleur', 'heros', 'couleur', 'taille'].includes(p.cmd)) continue; if (p.cmd === 'dis') said = true; res = await runCmd(p, L); if (res) break; await wait(120); }
+    playing = false; play.disabled = false;
+    if (!alive()) return;
+    if (act === 'anim') {
+      if (res === 'rock') { say('Aïe, le rocher ! « saute » fait 2 cases : saute depuis la case JUSTE AVANT le rocher pour retomber après.', 'Ouch, the rock! “jump” moves 2 tiles: jump from the tile RIGHT BEFORE the rock to land after it.'); }
+      else if (heroX === L.star && (!L.say || said)) { win(T('⭐ Étoile attrapée !', '⭐ Star caught!')); }
+      else if (heroX === L.star) say('Bravo, tu es sur l’étoile ! Il manque une chose : fais parler ton héros avec « dis ».', 'Well done, you are on the star! One thing missing: make your hero talk with “say”.');
+      else say('Le héros est sur la case ' + heroX + ', l’étoile est sur la case ' + L.star + '. Compte les cases et corrige ton code !', 'The hero is on tile ' + heroX + ', the star is on tile ' + L.star + '. Count the tiles and fix your code!');
+    }
+    if (act === 'film') { const need = d >= 5 ? ['dis', 'repete'] : ['dis']; const kinds9 = new Set(okLines.map(p => p.cmd)); const okF = kinds9.size >= 3 + Math.min(2, films) && need.every(n => kinds9.has(n)); if (okF) { films++; save.codeFilms = (save.codeFilms || []).concat([okLines.map(p => p.raw)]).slice(-5); persist(); win(T('🎬 Film n°' + films + ' enregistré !', '🎬 Film #' + films + ' saved!')); } else say('Joli film ! Pour gagner l’étoile : utilise au moins ' + (3 + Math.min(2, films)) + ' commandes différentes' + (need.includes('repete') ? ', dont « dis » et une boucle « répète »' : ', dont « dis »') + '.', 'Nice film! To win the star: use at least ' + (3 + Math.min(2, films)) + ' different commands' + (need.includes('repete') ? ', including “say” and a “repeat” loop' : ', including “say”') + '.'); }
+  });
+  /* ---------- goals ---------- */
+  function setGoal() {
+    if (act === 'draw') { const tg = targets[level]; goal.innerHTML = ''; H('b', { text: '🎯 ' + T('Dessine en code : ', 'Draw in code: ') + T(tg.fr, tg.en) }, goal); }
+    else if (act === 'anim') { const L = CC_LEVELS[level]; goal.textContent = '🎯 ' + T('Amène le héros sur l’étoile ⭐ (case ' + L.star + ')' + (L.rock ? ' — saute par-dessus le rocher 🪨 (case ' + L.rock + ')' : '') + (L.say ? ', puis fais-le parler avec « dis » !' : ''), 'Bring the hero to the star ⭐ (tile ' + L.star + ')' + (L.rock ? ' — jump over the rock 🪨 (tile ' + L.rock + ')' : '') + (L.say ? ', then make it talk with “say”!' : '')); }
+    else goal.textContent = '🎯 ' + T('Crée ton dessin animé : un héros, un décor, des actions' + (d >= 5 ? ', une boucle « répète »' : '') + ' et des paroles. Puis ▶ JOUER !', 'Create your cartoon: a hero, a set, actions' + (d >= 5 ? ', a “repeat” loop' : '') + ' and words. Then ▶ PLAY!');
+    title.textContent = '💻 ' + T(act === 'draw' ? 'DESSINE EN CODE' : act === 'anim' ? 'ANIME TON HÉROS' : 'MON DESSIN ANIMÉ', act === 'draw' ? 'DRAW IN CODE' : act === 'anim' ? 'ANIMATE YOUR HERO' : 'MY CARTOON') + ' — ' + T('étoile ', 'star ') + Math.min(Rounds.total, Rounds.idx + 1) + '/' + Rounds.total;
+  }
+  function win(msg) {
+    confetti(30); sfx.good();
+    say(msg + ' ' + T('Bravo, petit codeur !', 'Well done, little coder!'), msg + ' Well done, little coder!');
+    if (Rounds.gem()) { setTimeout(() => { if (alive()) zoneComplete(); }, 1200); return; }
+    setTimeout(() => { if (!alive()) return; if (act !== 'film') { level = Math.min(level + 1, (act === 'draw' ? targets.length : CC_LEVELS.length) - 1); prog = []; heroX = 0; renderLines(); } setGoal(); draw(); }, 1800);
+  }
+  function check() {
+    if (act !== 'draw') return; computeScene(); const tg = targets[level];
+    const ok = Object.keys(tg.need).every(k => { const v = tg.need[k]; return typeof v === 'number' ? scene[k] >= v : scene[k] === v; });
+    if (ok && !check._done) { check._done = true; win(T('🖼️ Dessin réussi !', '🖼️ Picture done!')); setTimeout(() => { check._done = false; }, 1900); }
+  }
+  setGoal(); renderLines(); draw();
+  if (chipsOnly) mission(act === 'draw' ? 'DESSINE AVEC LE CODE : touche les puces (fond bleu, soleil…). Chaque puce ajoute une ligne et ton dessin se construit !' : 'FAIS MARCHER LE HÉROS : touche « avance 1 », « saute »… puis ▶ JOUER pour attraper l’étoile !', act === 'draw' ? 'DRAW WITH CODE: tap the chips (background blue, sun…). Each chip adds a line and your picture builds itself!' : 'MAKE THE HERO WALK: tap “move 1”, “jump”… then ▶ PLAY to catch the star!', ZONE_ICONS.codecart);
+  else mission(act === 'draw' ? 'DESSINE EN CODE : tape des commandes (fond bleu, soleil, arbre 2…). Ton dessin se construit à chaque ligne !' : act === 'anim' ? 'ANIME TON HÉROS : écris le programme (avance 2, saute…) puis ▶ JOUER. Attrape l’étoile !' : 'MON DESSIN ANIMÉ : invente ta scène en code, puis ▶ JOUER pour voir ton film !',
+    act === 'draw' ? 'DRAW IN CODE: type commands (background blue, sun, tree 2…). Your picture builds with every line!' : act === 'anim' ? 'ANIMATE YOUR HERO: write the program (move 2, jump…) then ▶ PLAY. Catch the star!' : 'MY CARTOON: invent your scene in code, then ▶ PLAY to watch your film!', ZONE_ICONS.codecart);
+};
+
+/* ================= Z-LANGS — TOUR DU MONDE DES LANGUES (Español · Deutsch · 中文) vs Zazou the zebra =================
+   LEARN first (tap 5 picture cards, native neural voice) → then DUEL: hear the word, tap its picture before Zazou. 5 passport stamps wins. */
+const LANG_INFO = { es: { flag: '🇪🇸', name: ['Espagnol', 'Spanish'], voice: 'es-ES', native: 'Español' }, de: { flag: '🇩🇪', name: ['Allemand', 'German'], voice: 'de-DE', native: 'Deutsch' }, zh: { flag: '🇨🇳', name: ['Chinois', 'Chinese'], voice: 'zh-CN', native: '中文' } };
+// [emoji, fr, en, es, de, zh (characters), pinyin]
+const LANG_BANK = [
+  [['👋', 'bonjour', 'hello', 'hola', 'hallo', '你好', 'nǐ hǎo'], ['🙏', 'merci', 'thank you', 'gracias', 'danke', '谢谢', 'xièxie'], ['🐱', 'chat', 'cat', 'gato', 'Katze', '猫', 'māo'], ['🐶', 'chien', 'dog', 'perro', 'Hund', '狗', 'gǒu'], ['1️⃣', 'un', 'one', 'uno', 'eins', '一', 'yī'], ['2️⃣', 'deux', 'two', 'dos', 'zwei', '二', 'èr'], ['3️⃣', 'trois', 'three', 'tres', 'drei', '三', 'sān'], ['🔴', 'rouge', 'red', 'rojo', 'rot', '红色', 'hóngsè'], ['🔵', 'bleu', 'blue', 'azul', 'blau', '蓝色', 'lánsè'], ['🟢', 'vert', 'green', 'verde', 'grün', '绿色', 'lǜsè'], ['☀️', 'soleil', 'sun', 'sol', 'Sonne', '太阳', 'tàiyáng'], ['🐟', 'poisson', 'fish', 'pez', 'Fisch', '鱼', 'yú'], ['👋🏽', 'au revoir', 'goodbye', 'adiós', 'tschüss', '再见', 'zàijiàn'], ['🍎', 'pomme', 'apple', 'manzana', 'Apfel', '苹果', 'píngguǒ'], ['💧', 'eau', 'water', 'agua', 'Wasser', '水', 'shuǐ']],
+  [['🍞', 'pain', 'bread', 'pan', 'Brot', '面包', 'miànbāo'], ['🥛', 'lait', 'milk', 'leche', 'Milch', '牛奶', 'niúnǎi'], ['👩', 'maman', 'mum', 'mamá', 'Mama', '妈妈', 'māma'], ['👨', 'papa', 'dad', 'papá', 'Papa', '爸爸', 'bàba'], ['🏫', 'école', 'school', 'escuela', 'Schule', '学校', 'xuéxiào'], ['🏠', 'maison', 'house', 'casa', 'Haus', '房子', 'fángzi'], ['📖', 'livre', 'book', 'libro', 'Buch', '书', 'shū'], ['🌙', 'lune', 'moon', 'luna', 'Mond', '月亮', 'yuèliang'], ['🚗', 'voiture', 'car', 'coche', 'Auto', '汽车', 'qìchē'], ['🐦', 'oiseau', 'bird', 'pájaro', 'Vogel', '鸟', 'niǎo'], ['🌳', 'arbre', 'tree', 'árbol', 'Baum', '树', 'shù'], ['✋', 'main', 'hand', 'mano', 'Hand', '手', 'shǒu'], ['👀', 'yeux', 'eyes', 'ojos', 'Augen', '眼睛', 'yǎnjing'], ['🍚', 'riz', 'rice', 'arroz', 'Reis', '米饭', 'mǐfàn'], ['❤️', 'cœur', 'heart', 'corazón', 'Herz', '心', 'xīn']],
+  [['🙋', 'Comment t’appelles-tu ?', 'What is your name?', '¿Cómo te llamas?', 'Wie heißt du?', '你叫什么名字？', 'nǐ jiào shénme míngzi?'], ['😀', 'Je m’appelle Awa.', 'My name is Awa.', 'Me llamo Awa.', 'Ich heiße Awa.', '我叫阿娃。', 'wǒ jiào Āwá.'], ['🌅', 'Bonjour (le matin)', 'Good morning', 'Buenos días', 'Guten Morgen', '早上好', 'zǎoshang hǎo'], ['🎂', 'J’ai dix ans.', 'I am ten.', 'Tengo diez años.', 'Ich bin zehn.', '我十岁。', 'wǒ shí suì.'], ['🥵', 'Il fait chaud.', 'It is hot.', 'Hace calor.', 'Es ist heiß.', '天气很热。', 'tiānqì hěn rè.'], ['🌧️', 'Il pleut.', 'It is raining.', 'Llueve.', 'Es regnet.', '下雨了。', 'xià yǔ le.'], ['❓', 'Où est l’école ?', 'Where is the school?', '¿Dónde está la escuela?', 'Wo ist die Schule?', '学校在哪里？', 'xuéxiào zài nǎlǐ?'], ['😋', 'J’ai faim.', 'I am hungry.', 'Tengo hambre.', 'Ich habe Hunger.', '我饿了。', 'wǒ è le.'], ['🤝', 'Enchanté !', 'Nice to meet you!', '¡Mucho gusto!', 'Freut mich!', '很高兴认识你！', 'hěn gāoxìng rènshi nǐ!'], ['⚽', 'J’aime le football.', 'I like football.', 'Me gusta el fútbol.', 'Ich mag Fußball.', '我喜欢足球。', 'wǒ xǐhuan zúqiú.'], ['🌍', 'Je viens d’Afrique.', 'I come from Africa.', 'Soy de África.', 'Ich komme aus Afrika.', '我来自非洲。', 'wǒ láizì Fēizhōu.'], ['💯', 'Très bien !', 'Very good!', '¡Muy bien!', 'Sehr gut!', '很好！', 'hěn hǎo!']]
+];
+ZONE_BUILDERS.langs = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H;
+  gradDefs(svg);
+  const d = D(), act0 = ZoneAct.cur || 'es', readDuel = /2$/.test(act0), act = act0.replace(/2$/, ''), tok = window.__sceneTok, alive = () => ngAlive('langs', act0, tok);
+  const L = LANG_INFO[act] || LANG_INFO.es, li = { es: 3, de: 4, zh: 5 }[act] || 3;
+  const band = d <= 1 ? 0 : d <= 3 ? 1 : 2;
+  const pool = LANG_BANK[band];
+  const tier = ngTier('langTier_' + act);
+  const THINK = (band === 0 ? 13000 : band === 1 ? 11000 : 12000) - (tier - 1) * 800, ACC = [0.5, 0.6, 0.7, 0.8, 0.88][tier - 1];
+  const speak = it => sayLang(it[li], L.voice, band === 0 ? 0.8 : 0.86);
+  const word = it => act === 'zh' ? it[5] : it[li];
+  S('rect', { width: SW, height: SH, fill: '#E3FAFC' }, svg);
+  const lay = S('g', {}, svg);
+  const cardW = PT(300, 360), cardH = PT(200, 230);
+  const learnSet = shuffle(pool.slice()).slice(0, 5);
+  /* ---------- 1) LEARN: discover 5 cards ---------- */
+  function learn() {
+    lay.innerHTML = '';
+    const heard = new Set();
+    S('text', { x: PT(750, 425), y: PT(80, 120), 'text-anchor': 'middle', 'font-size': PT(36, 32), 'font-weight': 900, fill: '#0B7285', stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: L.flag + ' ' + L.native + ' — ' + T('DÉCOUVERTE', 'DISCOVER') }, lay);
+    const prog = S('text', { x: PT(750, 425), y: PT(130, 172), 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: T('Touche chaque carte pour l’écouter : 0/5', 'Tap each card to hear it: 0/5') }, lay);
+    learnSet.forEach((it, i) => {
+      const xx = PT(i < 3 ? 330 + i * 420 : 540 + (i - 3) * 420, i === 4 ? 425 : 240 + (i % 2) * 370);
+      const y = PT(i < 3 ? 290 : 530, 330 + Math.floor(i / 2) * 270);
+      const g = S('g', { transform: 'translate(' + xx + ',' + y + ')', class: 'grab' }, lay);
+      const bg = S('rect', { x: -cardW / 2 + 10, y: -cardH / 2, width: cardW - 20, height: cardH, rx: 26, fill: '#fff', stroke: '#1098AD', 'stroke-width': 5 }, g);
+      S('text', { y: -cardH / 2 + 74, 'text-anchor': 'middle', 'font-size': 62, text: it[0] }, g);
+      ngText(g, 0, 26, word(it), act === 'zh' ? PT(34, 40) : band === 2 ? PT(24, 30) : PT(32, 40), cardW - 44, { fill: '#0B7285' });
+      ngText(g, 0, PT(70, 78), (act === 'zh' ? it[6] + ' · ' : '') + T(it[1], it[2]), PT(18, 24), cardW - 36, { fill: '#5C6784' });
+      g.addEventListener('pointerdown', () => { if (!alive()) return; speak(it); fxPop(g); heard.add(i); bg.setAttribute('fill', '#E6FCF5'); prog.textContent = T('Touche chaque carte pour l’écouter : ', 'Tap each card to hear it: ') + heard.size + '/5'; if (heard.size === 5) { go.__bg.setAttribute('fill', '#12B886'); fxBob(go, 6, 1400); say('Super ! Tu as écouté les 5. En route pour le duel contre Zazou !', 'Great! You heard all 5. On to the duel against Zazou!'); } });
+    });
+    const go = ngCard(lay, PT(750, 425), PT(730, 1090), PT(540, 560), 86, T('🛂 DUEL CONTRE ZAZOU ▶', '🛂 DUEL ZAZOU ▶'), { fill: '#ADB5BD', stroke: '#fff', color: '#fff', fs: 30 });
+    go.addEventListener('pointerdown', () => { if (!alive()) return; if (heard.size < 5) { say('Écoute d’abord les 5 cartes : on apprend AVANT de jouer !', 'First listen to all 5 cards: we learn BEFORE we play!'); return; } duel(); });
+    say('Découvre 5 mots en ' + L.name[0].toLowerCase() + ' ! Touche chaque carte pour entendre la vraie voix.', 'Discover 5 words in ' + L.name[1] + '! Tap each card to hear the real voice.');
+  }
+  /* ---------- 2) DUEL: listen → tap the picture before Zazou ---------- */
+  let rv = null;
+  function duel() {
+    lay.innerHTML = '';
+    rv = ngRival(lay, PT, { me: '🛂 ' + T('Toi', 'You'), bot: '🦓 Zazou-' + tier, goal: 5 });
+    const qG = S('g', {}, lay), opts = S('g', {}, lay);
+    const finish = won => {
+      rv.stop();
+      if (won) { save['langTier_' + act] = Math.min(5, tier + 1); persist(); confetti(40); sfx.fanfare(); say('Passeport complet ! Tu parles un peu ' + L.name[0].toLowerCase() + ' ! ' + (act === 'es' ? '¡Muy bien!' : act === 'de' ? 'Sehr gut!' : '很好！'), 'Passport complete! You speak a little ' + L.name[1] + '!'); setTimeout(() => { if (alive()) zoneComplete(); }, 1600); }
+      else ngEndMatch(lay, PT, false, { botIcon: '🦓', loseFr: 'Zazou a gagné… Réécoute les mots et prends ta revanche !', loseEn: 'Zazou won… Listen to the words again and take your rematch!', rematch: () => { Rounds.start('langs', 5); learn(); } });
+    };
+    const next = () => {
+      qG.innerHTML = ''; opts.innerHTML = '';
+      const it = pickFresh('langs_' + act0 + band, learnSet.concat(pool.filter(p => !learnSet.includes(p)).slice(0, 3)), x => x[1]);
+      const choices = shuffle([it].concat(shuffle(pool.filter(p => p !== it)).slice(0, 3)));
+      const readMode = readDuel;
+      S('rect', { x: PT(450, 125), y: PT(160, 210), width: PT(600, 600), height: PT(120, 150), rx: 28, fill: '#fff', stroke: '#1098AD', 'stroke-width': 6 }, qG);
+      const spk = ngCard(qG, PT(560, 230), PT(220, 285), 110, 90, '🔊', { fs: 44, stroke: '#1098AD', fill: '#C5F6FA' });
+      spk.addEventListener('pointerdown', () => speak(it));
+      ngText(qG, PT(820, 510), PT(230, 295), readMode ? word(it) + (act === 'zh' ? ' · ' + it[6] : '') : T('Écoute… quelle image ?', 'Listen… which picture?'), readMode ? (act === 'zh' ? PT(30, 38) : PT(26, 36)) : PT(28, 32), PT(380, 400), { fill: '#0B7285' });
+      speak(it);
+      let settled = false;
+      const resolve = mine => {
+        if (settled) return; settled = true; rv.stop();
+        [...opts.children].forEach(c => { c.__locked = true; if (c.__it === it) c.__bg.setAttribute('fill', '#B2F2BB'); });
+        if (mine) { rv.my++; Rounds.gem(); sfx.good(); confetti(12); say('Tampon ! « ' + it[li] + ' » veut dire « ' + T(it[1], it[2]) + ' ».', 'Stamp! “' + it[li] + '” means “' + it[2] + '”.'); }
+        else { rv.bot++; say('Zazou a trouvé : « ' + it[li] + ' » = « ' + T(it[1], it[2]) + ' ».', 'Zazou found it: “' + it[li] + '” = “' + it[2] + '”.'); }
+        rv.upd();
+        if (rv.my >= 5) return finish(true); if (rv.bot >= 5) return finish(false);
+        setTimeout(() => { if (alive()) next(); }, 2200);
+      };
+      choices.forEach((c, i) => {
+        const x = readDuel ? PT(560 + (i % 2) * 380, 425) : PT(375 + i * 250, 245 + (i % 2) * 360), y = readDuel ? PT(480 + Math.floor(i / 2) * 150, 560 + i * 170) : PT(560, 620 + Math.floor(i / 2) * 330);
+        const g = readDuel ? ngCard(opts, x, y, PT(360, 700), PT(120, 140), T(c[1], c[2]), { stroke: '#1098AD', fs: PT(28, 38) }) : ngCard(opts, x, y, PT(220, 320), PT(200, 280), '', { stroke: '#1098AD' });
+        if (!readDuel) S('text', { y: PT(30, 40), 'text-anchor': 'middle', 'font-size': PT(90, 120), text: c[0] }, g);
+        g.__it = c;
+        g.addEventListener('pointerdown', () => {
+          if (settled || g.__locked || !alive()) return;
+          if (c === it) return resolve(true);
+          g.__locked = true; g.__bg.setAttribute('fill', '#FFE3E3'); fxWobble(g); sfx.bad(); Rounds.miss();
+          say('Ce n’est pas ça. Réécoute avec 🔊 et essaie encore !', 'Not that one. Listen again with 🔊 and try again!');
+        });
+      });
+      rv.think(THINK, () => { if (!alive() || settled) return; if (Math.random() < ACC) resolve(false); else { say('Zazou hésite… vite, à toi !', 'Zazou hesitates… quick, your turn!'); rv.think(THINK * 0.7, () => { if (alive() && !settled) resolve(false); }); } });
+    };
+    if (readDuel) say('Duel de lecture ! Lis la phrase, écoute-la, et touche ce qu’elle VEUT DIRE avant Zazou. 5 tampons et ton passeport est complet !', 'Reading duel! Read the sentence, hear it, and tap what it MEANS before Zazou. 5 stamps and your passport is complete!');
+    else say('Duel ! Écoute le mot, touche la bonne image avant Zazou le zèbre. 5 tampons et ton passeport est complet !', 'Duel! Listen to the word, tap the right picture before Zazou the zebra. 5 stamps and your passport is complete!');
+    setTimeout(() => { if (alive()) next(); }, 2400);
+  }
+  learn();
+  mission(L.flag + ' TOUR DU MONDE — ' + L.name[0].toUpperCase() + ' : découvre 5 mots avec la vraie voix, puis bats Zazou au duel des tampons !', L.flag + ' WORLD TOUR — ' + L.name[1].toUpperCase() + ': discover 5 words with the real voice, then beat Zazou in the stamp duel!', ZONE_ICONS.langs);
+};
+
+
 /* ================= Z17 — PERROQUET COCO (pronunciation & listening, FR + EN) ================= */
 function drawCoco(parent, x, y, s = 1) {
   const g = S('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
@@ -12545,12 +13438,9 @@ ZONE_BUILDERS.puzzle = function (host) {
       // each piece's content sits at its slice's board-local offset — compensate so the VISIBLE
       // slice is centred on its tray spot (pieces were drawn half off-screen on phones)
       const off9 = -FW / 2 + (si + 0.5) * sliceW;
-      let px2 = PT(260 + j * 250, 140 + j * 190) - off9;
-      if (PT(1, 0) !== 1) { // portrait: keep the whole slice inside the phone band
-        const vis9 = px2 + off9;
-        const want9 = Math.min(756 - sliceW / 2, Math.max(94 + sliceW / 2, vis9));
-        px2 += want9 - vis9;
-      }
+      const gap9 = PT(24, 16), stepX9 = sliceW + gap9;
+      let px2 = PT(750, 425) + (j - (nSlices - 1) / 2) * stepX9 - off9; // a centred row: pieces never overlap
+      { const lo9 = Math.max(0, ST.vx || 0) + 10, hi9 = Math.min(PT(1500, 850), (ST.vx || 0) + (ST.vw || PT(1500, 850))) - 10, l9 = px2 + off9 - sliceW / 2; if (l9 < lo9) px2 += lo9 - l9; else if (l9 + sliceW > hi9) px2 -= l9 + sliceW - hi9; }
       const py2 = PT(612, 1230);
       const pc = S('g', { transform: `translate(${px2},${py2})`, class: 'grab' }, pieceG);
       const inner = S('g', { 'clip-path': 'url(#' + cid + ')' }, pc);

@@ -9,13 +9,15 @@ with an acted demo. A door id appearing across many classes marks a game still s
 | orchard (MATHS) | count | count<br>add | count<br>add<br>ligne | ligne<br>mult | ligne<br>mult<br>share | ligne<br>mult<br>frachv | ligne<br>mult<br>frachv |
 | river (LECTURE & SONS) | abc<br>blend<br>syllabes<br>rhyme | abc<br>blend<br>syllabes<br>rhyme | abc<br>blend<br>syllabes<br>rhyme | blend<br>syllabes<br>rhyme | blend<br>syllabes<br>rhyme | blend<br>syllabes<br>rhyme | blend<br>syllabes<br>rhyme |
 | parrot (PRONONCIATION) | ecoute<br>lire | ecoute<br>lire | ecoute<br>lire | ecoute<br>lire | ecoute<br>lire | ecoute<br>lire | ecoute<br>lire |
-| music (MUSIQUE) | xylo<br>song<br>melody | xylo<br>song<br>melody | xylo<br>song<br>melody | song<br>melody<br>rhythm | song<br>melody<br>rhythm | song<br>melody<br>rhythm | song<br>melody<br>rhythm |
+| arena (VOCABULAIRE & GRAMMAIRE) — v1.73, replaces music | vocab<br>gram<br>defs | vocab<br>gram<br>defs | vocab<br>gram<br>defs | vocab<br>gram<br>defs | vocab<br>gram<br>defs | vocab<br>gram<br>defs | vocab<br>gram<br>defs |
 | chess (STRATÉGIE) | pawn<br>rook<br>all | pawn<br>rook<br>all | pawn<br>rook<br>bishop<br>all | rook<br>bishop<br>knight<br>all | bishop<br>knight<br>queen<br>all | knight<br>queen<br>king<br>bishop<br>all | knight<br>queen<br>king<br>bishop<br>all |
 | paint (FORMES & COULEURS) | zebra<br>mix | zebra<br>mix<br>shapes | zebra<br>mix<br>shapes | zebra<br>mix<br>shapes | zebra<br>mix<br>shapes<br>fraction | zebra<br>mix<br>shapes<br>fraction | zebra<br>mix<br>shapes<br>fraction |
 | splash (SCIENCES) | observe<br>volcan | observe<br>volcan | hypo<br>volcan | hypo<br>volcan | archi<br>volcan | archi<br>volcan | archi<br>volcan |
 | garden (SCIENCES) | grow | grow | grow<br>organs | grow<br>organs | grow<br>organs<br>photo | grow<br>organs<br>photo | grow<br>organs<br>photo |
 | safari (GÉOGRAPHIE) | lands | lands | lands<br>capitals | lands<br>capitals | lands<br>capitals | lands<br>capitals | lands<br>capitals |
-| pets (SOINS & CŒUR) | puppy<br>bunny | puppy<br>kitten<br>bunny | puppy<br>kitten<br>bunny | puppy<br>kitten | puppy<br>kitten | puppy<br>kitten | puppy<br>kitten |
+| farm (STRATÉGIE & ARGENT) — v1.73, replaces pets | plant<br>guard | plant<br>guard | plant<br>guard | plant<br>guard<br>invest | plant<br>guard<br>invest | plant<br>guard<br>invest | plant<br>guard<br>invest |
+| codecart (CODAGE) — v1.73 | — | draw<br>anim<br>film | draw<br>anim<br>film | draw<br>anim<br>film | draw<br>anim<br>film | draw<br>anim<br>film | draw<br>anim<br>film |
+| langs (LANGUES DU MONDE) — v1.73 | es<br>de<br>zh | es<br>de<br>zh | es<br>de<br>zh | es<br>de<br>zh | es<br>de<br>zh | es<br>de<br>zh | es<br>de<br>zh |
 | theatre (COMPRÉHENSION) | — | — | — | — | — | — | — |
 | builder (CONSTRUCTION) | s1<br>s2<br>s3<br>s5 | s1<br>s2<br>s3<br>s5 | s1<br>s2<br>s3<br>s4<br>s5 | s2<br>s3<br>s4<br>s5<br>circuit | s2<br>s3<br>s4<br>circuit | s3<br>s4<br>circuit | s3<br>s4<br>circuit |
 | seek (OBSERVATION) | cherche<br>memory | cherche<br>memory | cherche<br>memory | cherche<br>memory | memory<br>logic | memory<br>logic | memory<br>logic |
@@ -38,8 +40,6 @@ with an acted demo. A door id appearing across many classes marks a game still s
 - river:rhyme (MAT–CM2)
 - parrot:ecoute (MAT–CM2)
 - parrot:lire (MAT–CM2)
-- music:song (MAT–CM2)
-- music:melody (MAT–CM2)
 - chess:all (MAT–CM2)
 - chess:bishop (CP–CM2)
 - paint:zebra (MAT–CM2)
@@ -50,8 +50,6 @@ with an acted demo. A door id appearing across many classes marks a game still s
 - garden:organs (CP–CM2)
 - safari:lands (MAT–CM2)
 - safari:capitals (CP–CM2)
-- pets:puppy (MAT–CM2)
-- pets:kitten (SIL–CM2)
 - builder:s2 (MAT–CE2)
 - builder:s3 (MAT–CM2)
 - builder:s4 (CP–CM2)
@@ -75,3 +73,7 @@ with an acted demo. A door id appearing across many classes marks a game still s
 - marche:fruit (MAT–CM2)
 
 New in v1.59.0: `orchard:frachv` (Récolte des fractions, CM1–CM2) and `words:prefab` (Usine des préfixes, CE2–CM2) — the first two purpose-built replacements.
+
+
+## v1.73 note
+The 4 new islands are class-ADAPTIVE in content (4 content bands: MAT/SIL, CP/CE1, CE2/CM1, CM2) rather than class-different in mechanic: the same tug-of-war carries picture words for MAT and precise vocabulary for CM2. Mechanics never repeat ACROSS the island's own activities (DUP law).

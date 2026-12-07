@@ -148,6 +148,19 @@ function checkStage(tag) {
     if (bx.l < L - 10 || bx.r > R + 10 || bx.b > B + 10) { vis++; if (!ex1) ex1 = 'grab ' + Math.round(bx.l) + '..' + Math.round(bx.r) + ' y' + Math.round(bx.t) + '..' + Math.round(bx.b); }
     else if (bx.t < bandBot - 10) { band++; if (!ex2) ex2 = 'grab top ' + Math.round(bx.t) + ' < band ' + Math.round(bandBot); }
   });
+  // BOX: outlined UI boxes (cards, pills, panels) must be fully on screen too
+  let bx9 = 0, exB = '';
+  svg.querySelectorAll('rect').forEach(el => {
+    if (hidden(el, svg)) return;
+    const st = el.getAttribute('stroke'), fl = el.getAttribute('fill');
+    if (!st || st === 'none' || !fl || fl === 'none' || /rgba\([^)]*,\s*0(\.0+)?\)/.test(fl)) return;
+    if (parseFloat(el.getAttribute('x') || 0) < -1500) return; // bled background
+    for (let n = el.parentNode; n && n !== svg; n = n.parentNode) if (n.getAttribute && (n.getAttribute('clip-path') || n.tagName === 'clipPath' || n.tagName === 'defs')) return; // clipped art is cut on purpose
+    const bx = shapeBox(el, svg); if (!bx) return;
+    const w = bx.r - bx.l, h = bx.b - bx.t; if (w < 20 || h < 16 || w > vw * 0.95) return;
+    if (bx.l < L - 6 || bx.r > R + 6) { bx9++; if (!exB) exB = 'box ' + Math.round(bx.l) + '..' + Math.round(bx.r) + ' (screen ' + Math.round(L) + '..' + Math.round(R) + ') y' + Math.round(bx.t); }
+  });
+  if (bx9) errs.push('BOX ' + tag + ': ' + bx9 + ' box(es) cut by the screen edge (' + exB + ')');
   if (vis) errs.push('VIS ' + tag + ': ' + vis + ' off-screen (' + ex1 + ')');
   if (band) errs.push('BAND ' + tag + ': ' + band + ' under the HUD band (' + ex2 + ')');
   // OVER: two pieces of writing must not overprint
@@ -177,8 +190,18 @@ for (let grade = 0; grade <= 6; grade++) {
       curTag = z.key + '/' + (act || '-') + '@g' + grade;
       const before = errs.length;
       try { W.enterZone(z.key, act || undefined); } catch (e) { errs.push('CRASH ' + curTag + ': ' + (e.message || e)); }
-      await sleep(45);
+      await sleep(['arena', 'farm', 'langs', 'codecart'].includes(z.key) ? 650 : 45);
       try { checkStage(curTag); } catch (e) { errs.push('CHECKER ' + curTag + ': ' + e.message); }
+      if (z.key === 'langs') { // drive LEARN → DUEL and check the duel screen too
+        try {
+          const grabs = [...d.querySelectorAll('#scene-game svg.stage g.grab')];
+          grabs.slice(0, -1).forEach(g9 => g9.dispatchEvent(new window.Event('pointerdown')));
+          grabs[grabs.length - 1].dispatchEvent(new window.Event('pointerdown'));
+          await sleep(2700);
+          checkStage(curTag + '/duel');
+          if (!/🦓/.test(d.querySelector('#scene-game svg.stage').textContent)) errs.push('FLOWX ' + curTag + ': duel did not open after learning 5 cards');
+        } catch (e) { errs.push('LANGS-DRIVE ' + curTag + ': ' + e.message); }
+      }
       // DUP: two activities of one island at one class must never be the same game
       try {
         const mt = (d.getElementById('mission-text').textContent || '').replace(/\d+/g, '#').trim();

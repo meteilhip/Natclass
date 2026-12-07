@@ -14,7 +14,15 @@ check the owner's own asks is incomplete.**
 | 6 | Every island ends with a SUM-UP; every class ends with a FINAL EXAM | ✅ | Grand Défi win sheet opens with "📜 Tu sais maintenant :" topic recap; Académie Session 3 = class exam (class-correct names) |
 | 7 | Parent access by code; codes globally unique with a CHECK DIGIT and no near-twins — a typo can never open another child | ✅ family code; ◻ school bulk-send | `SYNC.mkCode/okCode`: 10-char code, last char = check digit (mod-32 polynomial); 4,000 simulated single-letter typos → 0 false accepts. Bulk send by school + 2-min visual guide: needs the NATEIVA Learn school backend — open |
 | 8 | Results year over year per subject (ASER-style) | ◻ partial | Per-subject mastery + exam history per class exist in Parent Space; year-over-year archive needs the sync backend history — open |
-| 9 | Four sizes, no overflow/overlap; every language complete | ✅ sizes / ✅ FR-EN | 4-config gate incl. 250×540 (`docs/TEST-LAWS.md`); every string is a T(fr,en) pair |
+| 9 | No overflow/overlap on 250px phones, tablets, laptops AND desktops ("screen-size adaptive"); check ALL games at ALL levels | ✅ v1.73 | Adaptive game frame + `scripts/all-games.mjs`: 10 screen shapes × MAT→CM2 × all 446 activities, laws VIS/BAND/BOX/OVER/DUP/DEMO/FLOW (`docs/TEST-LAWS.md`) |
+| 10 | A BACK button in every game | ✅ v1.73 | ⬅ in the HUD of every game (chapters → map) + phone/browser back gesture; the old 📚 button was hidden under the companion chip |
+| 11 | Demos must show the RIGHT exercise, with a top visual 3D teaching method for kids who struggle | ✅ v1.73 | `actDemo()`: one worked example per activity (~70), same exercise type and class numbers, 3D blocks, ring + hand on each step's focus; auto-plays on first visit of each activity |
+| 12 | Never restart a game after the activity is complete | ✅ v1.73 | `zoneComplete` idempotent + scene freeze; ✕ goes to chapters; next chapter can never be the same one (FLOW law) |
+| 13 | Replace Studio Rythmo with vocabulary, grammar and definitions games vs an opponent, try again, FR + EN | ✅ v1.73 | **Arène des Mots** vs Kiko: tug-of-war (vocab), kart race by drag-and-drop (grammar), steal board (definitions); rematch on loss |
+| 14 | Replace the biscuit game with a drag-and-place money strategy game vs an opponent who takes money | ✅ v1.73 | **Champs de Kofi** vs Bouki the hyena: plant / guard dogs / market prices + 50 % raids; 3 seasons; rematch |
+| 15 | Coding game: type code, see it build, play to animate a mini cartoon | ✅ v1.73 | **Studio Code-Cartoon**: typed FR/EN commands, live build, ▶ animation, loops, friendly "did you mean…?" |
+| 16 | Help kids with Spanish, German and Chinese | ✅ v1.73 | **Tour du Monde des Langues**: learn-first cards + passport duel vs Zazou, native neural voices es-ES / de-DE / zh-CN (pinyin shown) |
+| 17 | Premium quality: harsh critique and fix until 9/10; no activity duplication | ✅ v1.73 | Screenshot critique loop at phone/fold/tablet/desktop; DUP law found and fixed 2 duplicates (MAT puzzles, safari capitals) |
 
 ## The block method (owner ask, Dec 6: "block approach to solve")
 Adapted from the teaching tools the top-rated apps document publicly — the Singapore **bar model**
