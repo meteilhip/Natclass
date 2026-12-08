@@ -470,6 +470,61 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 .gps.done i{ width:100%; background:linear-gradient(135deg,#FF2A32,#E5252A); }
 #gp-lbl{ flex:0 0 auto; font-weight:900; font-size:12px; line-height:1; color:#2B2D42; white-space:nowrap; }
 #gp-lbl b{ color:#E5252A; }
+/* v1.78.1 PRÉPA ÉCOLE — big clear choices, an animated step bar, one highlighted next move */
+@keyframes prepIn { from{ opacity:0; transform:translateY(14px) scale(0.97); } to{ opacity:1; transform:none; } }
+@keyframes prepPulse { 0%,100%{ box-shadow:0 0 0 0 rgba(229,37,42,0.45), 0 8px 20px rgba(27,31,75,0.14); } 50%{ box-shadow:0 0 0 9px rgba(229,37,42,0), 0 8px 20px rgba(27,31,75,0.14); } }
+.prep-hub{ border-color:#5E60CE !important; }
+.prep-h{ font-weight:900; font-size:clamp(1.05rem,4.6vw,1.35rem); color:#3F3D9E; text-align:center; margin:2px 0 6px; }
+.prep-lead{ font-weight:900; font-size:clamp(1rem,4.4vw,1.25rem); color:#2B2D42; text-align:center; margin:8px 0 12px; }
+.prep-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:720px){ .prep-grid:not(.one){ grid-template-columns:1fr 1fr; } }
+.prep-card{ position:relative; display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px 44px 14px 14px; border-radius:22px; background:#fff; border:3px solid var(--c); color:#2B2D42; cursor:pointer; font:inherit; box-shadow:0 8px 20px rgba(27,31,75,0.12); animation:prepIn 0.42s ease both; }
+.prep-card .pc-ic{ flex:none; width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:900; color:#fff; background:var(--c); }
+.prep-card .pc-tx{ min-width:0; display:flex; flex-direction:column; gap:3px; }
+.prep-card b{ font-size:clamp(1rem,4.2vw,1.15rem); font-weight:900; }
+.prep-card small{ font-size:0.8rem; color:#5C677D; font-weight:700; overflow-wrap:anywhere; }
+.prep-card .pc-go{ position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--c); font-size:1.3rem; font-weight:900; }
+.prep-card .pc-badge{ position:absolute; top:-11px; right:14px; background:#E5252A; color:#fff; font-weight:900; font-size:0.72rem; padding:3px 10px; border-radius:999px; }
+.prep-card .pc-badge:empty{ display:none; }
+.prep-card.rec{ animation:prepIn 0.42s ease both, prepPulse 1.8s ease-in-out 0.6s infinite; }
+.prep-card.small{ padding-top:10px; padding-bottom:10px; }
+.prep-card.small .pc-ic{ width:42px; height:42px; font-size:22px; }
+.prep-steps{ position:relative; display:flex; justify-content:space-between; margin:6px 14px 4px; }
+.prep-steps .ps-line{ position:absolute; left:22px; right:22px; top:18px; height:6px; border-radius:6px; background:#E3E8F5; }
+.prep-steps .ps-fill{ height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,#12B886,#E5252A); transition:width 0.7s ease; }
+.prep-steps .ps-dot{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:4px; width:76px; }
+.prep-steps .ps-dot i{ font-style:normal; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; background:#fff; border:4px solid #CED4DA; color:#868E96; }
+.prep-steps .ps-dot.done i{ background:#12B886; border-color:#12B886; color:#fff; }
+.prep-steps .ps-dot.on i{ background:#E5252A; border-color:#fff; color:#fff; box-shadow:0 0 0 4px #E5252A55; animation:prepPulse 1.6s infinite; }
+.prep-steps .ps-dot span{ font-size:0.72rem; font-weight:800; color:#495057; text-align:center; }
+.prep-back{ display:block; margin:14px auto 2px; background:none; border:none; color:#5E60CE; font:inherit; font-weight:900; font-size:0.95rem; cursor:pointer; }
+.prep-note{ margin-top:12px; font-size:0.82rem; font-weight:700; color:#495057; text-align:center; }
+.prep-prog{ margin-top:10px; background:#F1F3FA; border-radius:16px; padding:8px 12px; font-size:0.85rem; color:#495057; }
+.prep-prog summary{ cursor:pointer; font-weight:900; color:#5E60CE; }
+.prep-ready{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px; border-radius:24px; border:4px solid var(--c); background:#fff; text-align:center; animation:prepIn 0.42s ease both; }
+.prep-ready .pr-ic{ font-size:56px; line-height:1; }
+.prep-ready b{ font-size:1.25rem; font-weight:900; color:#2B2D42; }
+.prep-ready span{ font-size:0.85rem; font-weight:700; color:#5C677D; }
+.prep-start{ display:block; margin:16px auto 0; padding:16px 42px; border:none; border-radius:999px; font:inherit; font-weight:900; font-size:1.25rem; color:#fff; background:linear-gradient(135deg,#FF2A32,#E5252A); cursor:pointer; animation:prepIn 0.42s ease 0.15s both, prepPulse 1.6s ease-in-out 0.8s infinite; }
+#btn-prep{ width:auto; padding:0 14px; gap:6px; font-weight:900; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#5E60CE,#3F3D9E); display:inline-flex; align-items:center; }
+#btn-prep span{ font-size:0.9rem; }
+body.ingame #btn-prep{ display:none !important; }
+@keyframes prepGlow { 0%,100%{ box-shadow:0 0 0 0 rgba(94,96,206,0.55); } 50%{ box-shadow:0 0 0 7px rgba(94,96,206,0); } }
+body:not(.ingame) #btn-prep{ animation:prepGlow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce){ .prep-card, .prep-card.rec, .prep-start, .prep-ready, .prep-steps .ps-dot.on i{ animation:none; } }
+/* v1.78.1 ALIVE: nothing stands still — decorative characters, animals, plants and objects in every game breathe or sway
+   (owner: "they are static, no animation — fix all static animation, everywhere"). Tappable answers are left still. */
+@keyframes aliveBob { 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-4px) scale(1.05); } }
+@keyframes aliveSway { 0%,100%{ transform:rotate(-5deg); } 50%{ transform:rotate(5deg); } }
+@keyframes tugPullL { 0%,100%{ transform:rotate(-14deg) translateX(-3px); } 50%{ transform:rotate(-4deg) translateX(3px); } }
+@keyframes tugPullR { 0%,100%{ transform:rotate(14deg) translateX(3px); } 50%{ transform:rotate(4deg) translateX(-3px); } }
+@keyframes ropeTense { 0%,100%{ transform:translateY(0); } 25%{ transform:translateY(-2px); } 75%{ transform:translateY(2px); } }
+.alive-bob{ transform-box:fill-box; transform-origin:50% 90%; animation:aliveBob 1.9s ease-in-out infinite; }
+.alive-sway{ transform-box:fill-box; transform-origin:50% 100%; animation:aliveSway 2.6s ease-in-out infinite; }
+.tug-l{ transform-box:fill-box; transform-origin:50% 100%; animation:tugPullL 0.9s ease-in-out infinite; }
+.tug-r{ transform-box:fill-box; transform-origin:50% 100%; animation:tugPullR 0.9s ease-in-out infinite; }
+.rope-tense{ animation:ropeTense 0.32s linear infinite; }
+@media (prefers-reduced-motion: reduce){ .alive-bob, .alive-sway, .tug-l, .tug-r, .rope-tense{ animation:none; } }
 .an-bar{ position:absolute; left:0; bottom:0; height:5px; width:0; background:#FFD23F; border-radius:0 3px 3px 0; pointer-events:none; transition:width 0.25s linear; }
 body.ingame .act-menu{ padding-top:calc(var(--stageTop) + 6px); }
 body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-top:calc(var(--stageTop) + 6px); }
@@ -598,6 +653,7 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
   <div id="hud">
     <button class="hbtn ig" id="btn-back" title="Retour / Back" aria-label="Retour / Back">⬅</button>
     <button class="hbtn" id="btn-home" title="Île / Island" aria-label="Accueil / Home"></button>
+    <button class="hbtn" id="btn-prep" title="Prépa École / School Prep" aria-label="Prépa École / School Prep">🎓<span>Prépa École</span></button>
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
     <button class="hbtn sun" id="btn-music" title="Musique / Music"></button>
@@ -2091,7 +2147,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.78.0';
+const APP_VERSION = '1.79.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3284,7 +3340,8 @@ const Rounds = {
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
 const GD_SKILL = { robot: null, arena: null, farm: null, codecart: null, langs: null, music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
-function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
+const PREP_ZONES = new Set(['academy']); // v1.78.1: school prep lives behind the 🎓 Prépa button, not among the game islands
+function visibleZones() { return ZONES.filter(z => !PREP_ZONES.has(z.key) && D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
   mark(zKey, actId) { save.acts = save.acts || {}; save.acts[this.key(zKey, actId)] = 1; persist(); },
@@ -11332,107 +11389,115 @@ ZONE_BUILDERS.academy = function (host) {
   const gradeName = GRADES[save.grade] ? T(GRADES[save.grade].fr, GRADES[save.grade].en) : '';
   const pending = Academy.pending; Academy.pending = null;
 
-  let activeTrim = 1;
-  function picker(filter) {
+  // v1.78.1 PRÉPA ÉCOLE — school prep, kept apart from the games, as a guided path a child can follow alone:
+  // home (4 big choices) → revise: ① term → ② subject → ③ start · or the mock exams in order. Animated step bar.
+  const mo9 = new Date().getMonth();
+  let activeTrim = mo9 >= 8 ? 1 : mo9 <= 2 ? 2 : 3; // Sep–Dec T1 · Jan–Mar T2 · Apr–Aug T3
+  const nowTrim = activeTrim;
+  let view = 'home', pickSubj = null, saidHome = false;
+  const SUBJ_CARDS = [
+    ['m', '🔢', 'Maths', 'Maths', '#1C7ED6'],
+    ['l', '📖', 'Français', 'French', '#9B5DE5'],
+    ['e', '🇬🇧', 'Anglais', 'English', '#0CA678'],
+    ['s', '🔬', 'Sciences', 'Science', '#2EC4B6'],
+    ['g', '🌍', 'Histoire-Géo', 'History-Geo', '#F77F00']
+  ];
+  const isCM = d >= 5;
+  const SESSIONS = [
+    { id: 1, icon: '🌱', fr: 'Bilan Trimestre 1', en: 'Term 1 assessment', subFr: '10 questions variées', subEn: '10 varied questions', qn: 10, col: '#06D6A0' },
+    { id: 2, icon: '🌿', fr: 'Bilan Trimestre 2', en: 'Term 2 assessment', subFr: '10 questions variées', subEn: '10 varied questions', qn: 10, col: '#4EA8DE' },
+    { id: 3, icon: '🎓', fr: d >= 6 ? 'Grand Examen Blanc ' + curCountry().exam[0] : 'Examen Blanc ' + gradeName, en: d >= 6 ? curCountry().exam[1] + ' Mock Exam' : gradeName + ' Mock Exam',
+      subFr: isCM ? '20 questions · ⏱ 25 min · texte + rédaction' : '10 questions · bilan complet', subEn: isCM ? '20 questions · ⏱ 25 min · reading + writing' : '10 questions · full check-up', qn: isCM ? 20 : 10, col: '#E5252A' }
+  ];
+  const weakTopics = () => { const st2 = save.topicStats || {}; return topics.filter(t => (st2[t.id] || [0, 0])[1] >= 2 && (st2[t.id][0] / st2[t.id][1]) < 0.75).sort((x, y) => (st2[x.id][0] / st2[x.id][1]) - (st2[y.id][0] / st2[y.id][1])); };
+  function go(v) { sfx.tap(); view = v; render(); }
+  function card(parent, i, icon, title, sub, col, onClick, opts) {
+    opts = opts || {};
+    const b = H('button', { class: 'prep-card' + (opts.rec ? ' rec' : '') + (opts.small ? ' small' : '') }, parent);
+    b.style.setProperty('--c', col); b.style.animationDelay = (i * 0.09) + 's';
+    b.innerHTML = '<span class="pc-ic">' + icon + '</span><span class="pc-tx"><b></b><small></small></span>' + (opts.badge ? '<span class="pc-badge"></span>' : '') + '<span class="pc-go">▶</span>';
+    b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub || '';
+    if (opts.badge) b.querySelector('.pc-badge').textContent = opts.badge;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function stepper(p, k) {
+    const st = H('div', { class: 'prep-steps' }, p);
+    const lbl = [[T('Trimestre', 'Term')], [T('Matière', 'Subject')], [T('C’est parti', 'Go')]];
+    const line = H('div', { class: 'ps-line' }, st), fill = H('div', { class: 'ps-fill' }, line);
+    lbl.forEach((l, i) => { const c = H('div', { class: 'ps-dot' + (i < k ? ' done' : i === k ? ' on' : '') }, st); c.innerHTML = '<i>' + (i < k ? '✓' : i + 1) + '</i><span></span>'; c.querySelector('span').textContent = l[0]; });
+    fill.style.width = (k === 0 ? 0 : k === 1 ? 50 : 100) - 0 + '%';
+    fill.style.width = '0%'; _rawST(() => { fill.style.width = (k * 50) + '%'; }, 60); // the bar grows to the current step
+  }
+  function back(p, to) { const b = H('button', { class: 'prep-back', text: '◀ ' + T('Retour', 'Back') }, p); b.addEventListener('click', () => go(to)); }
+  function picker(filter) { view = filter ? 'search' : 'home'; render(filter); }
+  function render(filter) {
     wrap.innerHTML = '';
-    const p = H('div', { class: 'qz-panel' }, wrap);
-    H('div', { class: 'qz-title', text: T('🎓 Académie des Champions — ' + gradeName, '🎓 Champions Academy — ' + gradeName) }, p);
-    H('div', { class: 'qz-sub', text: T('Prépa par trimestre & matière + Grand Examen Blanc ' + gradeName, 'Prep by trimester & subject + Official ' + gradeName + ' Mock Exam') }, p);
-    const cur = CURRICULUM[save.grade] || CURRICULUM[0];
-    const cb = H('div', { class: 'qz-cur' }, p);
-    cb.innerHTML = '<b>' + T('Programme officiel ' + gradeName + ' :', 'Official ' + gradeName + ' curriculum:') + '</b><br>' +
-      '🔢 ' + T(cur.m[0], cur.m[1]) + '<br>📖 ' + T(cur.l[0], cur.l[1]) + '<br>🔬 ' + T(cur.s[0], cur.s[1]) + '<br>🌍 ' + T(cur.g[0], cur.g[1]);
-
-    // TRIMESTER TABS: Trimestre 1 / Trimestre 2 / Trimestre 3
-    H('div', { class: 'qz-sub', style: 'font-weight:900;margin-top:12px;color:#2B2D42;', text: '📅 ' + T('Choisis ton Trimestre — Tests Préparatoires par Matière :', 'Pick your Trimester — Per-Subject Prep Tests:') }, p);
-    const tBar = H('div', { class: 'qz-trim-bar' }, p);
-    [1, 2, 3].forEach(tr => {
-      const tb = H('button', { class: 'qz-trim-tab' + (activeTrim === tr ? ' on' : ''), text: (tr === 1 ? '🌱 ' : tr === 2 ? '🌿 ' : '🏆 ') + T('Trimestre ' + tr, 'Term ' + tr) }, tBar);
-      tb.addEventListener('click', () => { sfx.tap(); activeTrim = tr; picker(filter); });
-    });
-
-    // Per-subject tests labelled with the selected Trimester, each with its OWN score key!
-    const sjRow = H('div', { class: 'qz-btnrow', style: 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 12px;' }, p);
-    const SUBJ_CARDS = [
-      ['m', '🔢 Maths', '#1C7ED6'],
-      ['l', '📖 Français', '#9B5DE5'],
-      ['e', '🇬🇧 Anglais', '#0CA678'],
-      ['s', '🔬 Sciences', '#2EC4B6'],
-      ['g', '🌍 Histoire-Géo', '#F77F00']
-    ];
-    SUBJ_CARDS.forEach(([sb9, lb9, cl9]) => {
-      const sk9 = save.grade + '_t' + activeTrim + '_' + sb9;
-      const bestSubj = (save.examBest || {})[sk9];
-      const b9 = H('button', { class: 'qz-hintbtn', style: 'border-color:' + cl9 + ';color:' + cl9 + ';font-weight:800;margin-top:4px;' }, sjRow);
-      b9.textContent = lb9 + ' · T' + activeTrim + (bestSubj != null ? ' (🏆 ' + bestSubj + '/10)' : '');
-      b9.addEventListener('click', () => { sfx.boing(); playExam(activeTrim, sb9); });
-    });
-
-    // Official Per-Class Final Exams (Trimestre 1, Trimestre 2, Grand Examen Blanc Officiel)
-    const isCM = d >= 5;
-    const SESSIONS = [
-      { id: 1, icon: '🌱', fr: 'Bilan Trimestre 1', en: 'Term 1 Assessment', subFr: '10 Qs variées · ' + gradeName, subEn: '10 varied Qs · ' + gradeName, qn: 10, grad: 'linear-gradient(135deg,#06D6A0,#118AB2)' },
-      { id: 2, icon: '🌿', fr: 'Bilan Trimestre 2', en: 'Term 2 Assessment', subFr: '10 Qs variées · ' + gradeName, subEn: '10 varied Qs · ' + gradeName, qn: 10, grad: 'linear-gradient(135deg,#4EA8DE,#5E60CE)' },
-      { id: 3, icon: '🎓',
-        fr: d >= 6 ? 'Grand Examen Blanc ' + curCountry().exam[0] : 'Examen Blanc Officiel ' + gradeName,
-        en: d >= 6 ? 'Official ' + curCountry().exam[1] + ' Mock Exam' : 'Official ' + gradeName + ' Mock Exam',
-        subFr: isCM ? '20 Qs · ⏱ 25 min · Texte long + Rédaction' : '10 Qs · Bilan complet ' + gradeName,
-        subEn: isCM ? '20 Qs · ⏱ 25 min · Reading passage + Writing' : '10 Qs · Full ' + gradeName + ' check-up',
-        qn: isCM ? 20 : 10,
-        grad: 'linear-gradient(135deg,#E5252A,#F77F00)' }
-    ];
-    H('div', { class: 'qz-sub', style: 'font-weight:900;margin-top:6px;color:#2B2D42;', text: '📝 ' + T('Examens Officiels — ' + gradeName + ' :', 'Official Exams — ' + gradeName + ':') }, p);
-    const exGrid = H('div', { class: 'qz-btnrow', style: 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 12px 0;' }, p);
-    SESSIONS.forEach(sess => {
-      const sessKey = save.grade + '_s' + sess.id;
-      const bestSess = (save.examBest || {})[sessKey];
-      const sessBtn = H('button', { class: 'qz-next on', style: 'flex:1 1 200px;min-width:180px;padding:12px 14px;background:' + sess.grad + ';border-radius:18px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,0.15);margin-top:4px;' }, exGrid);
-      sessBtn.innerHTML = '<div style="font-size:15px;font-weight:900;">' + sess.icon + ' ' + T(sess.fr, sess.en) + '</div>' +
-        '<div style="font-size:11px;opacity:0.95;margin:3px 0 4px 0;">' + T(sess.subFr, sess.subEn) + '</div>' +
-        '<div style="font-size:12px;font-weight:800;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:10px;display:inline-block;">' +
-        (bestSess != null ? ('🏆 ' + bestSess + ' / ' + sess.qn) : T('Pas encore passé', 'Not taken yet')) + '</div>';
-      sessBtn.addEventListener('click', () => { sfx.boing(); playExam(sess.id, null, { officialFull: sess.id === 3 && isCM }); });
-    });
-
-    const best0 = (save.examBest || {})[save.grade];
-    const log0 = ((save.examLog || {})[save.grade] || []);
-    if (log0.length) {
-      const hist = H('div', { class: 'qz-cur' }, p);
-      const lvl = best0 >= 9 ? T('🏆 Expert', '🏆 Expert') : best0 >= 7 ? T('🌟 Avancé', '🌟 Advanced') : best0 >= 5 ? T('👍 En progrès', '👍 Improving') : T('💪 Débutant courageux', '💪 Brave beginner');
-      hist.innerHTML = '<b>' + T('Ton niveau réel en ' + gradeName + ' : ', 'Your real level in ' + gradeName + ': ') + lvl + '</b><br>' +
-        T('Tes essais : ', 'Your attempts: ') + log0.slice(-6).join(' → ');
+    const p = H('div', { class: 'qz-panel prep-hub' }, wrap);
+    const hd = H('div', { class: 'prep-h' }, p); hd.textContent = '🎓 ' + T('Prépa École', 'School Prep') + ' · ' + gradeName;
+    if (view === 'home') {
+      H('div', { class: 'prep-lead', text: T('Que veux-tu faire aujourd’hui ?', 'What do you want to do today?') }, p);
+      const g = H('div', { class: 'prep-grid' }, p);
+      card(g, 0, '📚', T('Réviser une matière', 'Revise a subject'), T('1 · trimestre → 2 · matière → 3 · 10 questions', '1 · term → 2 · subject → 3 · 10 questions'), '#1C7ED6', () => go('trim'), { rec: true, badge: T('Commence ici', 'Start here') });
+      card(g, 1, '📝', T('Passer un examen blanc', 'Take a mock exam'), SESSIONS.map(x => T(x.fr, x.en)).join(' → '), '#E5252A', () => go('exams'));
+      const wk = weakTopics();
+      if (wk.length) card(g, 2, '💪', T('Mes points faibles', 'My weak spots'), wk.slice(0, 3).map(t => T(t.f, t.e)).join(' · '), '#0CA678', () => { sfx.boing(); playTopic(wk[0]); });
+      card(g, wk.length ? 3 : 2, '⚔️', T('Défi contre le robot', 'Challenge the robot'), T('Quiz Battle : réponds avant Quizzo !', 'Quiz Battle: answer before Quizzo!'), '#2B2D42', () => { sfx.boing(); enterZone('academy', 'battle'); }, { small: true });
+      card(g, wk.length ? 4 : 3, '🔎', T('Un sujet précis', 'One specific topic'), T('fractions, homophones, capitales…', 'fractions, homophones, capitals…'), '#9B5DE5', () => go('search'), { small: true });
+      const log0 = ((save.examLog || {})[save.grade] || []);
+      if (log0.length) H('div', { class: 'prep-note', text: T('Tes derniers examens : ', 'Your last exams: ') + log0.slice(-4).join(' → ') }, p);
+      const cur = CURRICULUM[save.grade] || CURRICULUM[0];
+      const det = H('details', { class: 'prep-prog' }, p);
+      H('summary', { text: '📋 ' + T('Le programme officiel ' + gradeName, 'The official ' + gradeName + ' curriculum') }, det);
+      H('div', {}, det).innerHTML = '🔢 ' + T(cur.m[0], cur.m[1]) + '<br>📖 ' + T(cur.l[0], cur.l[1]) + '<br>🔬 ' + T(cur.s[0], cur.s[1]) + '<br>🌍 ' + T(cur.g[0], cur.g[1]);
+      if (!saidHome) { saidHome = true; say('Prépa École ! Choisis : réviser une matière, ou passer un examen blanc.', 'School Prep! Choose: revise a subject, or take a mock exam.', 0.86); }
+      mission('Prépa École ' + gradeName + ' : réviser une matière ou passer un examen blanc.', gradeName + ' School Prep: revise a subject or take a mock exam.', ZONE_ICONS.academy);
+    } else if (view === 'trim') {
+      stepper(p, 0);
+      H('div', { class: 'prep-lead', text: T('Étape 1 : quel trimestre ?', 'Step 1: which term?') }, p);
+      const g = H('div', { class: 'prep-grid' }, p);
+      [1, 2, 3].forEach((tr, i) => card(g, i, tr === 1 ? '🌱' : tr === 2 ? '🌿' : '🏆', T('Trimestre ' + tr, 'Term ' + tr), tr === nowTrim ? T('C’est le trimestre en cours', 'This is the current term') : tr < nowTrim ? T('Pour réviser ce qui est passé', 'To revise what you did') : T('Pour prendre de l’avance', 'To get ahead'), ['#06D6A0', '#4EA8DE', '#F77F00'][i], () => { activeTrim = tr; go('subj'); }, { rec: tr === nowTrim, badge: tr === nowTrim ? T('⭐ Maintenant', '⭐ Now') : '' }));
+      back(p, 'home');
+      say('Étape 1 : choisis ton trimestre.', 'Step 1: choose your term.', 0.86);
+    } else if (view === 'subj') {
+      stepper(p, 1);
+      H('div', { class: 'prep-lead', text: T('Étape 2 : quelle matière ? (Trimestre ' + activeTrim + ')', 'Step 2: which subject? (Term ' + activeTrim + ')') }, p);
+      const g = H('div', { class: 'prep-grid' }, p);
+      SUBJ_CARDS.forEach(([sb, ic, fr, en, col], i) => { const best = (save.examBest || {})[save.grade + '_t' + activeTrim + '_' + sb]; card(g, i, ic, T(fr, en), best != null ? '🏆 ' + T('Meilleur score : ', 'Best score: ') + best + '/10' : T('Pas encore fait', 'Not done yet'), col, () => { pickSubj = sb; go('ready'); }, { rec: best == null && !SUBJ_CARDS.slice(0, i).some(x => (save.examBest || {})[save.grade + '_t' + activeTrim + '_' + x[0]] == null) }); });
+      back(p, 'trim');
+      say('Étape 2 : choisis ta matière.', 'Step 2: choose your subject.', 0.86);
+    } else if (view === 'ready') {
+      stepper(p, 2);
+      const sj = SUBJ_CARDS.find(x => x[0] === pickSubj) || SUBJ_CARDS[0];
+      H('div', { class: 'prep-lead', text: T('Étape 3 : prêt ?', 'Step 3: ready?') }, p);
+      const sum = H('div', { class: 'prep-ready' }, p); sum.style.setProperty('--c', sj[4]);
+      sum.innerHTML = '<div class="pr-ic">' + sj[1] + '</div><b></b><span></span>';
+      sum.querySelector('b').textContent = T(sj[2], sj[3]) + ' · ' + T('Trimestre ', 'Term ') + activeTrim;
+      sum.querySelector('span').textContent = T('10 questions · une astuce 💡 si tu bloques · prends ton temps', '10 questions · a 💡 trick if you are stuck · take your time');
+      const go9 = H('button', { class: 'prep-start', text: '▶ ' + T('COMMENCER', 'START') }, p);
+      go9.addEventListener('click', () => { sfx.boing(); playExam(activeTrim, pickSubj); });
+      back(p, 'subj');
+      say('Étape 3 : ' + T(sj[2], sj[3]) + ', trimestre ' + activeTrim + '. Touche commencer quand tu es prêt !', 'Step 3: ' + sj[3] + ', term ' + activeTrim + '. Tap start when you are ready!', 0.86);
+    } else if (view === 'exams') {
+      H('div', { class: 'prep-lead', text: T('Les examens blancs, dans l’ordre :', 'The mock exams, in order:') }, p);
+      const g = H('div', { class: 'prep-grid one' }, p);
+      const nextIdx = SESSIONS.findIndex(x => (save.examBest || {})[save.grade + '_s' + x.id] == null);
+      SESSIONS.forEach((sess, i) => { const best = (save.examBest || {})[save.grade + '_s' + sess.id]; card(g, i, (i + 1) + '', sess.icon + ' ' + T(sess.fr, sess.en), T(sess.subFr, sess.subEn) + (best != null ? ' · 🏆 ' + best + '/' + sess.qn : ''), sess.col, () => { sfx.boing(); playExam(sess.id, null, { officialFull: sess.id === 3 && isCM }); }, { rec: i === (nextIdx < 0 ? 2 : nextIdx), badge: i === nextIdx ? T('À faire', 'Next') : best != null ? '✓' : '' }); });
+      back(p, 'home');
+      say('Les examens blancs : commence par le premier, puis avance dans l’ordre.', 'The mock exams: start with the first one, then go in order.', 0.86);
+    } else { // search
+      H('div', { class: 'prep-lead', text: T('Un sujet précis :', 'One specific topic:') }, p);
+      const inp = H('input', { class: 'qz-search', type: 'text', autocomplete: 'off', spellcheck: 'false' }, p);
+      inp.placeholder = T('fractions, homophones, capitales…', 'fractions, homophones, capitals…');
+      const chips = H('div', { class: 'qz-chips' }, p);
+      const renderChips = q => {
+        q = (q || '').trim().toLowerCase(); chips.innerHTML = '';
+        const hits = topics.filter(t => !q || t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q));
+        (hits.length ? hits : topics).forEach(t => { const b = H('button', { class: 'qz-chip' }, chips); b.innerHTML = '<span class="dot" style="background:' + (SUBJ[t.sub] ? SUBJ[t.sub].c : '#5E60CE') + '"></span>' + T(t.f, t.e); b.addEventListener('click', () => { sfx.boing(); playTopic(t); }); });
+      };
+      inp.addEventListener('input', ev => renderChips(ev.target.value)); renderChips(filter || '');
+      back(p, 'home');
     }
-    // Weak-spot trainer: ONLY show "À travailler" when the child has ACTUALLY missed questions!
-    {
-      const st2 = save.topicStats || {};
-      const weak = topics.filter(t => (st2[t.id] || [0, 0])[1] >= 2 && (st2[t.id][0] / st2[t.id][1]) < 0.75)
-        .sort((x, y) => (st2[x.id][0] / st2[x.id][1]) - (st2[y.id][0] / st2[y.id][1]));
-      if (weak.length) {
-        const wr = H('div', { class: 'qz-btnrow', style: 'margin:4px 0 8px 0;' }, p);
-        const wb = H('button', { class: 'qz-next on', text: '💪 ' + T('ENTRAÎNEMENT CIBLÉ — tes points faibles', 'WEAK-SPOT TRAINER — your tricky topics') }, wr);
-        wb.style.background = 'linear-gradient(145deg,#06D6A0,#118AB2)';
-        wb.addEventListener('click', () => { sfx.boing(); playTopic(weak[0]); });
-        H('div', { class: 'qz-sub', style: 'font-size:0.85rem;', text: T('Mesuré sur tes réponses — à travailler : ', 'Measured from your answers — to practise: ') + weak.slice(0, 3).map(t => T(t.f, t.e)).join(' · ') }, p);
-      }
-    }
-    const inp = H('input', { class: 'qz-search', type: 'text', autocomplete: 'off', spellcheck: 'false' }, p);
-    inp.placeholder = T('Recherche un sujet : fractions, homophones, capitales…', 'Search a topic: fractions, homophones, capitals…');
-    const chips = H('div', { class: 'qz-chips' }, p);
-    function renderChips(q) {
-      q = (q || '').trim().toLowerCase();
-      chips.innerHTML = '';
-      const hits = topics.filter(t => !q || t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q));
-      (hits.length ? hits : topics).forEach(t => {
-        const b = H('button', { class: 'qz-chip' }, chips);
-        b.innerHTML = '<span class="dot" style="background:' + (SUBJ[t.sub] ? SUBJ[t.sub].c : '#5E60CE') + '"></span>' + T(t.f, t.e);
-        b.addEventListener('click', () => { sfx.boing(); playTopic(t); });
-      });
-    }
-    inp.addEventListener('input', ev => renderChips(ev.target.value));
-    renderChips(filter || '');
-    if (d <= 1) mission('Académie d’éveil ' + gradeName + ' : quiz tout doux en images !', 'Early Academy ' + gradeName + ': gentle picture quiz!', ZONE_ICONS.academy);
-    else if (d <= 4) mission('Académie ' + gradeName + ' : tests par trimestre, matière et examen blanc !', gradeName + ' Academy: trimester tests, subject tests and mock exam!', ZONE_ICONS.academy);
-    else mission('Académie ' + gradeName + ' : tests T1/T2/T3 et Grand Examen Blanc 20 Qs avec chrono et rédaction !', gradeName + ' Academy: T1/T2/T3 tests & 20-Q Mock Exam with timer & writing!', ZONE_ICONS.academy);
   }
 
   function playTopic(t) {
@@ -12099,8 +12164,14 @@ function buildDuel(host, cfg) {
     barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
     const bar = H('div', {}, barW);
     const slow = consecMiss >= 2 ? 2600 : 0;
-    bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;transition:width ' + ((THINK + slow) / 1000) + 's linear;';
-    requestAnimationFrame(() => { bar.style.width = '0%'; });
+    bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;';
+    // v1.78.1: the robot's countdown is driven by the clock, not a CSS transition started in the same frame
+    // (owner: "the bar stopped" — the transition was skipped and the bar sat empty). It empties exactly when the robot answers.
+    const robotDelay = THINK + slow + ri(-300, 500), t0bar = performance.now();
+    const barTick = setInterval(() => {
+      if (settled || !bar.isConnected) { clearInterval(barTick); return; }
+      bar.style.width = Math.max(0, 100 * (1 - (performance.now() - t0bar) / robotDelay)) + '%';
+    }, 80);
     const grid = H('div', { class: 'qz-answers' }, p);
     let settled = false;
     const btns = [];
@@ -12121,7 +12192,7 @@ function buildDuel(host, cfg) {
       }
       setTimeout(roundEnd, 2200);
     }
-    robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
+    robotTimer = setTimeout(robotPlays, robotDelay);
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
@@ -13423,11 +13494,21 @@ ZONE_BUILDERS.arena = function (host) {
     S('ellipse', { cx: PT(750, 425), cy: ropeY + 70, rx: PT(110, 90), ry: 26, fill: '#8A5A33', opacity: 0.6 }, rope);
     S('text', { x: PT(750, 425), y: ropeY + 82, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('BOUE', 'MUD') }, rope);
     const lineG = S('g', {}, rope);
-    S('line', { x1: PT(330, 150), x2: PT(1170, 700), y1: ropeY, y2: ropeY, stroke: '#C77B2E', 'stroke-width': 12, 'stroke-linecap': 'round' }, lineG);
-    S('text', { x: PT(300, 120), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦁' }, lineG);
-    S('text', { x: PT(1200, 730), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦎' }, lineG);
-    S('rect', { x: PT(740, 415), y: ropeY - 34, width: 20, height: 68, rx: 6, fill: '#E5252A' }, lineG);
-    const pull = () => { const off = (rv.bot - rv.my) * PT(56, 34), o0 = lineG.__o || 0; tween(450, k => lineG.setAttribute('transform', 'translate(' + (o0 + (off - o0) * easeOut(k)) + ',0)'), () => { lineG.__o = off; }); };
+    const tense = S('g', { class: 'rope-tense' }, lineG); // the rope trembles while both pull
+    S('line', { x1: PT(330, 150), x2: PT(1170, 700), y1: ropeY, y2: ropeY, stroke: '#C77B2E', 'stroke-width': 12, 'stroke-linecap': 'round' }, tense);
+    for (let k = 0; k < 9; k++) S('line', { x1: PT(380, 190) + k * PT(90, 56), x2: PT(400, 202) + k * PT(90, 56), y1: ropeY - 5, y2: ropeY + 5, stroke: '#8A5A33', 'stroke-width': 3 }, tense); // braid
+    S('rect', { x: PT(740, 415), y: ropeY - 34, width: 20, height: 68, rx: 6, fill: '#E5252A' }, tense);
+    const pl = S('text', { x: PT(300, 120), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦁', class: 'tug-l', 'data-alive': '1' }, lineG);
+    const pr = S('text', { x: PT(1200, 730), y: ropeY + 24, 'text-anchor': 'middle', 'font-size': PT(88, 70), text: '🦎', class: 'tug-r', 'data-alive': '1' }, lineG);
+    pr.style.animationDelay = '-0.45s';
+    const pull = () => {
+      const off = (rv.bot - rv.my) * PT(56, 34), o0 = lineG.__o || 0, dir = off < o0 ? -1 : 1;
+      // a real YANK: overshoot, settle, and a puff of dust under the side that pulled
+      tween(520, k => { const e = easeOut(k), over = Math.sin(k * Math.PI) * PT(22, 14) * dir; lineG.setAttribute('transform', 'translate(' + (o0 + (off - o0) * e + over * (1 - k)) + ',0)'); }, () => { lineG.__o = off; });
+      sfx.whoosh();
+      const dust = S('text', { x: dir < 0 ? PT(300, 120) + off : PT(1200, 730) + off, y: ropeY + 60, 'text-anchor': 'middle', 'font-size': 46, text: '💨', 'data-alive': '1' }, svg);
+      fxPop(dust); setTimeout(() => dust.remove(), 900);
+    };
     const promptG = S('g', {}, svg);
     const cards = S('g', {}, svg);
     round = () => {
@@ -16446,6 +16527,7 @@ $('btn-more').addEventListener('click', ev => {
 });
 document.addEventListener('click', () => { try { $('more-pop').classList.remove('on'); } catch (e) {} });
 window.addEventListener('popstate', () => { if (activeZone) { goBack(); try { if (activeZone) history.pushState({ nat: 1 }, ''); } catch (e) {} } });
+$('btn-prep').addEventListener('click', () => { sfx.tap(); closeAllModals(); enterZone('academy', 'revision'); });
 $('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
 $('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
@@ -16774,11 +16856,30 @@ const AutoNext = {
   }
 };
 _rawSI(() => { try { AutoNext.tick(250); } catch (e) {} }, 250);
+// v1.78.1 ALIVE pass: give every still emoji character / prop on the game stage an idle animation
+const ALIVE_EMOJI = /^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}][\p{Extended_Pictographic}\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*$/u;
+const ALIVE_PLANT = /[🌳🌴🌲🌱🌿🌾🌻🌷🌸🌼🍀🌵🎋🪴🌺]/u;
+_rawSI(() => {
+  try {
+    if (!activeZone) return;
+    const host = $('scene-game'); if (!host) return;
+    host.querySelectorAll('svg text:not([data-alive])').forEach(t => {
+      t.setAttribute('data-alive', '0');
+      if (t.hasAttribute('transform') || t.closest('.grab, button, [data-noauto], defs, clipPath, marker')) return;
+      const txt = (t.textContent || '').trim();
+      if (!txt || txt.length > 8 || !ALIVE_EMOJI.test(txt)) return;
+      if ((parseFloat(t.getAttribute('font-size')) || 0) < 34) return;
+      t.setAttribute('data-alive', '1');
+      t.classList.add(ALIVE_PLANT.test(txt) ? 'alive-sway' : 'alive-bob');
+      t.style.animationDelay = (-Math.random() * 2.4).toFixed(2) + 's';
+    });
+  } catch (e) {}
+}, 500);
 // v1.77: the progress strip shows only while a game is being played (not on the chapter menu / intro card)
 _rawSI(() => {
   try {
     const host9 = $('scene-game');
-    const on9 = !!activeZone && !ZoneAct.intro && !!host9 && !host9.querySelector('.act-menu') && host9.childElementCount > 0 && !document.body.classList.contains('cheering');
+    const on9 = !!activeZone && !ZoneAct.intro && !!host9 && !host9.querySelector('.act-menu, .prep-hub') && host9.childElementCount > 0 && !document.body.classList.contains('cheering');
     if (document.body.classList.contains('gp-on') !== on9) { document.body.classList.toggle('gp-on', on9); if (on9) Rounds.render(); }
   } catch (e) {}
 }, 300);

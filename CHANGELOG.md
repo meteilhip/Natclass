@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.79.0 — 2026-12-08
+**School prep separated from the games and turned into a guided path; nothing on screen stands still.**
+- **🎓 Prépa École** is now its own button on the map (next to 🏠), no longer one island among the games. The game-island count no longer includes it.
+- **A guided path instead of one crowded page.**
+  - Home: 4–5 big choices — *Réviser une matière* (marked "Commence ici"), *Passer un examen blanc*, *Mes points faibles* (only when there are some), *Défi contre le robot*, *Un sujet précis*. The official programme folds into one line.
+  - Revise: an animated 3-step bar ① Trimestre → ② Matière → ③ C'est parti, one question per screen, the current term marked "⭐ Maintenant" (from today's date), the first subject not yet done highlighted, then a summary card and one big ▶ COMMENCER.
+  - Exams: the mock exams in order (Bilan T1 → Bilan T2 → Grand Examen Blanc), the next one to take highlighted.
+  - Every step is read aloud, and ◀ Retour goes back one step.
+- **The progress strip no longer covers the Prépa screens.**
+- **Everything moves.** Decorative characters, animals, plants and props in every game now breathe or sway; the tug-of-war lion and Kiko lean back and pull, the rope trembles, and each point yanks it with a dust puff. Tappable answers stay still. Turned off when the phone asks for reduced motion.
+
+## v1.78.1 — 2026-12-08
+- **Fix: Quiz Battle robot bar stopped.** The robot's countdown bar used a CSS transition started in the same frame it was drawn, so phones skipped it and the bar sat empty. It is now driven by the clock: it runs down smoothly and empties exactly when the robot answers, and freezes where it was when the child answers first.
+
 ## v1.78.0 — 2026-12-08
 **38 countries, each with its own flag, curriculum and class names.**
 - **New countries.** French-speaking Africa: Côte d’Ivoire, Sénégal, RD Congo (Kinshasa), Congo (Brazzaville), Gabon, Bénin, Togo, Burkina Faso, Guinée, Niger, Tchad. English-speaking Africa: Nigeria, Ghana, Kenya, Uganda, Tanzania, Rwanda, South Africa, Zambia, Zimbabwe, Malawi, Sierra Leone, The Gambia, Botswana, Mauritius. Europe: Luxembourg, United Kingdom (England), Ireland, Malta — alongside Cameroon, France, Belgium, Switzerland, Italy, Spain, Canada and the US.

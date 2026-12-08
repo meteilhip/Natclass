@@ -60,7 +60,7 @@ const SNAP = () => {
   return {
     nextUp, zone: W9.activeZone, vis: vis.length, pick: vis.length ? vis[Math.floor(Math.random() * vis.length)] : null, cut,
     cheer: document.body.classList.contains('cheering') || document.getElementById('cheer-card').classList.contains('on'),
-    idx: W9.Rounds.idx, sub: W9.Rounds.subN || 0, menu: !!host.querySelector('.act-menu'),
+    idx: W9.Rounds.idx, sub: W9.Rounds.subN || 0, menu: !!host.querySelector('.act-menu, .prep-hub'),
     gpOn: getComputedStyle(gp).display !== 'none', gpTxt: document.getElementById('gp-lbl').textContent, gpBottom: gr.bottom, top,
     modal: !!document.querySelector('#ch-demo, #help-card, .lz-ov, #bs-ov')
   };
