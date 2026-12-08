@@ -456,6 +456,21 @@ body.ingame.wide #round-gems{ top:30px; left:calc((var(--capL) + 100vw - var(--c
 body.ingame #live-caption{ top:calc(var(--r1h) + var(--r2h) / 2); bottom:auto; left:6px; right:6px; transform:translateY(-50%); max-width:none; height:auto; box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:0.8rem; line-height:1.22; max-height:calc(2.44em + 8px); padding:4px 12px; border-radius:14px; text-align:center; pointer-events:none; z-index:41; background:rgb(27,31,75); }
 body.ingame.wide #live-caption{ top:calc(var(--r1h) / 2); left:var(--capL); right:var(--capR); font-size:0.95rem; }
 body.ingame:has(#live-caption.on) #round-gems{ visibility:hidden; }
+/* v1.77 GAME PROGRESS STRIP: its own reserved row under the HUD band (never over the game, never hidden by
+   the caption): one segment per round, the current one fills as the child sorts/catches, and a label
+   says how many rounds are left to finish the game. */
+#round-gems{ display:none !important; }
+#game-prog{ display:none; position:fixed; left:8px; right:8px; height:20px; z-index:36; align-items:center; gap:7px; padding:0 4px 0 8px; box-sizing:border-box; pointer-events:none;
+  background:rgba(255,255,255,0.93); border:2px solid rgba(17,24,39,0.24); border-radius:12px; box-shadow:0 3px 10px rgba(27,31,75,0.18); }
+body.ingame.gp-on #game-prog{ display:flex; top:calc(var(--r1h) + var(--r2h) + 1px); }
+body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(--capR) - 6px); top:calc(var(--r1h) + 1px); }
+#gp-bar{ flex:1 1 auto; display:flex; gap:3px; min-width:0; }
+.gps{ flex:1 1 0; height:9px; border-radius:6px; background:#E3E8F5; overflow:hidden; }
+.gps i{ display:block; height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,#FFD23F,#FF9F1C); transition:width 0.35s ease; }
+.gps.done i{ width:100%; background:linear-gradient(135deg,#FF2A32,#E5252A); }
+#gp-lbl{ flex:0 0 auto; font-weight:900; font-size:12px; line-height:1; color:#2B2D42; white-space:nowrap; }
+#gp-lbl b{ color:#E5252A; }
+.an-bar{ position:absolute; left:0; bottom:0; height:5px; width:0; background:#FFD23F; border-radius:0 3px 3px 0; pointer-events:none; transition:width 0.25s linear; }
 body.ingame .act-menu{ padding-top:calc(var(--stageTop) + 6px); }
 body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop) + 6px); scroll-padding-top:calc(var(--stageTop) + 6px); }
 body.cheering #scene-game{ pointer-events:none; }
@@ -574,6 +589,7 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
   <div class="scene" id="scene-map"></div>
   <div class="scene" id="scene-game"></div>
   <div id="round-gems"></div>
+  <div id="game-prog" aria-live="polite"><div id="gp-bar"></div><div id="gp-lbl"></div></div>
   <div id="mission-bar"><div id="mission-subject"></div><div id="mission-icon"></div><div id="mission-text"></div><div id="mission-trick" title="Astuce / Trick">💡</div><div id="mission-speaker"></div></div>
   <div id="hud">
     <button class="hbtn ig" id="btn-back" title="Retour / Back" aria-label="Retour / Back">⬅</button>
@@ -1443,7 +1459,7 @@ function clampBand(root9) {
         if (m9) x9 += parseFloat(m9[1]);
         n9 = n9.parentNode;
       }
-      let loE = 0, hiE = 0, has9 = false;
+      let loE = Infinity, hiE = -Infinity, has9 = false; // the children's own box (a clip-offset piece's origin is not part of it)
       for (const ch9 of el9.children) {
         if (ch9.tagName === 'rect' && ch9.hasAttribute('width')) { const a9 = parseFloat(ch9.getAttribute('x') || 0), w9 = parseFloat(ch9.getAttribute('width') || 0); loE = Math.min(loE, a9); hiE = Math.max(hiE, a9 + w9); has9 = true; }
         else if (ch9.tagName === 'ellipse') { const c9 = parseFloat(ch9.getAttribute('cx') || 0), r9 = parseFloat(ch9.getAttribute('rx') || 0); loE = Math.min(loE, c9 - r9); hiE = Math.max(hiE, c9 + r9); has9 = true; }
@@ -1973,7 +1989,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.76.0';
+const APP_VERSION = '1.77.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2020,7 +2036,8 @@ const Frame = {
     try { const r = $('hud').getBoundingClientRect(); if (r.height > 20) r1 = Math.round(r.bottom); } catch (e) {}
     if (!r1) r1 = Wd < 330 ? 46 : Wd <= 560 ? 56 : Wd <= 760 ? 66 : 74;
     const r2 = wide ? 0 : (Hd < 620 ? 42 : 50);
-    const top = r1 + r2 + 4;
+    const gp = 23; // v1.77: reserved row for the game progress strip
+    const top = r1 + r2 + gp + 4;
     b.style.setProperty('--r1h', r1 + 'px'); b.style.setProperty('--r2h', r2 + 'px'); b.style.setProperty('--stageTop', top + 'px');
     if (wide) {
       let L = 600, R = 260;
@@ -2053,8 +2070,9 @@ function stageFit(W, H, landscape) {
   const winW = Math.max(1, innerWidth), winH = Math.max(1, innerHeight);
   const top = activeZone ? (Frame.m.top || 0) : 0, bot = activeZone ? 6 : 0;
   const aH = Math.max(80, winH - top - bot);
-  let sc = Math.min(winW / W, aH / H), sliceX = false;
-  if (!landscape && winW / aH < W / H) { sc = aH / H; sliceX = true; }
+  // v1.77: always fit the WHOLE design rect (no side crop on tall phones): moving targets spawned near
+  // the edges were half off-screen and impossible to tap. Letterbox bands are filled by bleedRect.
+  const sc = Math.min(winW / W, aH / H), sliceX = false;
   const vw = winW / sc, vh = winH / sc;
   const vx = W / 2 - vw / 2, vy = -(top / sc) - (aH / sc - H) / 2;
   return { sc, vx, vy, vw, vh, sliceX, top };
@@ -2144,6 +2162,7 @@ function showGdCorrections(list9) {
 }
 /* CH_DEMO: 3-step acted intro per island — what you'll see, what YOU do, the named trick */
 const CH_DEMO = {
+  robot: [['Le Robo-Lab : Kiki le robot fait EXACTEMENT ce que dit ton programme, bloc par bloc.', 'The Robo-Lab: Kiki the robot does EXACTLY what your program says, block by block.', '🤖⚡'], ['TOI, tu écris les blocs, puis ▶ LANCE : le bloc qui brille est celui que Kiki fait.', 'YOU write the blocks, then ▶ RUN: the glowing block is the one Kiki is doing.', '🧩▶'], ['Si Kiki se trompe, regarde le bloc rouge : c’est là qu’il faut réparer !', 'If Kiki goes wrong, look at the red block: that is where to fix it!', '🐞🔧']],
   arena: [['L’Arène des Mots : Kiko le caméléon te défie en vocabulaire, grammaire et définitions !', 'The Word Arena: Kiko the chameleon challenges you in vocabulary, grammar and definitions!', '🦎⚔️'], ['TOI, tu trouves le bon mot, tu le glisses au bon endroit, tu voles ses cartes', 'YOU find the right word, drag it to the right place, steal his cards', '👆📖'], ['L’astuce : lis jusqu’au bout et relis la phrase avec ton mot — si ça sonne juste, c’est juste !', 'The trick: read to the end and reread the sentence with your word — if it sounds right, it is right!', '💡']],
   farm: [['Les champs de Kofi : plante, récolte, deviens riche… mais Bouki la hyène rôde !', 'Kofi’s fields: plant, harvest, get rich… but Bouki the hyena prowls!', '🌽🐺'], ['TOI, tu glisses tes graines sur les champs et tu places des chiens de garde', 'YOU drag seeds onto plots and place guard dogs', '👆🐕'], ['L’astuce : un champ à 3 soleils rapporte 3 fois plus — prends-les en premier !', 'The trick: a 3-sun plot earns 3 times more — grab them first!', '💡']],
   codecart: [['Le Studio Code-Cartoon : tu ÉCRIS du code et ton dessin se construit !', 'The Code-Cartoon Studio: you WRITE code and your picture builds itself!', '💻🎬'], ['TOI, tu tapes « fond bleu », « soleil », « avance 2 », puis ▶ JOUER', 'YOU type “background blue”, “sun”, “move 2”, then ▶ PLAY', '⌨️▶'], ['L’astuce : une commande par ligne ; si une ligne est rouge, lis l’aide et corrige !', 'The trick: one command per line; if a line is red, read the help and fix it!', '💡']],
@@ -2296,7 +2315,7 @@ function missChoice(opts9) { // { onSee, onRetry, onSkip }
 }
 /* what each island's demo ACTS OUT: the items enter one by one, counted and tapped */
 const DEMO_SEQ = {
-  arena: ['A', 'B', 'C'], farm: ['🌽', '🥜', '🐕'], codecart: ['</>', '▶', '🎬'], langs: ['¡Hola!', 'Hallo!', '你好'],
+  robot: ['⬆', '➡', '⚡'], arena: ['A', 'B', 'C'], farm: ['🌽', '🥜', '🐕'], codecart: ['</>', '▶', '🎬'], langs: ['¡Hola!', 'Hallo!', '你好'],
   orchard: ['\u{1F96D}', '\u{1F96D}', '\u{1F96D}'], bubbles: ['1', '2', '3'], river: ['BA', 'NA', 'NE'],
   parrot: ['A', 'O', 'I'], music: ['\u{1F535}', '\u{1F7E1}', '\u{1F534}'], chess: ['\u265F', '\u265E', '\u265B'],
   paint: ['\u{1F534}', '\u{1F7E1}', '\u{1F535}'], splash: ['\u{1FAA8}', '\u{1F343}', '\u{1F986}'],
@@ -2371,10 +2390,61 @@ function _dmVsScene(svg, k, me, bot, q) {
   if (k === 2) DMK.ring(svg, 410, 196, 36, '#FF4D57');
   if (k === 3) { DMK.t(svg, 260, 250, T('5 ⭐ = VICTOIRE 🏆', '5 ⭐ = VICTORY 🏆'), 22, '#FFD23F'); }
 }
+/* v1.77 Robo-Lab demo scene: a small 3D grid, Kiki, footprints and the program strip with the running block lit */
+function _dmRobot(svg, o) {
+  DMK.bg(svg, '#E7F5FF', '#D0EBFF');
+  const cs = 50, x0 = 30, y0 = 70, n = o.n || 4;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < n; c++) { S('rect', { x: x0 + c * cs + 2, y: y0 + r * cs * 0.8 + 6, width: cs - 4, height: cs * 0.8 - 4, rx: 7, fill: '#3B5BDB' }, svg); S('rect', { x: x0 + c * cs + 2, y: y0 + r * cs * 0.8 + 2, width: cs - 4, height: cs * 0.8 - 4, rx: 7, fill: (r + c) % 2 ? '#D0EBFF' : '#F1F8FF', stroke: '#74C0FC', 'stroke-width': 1.5 }, svg); }
+  const at = (c, r) => [x0 + c * cs + cs / 2, y0 + r * cs * 0.8 + cs * 0.4];
+  (o.walls || []).forEach(([c, r]) => { const [x, y] = at(c, r); S('rect', { x: x - 18, y: y - 16, width: 36, height: 22, rx: 4, fill: '#D9A066', stroke: '#8A5A33', 'stroke-width': 2 }, svg); S('rect', { x: x - 18, y: y + 6, width: 36, height: 10, rx: 3, fill: '#A0682F' }, svg); });
+  const [gx, gy] = at(o.goal[0], o.goal[1]); DMK.em(svg, gx, gy + 9, '⚡', 26);
+  (o.trail || []).forEach(([c, r], i) => { const [x, y] = at(c, r); DMK.pop(S('circle', { cx: x, cy: y + 12, r: 7, fill: '#FFD43B', stroke: '#E67700', 'stroke-width': 2 }, svg), i); });
+  const [bx, by] = at(o.bot[0], o.bot[1]); DMK.em(svg, bx, by + 8, '🤖', 30);
+  if (o.face != null) DMK.t(svg, bx + [0, 20, 0, -20][o.face], by + [-20, 2, 24, 2][o.face], ['▲', '▶', '▼', '◀'][o.face], 14, '#FA5252');
+  if (o.bang) DMK.em(svg, o.bang[0], o.bang[1], '💥', 26);
+  // the program strip
+  const bx0 = 262; let y = 64;
+  if (o.label) { DMK.t(svg, 380, y, o.label, 15, '#1B1F4B'); y += 14; }
+  (o.rows || [o.blocks]).forEach((row, ri9) => {
+    if (o.rowLabels) DMK.t(svg, bx0 - 2, y + 28, o.rowLabels[ri9], 13, '#C2255C', { 'text-anchor': 'start' });
+    const off = o.rowLabels ? 46 : 0;
+    row.forEach((ic, i) => { const x = bx0 + off + i * 40; const lit = o.lit && o.lit[0] === ri9 && o.lit[1] === i; const bad = o.bad && o.bad[0] === ri9 && o.bad[1] === i;
+      DMK.pop(S('rect', { x, y: y + 8, width: 34, height: 34, rx: 8, fill: ['#1C7ED6', '#2F9E44', '#E8590C', '#9C36B5', '#C2255C'][(ic.charCodeAt(0) + ic.length) % 5], stroke: bad ? '#FA5252' : lit ? '#FFD43B' : '#fff', 'stroke-width': bad || lit ? 5 : 2.5 }, svg), i, o.delay || 0);
+      DMK.t(svg, x + 17, y + 32, ic, ic.length > 1 && /F1|×/.test(ic) ? 13 : 18, '#fff', { stroke: 'none' }); });
+    y += 48;
+  });
+  if (o.pill) DMK.pill(svg, 380, 250, o.pill, '#fff', o.pillCol || '#1C7ED6', 16);
+  if (o.ring) DMK.ring(svg, o.ring[0], o.ring[1], o.ring[2] || 24, o.ring[3]);
+}
 function actDemo(zKey, actId) {
   const d = D();
   const L = (fr, en) => [fr, en];
   const A = {};
+  // ---------- ROBO-LAB (v1.77) ----------
+  A['robot/fleches'] = () => ({ steps: [L('Kiki 🤖 veut aller à ⚡. D’abord je trace le chemin avec mon doigt : deux cases à droite, puis une en bas.', 'Kiki 🤖 wants to reach ⚡. First I trace the path with my finger: two squares right, then one down.'),
+      L('J’écris UNE flèche par case : droite, droite, bas. Une flèche = un pas.', 'I write ONE arrow per square: right, right, down. One arrow = one step.'),
+      L('▶ LANCE : Kiki suit les flèches une par une. Le bloc qui brille, c’est celui qu’il fait. ⚡ atteint ! À TOI !', '▶ RUN: Kiki follows the arrows one by one. The glowing block is the one he is doing. ⚡ reached! YOUR TURN!')],
+    scene(svg, k) { _dmRobot(svg, { goal: [2, 1], walls: [[1, 1]], bot: k === 2 ? [2, 1] : [0, 0], trail: k === 2 ? [[1, 0], [2, 0], [2, 1]] : k === 0 ? [] : [], blocks: k === 0 ? [] : ['➡', '➡', '⬇'], lit: k === 2 ? [0, 2] : null, label: k ? T('Mon programme', 'My program') : '', ring: k === 0 ? [105, 102, 46] : null, pill: k === 2 ? '➡ ➡ ⬇  =  ⚡ ✓' : null, pillCol: '#2F9E44' }); } });
+  A['robot/seq'] = () => ({ steps: [L('Kiki regarde vers la droite ▶. « Avance » va TOUJOURS là où il regarde.', 'Kiki looks to the right ▶. “Forward” ALWAYS goes where he is looking.'),
+      L('Pour descendre, il TOURNE d’abord ↻, puis il avance. Tourner ne fait pas de pas !', 'To go down, he TURNS first ↻, then moves forward. Turning takes no step!'),
+      L('Programme : avance, avance, tourne ↻, avance. Je joue Kiki dans ma tête, bloc par bloc. À TOI !', 'Program: forward, forward, turn ↻, forward. I play Kiki in my head, block by block. YOUR TURN!')],
+    scene(svg, k) { _dmRobot(svg, { goal: [2, 1], walls: [[3, 0]], bot: k === 2 ? [2, 1] : k === 1 ? [2, 0] : [0, 0], face: k === 0 ? 1 : 2, trail: k >= 1 ? [[1, 0], [2, 0]].concat(k === 2 ? [[2, 1]] : []) : [], blocks: ['⏫', '⏫', '↻', '⏫'].slice(0, k === 0 ? 1 : 4), lit: [0, k === 0 ? 0 : k === 1 ? 2 : 3], label: T('Programme', 'Program'), ring: k === 1 ? [125, 93, 24] : null, pill: k === 2 ? '⏫ ⏫ ↻ ⏫ = ⚡ ✓' : k === 0 ? T('▶ = où il regarde', '▶ = where he looks') : null, pillCol: k === 2 ? '#2F9E44' : '#1C7ED6' }); } });
+  A['robot/loop'] = () => ({ steps: [L('Regarde le chemin : un escalier. Avance, tourne, avance, tourne… et ça RECOMMENCE.', 'Look at the path: a staircase. Forward, turn, forward, turn… and it STARTS AGAIN.'),
+      L('Ce morceau qui revient, c’est le MOTIF. Je l’écris UNE seule fois dans RÉPÈTE.', 'The piece that comes back is the PATTERN. I write it ONCE inside REPEAT.'),
+      L('Il revient 2 fois : RÉPÈTE ×2. 8 blocs écrits en 4 ! À TOI : trouve le motif.', 'It comes back twice: REPEAT ×2. 8 blocks written as 4! YOUR TURN: find the pattern.')],
+    scene(svg, k) { _dmRobot(svg, { goal: [2, 2], bot: k === 2 ? [2, 2] : [0, 0], face: k === 2 ? 1 : 1, trail: [[1, 0], [1, 1], [2, 1], [2, 2]], rows: k === 0 ? [['⏫', '↻', '⏫', '↺', '⏫', '↻', '⏫', '↺']] : [['⏫', '↻', '⏫', '↺']], rowLabels: k === 0 ? null : [k === 2 ? '×2' : '× ?'], lit: k === 2 ? [0, 3] : null, label: k === 0 ? T('8 blocs…', '8 blocks…') : T('RÉPÈTE', 'REPEAT'), ring: k === 0 ? [430, 104, 90] : null, pill: k === 2 ? T('RÉPÈTE ×2 [⏫ ↻ ⏫ ↺] ✓', 'REPEAT ×2 [⏫ ↻ ⏫ ↺] ✓') : null, pillCol: '#2F9E44' }); } });
+  A['robot/cond'] = () => ({ steps: [L('Ici, Kiki avance TOUT SEUL. Je lui donne juste UNE règle pour les murs.', 'Here Kiki moves forward ON HIS OWN. I just give him ONE rule for the walls.'),
+      L('SI un mur 🧱 est devant, ALORS il tourne ↻. SINON, il avance.', 'IF a wall 🧱 is ahead, THEN he turns ↻. ELSE he moves forward.'),
+      L('La même règle marche sur une AUTRE carte : c’est la force d’une condition ! À TOI !', 'The same rule works on ANOTHER map: that is the power of a condition! YOUR TURN!')],
+    scene(svg, k) { _dmRobot(svg, { goal: k === 2 ? [0, 2] : [2, 2], walls: k === 2 ? [[2, 0], [3, 2]] : [[3, 0]], bot: k === 0 ? [0, 0] : k === 1 ? [2, 0] : [0, 2], face: k === 1 ? 2 : 1, trail: k === 1 ? [[1, 0], [2, 0]] : k === 2 ? [[1, 0], [1, 1], [1, 2], [0, 2]] : [], rows: [[T('SI 🧱', 'IF 🧱')], [T('ALORS ↻', 'THEN ↻')]], label: T('La règle', 'The rule'), lit: k === 1 ? [0, 0] : null, ring: k === 1 ? [205, 94, 28, '#FA5252'] : null, pill: k === 2 ? T('Carte 2 : ✓ aussi !', 'Map 2: ✓ too!') : null, pillCol: '#2F9E44' }); } });
+  A['robot/func'] = () => ({ steps: [L('Le chemin répète « avance, tourne ↻ » plusieurs fois, avec un pas entre les deux.', 'The path repeats “forward, turn ↻” several times, with a step in between.'),
+      L('Je range le motif dans une boîte nommée F1 : F1 = avance, tourne ↻.', 'I put the pattern in a box called F1: F1 = forward, turn ↻.'),
+      L('Programme : F1, avance, F1. Écrire une fois, utiliser partout : c’est une FONCTION ! À TOI !', 'Program: F1, forward, F1. Write once, use everywhere: that is a FUNCTION! YOUR TURN!')],
+    scene(svg, k) { _dmRobot(svg, { goal: [2, 2], bot: k === 2 ? [2, 2] : [0, 0], face: 1, trail: [[1, 0], [1, 1], [1, 2], [2, 2]], rows: k === 0 ? [['⏫', '↻', '⏫', '⏫', '↻']] : [['F1', '⏫', 'F1'], ['⏫', '↻']], rowLabels: k === 0 ? null : ['main', 'F1 ='], lit: k === 1 ? [1, 0] : k === 2 ? [0, 2] : null, label: '', ring: k === 1 ? [345, 146, 52] : null, pill: k === 2 ? 'F1 ⏫ F1 = ⚡ ✓' : null, pillCol: '#2F9E44' }); } });
+  A['robot/debug'] = () => ({ steps: [L('Ce programme a UN bug. Je ne devine pas : je le lance ▶ et je REGARDE.', 'This program has ONE bug. I do not guess: I run it ▶ and WATCH.'),
+      L('💥 au 3e bloc : Kiki fonce dans la caisse. Le bug est LÀ (ou juste avant).', '💥 at block 3: Kiki bumps into the crate. The bug is THERE (or just before).'),
+      L('Je remplace ce bloc par le bon, je relance : ⚡ ! Chercher, trouver, réparer. À TOI !', 'I replace that block with the right one and run again: ⚡! Search, find, fix. YOUR TURN!')],
+    scene(svg, k) { _dmRobot(svg, { goal: [2, 1], walls: [[2, 0]], bot: k === 2 ? [2, 1] : [1, 0], trail: k === 2 ? [[1, 0], [1, 1], [2, 1]] : [[1, 0]], blocks: k === 2 ? ['➡', '⬇', '➡'] : ['➡', '➡', '⬇'], bad: k === 1 ? [0, 1] : null, lit: k === 2 ? [0, 2] : null, bang: k === 1 ? [128, 92] : null, label: T('Programme', 'Program'), ring: k === 1 ? [319, 103, 26, '#FA5252'] : null, pill: k === 2 ? T('Bug réparé ✓', 'Bug fixed ✓') : null, pillCol: '#2F9E44' }); } });
   // ---------- BUBBLES ----------
   A['bubbles/catch'] = () => {
     const n = d === 0 ? 3 : d === 1 ? 4 : 5, col = d >= 1 ? ['#4CC9F0', 'bleus', 'blue'] : null;
@@ -2940,7 +3010,7 @@ function render3DSimulatorStage(svg, zKey, actId, stepIdx) {
     try { gi.animate([{ transform: `translate(${gx}px,${gy}px)` }, { transform: `translate(${gx}px,${gy - 10}px)` }, { transform: `translate(${gx}px,${gy}px)` }], { duration: 1400, delay: i9 * 250, iterations: Infinity }); } catch (e) {}
   });
 }
-function demoIntro(z, actId, cb, forceShow) {
+function demoIntro(z, actId, cb, forceShow, midGame) {
   const key9 = save.grade + ':' + z.key + ':' + actId;
   save.demoSeen = save.demoSeen || {};
   const steps9 = getChapterDemoSteps(z, actId);
@@ -2963,7 +3033,9 @@ function demoIntro(z, actId, cb, forceShow) {
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="pp-close" id="chd-replay" style="background:#5E60CE;margin-top:8px;">🔊 ' + T('Réécouter', 'Listen again') + '</button><button class="pp-close" id="chd-next" style="margin-top:8px;"></button></div></div></div>';
   const card9 = ov.querySelector('#chd-card');
   const scene9 = ov.querySelector('#chd-scene');
-  const finish9 = () => { ov.remove(); sceneBump(); cb(); };
+  // midGame: opened from 💡 while playing — only stop the voice; sceneBump would kill the running
+  // game's spawners/round timers and freeze it (owner report v1.76: empty sea, game stuck)
+  const finish9 = () => { ov.remove(); if (midGame) stopVoice(); else sceneBump(); cb(); };
   ov.querySelector('#chd-skip').addEventListener('click', () => { sfx.boing(); finish9(); });
   const show9 = () => {
     const s9 = steps9[k9];
@@ -3068,16 +3140,36 @@ $('mission-bar') && $('mission-bar').addEventListener('click', () => {
 const Rounds = {
   total: 5, idx: 0, mistakes: 0, zone: null,
   start(zoneKey, total = 5) {
-    this.zone = zoneKey; this.total = total; this.idx = 0; this.mistakes = 0; this._subjectSaid = false; this.over = false;
+    this.zone = zoneKey; this.total = total; this.idx = 0; this.mistakes = 0; this._subjectSaid = false; this.over = false; this.subN = 0; this.subNeed = 0;
     const g = $('round-gems'); g.innerHTML = '';
     for (let i = 0; i < total; i++) H('div', { class: 'gem' }, g);
+    this.render();
+  },
+  // in-round progress (bubbles sorted, fish caught…): fills the current segment
+  sub(n, need) { this.subN = Math.max(0, n || 0); this.subNeed = Math.max(0, need || 0); this.render(); },
+  render() {
+    try {
+      const bar = $('gp-bar'), lbl = $('gp-lbl'); if (!bar) return;
+      const tot = Math.max(1, this.total), idx = Math.min(this.idx, tot);
+      if (bar.children.length !== tot) { bar.innerHTML = ''; for (let i = 0; i < tot; i++) H('div', { class: 'gps' }, bar).appendChild(document.createElement('i')); }
+      [...bar.children].forEach((sg, i) => {
+        sg.classList.toggle('done', i < idx);
+        sg.firstChild.style.width = i < idx ? '100%' : (i === idx && this.subNeed ? Math.round(100 * Math.min(1, this.subN / this.subNeed)) + '%' : '0%');
+      });
+      const left = tot - idx, subLeft = this.subNeed ? Math.max(0, this.subNeed - this.subN) : 0;
+      lbl.innerHTML = idx >= tot ? '<b>' + tot + '/' + tot + '</b> ✓'
+        : '<b>' + (idx + 1) + '/' + tot + '</b> · ' + (subLeft && innerWidth >= 360
+          ? T('encore ' + subLeft + (left > 1 ? ' + ' + (left - 1) + ' manche' + (left > 2 ? 's' : '') : ''), subLeft + ' left' + (left > 1 ? ' + ' + (left - 1) + ' round' + (left > 2 ? 's' : '') : ''))
+          : T('encore ' + left, left + ' to go'));
+      lbl.title = T('Manche ' + Math.min(idx + 1, tot) + ' sur ' + tot, 'Round ' + Math.min(idx + 1, tot) + ' of ' + tot);
+    } catch (e) {}
   },
   miss() { this.mistakes++; },
   gem() {
     if (this.over) return true; // activity already complete: never spawn a new round behind the cheer card
     const gems = document.querySelectorAll('#round-gems .gem');
     if (gems[this.idx]) gems[this.idx].classList.add('done');
-    this.idx++;
+    this.idx++; this.subN = 0; this.subNeed = 0; this.render();
     sfx.good();
     confetti(14);
     return this.idx >= this.total;
@@ -3089,7 +3181,7 @@ const Rounds = {
 /* ---- Mastery: every activity completed = a lesson mastered; all activities of an island = crown; all 21 crowns = class complete ---- */
 // islands whose chapters train a SKILL (not quiz topics): their Grand Défi is the hardest version
 // of their OWN game — never a quiz about something the games did not teach.
-const GD_SKILL = { arena: null, farm: null, codecart: null, langs: null, music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
+const GD_SKILL = { robot: null, arena: null, farm: null, codecart: null, langs: null, music: 'melody', seek: 'cherche', create: 'code', pets: null, chess: null, builder: null, marche: null }; // null = the island's last (hardest) chapter
 function visibleZones() { return ZONES.filter(z => D() >= (z.lo || 0) && D() <= (z.hi == null ? 6 : z.hi)); } // islands unlock as kids grow (lo) AND retire when outgrown (hi)
 const Mastery = {
   key(zKey, actId) { return 'g' + save.grade + ':' + zKey + ':' + (actId || 'main'); },
@@ -3253,6 +3345,10 @@ const ZONES = [
     lv: [['Dessine en code', 'Draw in code'], ['Anime ton héros', 'Animate your hero'], ['Boucles et dessin animé', 'Loops and cartoons']],
     subject: { fr: 'CODAGE', en: 'CODING', color: '#7048E8' },
     topics: ['code', 'coding', 'codage', 'programmer', 'programming', 'programme', 'program', 'boucle', 'loop', 'dessin animé', 'cartoon', 'animation', 'algorithme', 'algorithm', 'ordinateur', 'computer'] },
+  { key: 'robot', fr: 'Robo-Lab de Kiki', en: 'Kiki’s Robo-Lab', color: '#1C7ED6', mx: 1200, my: 949, px: 0, py: 0,
+    lv: [['Flèches et chemins', 'Arrows and paths'], ['Boucles et bugs', 'Loops and bugs'], ['Conditions et fonctions', 'Conditions and functions']],
+    subject: { fr: 'CODAGE', en: 'CODING', color: '#1C7ED6' },
+    topics: ['code', 'coding', 'codage', 'programmer', 'programming', 'robot', 'algorithme', 'algorithm', 'boucle', 'loop', 'condition', 'si', 'if', 'fonction', 'function', 'bug', 'débogage', 'debug', 'séquence', 'sequence', 'informatique', 'computer'] },
   { key: 'langs', fr: 'Tour du Monde des Langues', en: 'World Languages Tour', color: '#1098AD', mx: 1350, my: 949, px: 0, py: 0,
     lv: [['Bonjour, merci, couleurs', 'Hello, thanks, colours'], ['Famille, école, maison', 'Family, school, home'], ['Phrases pour se présenter', 'Sentences to introduce yourself']],
     subject: { fr: 'LANGUES DU MONDE', en: 'WORLD LANGUAGES', color: '#1098AD' },
@@ -3308,6 +3404,7 @@ const ZONES = [
 ];
 // 7-grade differentiated island objectives (MAT=0, SIL=1, CP=2, CE1=3, CE2=4, CM1=5, CM2=6) — never identical across CM1 & CM2!
 const ZONE_LV_7 = {
+  robot: [['Flèches : aide Kiki', 'Arrows: help Kiki'], ['Séquences de flèches', 'Arrow sequences'], ['Séquences + chasse au bug', 'Sequences + bug hunt'], ['Avance, tourne et boucles', 'Forward, turn and loops'], ['Boucles et conditions SI', 'Loops and IF conditions'], ['Fonctions F1 et conditions', 'F1 functions and conditions'], ['Algorithmes : boucles, SI, fonctions', 'Algorithms: loops, IF, functions']],
   arena: [['Mots en images FR/EN', 'Picture words FR/EN'], ['Mots et un / une', 'Words and a / an'], ['Contraires et catégories', 'Opposites and categories'], ['Nature des mots & définitions', 'Parts of speech & definitions'], ['Synonymes, familles, accords', 'Synonyms, families, agreement'], ['Accords, temps & dictionnaire CM1', 'CM1 agreement, tenses & dictionary'], ['Vocabulaire précis & grammaire CM2', 'CM2 precise vocabulary & grammar']],
   farm: [['Compte les pièces de la récolte', 'Count the harvest coins'], ['Champs riches = plus de pièces', 'Rich plots = more coins'], ['Additions de récoltes', 'Adding up harvests'], ['Coûts, gains et chiens de garde', 'Costs, gains and guard dogs'], ['Multiplier les récoltes', 'Multiplying harvests'], ['Prix du marché & bénéfices CM1', 'CM1 market prices & profit'], ['Stratégie, 50 % et investissement CM2', 'CM2 strategy, 50% and investing']],
   codecart: [['—', '—'], ['Mes premières commandes', 'My first commands'], ['Dessiner une scène en code', 'Drawing a scene in code'], ['Programmer un trajet', 'Programming a path'], ['Obstacles et sauts', 'Obstacles and jumps'], ['Boucles « répète »', '“Repeat” loops'], ['Mon dessin animé codé CM2', 'CM2 my coded cartoon']],
@@ -3458,6 +3555,7 @@ function zLv(z, dVal) {
 }
 // Concept & trick coaching per zone — harder classes get real strategies (Astuces)
 const TRICKS = {
+  robot: d => d <= 2 ? ['Astuce : trace le chemin avec ton doigt AVANT d’écrire. Une flèche = une case !', 'Trick: trace the path with your finger BEFORE writing. One arrow = one square!'] : ['Astuce : « tourne » ne fait pas avancer ! Mets-toi à la place de Kiki : où regarde-t-il ?', 'Trick: “turn” does not move forward! Put yourself in Kiki’s place: where is he looking?'],
   arena: d => ['Astuce : lis la question jusqu’au bout, puis relis la phrase avec ton mot. Si ça sonne juste, c’est juste !', 'Trick: read the question to the end, then reread the sentence with your word. If it sounds right, it is right!'],
   farm: d => ['Astuce : soleils × valeur de la graine = pièces. Prends les champs riches d’abord' + (d >= 2 ? ' et protège-les avec un chien !' : ' !'), 'Trick: suns × seed value = coins. Grab the rich plots first' + (d >= 2 ? ' and guard them with a dog!' : '!')],
   codecart: d => ['Astuce : une commande par ligne. « saute » fait 2 cases : saute depuis la case juste avant l’obstacle !', 'Trick: one command per line. “jump” moves 2 tiles: jump from the tile right before the obstacle!'],
@@ -3507,6 +3605,7 @@ const TRICKS = {
 };
 // tiny drawn icon per zone for its medallion
 const ZONE_ICONS = {
+  robot: g => { S('rect', { x: -16, y: -8, width: 32, height: 26, rx: 8, fill: '#4DABF7', stroke: '#1864AB', 'stroke-width': 3 }, g); S('rect', { x: -13, y: -28, width: 26, height: 20, rx: 7, fill: '#E7F5FF', stroke: '#1864AB', 'stroke-width': 3 }, g); S('circle', { cx: -5, cy: -18, r: 3, fill: '#1B1F4B' }, g); S('circle', { cx: 5, cy: -18, r: 3, fill: '#1B1F4B' }, g); S('line', { x1: 0, y1: -28, x2: 0, y2: -36, stroke: '#1864AB', 'stroke-width': 3 }, g); S('circle', { cx: 0, cy: -38, r: 3.5, fill: '#FF6B6B' }, g); },
   arena: g => { S('circle', { r: 20, fill: '#E64980' }, g); S('text', { y: 8, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: 'Aa' }, g); },
   farm: g => { S('rect', { x: -20, y: -4, width: 40, height: 22, rx: 4, fill: '#8B5E3C' }, g); S('text', { y: 4, 'text-anchor': 'middle', 'font-size': 22, text: '🌽' }, g); },
   codecart: g => { S('rect', { x: -20, y: -16, width: 40, height: 30, rx: 6, fill: '#2B2D42', stroke: '#7048E8', 'stroke-width': 3 }, g); S('text', { y: 6, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: '#69DB7C', 'font-family': 'monospace', text: '</>' }, g); },
@@ -3865,6 +3964,14 @@ const ZONE_MENUS = {
     { id: 'guard', fr: 'Chiens de garde', en: 'Guard dogs', ic: '🐕' },
     d >= 3 && { id: 'invest', fr: 'Le grand marché', en: 'The big market', ic: '📈' }
   ].filter(Boolean),
+  robot: d => [
+    d <= 2 && { id: 'fleches', fr: 'Suis les flèches', en: 'Follow the arrows', ic: '⬆➡' },
+    d >= 3 && d <= 4 && { id: 'seq', fr: 'Avance et tourne', en: 'Forward and turn', ic: '⏫↻' },
+    d >= 3 && { id: 'loop', fr: 'Les boucles « répète »', en: '“Repeat” loops', ic: '🔁' },
+    d >= 4 && { id: 'cond', fr: 'SI… ALORS…', en: 'IF… THEN…', ic: '🔀' },
+    d >= 5 && { id: 'func', fr: 'Mes fonctions F1', en: 'My F1 functions', ic: 'F1' },
+    d >= 1 && { id: 'debug', fr: 'Chasse au bug', en: 'Bug hunt', ic: '🐞' }
+  ].filter(Boolean),
   codecart: d => d <= 2 ? [ // SIL/CP: tap code chips (no keyboard yet)
     { id: 'draw0', fr: 'Dessine avec les puces de code', en: 'Draw with code chips', ic: '🖍️' },
     { id: 'anim0', fr: 'Fais marcher le héros', en: 'Make the hero walk', ic: '👣' }
@@ -4070,6 +4177,7 @@ function showActMenu(host, z, acts) {
 // which quiz topics each island actually TEACHES in its chapters — the Leçon du défi and the
 // Grand Défi both draw from this same pool, so the final never asks something never shown.
 const GD_POOL = {
+  robot: ['geometrie', 'comparer'],
   arena: ['vocab_fr', 'grammaire', 'conjugaison', 'accords_sv', 'homophones'],
   farm: ['addition', 'tables', 'pourcentages'],
   codecart: ['geometrie', 'comparer'],
@@ -4442,6 +4550,131 @@ const PA = (pcs, draw, trick) => ({ fr: pcs.map(p => p[0]).join(' '), en: pcs.ma
   // without a voice clock (replays, tests) the cues still play, one after the other
   draw: (g, at) => draw(g, at || ((k, fn) => _rawST(() => { try { fn(700); } catch (e) {} }, 150 + k * 520))) });
 
+// v1.77: keep every draggable piece's box fully inside the visible stage (measured on its own rect/circle children)
+function keepPiecesInView(ST, layer) {
+  try {
+    const lo = Math.max(0, ST.vx || 0) + 10, hi = Math.min(ST.W, (ST.vx || 0) + (ST.vw || ST.W)) - 10;
+    [...layer.children].forEach(g => {
+      const m = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(g.getAttribute('transform') || ''); if (!m) return;
+      let a = 1e9, b = -1e9;
+      [...g.children].forEach(ch => {
+        if (ch.tagName === 'rect' && ch.hasAttribute('width')) { const x = +ch.getAttribute('x') || 0; a = Math.min(a, x); b = Math.max(b, x + (+ch.getAttribute('width'))); }
+        else if (ch.tagName === 'circle') { const cx = +ch.getAttribute('cx') || 0, r = +ch.getAttribute('r') || 0; a = Math.min(a, cx - r); b = Math.max(b, cx + r); }
+      });
+      if (b <= a) return;
+      let x = +m[1]; if (x + a < lo) x += lo - (x + a); else if (x + b > hi) x -= (x + b) - hi;
+      if (x !== +m[1]) g.setAttribute('transform', g.getAttribute('transform').replace(m[0], 'translate(' + x + ',' + m[2]));
+    });
+  } catch (e) {}
+}
+/* ---------- v1.77 CONVERSIONS: the measure table, digits SLIDE column by column and the zeros appear ----------
+   Owner: "you don't show that km → m is like adding 000 — show it with arrows and highlights showing the movement".
+   km | hm | dam | m (kg … g, L dL cL): the big number sits in its column, an arrow hops ×10 to each next column
+   while a highlighted 0 drops in, the 000 is braced "+ 000", then the small part slides up into its columns. */
+function convSpec(q) {
+  const tpl = q && q.tpl, nums = (String(q && q.qf || '').match(/\d+/g) || []).map(Number);
+  if (tpl === 'conv_km') return { kind: 'tab', U: ['km', 'hm', 'dam', 'm'], big: nums[0], small: nums[1] || 0, bu: 'km', su: 'm', z: 3 };
+  if (tpl === 'conv_mass') return { kind: 'tab', U: ['kg', 'hg', 'dag', 'g'], big: nums[0], small: nums[1] || 0, bu: 'kg', su: 'g', z: 3 };
+  if (tpl === 'conv_vol') return { kind: 'tab', U: ['L', 'dL', 'cL'], big: nums[0], small: 0, bu: 'L', su: 'cL', z: 2 };
+  if (tpl === 'conv_time') return { kind: 'time', h: nums[0], mn: nums[1] || 0 };
+  return null;
+}
+function convDraw(g, sp, at, upto) {
+  const step = k => upto == null || k <= upto;
+  if (sp.kind === 'time') {
+    const h = sp.h, mn = sp.mn, W = 440, x0 = 80, unit = W / (h + 1);
+    lvTxt(g, 300, 46, sp.h + ' h ' + (mn ? mn + ' min' : '') + ' = ? min', 30, '#5E60CE');
+    const bars = [];
+    for (let i = 0; i < h; i++) { const r = S('rect', { x: x0 + i * unit + 4, y: 90, width: unit - 8, height: 60, rx: 12, fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 4, opacity: 0 }, g); const t = lvTxt(g, x0 + i * unit + unit / 2, 130, '60', 28, '#7A4E00'); t.style.opacity = '0'; bars.push([r, t]); }
+    const mb = S('rect', { x: x0 + h * unit + 4, y: 90, width: Math.max(30, unit * mn / 60) - 8, height: 60, rx: 12, fill: '#74C0FC', stroke: '#1C7ED6', 'stroke-width': 4, opacity: 0 }, g);
+    const mt = lvTxt(g, x0 + h * unit + Math.max(30, unit * mn / 60) / 2, 130, String(mn), 24, '#1864AB'); mt.style.opacity = '0';
+    const res = lvTxt(g, 300, 220, '', 32, '#2F9E44');
+    if (step(0)) at(0, ms => bars.forEach(([r, t], i) => _rawST(() => { r.setAttribute('opacity', 1); t.style.opacity = '1'; lsPop(r, 300); }, i * ms / Math.max(1, h))));
+    if (step(1)) at(1, () => { res.textContent = h + ' × 60 = ' + h * 60 + ' min'; lsPop(res, 400); });
+    if (step(2) && mn) at(2, () => { mb.setAttribute('opacity', 1); mt.style.opacity = '1'; lsPop(mb, 400); res.textContent = h * 60 + ' + ' + mn + ' = ' + (h * 60 + mn) + ' min'; lsGlow(res, 2); });
+    return;
+  }
+  const U = sp.U, n = U.length, x0 = 70, cw = 460 / n, yH = 50, yV = 134;
+  const cx = i => x0 + i * cw + cw / 2;
+  // the measure table
+  U.forEach((u, i) => {
+    S('rect', { x: x0 + i * cw, y: yH, width: cw, height: 44, fill: i === 0 ? '#5E60CE' : i === n - 1 ? '#E5252A' : '#868E96', stroke: '#fff', 'stroke-width': 3 }, g);
+    lvTxt(g, cx(i), yH + 31, u, 26, '#fff');
+    S('rect', { x: x0 + i * cw, y: yH + 44, width: cw, height: 70, fill: '#fff', stroke: '#CED4DA', 'stroke-width': 3 }, g);
+  });
+  const colHL = S('rect', { x: x0, y: yH, width: cw, height: 114, rx: 6, fill: 'none', stroke: '#FFD23F', 'stroke-width': 7, opacity: 0 }, g);
+  const bigEl = lvTxt(g, cx(0), yV, String(sp.big), 44, '#5E60CE'); bigEl.style.opacity = '0';
+  const zeros = [], arrows = [];
+  for (let k = 1; k <= sp.z; k++) {
+    const z = lvTxt(g, cx(k), yV, '0', 44, '#E8590C'); z.style.opacity = '0'; zeros.push(z);
+    const a = S('path', { d: `M ${cx(k - 1) + 14} ${yH - 6} Q ${(cx(k - 1) + cx(k)) / 2} ${yH - 30} ${cx(k) - 14} ${yH - 6}`, fill: 'none', stroke: '#E8590C', 'stroke-width': 4, 'marker-end': 'url(#cvArr)', opacity: 0 }, g);
+    const al = lvTxt(g, (cx(k - 1) + cx(k)) / 2, yH - 30, '×10', 16, '#E8590C'); al.style.opacity = '0';
+    arrows.push([a, al]);
+  }
+  const defs = S('defs', {}, g); const mk = S('marker', { id: 'cvArr', markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: 'auto' }, defs); S('path', { d: 'M0,0 L8,4 L0,8 Z', fill: '#E8590C' }, mk);
+  const line1 = S('text', { x: 300, y: 204, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, 'font-family': 'inherit', fill: '#2B2D42' }, g);
+  const brace = S('path', { d: '', fill: 'none', stroke: '#E8590C', 'stroke-width': 4 }, g);
+  const braceT = lvTxt(g, 300, 250, T('+ ' + '0'.repeat(sp.z) + ' (×' + Math.pow(10, sp.z) + ')', '+ ' + '0'.repeat(sp.z) + ' (×' + Math.pow(10, sp.z) + ')'), 20, '#E8590C'); braceT.style.opacity = '0';
+  const smallEls = [];
+  const sd = String(sp.small || '');
+  for (let j = 0; j < sd.length; j++) { const col = n - sd.length + j; const e = lvTxt(g, cx(col), yV + 120, sd[j], 40, '#2F9E44'); e.style.opacity = '0'; smallEls.push([e, col]); }
+  const res = lvTxt(g, 300, 272, '', 26, '#2F9E44');
+  // 0 · the big number lands in its own column
+  if (step(0)) at(0, () => { bigEl.style.opacity = '1'; lsPop(bigEl, 400); colHL.setAttribute('opacity', 1); lsGlow(colHL, 2); });
+  // 1…z · hop column to column: an arrow ×10 and a highlighted 0 each time (one cue per zero)
+  for (let k = 0; k < sp.z; k++) if (step(1)) at(1 + k, () => {
+    const [a, al] = arrows[k]; a.setAttribute('opacity', 1); al.style.opacity = '1';
+    colHL.setAttribute('x', x0 + (k + 1) * cw);
+    zeros[k].style.opacity = '1'; lsPop(zeros[k], 380); lsGlow(zeros[k], 1);
+  });
+  // 2 · read it in the small unit: the zeros are what we ADDED
+  if (step(2)) at(sp.z + 1, () => {
+    line1.innerHTML = '';
+    const t1 = S('tspan', {}, line1); t1.textContent = sp.big + ' ' + sp.bu + ' = ' + sp.big + ' ';
+    const t2 = S('tspan', { fill: '#E8590C' }, line1); t2.textContent = '0'.repeat(sp.z);
+    const t3 = S('tspan', {}, line1); t3.textContent = ' ' + sp.su;
+    try { const bb = t2.getBBox(); brace.setAttribute('d', `M ${bb.x} ${bb.y + bb.height + 4} q 0 8 8 8 L ${bb.x + bb.width - 8} ${bb.y + bb.height + 12} q 8 0 8 -8`); if (bb.width > 0 && bb.y > 120 && bb.y < 240) { braceT.setAttribute('x', clamp(bb.x + bb.width / 2, 150, 450)); braceT.setAttribute('y', Math.min(250, bb.y + bb.height + 38)); } braceT.style.opacity = '1'; } catch (e) {}
+    colHL.setAttribute('opacity', 0); lsPop(line1, 400);
+  });
+  // 3 · the small part slides UP into its columns, over the zeros
+  if (step(3) && sp.small) at(sp.z + 2, ms => {
+    smallEls.forEach(([e, col], j) => _rawST(() => {
+      e.style.opacity = '1';
+      try { e.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-120px)' }], { duration: 650, fill: 'forwards', easing: 'cubic-bezier(0.34,1.4,0.64,1)' }); } catch (e9) {}
+      _rawST(() => { const z = zeros[col - 1]; if (z) z.style.opacity = '0'; }, 520);
+    }, (j * ms) / Math.max(1, smallEls.length)));
+    _rawST(() => { const tot = sp.big * Math.pow(10, sp.z) + sp.small; res.textContent = sp.big + ' ' + '0'.repeat(sp.z) + ' + ' + sp.small + ' = ' + tot + ' ' + sp.su; lsPop(res, 400); }, ms + 300);
+  });
+}
+function lessonConv(q) {
+  const sp = convSpec(q); if (!sp) return null;
+  const only = (map) => (at) => (k, fn) => { const ph = map(k); if (ph != null) at(ph, fn); };
+  if (sp.kind === 'time') {
+    const tot = sp.h * 60 + sp.mn;
+    return [
+      PA([['Une heure dure 60 minutes.', 'One hour lasts 60 minutes.'], ['Je pose une barre de 60 pour chaque heure.', 'I lay one bar of 60 for each hour.']], (g, at) => convDraw(g, sp, only(k => k === 0 ? 1 : null)(at), 0)),
+      PA([[sp.h + ' heures font ' + sp.h + ' fois 60.', sp.h + ' hours make ' + sp.h + ' times 60.'], ['Cela fait ' + sp.h * 60 + ' minutes.', 'That makes ' + sp.h * 60 + ' minutes.']], (g, at) => convDraw(g, sp, only(k => k === 0 ? 0 : k === 1 ? 1 : null)(at), 1)),
+      PA([['J’ajoute les ' + sp.mn + ' minutes en plus.', 'I add the extra ' + sp.mn + ' minutes.'], ['Total ' + tot + ' minutes !', 'Total ' + tot + ' minutes!']], (g, at) => convDraw(g, sp, only(k => k <= 1 ? 0 : 1)(at), 2), ['✨ Heures → minutes : × 60, puis j’ajoute les minutes.', '✨ Hours → minutes: × 60, then add the minutes.'])
+    ];
+  }
+  const tot = sp.big * Math.pow(10, sp.z) + sp.small, Z = '0'.repeat(sp.z), z = sp.z;
+  const NUM = [['Un zéro !', 'One zero!'], ['Deux zéros !', 'Two zeros!'], ['Trois zéros !', 'Three zeros!']];
+  const st = [
+    PA([['Voici le tableau des mesures.', 'Here is the measure table.'], ['Je pose ' + sp.big + ' dans la colonne des ' + sp.bu + '.', 'I put ' + sp.big + ' in the ' + sp.bu + ' column.']], (g, at) => convDraw(g, sp, only(k => k === 0 ? 1 : null)(at), 0)),
+    PA([['Je glisse vers la colonne des ' + sp.su + '.', 'I slide to the ' + sp.su + ' column.'], ['Chaque colonne fait fois 10.', 'Each column is times 10.']].concat(NUM.slice(0, z)), (g, at) => convDraw(g, sp, only(k => k === 0 ? 0 : k <= z ? 1 + k : null)(at), 1)),
+    PA([[sp.big + ' ' + sp.bu + ' égale ' + (sp.big * Math.pow(10, z)) + ' ' + sp.su + '.', sp.big + ' ' + sp.bu + ' equals ' + (sp.big * Math.pow(10, z)) + ' ' + sp.su + '.'], ['C’est comme ajouter ' + z + ' zéros !', 'It is like adding ' + z + ' zeros!']], (g, at) => convDraw(g, sp, only(k => k <= z ? 0 : k === z + 1 ? 1 : null)(at), 2))
+  ];
+  if (sp.small) st.push(PA([['Et les ' + sp.small + ' ' + sp.su + ' ?', 'And the ' + sp.small + ' ' + sp.su + '?'], ['Ils montent dans leurs colonnes.', 'They move up into their columns.'], ['Total ' + tot + ' ' + sp.su + ' !', 'Total ' + tot + ' ' + sp.su + '!']], (g, at) => convDraw(g, sp, only(k => k <= z + 1 ? 0 : 1)(at), 3)));
+  st[st.length - 1].trick = ['✨ ' + sp.bu + ' → ' + sp.su + ' : je glisse de ' + z + ' colonnes, j’ajoute ' + Z + '.', '✨ ' + sp.bu + ' → ' + sp.su + ': slide ' + z + ' columns, add ' + Z + '.'];
+  return st;
+}
+// a self-playing mini table for cards (the try card, the 💡 hint): replays on tap
+function convCard(parent, sp, upto) {
+  const sv = lvSvg(parent); sv.style.maxHeight = '30vh'; sv.style.cursor = 'pointer';
+  const play = () => { sv.innerHTML = ''; const g = S('g', {}, sv); convDraw(g, sp, (k, fn) => { _rawST(() => { try { fn(1000); } catch (e) {} }, 400 + k * (k >= 1 && k <= (sp.z || 0) ? 900 : 1300)); }, upto); };
+  play(); sv.addEventListener('click', play);
+  return sv;
+}
 /* ---------- PERIMETER: triangle, rectangle, square (find a side) ---------- */
 function lessonPerim(q) {
   const qf = String(q.qf), nums = (qf.match(/\d+/g) || []).map(Number);
@@ -4788,6 +5021,7 @@ function lessonScript(tid, q) {
       ];
     }
     case 'perimetre': return lessonPerim(q);
+    case 'conversions': return lessonConv(q);
     case 'compter': {
       const n = parseInt(q.ch[q.ci][0], 10);
       if (!n || n > 14) return null;
@@ -4939,7 +5173,7 @@ function buildIslandLesson(host, z) {
     const t = topics[ti];
     const q = freshQ(t.id, d, t.gen, usedTpls);
     if (q.tpl) usedTpls.add(q.tpl);
-    window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false };
+    window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
     H('div', { class: 'qz-prog', text: '🎓 ' + T('LEÇON ' + (ti + 1) + '/3 — ' + t.f + ' : REGARDE bien, je te montre tout', 'LESSON ' + (ti + 1) + '/3 — ' + t.e + ': WATCH closely, I’ll show you everything') }, p);
@@ -5100,11 +5334,12 @@ function buildIslandLesson(host, z) {
   function tryIt(t, attempt) {
     const q = freshQ(t.id, d, t.gen);
     const qSteps = (isEN() ? q.se : q.sf) || [];
-    window.__activeQuizHint = { steps: qSteps, answered: false };
+    window.__activeQuizHint = { steps: qSteps, answered: false, q };
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
     H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI (' + (ti + 1) + '/3) — applique la méthode !', 'YOUR TURN (' + (ti + 1) + '/3) — apply the method!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
+    try { const cs9 = convSpec(q); if (cs9 && cs9.kind === 'tab') convCard(p, Object.assign({}, cs9, { big: 1, small: 0 }), 2); } catch (e) {} // the METHOD on 1 unit (1 km → 1 000 m), not the answer
     if (q.dots) H('div', { class: 'qz-dots', text: q.dots }, p);
     // CRITICAL FIX: show THIS question's own method rule (qSteps[0]), NEVER lastTrick's stale number from demo()!
     const methodHint = qSteps[0] || T('Applique la méthode vue dans la démonstration !', 'Apply the method from the demonstration!');
@@ -5123,7 +5358,7 @@ function buildIslandLesson(host, z) {
       btns.push(b);
       b.addEventListener('click', () => {
         if (done2) return; done2 = true;
-        window.__activeQuizHint = { steps: qSteps, answered: true };
+        window.__activeQuizHint = { steps: qSteps, answered: true, q };
         stopVoice();
         btns.forEach(x => x.disabled = true);
         const ok = i === q.ci;
@@ -5455,7 +5690,7 @@ function buildGrandDefi(host, z) {
     usedT[t.id] = (usedT[t.id] || 0) + 1;
     const q = freshQ(t.id, d, t.gen, usedTpls);
     if (q.tpl) usedTpls.add(q.tpl);
-    window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false };
+    window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
     const p = H('div', { class: 'qz-panel' }, wrap);
     p.style.cssText = 'border-color:' + z.color + ';background:linear-gradient(170deg,#FFF8E1 0%,#fff 35%);box-shadow:0 0 0 6px ' + z.color + '44, 0 20px 45px rgba(43,45,66,0.3);';
     const hero = H('div', {}, p);
@@ -5726,7 +5961,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     // spawn fully inside the play band, away from living bubbles (no overlap, no hidden numbers)
     let x = 0, tries3 = 0;
     do { x = PT(rnd(330, 1400), rnd(60, 790)); tries3++; } while (tries3 < 8 && alive.some(o2 => !o2.popped && Math.abs(o2.x - x) < r * 1.9));
-    x = Math.max(r + 8, Math.min((sumMode || missMode ? SW : SW) - r - 8, x));
+    x = Math.max(r + 26, Math.min(SW - r - 26, x)); // room for the ±18 drift: never cut at the edge
     const startY = SH - r - 18, endY = PT(r + 98, r + 150);
     const g = S('g', { transform: `translate(${x},${startY})`, class: 'grab' }, layer);
     S('circle', { r: r, fill: 'url(#gBubble)', stroke: 'rgba(190,235,255,0.9)', 'stroke-width': 3 }, g);
@@ -5787,7 +6022,7 @@ ZONE_BUILDERS.bubbles = function (host) {
     g.remove();
     if (missMode) {
       if (ob.val === missAns) {
-        caught++;
+        caught++; Rounds.sub(caught, need);
         sfx.good();
         say(String(missAns) + ' ! Oui !', String(missAns) + '! Yes!');
         if (caught >= need) finishRound();
@@ -5798,6 +6033,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       }
     } else if (sumMode) {
       sum += ob.val;
+      if (sum <= target) Rounds.sub(sum, target);
       if (sum === target) { recordTopicStat('addition', true); finishRound(); }
       else if (sum > target) {
         sum -= ob.val; sfx.bad();
@@ -5812,7 +6048,7 @@ ZONE_BUILDERS.bubbles = function (host) {
       const okKind = ob.kind === wantKind;
       const okColor = !wantColor || ob.color === wantColor[0];
       if (okKind && okColor) {
-        caught++;
+        caught++; Rounds.sub(caught, need);
         netShow();
         const allDots = board.querySelectorAll('circle');
         let filledN = 0;
@@ -5997,6 +6233,7 @@ function buildBubbleTanks(host, ST) {
       tk.ex.textContent = tk.yes ? rule.exYes : rule.exNo;
       tk.cnt.textContent = tk.got + ' ✓';
     });
+    Rounds.sub(sorted, need);
   }
   function svgPt(ev) { const r = svg.getBoundingClientRect(); return { x: (ev.clientX - r.left) / Math.max(1, r.width) * SW, y: (ev.clientY - r.top) / Math.max(1, r.height) * SH }; }
   function spawn() {
@@ -7890,7 +8127,7 @@ ZONE_BUILDERS.seek = function (host) {
         if (!roundLive || g.dataset.got) return;
         g.dataset.got = '1';
         g.style.pointerEvents = 'none';
-        found++;
+        found++; Rounds.sub(found, need);
         sfx.pop(); fxPop(g);
         g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
         strip();
@@ -8706,7 +8943,7 @@ function buildGrowLab(ST) {
     pips(RX, sun, '#E8860C');
     btn(RX - 70, HUDY + 130, '−', () => { sun = Math.max(0, sun - 1); paint(); }, '#5C6784');
     btn(RX + 70, HUDY + 130, '+', () => { sun = Math.min(4, sun + 1); paint(); }, '#E8860C');
-    const nb = S('g', { transform: PT('translate(750,560)', 'translate(425,760)'), class: 'grab' }, lvl);
+    const nb = S('g', { transform: PT('translate(750,560)', 'translate(425,760)'), class: 'grab', 'data-noauto': '1' }, lvl); // the child's own decision (water + sun chosen) — never auto-pressed
     S('rect', { x: -180, y: -50, width: 360, height: 100, rx: 26, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6 }, nb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u{1F319} ' + T('Nuit suivante ▶', 'Next night ▶') }, nb);
     nb.addEventListener('pointerdown', () => { sfx.boing(); night(); });
@@ -11298,7 +11535,7 @@ ZONE_BUILDERS.academy = function (host) {
         if (q.tpl) usedTpls.add(q.tpl);
         sub = t.sub;
       }
-      window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false };
+      window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
       const p = H('div', { class: 'qz-panel' }, wrap);
       const progEl = H('div', { class: 'qz-prog' }, p);
       progEl.innerHTML = '📝 ' + sessTitle + ' (' + gradeName + ') — ' + (qi + 1) + ' / ' + QN + (isFullOfficial ? '<span id="qz-timer-live" class="qz-timer' + (timeLeft <= 180 ? ' low' : '') + '">⏱ ' + fmtTime(timeLeft) + '</span>' : '');
@@ -11323,7 +11560,7 @@ ZONE_BUILDERS.academy = function (host) {
           const val = (inpW.value || '').trim();
           if (!val) { inpW.focus(); return; }
           answered = true;
-          window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true };
+          window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true, q };
           inpW.disabled = true; subW.disabled = true;
           const nv = normAns(val);
           const ok = q.writeAns.some(acc => normAns(acc) === nv);
@@ -11345,7 +11582,7 @@ ZONE_BUILDERS.academy = function (host) {
           btns.push(b);
           b.addEventListener('click', () => {
             if (answered) return; answered = true;
-            window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true };
+            window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: true, q };
             btns.forEach(x => x.disabled = true);
             const ok = i === q.ci;
             b.classList.add(ok ? 'good' : 'bad');
@@ -12389,6 +12626,484 @@ ZONE_BUILDERS.chess = function (host) {
   nextRound();
 };
 
+
+/* ================= v1.77 ROBO-LAB DE KIKI — programming, from arrows to functions =================
+   One 3D grid world, purpose-built chapters per age (Code.org / Lightbot / ScratchJr / CS-Unplugged progression):
+     fleches (MAT→CP)  absolute arrows ⬆➡⬇⬅ — a SEQUENCE of moves
+     seq     (CE1→CE2) relative blocks: avance / tourne ↺ / tourne ↻ — the robot's own point of view
+     loop    (CE1→CM2) RÉPÈTE ×N [motif] — spot the pattern, write it once
+     cond    (CE2→CM2) SI 🧱 devant ALORS tourne — ONE rule that must work on TWO different maps
+     func    (CM1→CM2) F1 = [motif]; the main program calls F1 — abstraction
+     debug   (SIL→CM2) a written program has ONE bug: run it, find where it breaks, fix that block
+   Teaching: the 🎬 demo shows it first (I do), round 1 is guided by the hand (we do), rounds 2-5 alone
+   (you do). Every run is TRACED: the block being executed lights up and Kiki leaves numbered footprints,
+   so a mistake is SEEN at the exact block — the child debugs instead of guessing. Nothing waits on a
+   "next" tap: a solved level moves on by itself. */
+const RB_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N E S W  (dx, dy)
+const RB_OPS = {
+  U: { ic: '⬆', fr: 'haut', en: 'up', col: '#1C7ED6', abs: 0 }, R: { ic: '➡', fr: 'droite', en: 'right', col: '#2F9E44', abs: 1 },
+  D: { ic: '⬇', fr: 'bas', en: 'down', col: '#E8590C', abs: 2 }, L: { ic: '⬅', fr: 'gauche', en: 'left', col: '#9C36B5', abs: 3 },
+  F: { ic: '⏫', fr: 'avance', en: 'forward', col: '#1C7ED6' }, TL: { ic: '↺', fr: 'tourne à gauche', en: 'turn left', col: '#9C36B5' },
+  TR: { ic: '↻', fr: 'tourne à droite', en: 'turn right', col: '#E8590C' }, P: { ic: 'F1', fr: 'appelle F1', en: 'call F1', col: '#C2255C' }
+};
+// run a flat op list on a map; returns the trace (one entry per op) and how it ended
+function rbSim(map, ops, maxSteps) {
+  let x = map.sx, y = map.sy, f = map.sf;
+  const tr = [];
+  for (let i = 0; i < ops.length && i < (maxSteps || 80); i++) {
+    const o = ops[i].op;
+    if (o === 'TL') f = (f + 3) % 4;
+    else if (o === 'TR') f = (f + 1) % 4;
+    else {
+      const dir = o === 'F' ? f : RB_OPS[o].abs;
+      if (o !== 'F') f = dir;
+      const nx = x + RB_DIRS[dir][0], ny = y + RB_DIRS[dir][1];
+      if (nx < 0 || ny < 0 || nx >= map.n || ny >= map.n || map.walls.has(nx + ',' + ny)) { tr.push({ x, y, f, crash: true, i }); return { tr, end: 'crash', at: i, x, y }; }
+      x = nx; y = ny;
+    }
+    tr.push({ x, y, f, i });
+    if (map.stopAtGoal && x === map.gx && y === map.gy) return { tr, end: 'goal', x, y };
+  }
+  return { tr, end: x === map.gx && y === map.gy ? 'goal' : 'short', x, y };
+}
+// a self-avoiding walk without U-turns → the map + its absolute and relative solutions
+function rbWalk(n, len, tries) {
+  for (let t = 0; t < (tries || 300); t++) {
+    const sx = ri(0, n - 1), sy = ri(0, n - 1), sf = ri(0, 3);
+    let x = sx, y = sy, f = sf; const seen = new Set([x + ',' + y]), dirs = [];
+    let ok = true;
+    for (let k = 0; k < len; k++) {
+      const opts = [f, (f + 1) % 4, (f + 3) % 4, f].filter(dd => { const nx = x + RB_DIRS[dd][0], ny = y + RB_DIRS[dd][1]; return nx >= 0 && ny >= 0 && nx < n && ny < n && !seen.has(nx + ',' + ny); });
+      if (!opts.length) { ok = false; break; }
+      const dd = opts[ri(0, opts.length - 1)]; x += RB_DIRS[dd][0]; y += RB_DIRS[dd][1]; f = dd; seen.add(x + ',' + y); dirs.push(dd);
+    }
+    if (!ok || (x === sx && y === sy)) continue;
+    return { n, sx, sy, sf, gx: x, gy: y, path: seen, dirs };
+  }
+  return null;
+}
+function rbAbsSol(w) { return w.dirs.map(dd => ['U', 'R', 'D', 'L'][dd]); }
+function rbRelSol(w) { const out = []; let f = w.sf; w.dirs.forEach(dd => { const t = (dd - f + 4) % 4; if (t === 1) out.push('TR'); else if (t === 3) out.push('TL'); else if (t === 2) out.push('TR', 'TR'); out.push('F'); f = dd; }); return out; }
+function rbAddWalls(map, k, avoid) {
+  const cand = [];
+  for (let x = 0; x < map.n; x++) for (let y = 0; y < map.n; y++) { const key = x + ',' + y; if (avoid.has(key)) continue; const near = [...avoid].some(c => { const [ax, ay] = c.split(',').map(Number); return Math.abs(ax - x) + Math.abs(ay - y) === 1; }); cand.push([key, near ? 3 : 1]); }
+  const pool = []; cand.forEach(([key, w]) => { for (let i = 0; i < w; i++) pool.push(key); });
+  const walls = new Set(); let guard = 0;
+  while (walls.size < k && pool.length && guard++ < 200) walls.add(pool[ri(0, pool.length - 1)]);
+  return walls;
+}
+// expand a pattern program on a fresh start until it fits the grid (loops, functions)
+function rbFit(n, ops, tries) {
+  for (let t = 0; t < (tries || 400); t++) {
+    const map = { n, sx: ri(0, n - 1), sy: ri(0, n - 1), sf: ri(0, 3), gx: -1, gy: -1, walls: new Set() };
+    const r = rbSim(map, ops.map(op => ({ op })), 200);
+    if (r.end === 'crash') continue;
+    const cells = new Set([map.sx + ',' + map.sy]); r.tr.forEach(p => cells.add(p.x + ',' + p.y));
+    if (r.x === map.sx && r.y === map.sy) continue;
+    if (cells.size < Math.min(ops.filter(o => o === 'F').length + 1, 4)) continue;
+    map.gx = r.x; map.gy = r.y; map.path = cells;
+    return map;
+  }
+  return null;
+}
+// the SI…ALORS corridor: always turning the same way at a wall (or the edge)
+function rbCorridor(n, turn) {
+  for (let t = 0; t < 600; t++) {
+    const map = { n, sx: ri(0, n - 1), sy: ri(0, n - 1), sf: ri(0, 3), walls: new Set(), stopAtGoal: true };
+    let x = map.sx, y = map.sy, f = map.sf; const path = new Set([x + ',' + y]); let ok = true; const segs = ri(3, 4);
+    for (let s = 0; s < segs && ok; s++) {
+      const L = ri(1, 3);
+      for (let k = 0; k < L; k++) { const nx = x + RB_DIRS[f][0], ny = y + RB_DIRS[f][1]; if (nx < 0 || ny < 0 || nx >= n || ny >= n || path.has(nx + ',' + ny) || map.walls.has(nx + ',' + ny)) { ok = false; break; } x = nx; y = ny; path.add(x + ',' + y); }
+      if (!ok) break;
+      if (s === segs - 1) break;
+      const ax = x + RB_DIRS[f][0], ay = y + RB_DIRS[f][1];
+      if (ax >= 0 && ay >= 0 && ax < n && ay < n) { if (path.has(ax + ',' + ay)) { ok = false; break; } map.walls.add(ax + ',' + ay); }
+      f = (f + (turn > 0 ? 1 : 3)) % 4;
+    }
+    if (!ok || path.size < 5) continue;
+    map.gx = x; map.gy = y; map.path = path;
+    // the goal cell must not have a cell ahead that the rule would walk into before arriving — it stops on arrival
+    const rule = { cond: 'wall', act: turn > 0 ? 'TR' : 'TL' };
+    if (rbRule(map, rule).end !== 'goal') continue;
+    return map;
+  }
+  return null;
+}
+function rbRule(map, rule) {
+  const ops = []; let x = map.sx, y = map.sy, f = map.sf;
+  for (let k = 0; k < 40; k++) {
+    if (x === map.gx && y === map.gy) break;
+    const ax = x + RB_DIRS[f][0], ay = y + RB_DIRS[f][1];
+    const wallAhead = ax < 0 || ay < 0 || ax >= map.n || ay >= map.n || map.walls.has(ax + ',' + ay);
+    const goalAhead = ax === map.gx && ay === map.gy;
+    const fire = rule.cond === 'wall' ? wallAhead : goalAhead;
+    const op = fire ? rule.act : 'F';
+    ops.push({ op, rule: fire ? 1 : 0 });
+    if (op === 'TL') f = (f + 3) % 4; else if (op === 'TR') f = (f + 1) % 4;
+    else { if (wallAhead) return Object.assign(rbSim(map, ops), { ops }); x = ax; y = ay; }
+  }
+  const r = rbSim(map, ops);
+  if (r.end !== 'goal' && ops.length >= 40) r.end = 'loop';
+  r.ops = ops;
+  return r;
+}
+
+ZONE_BUILDERS.robot = function (host) {
+  const ST = mkStage(host); const svg = ST.svg, PT = ST.P, SW = ST.W, SH = ST.H, d = D();
+  gradDefs(svg);
+  const act = ZoneAct.cur || (d <= 2 ? 'fleches' : d <= 3 ? 'seq' : d <= 4 ? 'loop' : 'func');
+  const tok = window.__sceneTok, alive = () => activeZone === 'robot' && tok === window.__sceneTok;
+  // lab backdrop
+  S('rect', { width: SW, height: SH, fill: '#E7F5FF' }, svg);
+  for (let i = 0; i < 14; i++) S('circle', { cx: (i * 137) % SW, cy: (i * 211) % SH, r: 3 + (i % 3), fill: '#A5D8FF', opacity: 0.6 }, svg);
+  const BOARD = PT({ x: 34, y: 26, w: 720, h: 790 }, { x: 40, y: 24, w: 770, h: 556 });
+  const RX = PT(1125, 425); // right panel centre (landscape) / centre (portrait)
+  const Y = PT({ ins: 50, prog: 214, pal: 520, ctrl: 732 }, { ins: 652, prog: 820, pal: 1120, ctrl: 1300 });
+  const PW = PT(690, 790); // panel width
+  const boardG = S('g', {}, svg), trailG = S('g', { style: 'pointer-events:none' }, svg), botG = S('g', { style: 'pointer-events:none' }, svg);
+  const insG = S('g', {}, svg), progG = S('g', {}, svg), palG = S('g', {}, svg), ctrlG = S('g', {}, svg), handG = S('g', { style: 'pointer-events:none' }, svg);
+  let map = null, maps = [], mapIdx = 0, cs = 80, gx0 = 0, gy0 = 0, sol = [], progs = {}, active = 'main', caps = {}, loopN = 0, rule = { cond: null, act: null }, running = false, sel = -1, bugAt = -1, runs = 0, hand = null, idleT = null, roundLive = false;
+  const ROWK = 0.8;
+  // ---------- board ----------
+  const cellXY = (x, y) => [gx0 + x * cs + cs / 2, gy0 + y * cs * ROWK + cs * ROWK / 2];
+  function drawBoard(m) {
+    boardG.innerHTML = ''; trailG.innerHTML = '';
+    cs = Math.min(BOARD.w / m.n, (BOARD.h - 40) / (m.n * ROWK + 0.25));
+    gx0 = BOARD.x + (BOARD.w - cs * m.n) / 2; gy0 = BOARD.y + 20 + ((BOARD.h - 40) - cs * (m.n * ROWK + 0.25)) / 2;
+    const dep = cs * 0.16;
+    S('rect', { x: gx0 - 14, y: gy0 - 14, width: cs * m.n + 28, height: cs * ROWK * m.n + dep + 28, rx: 22, fill: '#1B1F4B', opacity: 0.9 }, boardG);
+    for (let y = 0; y < m.n; y++) for (let x = 0; x < m.n; x++) {
+      const px = gx0 + x * cs, py = gy0 + y * cs * ROWK, onPath = false;
+      S('rect', { x: px + 3, y: py + 3 + dep * 0.5, width: cs - 6, height: cs * ROWK - 6, rx: 10, fill: '#3B5BDB' }, boardG); // front face (depth)
+      S('rect', { x: px + 3, y: py + 3, width: cs - 6, height: cs * ROWK - 6, rx: 10, fill: (x + y) % 2 ? '#D0EBFF' : '#E7F5FF', stroke: '#74C0FC', 'stroke-width': 2 }, boardG);
+      void onPath;
+    }
+    m.walls.forEach(k => { const [x, y] = k.split(',').map(Number); const [cx, cy] = cellXY(x, y); const w9 = cs * 0.78, top9 = cs * ROWK * 0.62, fr9 = cs * 0.3; // a wooden crate, top + front face
+      S('rect', { x: cx - w9 / 2, y: cy - top9 / 2 - fr9 * 0.55, width: w9, height: top9, rx: 8, fill: '#D9A066', stroke: '#8A5A33', 'stroke-width': 3 }, boardG);
+      S('rect', { x: cx - w9 / 2, y: cy + top9 / 2 - fr9 * 0.55, width: w9, height: fr9, rx: 6, fill: '#A0682F', stroke: '#6B421D', 'stroke-width': 3 }, boardG);
+      S('path', { d: `M ${cx - w9 / 2 + 8} ${cy - top9 / 2 - fr9 * 0.55 + 8} L ${cx + w9 / 2 - 8} ${cy + top9 / 2 - fr9 * 0.55 - 8} M ${cx + w9 / 2 - 8} ${cy - top9 / 2 - fr9 * 0.55 + 8} L ${cx - w9 / 2 + 8} ${cy + top9 / 2 - fr9 * 0.55 - 8}`, stroke: '#8A5A33', 'stroke-width': 3 }, boardG); });
+    const [gxp, gyp] = cellXY(m.gx, m.gy);
+    const goal = S('g', { transform: `translate(${gxp},${gyp})` }, boardG);
+    S('circle', { r: cs * 0.32, fill: '#FFF3BF', stroke: '#FAB005', 'stroke-width': 4 }, goal);
+    S('text', { y: cs * 0.13, 'text-anchor': 'middle', 'font-size': cs * 0.4, text: '⚡' }, goal);
+    try { goal.animate([{ transform: `translate(${gxp}px,${gyp}px) scale(1)` }, { transform: `translate(${gxp}px,${gyp}px) scale(1.1)` }, { transform: `translate(${gxp}px,${gyp}px) scale(1)` }], { duration: 1400, iterations: Infinity }); } catch (e) {}
+    placeBot(m.sx, m.sy, m.sf);
+  }
+  let bot = null, botX = 0, botY = 0, botF = 0;
+  function drawBot() {
+    botG.innerHTML = '';
+    bot = S('g', {}, botG);
+    const s = cs / 128;
+    const b = S('g', { transform: `translate(0,${cs * 0.14}) scale(${s})` }, bot);
+    S('ellipse', { cx: 0, cy: 30, rx: 32, ry: 9, fill: 'rgba(0,0,0,0.22)' }, b);
+    S('rect', { x: -26, y: -18, width: 52, height: 44, rx: 14, fill: '#4DABF7', stroke: '#1864AB', 'stroke-width': 4 }, b);
+    S('rect', { x: -22, y: -52, width: 44, height: 34, rx: 12, fill: '#E7F5FF', stroke: '#1864AB', 'stroke-width': 4 }, b);
+    S('circle', { cx: -9, cy: -36, r: 5.5, fill: '#1B1F4B' }, b); S('circle', { cx: 9, cy: -36, r: 5.5, fill: '#1B1F4B' }, b);
+    S('path', { d: 'M -7 -26 Q 0 -21 7 -26', stroke: '#1B1F4B', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, b);
+    S('line', { x1: 0, y1: -52, x2: 0, y2: -66, stroke: '#1864AB', 'stroke-width': 4 }, b); S('circle', { cx: 0, cy: -70, r: 6, fill: '#FF6B6B' }, b);
+    S('circle', { cx: 0, cy: 4, r: 8, fill: '#FFD43B' }, b);
+    bot.__arrow = S('path', { d: 'M 0 -16 L 12 4 L -12 4 Z', fill: '#FF6B6B', stroke: '#fff', 'stroke-width': 3 }, S('g', {}, b));
+    if (act === 'fleches' || (act === 'debug' && d <= 2)) bot.__arrow.style.display = 'none'; // arrows mode: up is up, no facing to track
+  }
+  function botTransform(x, y, f, hop) {
+    bot.setAttribute('transform', `translate(${x},${y - (hop || 0)})`);
+    const ar = bot.__arrow.parentNode, s = 1; void s;
+    ar.setAttribute('transform', `translate(0,${-cs * 0.0}) rotate(${f * 90}) translate(0,${-58})`);
+  }
+  function placeBot(x, y, f) { drawBot(); const [px, py] = cellXY(x, y); botX = px; botY = py; botF = f; botTransform(px, py, f); }
+  // ---------- program panel ----------
+  const BS = PT(84, 96);
+  function slotXY(row, i, n) { const per = Math.min(n, PT(6, 7)); const r = Math.floor(i / per), c = i % per, w = per * (BS + 12) - 12; return [RX - w / 2 + c * (BS + 12) + BS / 2, row + r * (BS + 14)]; }
+  function drawIns(fr, en) {
+    insG.innerHTML = '';
+    let fs = PT(30, 32); const txt = T(fr, en);
+    while (fs > 20 && ngLines(txt, fs, PW - 20).length > 2) fs -= 2; // always 2 lines at most: never runs into the program
+    ngText(insG, RX, Y.ins, txt, fs, PW - 20, { fill: '#1B1F4B' });
+  }
+  function block(parent, x, y, op, opts) {
+    opts = opts || {};
+    const o = RB_OPS[op], g = S('g', { transform: `translate(${x},${y})`, class: opts.noGrab ? '' : 'grab' }, parent);
+    S('rect', { x: -BS / 2 + 3, y: -BS / 2 + 6, width: BS, height: BS, rx: 20, fill: 'rgba(27,31,75,0.2)' }, g);
+    const bg = S('rect', { x: -BS / 2, y: -BS / 2, width: BS, height: BS, rx: 20, fill: o.col, stroke: '#fff', 'stroke-width': 5 }, g);
+    S('text', { y: op === 'P' ? 14 : BS * 0.16, 'text-anchor': 'middle', 'font-size': op === 'P' ? BS * 0.42 : BS * 0.5, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: o.ic }, g);
+    g.__bg = bg; g.style.pointerEvents = 'all'; [...g.children].forEach((c, k) => { if (k) c.style.pointerEvents = 'none'; });
+    return g;
+  }
+  function emptySlot(parent, x, y, on) {
+    const g = S('g', { transform: `translate(${x},${y})` }, parent);
+    S('rect', { x: -BS / 2, y: -BS / 2, width: BS, height: BS, rx: 20, fill: on ? 'rgba(255,212,59,0.25)' : 'rgba(255,255,255,0.7)', stroke: on ? '#FAB005' : '#74C0FC', 'stroke-width': 4, 'stroke-dasharray': '10 7' }, g);
+    return g;
+  }
+  let slotEls = {};
+  function drawProg() {
+    progG.innerHTML = ''; slotEls = {};
+    let row = Y.prog;
+    const sec = (name, label, cap) => {
+      const isAct = active === name && Object.keys(caps).length > 1;
+      const hdr = S('g', { transform: `translate(${RX},${row - BS / 2 - PT(26, 30)})`, class: Object.keys(caps).length > 1 ? 'grab' : '' }, progG);
+      S('text', { 'text-anchor': 'middle', 'font-size': PT(28, 30), 'font-weight': 900, fill: isAct ? '#C2255C' : '#1B1F4B', 'font-family': 'inherit', text: label + (isAct ? '  ✏️' : '') }, hdr);
+      if (Object.keys(caps).length > 1) { const hit = S('rect', { x: -PW / 2, y: -30, width: PW, height: 44, fill: 'rgba(255,255,255,0.001)' }, hdr); hit.style.pointerEvents = 'all'; hdr.addEventListener('pointerdown', ev => { ev.preventDefault(); if (running) return; active = name; sfx.tap(); drawProg(); drawPal(); }); }
+      const list = progs[name]; slotEls[name] = [];
+      for (let i = 0; i < cap; i++) {
+        const [x, y] = slotXY(row, i, cap);
+        if (list[i]) {
+          const g = block(progG, x, y, list[i]);
+          if (act === 'debug' && i === sel) { g.__bg.setAttribute('stroke', '#FA5252'); g.__bg.setAttribute('stroke-width', 9); }
+          g.addEventListener('pointerdown', ev => { ev.preventDefault(); onSlotTap(name, i); });
+          slotEls[name].push(g);
+        } else slotEls[name].push(emptySlot(progG, x, y, active === name && i === list.length));
+      }
+      const rows = Math.ceil(cap / Math.min(cap, PT(6, 7)));
+      row += rows * (BS + 14) + PT(48, 56);
+    };
+    if (act === 'loop') {
+      sec('main', T('RÉPÈTE', 'REPEAT') + (loopN ? ' ×' + loopN : ' × ?') + ' :', caps.main);
+      // repeat-count chips
+      const cy = row - PT(10, 6), ks = [2, 3, 4, 5];
+      ks.forEach((k, j) => {
+        const g = ngCard(progG, RX + (j - 1.5) * PT(140, 150), cy, PT(124, 134), PT(70, 76), '×' + k, { fs: PT(36, 40), fill: loopN === k ? '#FFD43B' : '#fff', stroke: '#C2255C' });
+        g.addEventListener('pointerdown', ev => { ev.preventDefault(); if (running) return; loopN = k; sfx.tap(); say('Répète ' + k + ' fois', 'Repeat ' + k + ' times'); drawProg(); subProg(); });
+      });
+    } else if (act === 'func') { sec('main', T('PROGRAMME', 'PROGRAM') + ' :', caps.main); sec('f1', 'F1 =', caps.f1); }
+    else if (act === 'cond') drawRule();
+    else sec('main', T('TON PROGRAMME', 'YOUR PROGRAM') + ' :', caps.main);
+  }
+  function drawRule() {
+    const y = Y.prog + PT(20, 30);
+    const mk = (x, lbl, val, col) => { const g = ngCard(progG, x, y, PT(300, 340), PT(100, 110), lbl + ' ' + (val || '?'), { fs: PT(30, 32), fill: val ? '#fff' : '#FFF9DB', stroke: col, noGrab: true }); return g; };
+    mk(RX - PT(160, 180), T('SI', 'IF'), rule.cond ? T(rule.cond === 'wall' ? '🧱 devant' : '⚡ devant', rule.cond === 'wall' ? '🧱 ahead' : '⚡ ahead') : null, '#1C7ED6');
+    mk(RX + PT(160, 180), T('ALORS', 'THEN'), rule.act ? T(RB_OPS[rule.act].fr, RB_OPS[rule.act].en) : null, '#E8590C');
+    ngText(progG, RX, y + PT(96, 104), T('SINON : ⏫ avance, jusqu’à ⚡', 'ELSE: ⏫ forward, until ⚡'), PT(26, 28), PW - 20, { fill: '#495057' });
+    ngText(progG, RX, y + PT(146, 160), T('Carte ' + (mapIdx + 1) + ' / ' + maps.length, 'Map ' + (mapIdx + 1) + ' / ' + maps.length), PT(26, 28), PW, { fill: '#C2255C' });
+  }
+  function onSlotTap(name, i) {
+    if (running || !roundLive) return;
+    if (act === 'debug') { sel = i; sfx.tap(); say('Ce bloc ? Choisis le bon bloc en dessous.', 'This block? Pick the right block below.'); drawProg(); pointHand(); return; }
+    progs[name].splice(i, 1); sfx.whoosh(); drawProg(); subProg(); armIdle();
+  }
+  // ---------- palette + controls ----------
+  function palOps() {
+    if (act === 'fleches') return ['U', 'R', 'D', 'L'];
+    if (act === 'func') return active === 'main' ? ['F', 'TL', 'TR', 'P'] : ['F', 'TL', 'TR'];
+    if (act === 'debug') return d <= 2 ? ['U', 'R', 'D', 'L'] : ['F', 'TL', 'TR'];
+    return ['F', 'TL', 'TR'];
+  }
+  function drawPal() {
+    palG.innerHTML = '';
+    if (act === 'cond') {
+      const chips = [['c', 'wall', T('🧱 mur', '🧱 wall')], ['c', 'goal', T('⚡ devant', '⚡ ahead')], ['a', 'TR', T('↻ droite', '↻ right')], ['a', 'TL', T('↺ gauche', '↺ left')], ['a', 'F', T('⏫ avance', '⏫ forward')]];
+      chips.forEach(([k, v, lbl], j) => {
+        const row = j < 2 ? 0 : 1, col = j < 2 ? j - 0.5 : j - 3;
+        const g = ngCard(palG, RX + col * PT(224, 250), Y.pal + row * PT(100, 112) - PT(30, 40), PT(208, 236), PT(84, 92), lbl, { fs: PT(28, 30), stroke: k === 'c' ? '#1C7ED6' : '#E8590C' });
+        g.__val = v;
+        g.addEventListener('pointerdown', ev => { ev.preventDefault(); if (running || !roundLive) return; if (k === 'c') rule.cond = v; else rule.act = v; sfx.tap(); clearHand(); drawProg(); subProg(); armIdle(); if (Rounds.idx === 0) setTimeout(pointHand, 400); });
+      });
+      return;
+    }
+    const ops = palOps();
+    ops.forEach((op, j) => {
+      const g = block(palG, RX + (j - (ops.length - 1) / 2) * PT(150, 170), Y.pal, op);
+      g.__op = op;
+      ngText(palG, RX + (j - (ops.length - 1) / 2) * PT(150, 170), Y.pal + BS / 2 + PT(30, 32), T(RB_OPS[op].fr, RB_OPS[op].en), PT(22, 24), PT(144, 164), { fill: '#1B1F4B' });
+      g.addEventListener('pointerdown', ev => { ev.preventDefault(); onPal(op); });
+    });
+  }
+  function onPal(op) {
+    if (running || !roundLive) return;
+    if (act === 'debug') {
+      if (sel < 0) { sfx.boing(); say('Touche d’abord le bloc qui a le bug, en haut !', 'First tap the block with the bug, above!'); return; }
+      progs.main[sel] = op; sel = -1; sfx.tap(); drawProg(); clearHand(); armIdle(); return;
+    }
+    const list = progs[active];
+    if (list.length >= caps[active]) { sfx.boing(); say('Plus de place ! Touche un bloc pour l’enlever.', 'No more room! Tap a block to remove it.'); return; }
+    list.push(op); sfx.tap(); drawProg(); subProg(); clearHand(); armIdle();
+    if (Rounds.idx === 0) setTimeout(pointHand, 350);
+  }
+  function drawCtrl() {
+    ctrlG.innerHTML = '';
+    const run = ngCard(ctrlG, RX - PT(110, 120), Y.ctrl, PT(250, 280), PT(104, 116), '▶ ' + T('LANCE', 'RUN'), { fs: PT(36, 40), fill: '#2F9E44', stroke: '#fff', color: '#fff' });
+    run.addEventListener('pointerdown', ev => { ev.preventDefault(); runProg(); });
+    const clr = ngCard(ctrlG, RX + PT(150, 170), Y.ctrl, PT(170, 190), PT(104, 116), act === 'debug' ? '↺' : '🗑', { fs: PT(38, 42), fill: '#fff', stroke: '#FA5252' });
+    clr.addEventListener('pointerdown', ev => { ev.preventDefault(); if (running) return; sfx.whoosh(); if (act === 'debug') { progs.main = round.bugged.slice(); sel = -1; } else if (act === 'cond') rule = { cond: null, act: null }; else { progs[active] = []; } drawProg(); subProg(); });
+  }
+  // ---------- hand ("we do") ----------
+  function clearHand() { if (hand) { hand.remove(); hand = null; } }
+  function armIdle() { clearTimeout(idleT); idleT = setTimeout(() => { if (alive() && roundLive && !running) pointHand(); }, 7000); }
+  function handAt(x, y) {
+    clearHand(); hand = S('g', { transform: `translate(${x},${y})` }, handG); const inner = S('g', {}, hand);
+    S('circle', { r: 30, fill: 'rgba(255,212,59,0.55)' }, inner);
+    S('path', { d: 'M -10 44 Q -16 20 -8 6 L -4 -26 Q 0 -34 4 -26 L 6 2 L 12 8 Q 22 16 18 32 Q 14 48 0 50 Q -6 50 -10 44 Z', fill: '#fff', stroke: '#2B2D42', 'stroke-width': 3.5 }, inner);
+    try { inner.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(14px)' }, { transform: 'translateY(0)' }], { duration: 900, iterations: Infinity }); } catch (e) {}
+  }
+  function pointHand() {
+    if (!roundLive || running) return;
+    const palAt = op => { const g = [...palG.children].find(c => c.__op === op || c.__val === op); if (g) { const m = /translate\(([-\d.]+),([-\d.]+)/.exec(g.getAttribute('transform')); if (m) handAt(+m[1], +m[2] + 20); } };
+    if (act === 'debug') { if (sel < 0) { const g = slotEls.main && slotEls.main[bugAt]; if (g) { const m = /translate\(([-\d.]+),([-\d.]+)/.exec(g.getAttribute('transform')); handAt(+m[1], +m[2] + 20); } } else palAt(round.fix); return; }
+    if (act === 'cond') { if (rule.cond !== 'wall') palAt('wall'); else if (rule.act !== round.turn) palAt(round.turn); return; }
+    const want = act === 'func' ? (active === 'f1' ? round.f1 : round.main) : act === 'loop' ? round.body : sol;
+    const have = progs[active];
+    for (let i = 0; i < want.length; i++) if (have[i] !== want[i]) { if (i < have.length) { const g = slotEls[active][i]; const m = /translate\(([-\d.]+),([-\d.]+)/.exec(g.getAttribute('transform')); handAt(+m[1], +m[2] + 20); } else palAt(want[i]); return; }
+    if (act === 'loop' && loopN !== round.n) { const g = [...progG.querySelectorAll('g.grab')].find(c => (c.textContent || '').trim() === '×' + round.n); if (g) { const m = /translate\(([-\d.]+),([-\d.]+)/.exec(g.getAttribute('transform')); handAt(+m[1], +m[2] + 20); } return; }
+    if (act === 'func' && active === 'main' && progs.f1.join() !== round.f1.join()) { active = 'f1'; drawProg(); drawPal(); return pointHand(); }
+    const run = ctrlG.firstChild; if (run) { const m = /translate\(([-\d.]+),([-\d.]+)/.exec(run.getAttribute('transform')); handAt(+m[1], +m[2] + 20); }
+  }
+  function subProg() {
+    let have = 0, need = 1;
+    if (act === 'cond') { have = (rule.cond ? 1 : 0) + (rule.act ? 1 : 0); need = 2; }
+    else if (act === 'loop') { have = Math.min(progs.main.length, round.body.length) + (loopN ? 1 : 0); need = round.body.length + 1; }
+    else if (act === 'func') { have = Math.min(progs.main.length, round.main.length) + Math.min(progs.f1.length, round.f1.length); need = round.main.length + round.f1.length; }
+    else if (act === 'debug') { have = runs ? 1 : 0; need = 2; }
+    else { have = Math.min(progs.main.length, sol.length); need = sol.length; }
+    Rounds.sub(have, need);
+  }
+  // ---------- compile + run (traced) ----------
+  function compile() {
+    const out = [];
+    if (act === 'loop') { for (let k = 0; k < (loopN || 1); k++) progs.main.forEach((op, i) => out.push({ op, src: ['main', i] })); return out; }
+    if (act === 'func') { progs.main.forEach((op, i) => { if (op === 'P') progs.f1.forEach((op2, j) => out.push({ op: op2, src: ['f1', j], call: i })); else out.push({ op, src: ['main', i] }); }); return out; }
+    return progs.main.map((op, i) => ({ op, src: ['main', i] }));
+  }
+  function lightSlot(src, col) {
+    Object.values(slotEls).forEach(list => list.forEach(g => { if (g.__bg) { g.__bg.setAttribute('stroke', '#fff'); g.__bg.setAttribute('stroke-width', 5); } }));
+    if (!src) return;
+    const g = slotEls[src[0]] && slotEls[src[0]][src[1]];
+    if (g && g.__bg) { g.__bg.setAttribute('stroke', col || '#FFD43B'); g.__bg.setAttribute('stroke-width', 10); }
+  }
+  function foot(x, y, n) { const [px, py] = cellXY(x, y); const g = S('g', { transform: `translate(${px},${py + cs * 0.22})` }, trailG); S('circle', { r: cs * 0.13, fill: '#FFD43B', stroke: '#E67700', 'stroke-width': 3 }, g); S('text', { y: cs * 0.05, 'text-anchor': 'middle', 'font-size': cs * 0.15, 'font-weight': 900, fill: '#7A4E00', 'font-family': 'inherit', text: String(n) }, g); }
+  function runProg() {
+    if (running || !roundLive) return;
+    clearHand(); clearTimeout(idleT);
+    let ops, res;
+    if (act === 'cond') {
+      if (!rule.cond || !rule.act) { sfx.boing(); say('Complète la règle : SI… ALORS…', 'Complete the rule: IF… THEN…'); pointHand(); return; }
+      res = rbRule(map, rule); ops = res.ops.map(o => ({ op: o.op, rule: o.rule }));
+    } else {
+      if (act === 'loop' && !loopN) { sfx.boing(); say('Combien de fois ? Choisis ×2, ×3, ×4 ou ×5.', 'How many times? Pick ×2, ×3, ×4 or ×5.'); pointHand(); return; }
+      ops = compile();
+      if (!ops.length) { sfx.boing(); say('Ajoute des blocs d’abord !', 'Add some blocks first!'); pointHand(); return; }
+      res = rbSim(map, ops);
+    }
+    runs++; running = true; subProg();
+    placeBot(map.sx, map.sy, map.sf); trailG.innerHTML = '';
+    const stepMs = d <= 2 ? 620 : 480;
+    let k = 0, moves = 0;
+    const tick = () => {
+      if (!alive()) return;
+      if (k >= res.tr.length) { lightSlot(null); return finishRun(res); }
+      const p = res.tr[k], o = ops[k];
+      lightSlot(o.src || null);
+      if (act === 'cond') drawRuleFlash(o.rule);
+      const [tx, ty] = cellXY(p.x, p.y), fx = botX, fy = botY;
+      sfx.tap();
+      if (p.crash) {
+        const dir = o.op === 'F' ? p.f : (RB_OPS[o.op].abs != null ? RB_OPS[o.op].abs : p.f);
+        tween(220, kk => botTransform(fx + RB_DIRS[dir][0] * cs * 0.3 * Math.sin(kk * Math.PI), fy + RB_DIRS[dir][1] * cs * ROWK * 0.3 * Math.sin(kk * Math.PI), dir), () => {});
+        lightSlot(o.src || null, '#FA5252');
+        const bang = S('text', { x: fx + RB_DIRS[dir][0] * cs * 0.45, y: fy + RB_DIRS[dir][1] * cs * ROWK * 0.45, 'text-anchor': 'middle', 'font-size': cs * 0.5, text: '💥' }, trailG); fxPop(bang);
+        k = res.tr.length; setTimeout(() => finishRun(res), 700); return;
+      }
+      tween(stepMs * 0.7, kk => botTransform(fx + (tx - fx) * easeOut(kk), fy + (ty - fy) * easeOut(kk), p.f, (tx !== fx || ty !== fy) ? Math.sin(kk * Math.PI) * cs * 0.12 : 0), () => { botX = tx; botY = ty; botF = p.f; });
+      if (tx !== fx || ty !== fy) { moves++; foot(p.x, p.y, moves); }
+      k++; setTimeout(tick, stepMs);
+    };
+    setTimeout(tick, 300);
+  }
+  function drawRuleFlash(fired) { const cards = [...progG.children].filter(c => c.tagName === 'g').slice(0, 2); cards.forEach((c, j) => { const r9 = c.querySelector('rect:nth-of-type(2)'); if (r9) r9.setAttribute('fill', fired ? '#FFE066' : (j === 0 ? '#fff' : '#fff')); }); }
+  function finishRun(res) {
+    running = false;
+    if (!alive()) return;
+    if (res.end === 'goal') {
+      if (act === 'cond' && mapIdx < maps.length - 1) {
+        sfx.good(); say('Ça marche sur cette carte ! Et sur la suivante ?', 'It works on this map! And on the next one?');
+        mapIdx++; map = maps[mapIdx]; setTimeout(() => { if (!alive()) return; drawBoard(map); drawProg(); setTimeout(runProg, 700); }, 1300); return;
+      }
+      roundLive = false; sfx.fanfare(); confetti(26); lightSlot(null);
+      const best = round.best;
+      drawIns('⚡ ' + round.winFr, '⚡ ' + round.winEn);
+      say('Bravo ! ' + round.winFr, 'Well done! ' + round.winEn, 0.88);
+      recordTopicStat('code', true);
+      void best;
+      if (Rounds.gem()) setTimeout(zoneComplete, 2200); else setTimeout(() => { if (alive()) nextRound(); }, 2600);
+      return;
+    }
+    Rounds.miss();
+    sfx.bad();
+    const at = res.end === 'crash' ? res.at : -1;
+    let fr, en;
+    if (act === 'cond') { fr = res.end === 'loop' ? 'Kiki tourne en rond ! Change la règle.' : 'Kiki fonce dans le mur : la règle ne le fait pas tourner au bon moment.'; en = res.end === 'loop' ? 'Kiki goes round in circles! Change the rule.' : 'Kiki bumps into the wall: the rule does not turn him at the right moment.'; mapIdx = 0; map = maps[0]; setTimeout(() => { if (alive()) drawBoard(map); }, 1300); }
+    else if (res.end === 'crash') { const src = compile()[at] && compile()[at].src; fr = 'Regarde le bloc en rouge (n° ' + ((src ? src[1] : at) + 1) + ') : Kiki fonce dans un mur ! Change ce bloc.'; en = 'Look at the red block (no. ' + ((src ? src[1] : at) + 1) + '): Kiki bumps into a wall! Change that block.'; }
+    else { fr = 'Kiki s’arrête avant ⚡. Compte les cases qui manquent et ajoute des blocs !'; en = 'Kiki stops before ⚡. Count the missing squares and add blocks!'; }
+    if (act === 'debug' && runs === 1) { fr = 'Tu as vu ? ' + (res.end === 'crash' ? 'Le bug est au bloc en rouge (ou juste avant).' : 'Kiki n’arrive pas à ⚡.') + ' Touche le bloc fautif, puis le bon bloc.'; en = 'See? ' + (res.end === 'crash' ? 'The bug is at the red block (or just before).' : 'Kiki does not reach ⚡.') + ' Tap the wrong block, then the right one.'; Rounds.mistakes = Math.max(0, Rounds.mistakes - 1); }
+    drawIns(fr, en); say(fr, en, 0.86);
+    setTimeout(() => { if (!alive() || running) return; placeBot(map.sx, map.sy, map.sf); if (runs >= 2 || Rounds.idx === 0) pointHand(); armIdle(); }, 1500);
+  }
+  // ---------- rounds ----------
+  let round = null;
+  // test hook: write the right program (or rule) and run it — used by the PLAY gate to finish every level
+  window.__ROBO = { solve() { if (!roundLive || running) return false; if (act === 'debug') progs.main = sol.slice(); else if (act === 'cond') rule = { cond: 'wall', act: round.turn }; else if (act === 'loop') { progs.main = round.body.slice(); loopN = round.n; } else if (act === 'func') { progs.main = round.main.slice(); progs.f1 = round.f1.slice(); } else progs.main = sol.slice(); drawProg(); runProg(); return true; }, get act() { return act; } };
+  function nextRound() {
+    clearHand(); clearTimeout(idleT);
+    runs = 0; sel = -1; loopN = 0; rule = { cond: null, act: null }; active = 'main'; maps = []; mapIdx = 0;
+    const R = Rounds.idx;
+    if (act === 'fleches' || (act === 'debug' && d <= 2) || act === 'seq' || act === 'debug') {
+      const rel = act === 'seq' || (act === 'debug' && d >= 3);
+      const n = d <= 0 ? 3 : d === 1 ? 4 : d <= 3 ? 5 : 6;
+      const len = d <= 0 ? 2 + (R >= 2 ? 1 : 0) : d === 1 ? 3 + Math.min(2, R) : d === 2 ? 4 + Math.min(3, R) : 3 + Math.min(2, R) + (d >= 4 ? 1 : 0);
+      let w = null; for (let t = 0; t < 30 && !w; t++) w = rbWalk(n, len);
+      map = { n, sx: w.sx, sy: w.sy, sf: rel ? w.sf : 1, gx: w.gx, gy: w.gy, walls: new Set() };
+      if (!rel) map.sf = w.dirs[0];
+      map.walls = rbAddWalls(map, Math.min(n * n - w.path.size - 1, d <= 0 ? 1 : 2 + Math.floor(R / 2)), w.path);
+      sol = rel ? rbRelSol(Object.assign({}, w, { sf: map.sf })) : rbAbsSol(w);
+      caps = { main: sol.length + (act === 'debug' ? 0 : d >= 3 ? 1 : 2) };
+      progs = { main: [] };
+      round = { winFr: 'Kiki a atteint ⚡ en ' + sol.length + ' blocs !', winEn: 'Kiki reached ⚡ in ' + sol.length + ' blocks!' };
+      if (act === 'debug') {
+        // one wrong block that really breaks the run
+        const pool = rel ? ['F', 'TL', 'TR'] : ['U', 'R', 'D', 'L'];
+        for (let t = 0; t < 60; t++) { const i = ri(0, sol.length - 1), wrong = pool.filter(o => o !== sol[i])[ri(0, pool.length - 2)]; const b = sol.slice(); b[i] = wrong; if (rbSim(map, b.map(op => ({ op }))).end !== 'goal') { bugAt = i; round.bugged = b; round.fix = sol[i]; break; } }
+        progs.main = round.bugged.slice();
+        round.winFr = 'Bug réparé ! Le bloc ' + (bugAt + 1) + ' devait être ' + RB_OPS[round.fix].fr + '.'; round.winEn = 'Bug fixed! Block ' + (bugAt + 1) + ' had to be ' + RB_OPS[round.fix].en + '.';
+      }
+    } else if (act === 'loop') {
+      const pats = d <= 3 ? [['F', 'F', 'TR'], ['F', 'TR', 'F', 'TL'], ['F', 'F', 'TL'], ['F', 'TL', 'F', 'TR']] : [['F', 'TR', 'F', 'TL'], ['F', 'F', 'TR'], ['F', 'TL', 'F', 'TR'], ['F', 'F', 'F', 'TR'], ['F', 'TR', 'F', 'F', 'TL']];
+      let body, n9, m = null;
+      for (let t = 0; t < 40 && !m; t++) { body = pats[ri(0, pats.length - 1)]; n9 = ri(2, Math.min(5, 3 + Math.floor(R / 2))); if (body.filter(o => o !== 'F').length === 1 && n9 >= 4) n9 = 3; const flat = []; for (let k = 0; k < n9; k++) flat.push(...body); m = rbFit(6, flat); }
+      if (!m) { body = ['F', 'TR', 'F', 'TL']; n9 = 2; m = rbFit(6, body.concat(body)); }
+      map = m; map.walls = rbAddWalls(map, 3 + Math.floor(R / 2), map.path);
+      round = { body, n: n9, winFr: 'Le motif ' + body.map(o => RB_OPS[o].ic).join(' ') + ' répété ' + n9 + ' fois : ' + body.length * n9 + ' blocs écrits en ' + body.length + ' !', winEn: 'The pattern ' + body.map(o => RB_OPS[o].ic).join(' ') + ' repeated ' + n9 + ' times: ' + body.length * n9 + ' blocks written as ' + body.length + '!' };
+      caps = { main: body.length + 1 }; progs = { main: [] };
+    } else if (act === 'func') {
+      const bodies = [['F', 'F', 'TR'], ['F', 'TL', 'F'], ['F', 'TR', 'F', 'TL'], ['F', 'F', 'TL']], mains = [['P', 'P', 'P'], ['P', 'TR', 'P'], ['P', 'F', 'P'], ['P', 'TL', 'P', 'P'], ['P', 'P', 'TR', 'P']];
+      let m = null, f1, mn;
+      for (let t = 0; t < 60 && !m; t++) { f1 = bodies[ri(0, bodies.length - 1)]; mn = mains[ri(0, Math.min(mains.length - 1, 2 + R))]; const flat = []; mn.forEach(o => { if (o === 'P') flat.push(...f1); else flat.push(o); }); m = rbFit(7, flat); }
+      if (!m) { f1 = ['F', 'F', 'TR']; mn = ['P', 'P']; m = rbFit(7, f1.concat(f1)); }
+      map = m; map.walls = rbAddWalls(map, 4 + Math.floor(R / 2), map.path);
+      round = { f1, main: mn, winFr: 'F1 écrit une fois, utilisé ' + mn.filter(o => o === 'P').length + ' fois : c’est ça, une fonction !', winEn: 'F1 written once, used ' + mn.filter(o => o === 'P').length + ' times: that is a function!' };
+      caps = { main: mn.length + 1, f1: f1.length + 1 }; progs = { main: [], f1: [] };
+    } else { // cond
+      const turn = R % 2 ? -1 : 1;
+      maps = [rbCorridor(6, turn), rbCorridor(6, turn)].filter(Boolean); map = maps[0];
+      round = { turn: turn > 0 ? 'TR' : 'TL', winFr: 'UNE seule règle a marché sur DEUX cartes : SI 🧱 devant ALORS ' + (turn > 0 ? '↻' : '↺') + ' !', winEn: 'ONE rule worked on TWO maps: IF 🧱 ahead THEN ' + (turn > 0 ? '↻' : '↺') + '!' };
+      caps = {}; progs = {};
+    }
+    drawBoard(map); drawProg(); drawPal(); drawCtrl();
+    const M = {
+      fleches: ['Aide Kiki à aller jusqu’à ⚡ : touche les flèches dans l’ordre, puis ▶ LANCE !', 'Help Kiki reach ⚡: tap the arrows in order, then ▶ RUN!'],
+      seq: ['Kiki voit avec SES yeux : ⏫ avance, ↺ ↻ tourne. Écris le chemin jusqu’à ⚡ !', 'Kiki sees with HIS eyes: ⏫ forward, ↺ ↻ turn. Write the path to ⚡!'],
+      loop: ['Trouve le MOTIF qui se répète, écris-le une fois, choisis combien de fois !', 'Find the PATTERN that repeats, write it once, choose how many times!'],
+      func: ['Écris le motif dans F1, puis appelle F1 dans le programme !', 'Write the pattern in F1, then call F1 in the program!'],
+      cond: ['Écris UNE règle SI… ALORS… qui marche sur les DEUX cartes !', 'Write ONE IF… THEN… rule that works on BOTH maps!'],
+      debug: ['Le programme de Kiki a UN bug ! ▶ Lance-le, trouve le bloc fautif, répare-le.', 'Kiki’s program has ONE bug! ▶ Run it, find the wrong block, fix it.']
+    }[act];
+    mission(M[0], M[1], ZONE_ICONS.robot);
+    drawIns(M[0], M[1]);
+    currentTrick = TRICKS.robot ? TRICKS.robot(d) : null;
+    say(M[0], M[1], 0.86);
+    roundLive = true; subProg();
+    if (R === 0) setTimeout(() => { if (alive()) pointHand(); }, 1400); else armIdle();
+  }
+  nextRound();
+};
 
 /* ================= v1.73 NEW-GAMES TOOLKIT (arena, farm, codecart, langs) ================= */
 function ngAlive(key, act, tok) { return activeZone === key && (ZoneAct.cur || act) === act && tok === window.__sceneTok; }
@@ -14205,6 +14920,7 @@ ZONE_BUILDERS.puzzle = function (host) {
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'none', stroke: '#3B5BDB', 'stroke-width': 5, rx: 6 }, pc);
       S('rect', { x: -FW / 2 + si * sliceW, y: -FH / 2, width: sliceW, height: FH, fill: 'rgba(255,255,255,0.001)' }, pc);
       // REAL jigsaw: the child DRAGS the piece; close enough to its spot -> it snaps; otherwise it springs back
+      keepPiecesInView(ST, { children: [pc] }); { const m9 = /translate\(\s*(-?[\d.]+)/.exec(pc.getAttribute('transform')); if (m9) px2 = +m9[1]; }
       let cx9 = px2, cy9 = py2;
       pc.addEventListener('pointerdown', ev0 => {
         if (pc.dataset.gone) return;
@@ -15644,6 +16360,7 @@ $('btn-help').addEventListener('click', () => {
       ib.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>💡 <b>' + T('Astuce pour cette question :', 'Trick for this question:') + '</b></span><button style="border:none;background:#FFD23F;border-radius:999px;padding:2px 10px;font-weight:900;cursor:pointer;" id="qz-ih-x">✖</button></div>' +
         '<ol style="margin:6px 0 0 20px;color:#2B2D42;line-height:1.45;">' + stepsToShow.map(st => '<li>' + st + '</li>').join('') + '</ol>';
       ib.querySelector('#qz-ih-x').addEventListener('click', () => ib.remove());
+      try { const cs9 = qh.q && convSpec(qh.q); if (cs9) convCard(ib, cs9, qh.answered ? 3 : 2); } catch (e) {}
       say(stepsToShow.join(' '), stepsToShow.join(' '), 0.76);
       return;
     }
@@ -15665,7 +16382,7 @@ $('btn-help').addEventListener('click', () => {
   if (hcDemo) hcDemo.addEventListener('click', () => {
     hv.remove();
     const zz9 = ZONES.find(x9 => x9.key === activeZone);
-    if (zz9) demoIntro(zz9, ZoneAct.cur || '', () => {}, true);
+    if (zz9) demoIntro(zz9, ZoneAct.cur || '', () => {}, true, true);
   });
   hv.querySelector('#hc-say').addEventListener('click', () => { say(tTxt || mTxt, tTxt || mTxt, 0.76); });
   hv.querySelector('#hc-x').addEventListener('click', () => hv.remove());
@@ -15843,8 +16560,83 @@ $('act-fab').addEventListener('click', () => { if (activeZone) { sfx.tap(); ente
 updateStarPill();
 showMap();
 _rawST(() => { try { raceDeepLink(); saveDeepLink(); payBoot(); } catch (e) {} }, 0);
+// v1.77 AUTO-NEXT (owner: "the game won't go to the next automatically — check all the games"): every
+// "next level / continue / finish / chapter ➡" control a game shows after a success moves on BY ITSELF once the
+// voice has finished (a countdown bar fills on the control; a tap skips the wait). Reading time after a correction
+// is kept: the countdown only runs while nothing is being said and no help/demo window is open.
+const AUTO_NEXT_RE = /(suivant|suivante|continuer|terminer|niveau suivant|essai suivant|chapitre \d|grand défi ➡|next|continue|finish|chapter \d|grand challenge ➡)/i;
+const AutoNext = {
+  busy() {
+    try {
+      if (document.getElementById('live-caption').classList.contains('on')) return true;
+      if ('speechSynthesis' in window && speechSynthesis.speaking) return true;
+      if (document.querySelector('#ch-demo, #help-card, .pp-overlay.on, #more-pop.on, #race-ov, #hero-ov, #pay-ov')) return true;
+    } catch (e) {}
+    return false;
+  },
+  cands() {
+    const out = [];
+    const host = $('scene-game');
+    if (host && activeZone) {
+      host.querySelectorAll('button, g.grab').forEach(el => {
+        if (el.closest('.act-menu, .act-card, [data-noauto]')) return; // the chapter menu / a game decision is the child's choice, never auto-pressed
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (!txt || txt.length > 60 || !AUTO_NEXT_RE.test(txt) || /valider|submit|vérifier|check/i.test(txt)) return;
+        if (el.tagName === 'BUTTON' && (el.disabled || (el.classList.contains('qz-next') && !el.classList.contains('on')))) return;
+        const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return;
+        const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.2 || cs.pointerEvents === 'none') return;
+        out.push([el, el.tagName === 'BUTTON' ? 4200 : 3200]);
+      });
+    }
+    const cb = $('cheer-btn');
+    if ($('cheer-card').classList.contains('on') && zoneComplete._next) out.push([cb, 5200]);
+    return out;
+  },
+  bar(el) {
+    if (el.__anBar) return el.__anBar;
+    if (el.tagName === 'BUTTON') {
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.style.overflow = 'hidden';
+      const b = document.createElement('span');
+      b.className = 'an-bar'; el.appendChild(b); el.__anBar = b; return b;
+    }
+    try {
+      const bb = el.getBBox();
+      const b = S('rect', { x: bb.x + 10, y: bb.y + bb.height - 9, width: 0, height: 6, rx: 3, fill: '#FFD23F', 'pointer-events': 'none' }, el);
+      b.__w = Math.max(0, bb.width - 20); el.__anBar = b; return b;
+    } catch (e) { return null; }
+  },
+  armed: new Set(),
+  tick(dt) {
+    const busy = this.busy(), now = this.cands(), live = new Set(now.map(c => c[0]));
+    // a control that went away (next question reuses the same button) is re-armed fresh next time it shows
+    this.armed.forEach(el => { if (!live.has(el)) { el.__anT = 0; el.__anH = 0; el.__anDone = 0; if (el.__anBar) { if (el.tagName === 'BUTTON') el.__anBar.style.width = '0%'; else el.__anBar.setAttribute('width', 0); } this.armed.delete(el); } });
+    now.forEach(([el, ms]) => {
+      this.armed.add(el);
+      if (el.__anDone) return;
+      if (busy) el.__anH = (el.__anH || 0) + dt; // never wait on a long caption forever: 8 s at most
+      el.__anT = (el.__anT || 0) + (busy && (el.__anH || 0) < 8000 ? 0 : dt);
+      if (el.__anDone && el.__anAt && performance.now() - el.__anAt > 2600) { el.__anDone = 0; el.__anT = 0; el.__anH = 0; } // a step-through control the game keeps showing (next country…) re-arms
+      if (!el.__anHook) { el.__anHook = 1; const stop = () => { el.__anDone = 1; el.__anAt = performance.now(); }; el.addEventListener('pointerdown', stop, true); el.addEventListener('click', stop, true); }
+      const k = Math.min(1, el.__anT / ms), b = this.bar(el);
+      if (b) { if (el.tagName === 'BUTTON') b.style.width = (k * 100) + '%'; else b.setAttribute('width', (b.__w || 0) * k); }
+      if (k >= 1 && !el.__anDone) {
+        el.__anDone = 1; el.__anAt = performance.now();
+        try { if (el.tagName === 'BUTTON') el.click(); else { el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } catch (e) {}
+      }
+    });
+  }
+};
+_rawSI(() => { try { AutoNext.tick(250); } catch (e) {} }, 250);
+// v1.77: the progress strip shows only while a game is being played (not on the chapter menu / intro card)
+_rawSI(() => {
+  try {
+    const host9 = $('scene-game');
+    const on9 = !!activeZone && !ZoneAct.intro && !!host9 && !host9.querySelector('.act-menu') && host9.childElementCount > 0 && !document.body.classList.contains('cheering');
+    if (document.body.classList.contains('gp-on') !== on9) { document.body.classList.toggle('gp-on', on9); if (on9) Rounds.render(); }
+  } catch (e) {}
+}, 300);
 addEventListener('pagehide', () => { try { persist(); if (SYNC.code()) { SYNC.lastAt = 0; SYNC.run(true); } } catch (e) {} }); // autosave when the app is closed // v1.76: invitation links, save links, payments — for every player
-window.__WORLD__ = { autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+window.__WORLD__ = { convSpec, convCard, lessonConv, autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>

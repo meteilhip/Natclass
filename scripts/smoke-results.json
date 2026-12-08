@@ -1,6 +1,6 @@
 {
  "summary": {
-  "date": "2026-12-07T23:00:09.825Z",
+  "date": "2026-12-08T02:05:13.337Z",
   "totalRuns": 154,
   "passed": 154,
   "failed": 0,
@@ -325,7 +325,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 10
+   "speaks": 12
   },
   {
    "grade": "SIL",
@@ -336,7 +336,7 @@
    "clicked": 14,
    "picts": 15,
    "decorated": 15,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "SIL",
@@ -347,7 +347,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 13
+   "speaks": 11
   },
   {
    "grade": "SIL",
@@ -378,9 +378,9 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 13
+   "picts": 10,
+   "decorated": 10,
+   "speaks": 14
   },
   {
    "grade": "SIL",
@@ -391,7 +391,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "SIL",
@@ -402,7 +402,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 12
+   "speaks": 14
   },
   {
    "grade": "SIL",
@@ -413,7 +413,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "SIL",
@@ -457,7 +457,7 @@
    "clicked": 14,
    "picts": 15,
    "decorated": 15,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "SIL",
@@ -468,7 +468,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 19
+   "speaks": 20
   },
   {
    "grade": "SIL",
@@ -479,7 +479,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "SIL",
@@ -490,7 +490,7 @@
    "clicked": 14,
    "picts": 16,
    "decorated": 16,
-   "speaks": 10
+   "speaks": 11
   },
   {
    "grade": "CP",
@@ -512,7 +512,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CP",
@@ -523,7 +523,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CP",
@@ -545,7 +545,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CP",
@@ -556,7 +556,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CP",
@@ -567,7 +567,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 12
+   "speaks": 10
   },
   {
    "grade": "CP",
@@ -589,7 +589,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 11
+   "speaks": 13
   },
   {
    "grade": "CP",
@@ -600,7 +600,7 @@
    "clicked": 14,
    "picts": 14,
    "decorated": 14,
-   "speaks": 16
+   "speaks": 15
   },
   {
    "grade": "CP",
@@ -611,7 +611,7 @@
    "clicked": 14,
    "picts": 14,
    "decorated": 14,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CP",
@@ -622,7 +622,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CP",
@@ -655,7 +655,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CP",
@@ -677,7 +677,7 @@
    "clicked": 14,
    "picts": 16,
    "decorated": 16,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "CP",
@@ -732,7 +732,7 @@
    "clicked": 14,
    "picts": 16,
    "decorated": 16,
-   "speaks": 10
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -743,7 +743,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -765,7 +765,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -776,7 +776,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -798,7 +798,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -809,7 +809,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -820,7 +820,7 @@
    "clicked": 14,
    "picts": 15,
    "decorated": 15,
-   "speaks": 11
+   "speaks": 12
   },
   {
    "grade": "CE",
@@ -831,7 +831,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -842,7 +842,7 @@
    "clicked": 14,
    "picts": 14,
    "decorated": 14,
-   "speaks": 15
+   "speaks": 16
   },
   {
    "grade": "CE",
@@ -853,7 +853,7 @@
    "clicked": 14,
    "picts": 14,
    "decorated": 14,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -875,7 +875,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -897,7 +897,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -1051,7 +1051,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 11
+   "speaks": 10
   },
   {
    "grade": "CE2",
@@ -1073,7 +1073,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 12
+   "speaks": 13
   },
   {
    "grade": "CE2",
@@ -1082,8 +1082,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
+   "picts": 18,
+   "decorated": 18,
    "speaks": 15
   },
   {
@@ -1121,6 +1121,490 @@
   },
   {
    "grade": "CE2",
+   "game": "reading_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 12
+  },
+  {
+   "grade": "CE2",
+   "game": "math_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CE2",
+   "game": "chemistry",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 9
+  },
+  {
+   "grade": "CE2",
+   "game": "density",
+   "ok": true,
+   "issues": [],
+   "buttons": 37,
+   "clicked": 14,
+   "picts": 16,
+   "decorated": 16,
+   "speaks": 11
+  },
+  {
+   "grade": "CE2",
+   "game": "circuit",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 8
+  },
+  {
+   "grade": "CE2",
+   "game": "botany",
+   "ok": true,
+   "issues": [],
+   "buttons": 36,
+   "clicked": 14,
+   "picts": 15,
+   "decorated": 15,
+   "speaks": 11
+  },
+  {
+   "grade": "CE2",
+   "game": "comet",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 19
+  },
+  {
+   "grade": "CE2",
+   "game": "tangram_puzzle",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 11
+  },
+  {
+   "grade": "CE2",
+   "game": "maze_quest",
+   "ok": true,
+   "issues": [],
+   "buttons": 37,
+   "clicked": 14,
+   "picts": 16,
+   "decorated": 16,
+   "speaks": 10
+  },
+  {
+   "grade": "CM1",
+   "game": "math_magic_tricks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "science_hero_tricks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "tetris_blocks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "auto_racer",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "math_monster_quest",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "science_ecosystem",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "grammar_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 32,
+   "clicked": 14,
+   "picts": 11,
+   "decorated": 11,
+   "speaks": 10
+  },
+  {
+   "grade": "CM1",
+   "game": "vocabulary_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 36,
+   "clicked": 14,
+   "picts": 15,
+   "decorated": 15,
+   "speaks": 11
+  },
+  {
+   "grade": "CM1",
+   "game": "conjugation_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 31,
+   "clicked": 14,
+   "picts": 10,
+   "decorated": 10,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "pronunciation_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 14,
+   "decorated": 14,
+   "speaks": 15
+  },
+  {
+   "grade": "CM1",
+   "game": "africa_geography",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 14,
+   "decorated": 14,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "fun_facts_quiz",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 10,
+   "decorated": 10,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "story_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "reading_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 12
+  },
+  {
+   "grade": "CM1",
+   "game": "math_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM1",
+   "game": "chemistry",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 9
+  },
+  {
+   "grade": "CM1",
+   "game": "density",
+   "ok": true,
+   "issues": [],
+   "buttons": 37,
+   "clicked": 14,
+   "picts": 16,
+   "decorated": 16,
+   "speaks": 11
+  },
+  {
+   "grade": "CM1",
+   "game": "circuit",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 8
+  },
+  {
+   "grade": "CM1",
+   "game": "botany",
+   "ok": true,
+   "issues": [],
+   "buttons": 36,
+   "clicked": 14,
+   "picts": 15,
+   "decorated": 15,
+   "speaks": 11
+  },
+  {
+   "grade": "CM1",
+   "game": "comet",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 19
+  },
+  {
+   "grade": "CM1",
+   "game": "tangram_puzzle",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 11
+  },
+  {
+   "grade": "CM1",
+   "game": "maze_quest",
+   "ok": true,
+   "issues": [],
+   "buttons": 37,
+   "clicked": 14,
+   "picts": 16,
+   "decorated": 16,
+   "speaks": 10
+  },
+  {
+   "grade": "CM",
+   "game": "math_magic_tricks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "science_hero_tricks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "tetris_blocks",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "auto_racer",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "math_monster_quest",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "science_ecosystem",
+   "ok": true,
+   "issues": [],
+   "buttons": 39,
+   "clicked": 14,
+   "picts": 18,
+   "decorated": 18,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "grammar_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 32,
+   "clicked": 14,
+   "picts": 11,
+   "decorated": 11,
+   "speaks": 11
+  },
+  {
+   "grade": "CM",
+   "game": "vocabulary_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 36,
+   "clicked": 14,
+   "picts": 15,
+   "decorated": 15,
+   "speaks": 11
+  },
+  {
+   "grade": "CM",
+   "game": "conjugation_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 31,
+   "clicked": 14,
+   "picts": 10,
+   "decorated": 10,
+   "speaks": 12
+  },
+  {
+   "grade": "CM",
+   "game": "pronunciation_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 14,
+   "decorated": 14,
+   "speaks": 15
+  },
+  {
+   "grade": "CM",
+   "game": "africa_geography",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 14,
+   "decorated": 14,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "fun_facts_quiz",
+   "ok": true,
+   "issues": [],
+   "buttons": 35,
+   "clicked": 14,
+   "picts": 10,
+   "decorated": 10,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
+   "game": "story_lab",
+   "ok": true,
+   "issues": [],
+   "buttons": 38,
+   "clicked": 14,
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 13
+  },
+  {
+   "grade": "CM",
    "game": "reading_lab",
    "ok": true,
    "issues": [],
@@ -1131,7 +1615,7 @@
    "speaks": 14
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "math_lab",
    "ok": true,
    "issues": [],
@@ -1142,7 +1626,7 @@
    "speaks": 13
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "chemistry",
    "ok": true,
    "issues": [],
@@ -1153,7 +1637,7 @@
    "speaks": 9
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "density",
    "ok": true,
    "issues": [],
@@ -1164,7 +1648,7 @@
    "speaks": 11
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "circuit",
    "ok": true,
    "issues": [],
@@ -1175,7 +1659,7 @@
    "speaks": 8
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "botany",
    "ok": true,
    "issues": [],
@@ -1186,499 +1670,15 @@
    "speaks": 11
   },
   {
-   "grade": "CE2",
+   "grade": "CM",
    "game": "comet",
    "ok": true,
    "issues": [],
    "buttons": 38,
    "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
+   "picts": 14,
+   "decorated": 14,
    "speaks": 19
-  },
-  {
-   "grade": "CE2",
-   "game": "tangram_puzzle",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 11
-  },
-  {
-   "grade": "CE2",
-   "game": "maze_quest",
-   "ok": true,
-   "issues": [],
-   "buttons": 37,
-   "clicked": 14,
-   "picts": 16,
-   "decorated": 16,
-   "speaks": 10
-  },
-  {
-   "grade": "CM1",
-   "game": "math_magic_tricks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "science_hero_tricks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "tetris_blocks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "auto_racer",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "math_monster_quest",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "science_ecosystem",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "grammar_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 32,
-   "clicked": 14,
-   "picts": 11,
-   "decorated": 11,
-   "speaks": 10
-  },
-  {
-   "grade": "CM1",
-   "game": "vocabulary_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 36,
-   "clicked": 14,
-   "picts": 15,
-   "decorated": 15,
-   "speaks": 11
-  },
-  {
-   "grade": "CM1",
-   "game": "conjugation_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 31,
-   "clicked": 14,
-   "picts": 10,
-   "decorated": 10,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "pronunciation_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 15
-  },
-  {
-   "grade": "CM1",
-   "game": "africa_geography",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "fun_facts_quiz",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 10,
-   "decorated": 10,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "story_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "reading_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 12
-  },
-  {
-   "grade": "CM1",
-   "game": "math_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM1",
-   "game": "chemistry",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 9
-  },
-  {
-   "grade": "CM1",
-   "game": "density",
-   "ok": true,
-   "issues": [],
-   "buttons": 37,
-   "clicked": 14,
-   "picts": 16,
-   "decorated": 16,
-   "speaks": 11
-  },
-  {
-   "grade": "CM1",
-   "game": "circuit",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 8
-  },
-  {
-   "grade": "CM1",
-   "game": "botany",
-   "ok": true,
-   "issues": [],
-   "buttons": 36,
-   "clicked": 14,
-   "picts": 15,
-   "decorated": 15,
-   "speaks": 11
-  },
-  {
-   "grade": "CM1",
-   "game": "comet",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 19
-  },
-  {
-   "grade": "CM1",
-   "game": "tangram_puzzle",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 11
-  },
-  {
-   "grade": "CM1",
-   "game": "maze_quest",
-   "ok": true,
-   "issues": [],
-   "buttons": 37,
-   "clicked": 14,
-   "picts": 16,
-   "decorated": 16,
-   "speaks": 10
-  },
-  {
-   "grade": "CM",
-   "game": "math_magic_tricks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "science_hero_tricks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "tetris_blocks",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "auto_racer",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "math_monster_quest",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "science_ecosystem",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "grammar_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 32,
-   "clicked": 14,
-   "picts": 11,
-   "decorated": 11,
-   "speaks": 10
-  },
-  {
-   "grade": "CM",
-   "game": "vocabulary_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 36,
-   "clicked": 14,
-   "picts": 15,
-   "decorated": 15,
-   "speaks": 11
-  },
-  {
-   "grade": "CM",
-   "game": "conjugation_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 31,
-   "clicked": 14,
-   "picts": 10,
-   "decorated": 10,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "pronunciation_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 15
-  },
-  {
-   "grade": "CM",
-   "game": "africa_geography",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "fun_facts_quiz",
-   "ok": true,
-   "issues": [],
-   "buttons": 35,
-   "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "story_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "reading_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 12
-  },
-  {
-   "grade": "CM",
-   "game": "math_lab",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 13
-  },
-  {
-   "grade": "CM",
-   "game": "chemistry",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 9
-  },
-  {
-   "grade": "CM",
-   "game": "density",
-   "ok": true,
-   "issues": [],
-   "buttons": 37,
-   "clicked": 14,
-   "picts": 16,
-   "decorated": 16,
-   "speaks": 11
-  },
-  {
-   "grade": "CM",
-   "game": "circuit",
-   "ok": true,
-   "issues": [],
-   "buttons": 39,
-   "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
-   "speaks": 8
-  },
-  {
-   "grade": "CM",
-   "game": "botany",
-   "ok": true,
-   "issues": [],
-   "buttons": 36,
-   "clicked": 14,
-   "picts": 15,
-   "decorated": 15,
-   "speaks": 11
-  },
-  {
-   "grade": "CM",
-   "game": "comet",
-   "ok": true,
-   "issues": [],
-   "buttons": 38,
-   "clicked": 14,
-   "picts": 17,
-   "decorated": 17,
-   "speaks": 20
   },
   {
    "grade": "CM",

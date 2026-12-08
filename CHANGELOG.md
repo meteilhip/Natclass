@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.77.0 — 2026-12-07
+**No more stuck games, games move on by themselves, a progress strip in every game, and a new programming island.**
+- **Stuck games fixed.** Opening 💡 → 🎬 Démo 3D during a game and closing it stopped the game's timers (the bubble-sorting sea went empty for good). The demo now only stops the voice.
+- **Nothing cut at the edge.** On tall phones the game area was cropped at the sides; it now always fits the screen, and pop-bubbles keep room for their drift.
+- **Games move on by themselves.** Every "next level / continue / finish" control and the end-of-chapter card advance on their own after the voice ends (a countdown bar fills; a tap skips the wait).
+- **Progress strip in every game.** One segment per round, the current one fills inside the round (bubbles sorted, fish caught…), and a label says how many are left ("2/5 · encore 3").
+- **New island: Robo-Lab de Kiki (programming).**
+  - Chapters by age: Suis les flèches (MAT→CP), Avance et tourne (CE1–CE2), Boucles « répète » (CE1→CM2), SI… ALORS… (CE2→CM2), Mes fonctions F1 (CM1–CM2), Chasse au bug (SIL→CM2).
+  - Each chapter has its own step-by-step 🎬 demo, a first level guided by the hand, and a traced run: the block being executed lights up, Kiki leaves numbered footprints, and the failing block turns red.
+  - A condition must work on two different maps; a loop or function must fit in a few slots, so the child has to find the pattern.
+- **Conversions shown, not just told.** km → m, kg → g, L → cL now use an animated measure table: the number sits in its column, an arrow hops ×10 to each next column while a highlighted 0 drops in, "+ 000" is braced, then the small part slides up into its columns ("2 000 + 200 = 2 200 m"). It plays in the lesson (voice-synced, one zero per phrase), on the "À TOI" card (the method on 1 km) and in the 💡 hint (the question's own number). Hours → minutes get 60-minute bars.
+- **Jigsaw pieces** always stay fully on screen.
+- **CI:** new PLAY gate — every game played on a 320×735 phone (MAT/CE1/CE2/CM2): never stuck, never waiting on a next tap, nothing cut at the edge, progress strip on.
+
 ## v1.76.0 — 2026-12-07
 **Country first, a hero the child designs, groups anyone can create, encouraging leaderboards, payments with a free trial, and automatic saving.**
 - **First launch: country, then hero.**

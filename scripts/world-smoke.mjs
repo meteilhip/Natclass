@@ -120,7 +120,7 @@ const d = window.document;
         const x = acc(el, 1) + (hasOwn ? 0 : cxA);
         // EDGE LAW: a button's whole box must be on screen, not just its center —
         // the +10/−1 frog buttons were half cut off on a real phone.
-        let lo9 = 0, hi9 = 0;
+        let lo9 = Infinity, hi9 = -Infinity; // the children's own box only (a clip-offset jigsaw piece's origin is not part of it)
         for (const ch of el.children || []) {
           if (ch.tagName === 'rect' && ch.hasAttribute('width')) { const rx = parseFloat(ch.getAttribute('x') || 0), rw = parseFloat(ch.getAttribute('width') || 0); lo9 = Math.min(lo9, rx); hi9 = Math.max(hi9, rx + rw); }
           else if (ch.tagName === 'ellipse') { const rcx = parseFloat(ch.getAttribute('cx') || 0), rr = parseFloat(ch.getAttribute('rx') || 0); lo9 = Math.min(lo9, rcx - rr); hi9 = Math.max(hi9, rcx + rr); }

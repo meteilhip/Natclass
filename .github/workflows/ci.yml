@@ -72,6 +72,8 @@ jobs:
         run: node scripts/hero-test.mjs
       - name: PAY — super admin prices, free trial, kid-friendly wall, parent check, Mobile Money/card, school code, signed webhooks
         run: node scripts/pay-test.mjs
+      - name: PLAY — every game played on a tall phone (MAT/CE1/CE2/CM2) — never stuck, never waits on a next tap, nothing cut, progress strip
+        run: node scripts/play-test.mjs
       - name: Every button + 250px phone (CI standard)
         run: |
           npm --prefix e2e install
@@ -88,4 +90,5 @@ jobs:
             map-failures/
             journey-failures/
             phone-250-failures/
+            play-failures/
           if-no-files-found: ignore
