@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.83.3 — Round 16: the seven live re-test defects (Dec 8, 2026)
+
+Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. An independent LIVE re-test of v1.83.2 on a real phone scored 6/10; this round root-causes the seven defects against runtime behaviour (builder re-played the served files at 390×844; evidence in docs/AUDIT-PACKAGE.md). Demo recreation remains out of scope.
+
+- **1 — ISLAND STILL BLANK IN LIVE PLAY:** the grade-dock click and the window-resize listener called `buildMap()` with no error handling and no fallback — a mid-build exception on a device WebView (stations are built last, after the sky rect) wiped the map to the blue gradient. All entry points now use `buildMapSafe()` (fallback island grid on any failure), and a watchdog re-verifies the rendered map at 400/1100/2200 ms and installs the grid if no station is visibly rendered.
+- **2 — RETRY UNWINNABLE (duel scoring):** the robot's miss-time point was banked silently (header never re-rendered at miss time) and a correct retry awarded the child nothing — so the robot's star appeared exactly when the child answered the retry correctly. The header now re-renders the moment any point is won, and a correct retry scores the CHILD (star + gem). Miss Law unchanged: the child chooses See-How / Skip / Retry.
+- **3 — CAPTION STRIP:** the 42px/2-line clamp is removed (captions wrap fully, Garden included); while a caption shows, all bottom controls lift above its measured height (`body.cap-on` + `--capH`). The Oreille magique mic row and green next arrow move a full row up, clear of the strip.
+- **4 — GRADE PICKER DISMISSAL:** the dock gains a ✕ button; Escape, tapping empty map space, or re-tapping the current grade also dismiss it; a "🎓 Classe ▴" tab reopens it; the dismissed state survives Home/showMap, and the buddy pill drops into the freed space.
+- **5 — BUDDY PILL OVERLAPS:** the in-game buddy pill lifts from bottom 58–64px to 124px, clear of the version pill; the Oreille next arrow shifts left in portrait so the buddy never covers it.
+- **6 — GARDEN + MATHS LAYOUTS:** the Garden control stack (day header, labels, water/sun dots, steppers, night button) moves below the instruction card's worst-case bottom edge; the Maths chapter menu's phone top padding goes 142→228px so its title/adventure/"Objectif CP" lines sit below the hero card.
+- **7 — LISTENING FEEDBACK (Oreille magique):** a wrong tap now marks the tapped card itself — thick red border, pale-red fill, big ✗ that stays until the round resolves; a correct tap adds a big ✓.
+- Version bumped to 1.83.3 (APP_VERSION, package.json, service-worker cache v1-83-3 in both sw.js copies; play.html and public/play.html byte-identical).
+
 ## v1.83.2 — Round 15: live-test defects at mobile portrait (Dec 8, 2026)
 
 Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. This round fixes the eight live-verified defects found on the v1.83.1 branch preview at mobile portrait (~443×960). Smallest in-place changes only; the demo-recreation track and any PIN/e-mail flow change are out of scope, exactly as briefed. Built API-only (no local clone — see the method note in docs/AUDIT-PACKAGE.md); per-item evidence there.

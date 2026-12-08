@@ -311,7 +311,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* rotate hint for big playground zones on portrait phones */
 #rotate-hint{ position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:45; background:rgba(43,45,66,0.9); color:#fff; font-weight:800; padding:10px 20px; border-radius:999px; font-size:0.92rem; display:none; align-items:center; gap:8px; box-shadow:var(--shadow); pointer-events:none; white-space:nowrap; }
 #rotate-hint.on{ display:flex; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-#live-caption{ position:fixed; left:0; right:0; bottom:0; z-index:95; background:rgba(27,31,75,0.92); color:#fff; font-weight:800; font-size:0.82rem; line-height:1.3; padding:5px 12px; border-top:2px solid #FFD23F; box-shadow:0 -4px 14px rgba(0,0,0,0.22); text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s ease; white-space:normal; word-break:break-word; max-height:42px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } /* V1.83.2: the narration caption is a slim strip on the very bottom edge — it used to float at bottom:74px over the back/grade/game controls on nearly every screen */
+#live-caption{ position:fixed; left:0; right:0; bottom:0; z-index:95; background:rgba(27,31,75,0.92); color:#fff; font-weight:800; font-size:0.82rem; line-height:1.3; padding:5px 12px; border-top:2px solid #FFD23F; box-shadow:0 -4px 14px rgba(0,0,0,0.22); text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s ease; white-space:normal; word-break:break-word; max-height:38vh; overflow:hidden; display:block; } /* V1.83.3: NO line-clamp — the caption wraps FULLY (the v1.83.2 2-line/42px clamp truncated long Garden sentences mid-word). While it is on, body.cap-on lifts every bottom control above its real measured height (--capH), so it never overlays an interactive control. */
 #live-caption.on{ opacity:1; }
 @media(max-width:600px){ #live-caption{ font-size:0.8rem; padding:5px 10px; } }
 #ver-tag{ position:absolute; right:8px; bottom:4px; z-index:45; font-size:0.65rem; font-weight:800; color:#2B2D42; background:rgba(255,255,255,0.88); padding:3px 9px; border-radius:999px; border:2px solid rgba(43,45,66,0.2); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
@@ -323,6 +323,23 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #companion-chip{ bottom:48px; }
 #ver-tag{ bottom:46px; }
 @media(max-width:760px){ #companion-chip{ bottom:104px; } }
+/* V1.83.3 (live defects #3/#4): while the caption strip is ON, all fixed bottom
+   chrome lifts above the caption's measured height — the strip can grow to fit
+   the full sentence and still never covers a control. */
+body.cap-on #grade-dock{ bottom:calc(var(--capH,42px) + 6px); }
+body.cap-on #ver-tag{ bottom:calc(var(--capH,42px) + 4px); }
+body.cap-on #companion-chip{ bottom:calc(var(--capH,42px) + 6px); }
+@media(max-width:760px){ body.cap-on #companion-chip{ bottom:calc(var(--capH,42px) + 62px); } body.cap-on.dock-off #companion-chip{ bottom:calc(var(--capH,42px) + 6px); } }
+body.cap-on #game-buddy{ bottom:calc(var(--capH,42px) + 82px); }
+body.cap-on #act-fab{ bottom:calc(var(--capH,42px) + 26px); }
+body.cap-on #miss-bar{ bottom:calc(var(--capH,42px) + 76px); }
+body.cap-on #demo-skip{ bottom:calc(var(--capH,42px) + 76px); }
+/* V1.83.3 (live defect #4): the grade dock can be DISMISSED — with the dock off,
+   a small reopen tab remains and the buddy pill drops into the freed space. */
+#grade-tab{ position:absolute; left:50%; transform:translateX(-50%); bottom:48px; z-index:40; display:none; align-items:center; gap:6px; background:rgba(255,255,255,0.92); border:3px solid #FFD23F; border-radius:999px; padding:7px 16px; font-family:inherit; font-weight:900; font-size:0.85rem; color:#2B2D42; cursor:pointer; box-shadow:var(--shadow); }
+#grade-tab.on{ display:flex; }
+body.cap-on #grade-tab{ bottom:calc(var(--capH,42px) + 6px); }
+@media(max-width:760px){ body.dock-off #companion-chip{ bottom:48px; } }
 /* FLUID HUD LAW: the top bar is sized from the viewport itself, so all 7 buttons + the star
    pill fit ONE row on every width (412, 390, 360, 260...) — a wrapped HUD was covering the
    question text on real phones. These sit after every @media block on purpose: they win. */
@@ -430,7 +447,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @media(max-width:480px){ #act-fab{ padding:0 10px; height:42px; font-size:0.82rem; } }
 #act-fab.on{ display:flex; }
 #act-fab:active{ transform:scale(0.9); }
-@media(max-width:760px){ .act-grid{ grid-template-columns:repeat(2,1fr); gap:11px; } .act-ic{ width:64px; height:64px; font-size:2rem; } .act-name{ font-size:0.95rem; } .act-title{ font-size:1.3rem; } }
+@media(max-width:760px){ .act-grid{ grid-template-columns:repeat(2,1fr); gap:11px; } .act-ic{ width:64px; height:64px; font-size:2rem; } .act-name{ font-size:0.95rem; } .act-title{ font-size:1.3rem; } .act-menu{ padding-top:228px; } } /* V1.83.3 (live defect #6): on phones the mission (hero) card is ~113–150px tall starting at ~83px, so the menu's 142px top padding put the island title + adventure line INSIDE the card and its bottom edge cut across the "Objectif" line — the header rows now start below the card. */
 
 /* V1.53.0 RESPONSIVE BOX-FITTING & ANTI-OVERLAP RULES */
 .quiz-wrap, .act-menu, .mission-bar, .card, .station, .dialog, .pp-card {
@@ -468,7 +485,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #steps-panel .sp-next{ margin-top:12px; font-family:inherit; font-weight:900; font-size:1rem; color:#fff; background:linear-gradient(135deg,#06D6A0,#0CA678); border:3px solid #fff; border-radius:999px; padding:11px 22px; cursor:pointer; box-shadow:0 6px 14px rgba(12,166,120,0.35); }
 #steps-panel .sp-next:active{ transform:scale(0.94); }
 /* the chosen companion, visibly present inside every game (owner design) */
-#game-buddy{ position:fixed; right:8px; bottom:64px; z-index:60; display:none; flex-direction:column; align-items:center; pointer-events:none; filter:drop-shadow(0 6px 10px rgba(27,31,75,0.3)); }
+#game-buddy{ position:fixed; right:8px; bottom:124px; z-index:60; display:none; flex-direction:column; align-items:center; pointer-events:none; filter:drop-shadow(0 6px 10px rgba(27,31,75,0.3)); } /* V1.83.3 (live defect #5): lifted from 64px — at 64px the buddy pill sat ON the version pill (bottom:46px, ~24px tall, same right edge) and hid its Clear Cache text */
 #game-buddy.on{ display:flex; }
 #game-buddy .gb-name{ font-weight:900; font-size:0.72rem; color:#fff; background:rgba(27,31,75,0.78); border-radius:999px; padding:2px 9px; margin-top:-8px; }
 #game-buddy-say{ display:none; max-width:150px; text-align:center; font-weight:900; font-size:0.82rem; color:#2B2D42; background:#FFF3B0; border:3px solid #FFD23F; border-radius:16px; padding:5px 10px; margin-bottom:2px; box-shadow:0 6px 14px rgba(27,31,75,0.3); }
@@ -476,7 +493,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* V1.73: the buddy's face must MATCH the event — a big smile badge pops on every success (the resting face read as worried/sad in the retest, even on a 10/10) */
 #game-buddy-face{ position:absolute; top:30px; right:-2px; width:40px; height:40px; display:none; pointer-events:none; filter:drop-shadow(0 3px 6px rgba(27,31,75,0.35)); }
 #game-buddy-face.on{ display:block; animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) backwards; }
-@media(max-width:480px){ #game-buddy{ bottom:58px; right:4px; } }
+@media(max-width:480px){ #game-buddy{ bottom:124px; right:4px; } } /* V1.83.3: same lift on phones (was 58px) */
 /* floating skip for in-game demos/simulations */
 #demo-skip{ position:fixed; right:10px; bottom:118px; z-index:97; display:none; font-family:inherit; font-weight:900; font-size:0.95rem; color:#fff; background:linear-gradient(135deg,#06D6A0,#0CA678); border:3px solid #fff; border-radius:999px; padding:11px 18px; cursor:pointer; box-shadow:0 8px 20px rgba(12,166,120,0.4); }
 #demo-skip.on{ display:block; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards; }
@@ -512,6 +529,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
   </div>
   <div id="companion-chip"><span id="companion-art"></span><span id="companion-meta"><b id="companion-name"></b><i id="companion-lvl"></i></span><button id="companion-edit" title="Changer de copain / Change buddy">✏️</button></div>
   <div id="grade-dock"></div>
+  <div id="grade-tab" title="Classes">🎓 Classe ▴</div>
   <div id="rotate-hint"></div>
   <div id="live-caption" role="status" aria-live="polite"></div>
   <div id="ver-tag"></div>
@@ -1442,7 +1460,7 @@ function stopVoice() {
   try { if (NTTS.src) { NTTS.src.onended = null; NTTS.src.stop(0); NTTS.src.disconnect(); NTTS.src = null; } } catch (e) {}
   try { if (NTTS.audio) { NTTS.audio.onended = null; NTTS.audio.onerror = null; NTTS.audio.pause(); NTTS.audio = null; } } catch (e) {}
   try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
-  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) lc.classList.remove('on'); } catch (e) {}
+  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) lc.classList.remove('on'); document.body.classList.remove('cap-on'); } catch (e) {}
 }
 function sceneBump() {
   window.__sceneTok++;
@@ -1559,7 +1577,7 @@ function say(fr, en, rate, forceLang) {
   if (rawText) {
     try {
       const lc = document.getElementById('live-caption');
-      if (lc && say._suppressCaption) { clearTimeout(say._capT); lc.classList.remove('on'); lc.textContent = ''; }
+      if (lc && say._suppressCaption) { clearTimeout(say._capT); lc.classList.remove('on'); lc.textContent = ''; try { document.body.classList.remove('cap-on'); } catch (e) {} }
       else if (lc) {
         // V1.80 (round-10 A2): while a miss panel is open showing THIS exact
         // text — the SVG miss bar's note (#mb-note) or a quiz miss row's
@@ -1575,11 +1593,15 @@ function say(fr, en, rate, forceLang) {
           clearTimeout(say._capT);
           lc.classList.remove('on');
           lc.textContent = '';
+          try { document.body.classList.remove('cap-on'); } catch (e) {}
         } else {
           lc.textContent = (save.sound ? '🔊 ' : '💬 ') + rawText;
           lc.classList.add('on');
+          // V1.83.3: lift every bottom control above the caption's REAL
+          // height (body.cap-on + --capH) for as long as the caption shows.
+          try { document.body.classList.add('cap-on'); const setCapH = () => { try { document.documentElement.style.setProperty('--capH', lc.offsetHeight + 'px'); } catch (e) {} }; setCapH(); requestAnimationFrame(setCapH); } catch (e) {}
           clearTimeout(say._capT);
-          say._capT = _rawST(() => { try { lc.classList.remove('on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
+          say._capT = _rawST(() => { try { lc.classList.remove('on'); document.body.classList.remove('cap-on'); } catch (e) {} }, Math.min(9500, Math.max(3200, rawText.length * 65)));
         }
       }
     } catch (e) {}
@@ -1837,7 +1859,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.2';
+const APP_VERSION = '1.83.3';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2810,7 +2832,7 @@ const Rounds = {
    (2) every demo/simulation can be skipped straight to play;
    (3) the chosen companion is visibly present inside every game. */
 function clearCaption() {
-  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) { lc.classList.remove('on'); lc.textContent = ''; } } catch (e) {}
+  try { clearTimeout(say._capT); const lc = document.getElementById('live-caption'); if (lc) { lc.classList.remove('on'); lc.textContent = ''; } document.body.classList.remove('cap-on'); } catch (e) {}
 }
 function hideMissBar() { const b = $('miss-bar'); if (b) b.classList.remove('on'); clearTimeout(missChoices._t); try { const nt9 = $('mb-note'); if (nt9) { nt9.textContent = ''; nt9.style.display = 'none'; } } catch (e) {} try { _rawCT(mission._mini); mission._mini = _rawST(() => { const mb = $('mission-bar'); if (mb) mb.classList.add('mini'); }, 5000); } catch (e) {} }
 /* The worked-solution viewer: steps are [fr, en] pairs, shown one at a time,
@@ -3793,7 +3815,7 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const nowL = innerWidth >= innerHeight * 1.02;
-    if (!activeZone) buildMap();
+    if (!activeZone) { buildMapSafe(); armMapWatchdog(); } // V1.83.3: was a bare buildMap() — a mid-build throw here wiped the island to a blue gradient with no fallback (live defect #1)
     else if (nowL !== window.__lastLandscape) enterZone(activeZone);
     window.__lastLandscape = nowL;
   }, 350);
@@ -3802,6 +3824,76 @@ window.addEventListener('resize', () => {
 /* ================= SCENE ROUTER ================= */
 const ZONE_BUILDERS = {};
 let activeZone = null;
+/* V1.83.3 (live defect #4): the grade dock is dismissible — ✕ button, Escape,
+   tap on empty map space, or re-tapping the current grade all close it; a
+   small "Classe" tab reopens it. The state survives showMap()/Home. */
+let gradeDockOff = false;
+function paintGradeDockVis() {
+  try {
+    const dock = $('grade-dock'), tab = $('grade-tab'), inGame = !!activeZone;
+    if (dock) dock.style.display = (!inGame && !gradeDockOff) ? 'flex' : 'none';
+    if (tab) { tab.classList.toggle('on', !inGame && gradeDockOff); tab.textContent = '🎓 ' + T('Classe', 'Class') + ' ▴'; }
+    document.body.classList.toggle('dock-off', gradeDockOff);
+  } catch (e) {}
+}
+function dismissGradeDock() { gradeDockOff = true; paintGradeDockVis(); }
+/* V1.83.3 (live defect #1) — RUNTIME CAUSE of the blank island: stations are
+   built LAST in buildMap()/buildTrailMap(), after the sky/sea rects, and two
+   live entry points called buildMap() with NO error handling and NO fallback
+   at all — the grade-dock click handler and the window-resize listener. Any
+   mid-build exception on a device WebView (WAAPI on SVG nodes, companion
+   draw, mastery read on an exotic save…) therefore wiped the host
+   (innerHTML='') and left exactly what the tester saw: the blue sky gradient
+   rect and nothing else. showMap()'s own fallback could not save those
+   paths, and its v1.83.2 post-paint check ran ONE requestAnimationFrame,
+   looked only at the trail SVG's first station, and silently returned when
+   the landscape (non-trail) SVG was in use — a collapse after that single
+   frame was never re-checked. The fix below is independent of buildMap:
+   a plain-DOM island grid + a watchdog that re-verifies the rendered map
+   at 400/1100/2200 ms and takes over whenever no station is visibly
+   rendered, whatever path built (or failed to build) the map. */
+function mapGridFallback9() {
+  try {
+    const host = $('scene-map'); if (!host) return;
+    host.innerHTML = ''; host.classList.remove('scroll');
+    const grid = H('div', { 'data-map-grid': '1', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
+    let zs = [];
+    try { zs = visibleZones() || []; } catch (e) {}
+    if (!zs.length) zs = ZONES;
+    zs.forEach(z => {
+      const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
+      b.textContent = T(z.fr, z.en);
+      b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
+    });
+  } catch (e) {}
+}
+function mapLooksBlank9() {
+  try {
+    const sm = $('scene-map');
+    if (!sm || !sm.classList.contains('on') || activeZone) return false;
+    if (!sm.clientWidth || !sm.clientHeight) return false; // no real layout (e.g. headless DOM) — rendered-size verdicts would be meaningless; the DOM station count in buildMapSafe still guards there
+    if (sm.querySelector('[data-map-grid]')) return false;
+    const sts = sm.querySelectorAll('.station');
+    if (!sts.length) return true;
+    const svg = sm.querySelector('svg');
+    if (svg) { const r = svg.getBoundingClientRect(); if (r.height < 60 || r.width < 60) return true; }
+    let vis = 0;
+    sts.forEach(st => { const r = st.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) vis++; });
+    return vis === 0;
+  } catch (e) { return false; }
+}
+function armMapWatchdog() {
+  [400, 1100, 2200].forEach(ms9 => _rawST(() => { try { if (mapLooksBlank9()) { window.__mapError = 'watchdog: map not visibly rendered'; mapGridFallback9(); } } catch (e) {} }, ms9));
+}
+function buildMapSafe() {
+  try {
+    buildMap();
+    if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
+  } catch (e) {
+    window.__mapError = String(e && e.message || e);
+    mapGridFallback9();
+  }
+}
 function showMap() {
   sceneBump();
   try { const bs = $('boot-splash'); if (bs) bs.style.display = 'none'; } catch (e) {} // V1.74: the boot splash hands over to the real map
@@ -3816,7 +3908,7 @@ function showMap() {
   ZoneAct.cur = null;
   $('act-fab').classList.remove('on');
   $('rotate-hint').classList.remove('on');
-  $('grade-dock').style.display = 'flex';
+  paintGradeDockVis(); // V1.83.3: respects the dock's dismissed state (was: always forced back to flex, undoing any dismissal)
   speechSynthesis && speechSynthesis.cancel();
   $('mission-bar').classList.remove('on');
   $('mission-bar').classList.remove('mini'); // .mini sets transform:none, which kept the pill visible over the map
@@ -3828,41 +3920,14 @@ function showMap() {
   // WebView left the scene empty forever. The front door must NEVER be blank:
   // build errors (and a station-less result) fall back to a plain island
   // grid whose buttons call the very same enterZone.
-  const gridFallback9 = () => {
-    const host = $('scene-map'); host.innerHTML = ''; host.classList.remove('scroll');
-    const grid = H('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
-    visibleZones().forEach(z => {
-      const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
-      b.textContent = T(z.fr, z.en);
-      b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
-    });
-  };
-  try {
-    buildMap();
-    if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
-  } catch (e) {
-    window.__mapError = String(e && e.message || e);
-    try { gridFallback9(); } catch (e2) {}
-  }
+  // V1.83.3: the build goes through buildMapSafe (fallback grid on any
+  // failure), and the watchdog re-verifies the RENDERED map after paint —
+  // the fallback no longer depends on the same call, the same frame, or
+  // the trail SVG existing.
+  buildMapSafe();
   $('scene-game').classList.remove('on');
   $('scene-map').classList.add('on');
-  // V1.83.2 (live defect #1): a device WebView can still collapse the trail
-  // SVG AFTER a successful build (stations in the DOM, nothing on screen —
-  // the home island read as a blank blue gradient and lessons were only
-  // reachable via Search). After the first real paint, verify a station is
-  // actually rendered with a non-zero box; if not, the grid takes over —
-  // the front door is never blank.
-  try {
-    requestAnimationFrame(() => {
-      try {
-        const sm9 = $('scene-map'); if (!sm9 || !sm9.classList.contains('on') || activeZone) return;
-        const svg9 = sm9.querySelector('svg.trail'); if (!svg9) return;
-        const st9 = sm9.querySelector('.station'); if (!st9) return;
-        const sr9 = st9.getBoundingClientRect(), vr9 = svg9.getBoundingClientRect();
-        if (vr9.height < 60 || sr9.width === 0 || sr9.height === 0) { window.__mapError = 'trail svg collapsed after paint'; gridFallback9(); }
-      } catch (e) {}
-    });
-  } catch (e) {}
+  armMapWatchdog();
   say('Choisis ton île !', 'Pick your adventure!');
 }
 let currentTrick = null;
@@ -5223,6 +5288,7 @@ function enterZone(key, act) {
   updateStarPill();
   activeZone = key;
   $('grade-dock').style.display = 'none';
+  try { $('grade-tab').classList.remove('on'); } catch (e) {} // V1.83.3: the reopen tab is a map-only element too
   const host = $('scene-game'); host.innerHTML = '';
   sceneBump();
   $('scene-map').classList.remove('on');
@@ -9145,7 +9211,7 @@ function buildGrowLab(ST) {
   [[-30, 40], [0, 52], [30, 40]].forEach(([rx, ry]) => S('path', { d: `M 0 6 Q ${rx} ${ry * 0.6} ${rx * 1.4} ${ry + 26}`, stroke: '#F4E3C1', 'stroke-width': 5, fill: 'none' }, rootsG));
   const bodyG = S('g', {}, plantG);
   const lvl = S('g', {}, svg);
-  const HUDY = PT(120, 400); // V1.83.2: portrait controls start lower — the day header + steppers used to sit under the mission (instruction) card
+  const HUDY = PT(120, 700); // V1.83.3 (live defect #6): portrait controls start lower still — at 400 the water/sun labels sat at ~225px on a 390×844 screen and the pips row at ~254px, both under the mission (instruction) card; measured on the shipped build at 390×844 the card's bottom edge reaches 268px with the long experiment text, so the whole stack (day header 612, instruction line 652, labels 700, pips 752 — measured worst-case card bottom ~304px at 390×844, the day header's ink now starts at ~331px) now starts below it.
   function pips(x, n, col) {
     const g = S('g', { transform: `translate(${x},${HUDY + 52})` }, lvl);
     for (let i = 0; i < 4; i++) S('circle', { cx: -45 + i * 30, r: 11, fill: i < n ? col : '#fff', stroke: col, 'stroke-width': 3.5 }, g);
@@ -9176,8 +9242,8 @@ function buildGrowLab(ST) {
   function paint() {
     try { save.growLab = { water, sun, growth, day, wilted }; persist(); } catch (e) {}
     lvl.innerHTML = '';
-    S('text', { x: PT(750, 425), y: PT(66, 330), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day, '☀️ DAY ' + day) }, lvl);
-    S('text', { x: PT(750, 425), y: PT(100, 368), 'text-anchor': 'middle', 'font-size': PT(22, 21), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Règle l’eau et le soleil, puis passe la nuit !', 'Set water and sun, then pass the night!') }, lvl); // V1.83.2: two short lines, lower — the one long line was clipped at the right edge and hid behind the instruction card on Days 4–5
+    S('text', { x: PT(750, 425), y: PT(66, 612), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day, '☀️ DAY ' + day) }, lvl); // V1.83.3: portrait day header moved 330→612 with the control stack (see HUDY) — it also sat under the mission card
+    S('text', { x: PT(750, 425), y: PT(100, 652), 'text-anchor': 'middle', 'font-size': PT(22, 21), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Règle l’eau et le soleil, puis passe la nuit !', 'Set water and sun, then pass the night!') }, lvl); // V1.83.2: two short lines, lower — the one long line was clipped at the right edge and hid behind the instruction card on Days 4–5
     const LX = PT(330, 220), RX = PT(1170, 630);
     S('text', { x: LX, y: HUDY, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '\u{1F4A7} ' + T('EAU', 'WATER') }, lvl);
     pips(LX, water, '#1C7ED6');
@@ -9187,7 +9253,7 @@ function buildGrowLab(ST) {
     pips(RX, sun, '#E8860C');
     btn(RX - 70, HUDY + 130, '−', () => { sun = Math.max(0, sun - 1); paint(); }, '#5C6784');
     btn(RX + 70, HUDY + 130, '+', () => { sun = Math.min(4, sun + 1); paint(); }, '#E8860C');
-    const nb = S('g', { transform: PT('translate(750,560)', 'translate(425,760)'), class: 'grab' }, lvl);
+    const nb = S('g', { transform: PT('translate(750,560)', 'translate(425,930)'), class: 'grab' }, lvl);
     S('rect', { x: -180, y: -50, width: 360, height: 100, rx: 26, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6 }, nb);
     S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '\u{1F319} ' + T('Nuit suivante ▶', 'Next night ▶') }, nb);
     nb.addEventListener('pointerdown', () => { sfx.boing(); night(); });
@@ -12781,7 +12847,15 @@ function buildDuel(host, cfg) {
     const got = cfg.nextQ(d);
     const q = got.q;
     const p = H('div', { class: 'qz-panel' }, wrap);
-    const hdr = header(p);
+    let hdr = header(p);
+    // V1.83.3 (live defect #2): the score header re-renders at the MOMENT a
+    // point is won — for the child AND for the robot. In v1.83.2 the robot's
+    // miss-time point (bot++) was banked silently: the header only rebuilt
+    // on a first-try correct answer or on the next question, so the robot's
+    // star visibly landed exactly when the child answered the RETRY
+    // correctly, while the retry itself awarded the child nothing — the
+    // duel read as "correct retry scores the robot".
+    const refreshHdr = () => { try { const nh = header(p); hdr.replaceWith(nh); hdr = nh; } catch (e) {} };
     H('div', { class: 'qz-prog', text: '⚔️ ' + T(cfg.title[0], cfg.title[1]) + ' — ' + T('réponds avant le robot !', 'answer before the robot!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) p.appendChild(dotsEl(q));
@@ -12818,7 +12892,7 @@ function buildDuel(host, cfg) {
       const correct = Math.random() < ACC;
       btns.forEach(x => x.disabled = true);
       if (correct) {
-        bot++;
+        bot++; refreshHdr();
         btns[q.ci] && btns[q.ci].classList.add('good');
         sfx.tap();
         say('Temps écoulé ! Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', "Time's up! Beep-boop! I found it: " + q.ch[q.ci][1] + '! Next one is yours, champion!');
@@ -12848,9 +12922,12 @@ function buildDuel(host, cfg) {
         if (settled || b.disabled) return;
         const ok = i === q.ci;
         if (inRetry) {
-          // practice retry of the SAME question (the point is already lost):
-          // a correct tap closes the question, a wrong tap just marks the button
-          if (ok) { settled = true; b.classList.add('good'); btns.forEach(x => x.disabled = true); sfx.good(); showNext(1200); }
+          // V1.83.3 (live defect #2): a correct RETRY answer scores the
+          // CHILD — star, header, gem, fanfare — exactly like a first-try
+          // correct answer. (v1.83.2 gave the retry no point at all while
+          // the robot's miss-time point landed visibly at the same moment:
+          // "correct answer, robot stars increase, child 0".)
+          if (ok) { settled = true; clearTimeout(robotTimer); my++; consecMiss = 0; refreshHdr(); b.classList.add('good'); btns.forEach(x => x.disabled = true); sfx.good(); confetti(16); try { Rounds.gem(); } catch (e) {} say('Bravo ! Point pour toi !', 'Well done! Point for you!'); showNext(1200); }
           else { b.classList.add('bad'); b.disabled = true; sfx.bad(); }
           return;
         }
@@ -12862,7 +12939,7 @@ function buildDuel(host, cfg) {
         if (ok) {
           btns[q.ci].classList.add('good');
           my++; consecMiss = 0;
-          try { hdr.replaceWith(header(p)); } catch (e) {} // stars update INSTANTLY
+          refreshHdr(); // stars update INSTANTLY
           confetti(16); sfx.good();
           Rounds.gem();
           say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
@@ -12870,7 +12947,7 @@ function buildDuel(host, cfg) {
         } else {
           // MISS LAW, race edition: the robot takes the point, but the child still
           // gets Voir / Passer / Réessayer on THIS question before moving on.
-          bot++; consecMiss++;
+          bot++; consecMiss++; refreshHdr(); // V1.83.3: the robot's point shows NOW, when it is won — never deferred to the child's retry
           Rounds.miss(); sfx.bad();
           say('Le robot prend le point ! À toi de choisir : voir comment faire, passer, ou réessayer la question.', 'The robot takes the point! Your choice: see how, skip, or retry this question.', 0.84);
           // V1.83.2: after See-How ("À MOI D'ESSAYER !") AND on direct
@@ -13511,6 +13588,9 @@ ZONE_BUILDERS.parrot = function (host) {
             roundLive = false;
             clearInterval(replayT);
             bgR.setAttribute('stroke', '#FFD23F'); bgR.setAttribute('stroke-width', 11); bgR.setAttribute('fill', '#FFF8E1');
+            // V1.83.3 (live defect #7): a big ✓ ON the card itself — right and
+            // wrong taps both mark the tapped card, not just the caption.
+            try { const oldM = g.querySelector('.om-mark'); if (oldM) oldM.remove(); S('text', { x: wCard / 2 - 16, y: -hCard / 2 + 42, 'text-anchor': 'middle', 'font-size': 48, 'font-weight': 900, fill: '#2E9E5B', 'font-family': 'inherit', text: '✓', class: 'om-mark' }, g); } catch (e) {}
             fxPop(g);
             cards.forEach(c2 => { if (c2.wtext !== target) c2.g.style.opacity = 0.25; });
             sfx.good(); confetti(16); fxSquish(coco);
@@ -13522,8 +13602,13 @@ ZONE_BUILDERS.parrot = function (host) {
             else setTimeout(proceed, tip ? 4000 : 1600);
           } else {
             Rounds.miss(); fxWobble(g);
-            bgR.setAttribute('stroke', '#E5252A');
-            setTimeout(() => bgR.setAttribute('stroke', '#0CA678'), 900);
+            // V1.83.3 (live defect #7): the wrong card itself turns visibly
+            // red — thick red border, pale-red fill and a big ✗ that STAYS
+            // until the round resolves. (v1.83.2 only flashed the border
+            // colour for 900 ms; at phone scale the child saw no feedback
+            // on the button, only the caption change.)
+            bgR.setAttribute('stroke', '#E5252A'); bgR.setAttribute('stroke-width', 11); bgR.setAttribute('fill', '#FFE3E3');
+            try { const oldM = g.querySelector('.om-mark'); if (oldM) oldM.remove(); S('text', { x: wCard / 2 - 16, y: -hCard / 2 + 42, 'text-anchor': 'middle', 'font-size': 48, 'font-weight': 900, fill: '#E5252A', 'font-family': 'inherit', text: '✗', class: 'om-mark' }, g); } catch (e) {}
             sfx.bad();
             say._suppressCaption = true; try { say('Écoute la différence : ' + pair[0] + '... ' + pair[1] + '... Je répète : ' + target + ' !', 'Hear the difference: ' + pair[0] + '... ' + pair[1] + '... Again: ' + target + '!', 0.68, pairLang === 'en' ? 'en-US' : 'fr-FR'); } finally { say._suppressCaption = false; } // V1.83.2: same listening law on the miss replay
           }
@@ -13537,7 +13622,7 @@ ZONE_BUILDERS.parrot = function (host) {
       replayT = setInterval(() => { if (activeZone !== 'parrot' || !roundLive) { clearInterval(replayT); return; } speakTarget(); }, 8000);
     }
     function micBonus(targetWord, lang2, proceed) {
-      const mg = S('g', { transform: PT('translate(600,760)', 'translate(300,1380)'), class: 'grab' }, cardLayer);
+      const mg = S('g', { transform: PT('translate(600,690)', 'translate(300,1190)'), class: 'grab' }, cardLayer); // V1.83.3 (live defect #3): the mic row sat at the very bottom edge of the stage (portrait y=1380/1500, label at 1492) — under the caption strip and the version pill. It now sits a full row higher, clear of both.
       const ring = S('circle', { r: PT(56, 68), fill: '#FF6FB5', stroke: '#fff', 'stroke-width': 6 }, mg);
       S('rect', { x: -10, y: -28, width: 20, height: 34, rx: 10, fill: '#fff' }, mg);
       S('path', { d: 'M -20 0 Q -20 22 0 22 Q 20 22 20 0 M 0 22 L 0 36 M -14 36 L 14 36', stroke: '#fff', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, mg);
@@ -13566,7 +13651,7 @@ ZONE_BUILDERS.parrot = function (host) {
           say(err === 'no-speech-end' || err === 'no-speech' ? 'Je ne t’ai pas entendu... parle fort, tout près du téléphone !' : 'J’ai entendu autre chose... réessaie : ' + targetWord, 'Speak up, close to the phone, and try again: ' + targetWord, 0.72, lang2 === 'en' ? 'en-US' : 'fr-FR');
         }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
-      const cb2 = S('g', { transform: PT('translate(930,760)', 'translate(560,1380)'), class: 'grab' }, cardLayer);
+      const cb2 = S('g', { transform: PT('translate(930,690)', 'translate(500,1190)'), class: 'grab' }, cardLayer); // V1.83.3: same lift as the mic, and shifted left in portrait so the buddy pill (bottom-right) never covers the green next arrow (live defects #3/#5)
       S('circle', { r: PT(48, 58), fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, cb2);
       S('path', { d: 'M -14 0 L 10 0 M 0 -12 L 14 0 L 0 12', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cb2);
       cb2.addEventListener('pointerdown', ev4 => { ev4.stopPropagation(); sfx.tap(); proceed(); });
@@ -14988,10 +15073,17 @@ function buildHudIcons() {
 }
 function buildGradeDock() {
   const dock = $('grade-dock'); dock.innerHTML = '';
+  // V1.83.3 (live defect #4): a real close button on the picker itself.
+  const xb = H('button', { class: 'gpill', title: T('Masquer les classes', 'Hide the classes') }, dock);
+  xb.textContent = '✕';
+  xb.style.cssText = 'min-width:38px;background:#FFE3E3;color:#C92A2A;border-color:#fff;';
+  xb.addEventListener('click', ev => { ev.stopPropagation(); sfx.tap(); dismissGradeDock(); });
   GRADES.forEach((g, i) => {
     const b = H('button', { class: 'gpill' + (i === save.grade ? ' on' : '') }, dock);
     b.innerHTML = `${g.code}<small>${g.sub}</small>`;
     b.addEventListener('click', () => {
+      // V1.83.3: re-tapping the CURRENT grade on the map dismisses the picker.
+      if (i === save.grade && !activeZone) { sfx.tap(); dismissGradeDock(); return; }
       sceneBump();
       ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'net-toast'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
       $('cheer-card').classList.remove('on');
@@ -15008,12 +15100,13 @@ function buildGradeDock() {
         $('mission-subject').textContent = g.code;
         $('mission-bar').classList.remove('on');
         $('mission-bar').classList.remove('mini');
-        buildMap();
+        buildMapSafe(); armMapWatchdog(); // V1.83.3: was a bare buildMap() — a mid-build throw on the device wiped the island to a blue gradient with no fallback and no station check (live defect #1)
         const cur = CURRICULUM[i] || CURRICULUM[0];
         say('Classe ' + g.fr + ' ! Au programme : ' + cur.m[0] + ' !', 'Class ' + g.en + '! On the program: ' + cur.m[1] + '!');
       }
     });
   });
+  paintGradeDockVis();
 }
 // ---- SEARCH a subject or topic (CE1+ typists; bilingual keywords) ----
 /* ---- SAGE LE HIBOU : ask any question, get a spoken kid-level answer ---- */
@@ -15222,6 +15315,7 @@ $('search-overlay').addEventListener('click', ev => { if (ev.target === $('searc
 $('search-input').addEventListener('input', ev => renderSearch(ev.target.value));
 
 function closeAllModals() {
+  try { dismissGradeDock(); } catch (e) {} // V1.83.3: Escape (which calls closeAllModals) also dismisses the grade picker
   ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay', 'search-overlay', 'cheer-card'].forEach(id9 => { const e9 = $(id9); if (e9) e9.classList.remove('on'); });
   ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
 }
@@ -15380,6 +15474,14 @@ document.addEventListener('pointerdown', () => {
 });
 buildHudIcons();
 buildGradeDock();
+// V1.83.3 (live defect #4): the reopen tab, and tap-on-empty-map dismissal.
+$('grade-tab').addEventListener('click', () => { sfx.tap(); gradeDockOff = false; paintGradeDockVis(); });
+$('scene-map').addEventListener('pointerdown', ev => {
+  if (gradeDockOff || activeZone) return;
+  const t9 = ev.target;
+  if (t9 && t9.closest && t9.closest('.station')) return; // island taps still play
+  dismissGradeDock();
+});
 async function hardResetZero() {
   window.__RESETTING__ = true;
   sceneBump();
