@@ -507,6 +507,31 @@ body.cap-on #grade-tab{ bottom:calc(var(--capH,42px) + 6px); }
 .qz-missrow .qm-retry{ background:linear-gradient(135deg,#06D6A0,#0CA678); }
 .qz-missrow .qm-note{ flex:1 1 100%; text-align:center; font-weight:800; font-size:0.98rem; color:#2B2D42; background:#FFF3BF; border:3px solid #FFD23F; border-radius:14px; padding:8px 12px; }
 
+
+/* V1.83.4 (round 17) — CLEAR-SPACE + CARD-WIDTH GUARANTEES: the grade dock
+   (z 90) now paints ABOVE the companion chip (65) and the in-game buddy (60),
+   so its ✕ can never be covered; the version pill (z 75) paints above the
+   buddy too, and the buddy lifts a further step (124 -> 150px). Chapter and
+   quiz scroll areas reserve enough bottom padding that the LAST card can
+   always scroll fully clear of every fixed pill. The mission (hero) card's
+   subject chip is capped at 38% of the bar and the mission text gets a
+   minimum width, so the text can no longer be squeezed into a 1-2-word
+   column by a long nowrap chip; the 💡 trick button keeps its own reserved
+   44px column at the bar's top-right, never over the text. */
+#grade-dock{ z-index:90; }
+#ver-tag{ z-index:75; }
+#game-buddy{ bottom:150px; }
+@media(max-width:480px){ #game-buddy{ bottom:150px; } }
+body.cap-on #game-buddy{ bottom:calc(var(--capH,42px) + 108px); }
+.act-menu{ padding-bottom:190px; }
+.quiz-wrap{ padding-bottom:180px; scroll-padding-bottom:180px; }
+.qz-panel{ flex:0 0 auto; }
+.act-menu > .act-title, .act-menu > .act-sub{ width:100%; }
+.act-sub{ line-height:1.35; padding-bottom:6px; }
+#mission-subject{ max-width:38%; }
+#mission-text{ min-width:min(150px,42vw); }
+#mission-trick{ flex:0 0 44px; align-self:flex-start; position:relative; z-index:2; }
+#scene-map.fb9{ overflow-y:auto; overflow-x:hidden; }
 </style>
 </head>
 <body>
@@ -1859,7 +1884,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.3';
+const APP_VERSION = '1.83.4';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3827,7 +3852,7 @@ let activeZone = null;
 /* V1.83.3 (live defect #4): the grade dock is dismissible — ✕ button, Escape,
    tap on empty map space, or re-tapping the current grade all close it; a
    small "Classe" tab reopens it. The state survives showMap()/Home. */
-let gradeDockOff = false;
+let gradeDockOff = !!(save && save.gradePicked); // V1.83.4: a child who already picked a grade (save.gradePicked, set on every grade tap) starts with the picker CLOSED — it no longer opens by default over the island; the \"🎓 Classe ▴\" tab reopens it. A brand-new child (no pick yet) still sees it open.
 function paintGradeDockVis() {
   try {
     const dock = $('grade-dock'), tab = $('grade-tab'), inGame = !!activeZone;
@@ -3837,58 +3862,101 @@ function paintGradeDockVis() {
   } catch (e) {}
 }
 function dismissGradeDock() { gradeDockOff = true; paintGradeDockVis(); }
-/* V1.83.3 (live defect #1) — RUNTIME CAUSE of the blank island: stations are
-   built LAST in buildMap()/buildTrailMap(), after the sky/sea rects, and two
-   live entry points called buildMap() with NO error handling and NO fallback
-   at all — the grade-dock click handler and the window-resize listener. Any
-   mid-build exception on a device WebView (WAAPI on SVG nodes, companion
-   draw, mastery read on an exotic save…) therefore wiped the host
-   (innerHTML='') and left exactly what the tester saw: the blue sky gradient
-   rect and nothing else. showMap()'s own fallback could not save those
-   paths, and its v1.83.2 post-paint check ran ONE requestAnimationFrame,
-   looked only at the trail SVG's first station, and silently returned when
-   the landscape (non-trail) SVG was in use — a collapse after that single
-   frame was never re-checked. The fix below is independent of buildMap:
-   a plain-DOM island grid + a watchdog that re-verifies the rendered map
-   at 400/1100/2200 ms and takes over whenever no station is visibly
-   rendered, whatever path built (or failed to build) the map. */
+/* V1.83.4 (round 17, live defect #1) — WHY THE v1.83.3 WATCHDOG DID NOT SAVE
+   THE ISLAND, evidenced from its own code path: (a) buildMapSafe()'s only
+   guard was DOM EXISTENCE — `if (!document.querySelectorAll('#scene-map
+   .station').length) throw` — stations present in the DOM passed however
+   they were painted. (b) mapLooksBlank9() then called a station "visibly
+   rendered" when its bounding box merely INTERSECTED the viewport
+   (r.width>2 && r.height>2 && r.bottom>0 && r.top<innerHeight &&
+   r.right>0 && r.left<innerWidth): no computed-style check (opacity /
+   visibility), no paint-order check, no document.elementFromPoint — so a
+   station painted under the background, transparent, or covered by
+   another layer counted as visible and the fallback never fired.
+   (c) The check SWALLOWED its own errors toward "not blank":
+   `catch (e) { return false; }` — any throw inside the verdict (e.g.
+   getBoundingClientRect on an SVG node in a device WebView) silently
+   declared the map fine. (d) It only ran at 400/1100/2200 ms, and the
+   fallback grid it would have installed was built INSIDE #scene-map with
+   height:100% against the same host geometry that had just failed.
+   The v1.83.4 check below is VISIBILITY-based: a station counts only if
+   its box is inside the viewport with real size, neither it nor any
+   ancestor is display:none / visibility:hidden / opacity:0, AND the
+   station (or its child) is the topmost element at its own centre point
+   (document.elementFromPoint). A throwing check now fails TOWARD the
+   fallback. The fallback itself is plain DOM in normal flow inside the
+   host (position:relative, opaque background, its own measured
+   min-height), styled independently of the SVG map layer, and the
+   watchdog keeps re-verifying up to 7 s and verifies the FALLBACK's own
+   visibility too. */
+function stationVisible9(st) {
+  try {
+    if (!st) return false;
+    const r = st.getBoundingClientRect();
+    if (!r || r.width < 8 || r.height < 8) return false;
+    if (r.right < 4 || r.bottom < 4 || r.left > innerWidth - 4 || r.top > innerHeight - 4) return false;
+    let el = st;
+    while (el && el !== document.body) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; el = el.parentElement; }
+    const cx = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 2), cy = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 2);
+    const hit = document.elementFromPoint(cx, cy);
+    if (!hit) return false;
+    return hit === st || st.contains(hit) || !!(hit.closest && hit.closest('.station') === st);
+  } catch (e) { return false; }
+}
+function mapFallbackVisible9() {
+  try {
+    const b = document.querySelector('#map-fallback9 button');
+    if (!b) return false;
+    const r = b.getBoundingClientRect();
+    if (!r || r.width < 8 || r.height < 8 || r.bottom < 4 || r.top > innerHeight - 4 || r.right < 4 || r.left > innerWidth - 4) return false;
+    const hit = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 2), Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 2));
+    return !!hit && (hit === b || b.contains(hit));
+  } catch (e) { return false; }
+}
 function mapGridFallback9() {
   try {
     const host = $('scene-map'); if (!host) return;
-    host.innerHTML = ''; host.classList.remove('scroll');
-    const grid = H('div', { 'data-map-grid': '1', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
+    host.innerHTML = ''; host.classList.remove('scroll'); host.classList.add('on', 'fb9');
+    const grid = document.createElement('div');
+    grid.id = 'map-fallback9'; grid.setAttribute('data-map-grid', '1');
+    grid.style.cssText = 'position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;min-height:100%;box-sizing:border-box;background:linear-gradient(165deg,#4EA8DE,#2B2D64);align-content:start;';
+    host.appendChild(grid);
     let zs = [];
     try { zs = visibleZones() || []; } catch (e) {}
     if (!zs.length) zs = ZONES;
     zs.forEach(z => {
-      const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
+      const b = document.createElement('button');
+      b.className = 'qz-chip';
+      b.style.cssText = 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;background:#fff;color:#2B2D42;';
       b.textContent = T(z.fr, z.en);
       b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
+      grid.appendChild(b);
     });
+    requestAnimationFrame(() => { try { if (!mapFallbackVisible9()) grid.style.minHeight = innerHeight + 'px'; } catch (e) {} });
   } catch (e) {}
 }
 function mapLooksBlank9() {
   try {
     const sm = $('scene-map');
     if (!sm || !sm.classList.contains('on') || activeZone) return false;
-    if (!sm.clientWidth || !sm.clientHeight) return false; // no real layout (e.g. headless DOM) — rendered-size verdicts would be meaningless; the DOM station count in buildMapSafe still guards there
-    if (sm.querySelector('[data-map-grid]')) return false;
+    if (!sm.clientWidth || !sm.clientHeight) return false; // no real layout (e.g. headless DOM) — visibility verdicts would be meaningless there
+    if (sm.querySelector('[data-map-grid]')) return !mapFallbackVisible9();
     const sts = sm.querySelectorAll('.station');
     if (!sts.length) return true;
-    const svg = sm.querySelector('svg');
-    if (svg) { const r = svg.getBoundingClientRect(); if (r.height < 60 || r.width < 60) return true; }
     let vis = 0;
-    sts.forEach(st => { const r = st.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) vis++; });
+    sts.forEach(st => { if (stationVisible9(st)) vis++; });
     return vis === 0;
-  } catch (e) { return false; }
+  } catch (e) { return true; }
 }
 function armMapWatchdog() {
-  [400, 1100, 2200].forEach(ms9 => _rawST(() => { try { if (mapLooksBlank9()) { window.__mapError = 'watchdog: map not visibly rendered'; mapGridFallback9(); } } catch (e) {} }, ms9));
+  [400, 1100, 2200, 4000, 7000].forEach(ms9 => _rawST(() => { try { if (mapLooksBlank9()) { window.__mapError = 'watchdog: no station visibly rendered (v1.83.4 visibility check)'; mapGridFallback9(); } } catch (e) { try { mapGridFallback9(); } catch (e2) {} } }, ms9));
 }
 function buildMapSafe() {
   try {
+    const h9 = $('scene-map'); if (h9) h9.classList.remove('fb9'); // a fresh build drops the fallback's scroll mode
     buildMap();
     if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
+    requestAnimationFrame(() => requestAnimationFrame(() => { try { if (mapLooksBlank9()) { window.__mapError = 'post-paint: stations exist in the DOM but none is visible/topmost'; mapGridFallback9(); } } catch (e) {} }));
   } catch (e) {
     window.__mapError = String(e && e.message || e);
     mapGridFallback9();
@@ -4129,6 +4197,41 @@ function showActMenu(host, z, acts) {
   if (nowChap) mission(nowChap.id === '_final' ? 'Tous les chapitres réussis ! Lance le GRAND DÉFI pour gagner ta couronne !' : 'Ton aventure continue : Chapitre ' + (chapters.indexOf(nowChap) + 1) + ' — ' + nowChap.fr + ' !',
     nowChap.id === '_final' ? 'All chapters done! Take the GRAND CHALLENGE to win your crown!' : 'Your adventure continues: Chapter ' + (chapters.indexOf(nowChap) + 1) + ' — ' + nowChap.en + '!', ZONE_ICONS[z.key]);
   else mission('Île maîtrisée ! Rejoue le chapitre que tu préfères !', 'Island mastered! Replay any chapter you like!', ZONE_ICONS[z.key]);
+  // V1.83.4 (N1/N2): the menu's top rows (title, the "Ton aventure : 0/N
+  // chapitres ⭐" progress line, Objectif) must NEVER sit under the hero
+  // (mission) card — the card's height varies with its wrapped text, so a
+  // fixed padding-top kept losing. Measure the card's REAL bottom after
+  // paint and grow the menu's top padding past it.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    try {
+      const mb = $('mission-bar');
+      if (mb && mb.classList.contains('on') && wrap.isConnected) {
+        const need = Math.ceil(mb.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 14);
+        const cur = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
+        if (need > cur) wrap.style.paddingTop = need + 'px';
+      }
+    } catch (e) {}
+    fixCardWidths9();
+  }));
+}
+function fixCardWidths9() {
+  // V1.83.4 (N1): cards built while their scene is still transitioning in
+  // can be laid out at min-content width (a 1-2-words-per-line column) by
+  // the device WebView and stay that way until a modal forces a full
+  // re-layout — the live test's "self-corrects after a modal opens/closes".
+  // The CSS now gives panels explicit widths; this post-paint pass is the
+  // measured backstop: any panel still collapsed far below its wrap's
+  // width is re-asserted to the wrap's width, once, after layout settles.
+  try {
+    document.querySelectorAll('#scene-game .qz-panel').forEach(p9 => {
+      try {
+        const wrap9 = p9.parentElement;
+        if (!wrap9) return;
+        const pw = wrap9.getBoundingClientRect().width, cw = p9.getBoundingClientRect().width;
+        if (pw > 320 && cw > 0 && cw < pw * 0.55) { p9.style.width = '97%'; p9.style.flex = '0 0 auto'; }
+      } catch (e) {}
+    });
+  } catch (e) {}
 }
 // which quiz topics each island actually TEACHES in its chapters — the Leçon du défi and the
 // Grand Défi both draw from this same pool, so the final never asks something never shown.
@@ -5362,6 +5465,7 @@ function enterZone2(key, act) {
     // game announced they were kept.)
     try { const gems9 = document.querySelectorAll('#round-gems .gem'); gems9.forEach((g9, i9) => g9.classList.toggle('done', i9 < Rounds.idx)); } catch (e) {}
     if (Rounds._resumed) { Rounds._resumed = false; setTimeout(() => say('On reprend où tu t’étais arrêté ! Tes gemmes sont gardées !', 'We pick up right where you left off! Your gems are saved!'), 1500); }
+    try { requestAnimationFrame(() => requestAnimationFrame(() => fixCardWidths9())); } catch (e) {} // V1.83.4 (N1): post-paint card-width repair on every build
   };
   if (act === '_final' && GD_SKILL.hasOwnProperty(key)) {
     const skill = GD_SKILL[key] || (menu && menu[menu.length - 1].id);
@@ -6678,14 +6782,20 @@ ZONE_BUILDERS.river = function (host) {
     while (decoys.length < (D() <= 1 ? 2 : 3)) { const c = bank[ri(0, bank.length - 1)]; if (c !== current && !decoys.includes(c)) decoys.push(c); }
     const all = shuffle([current, ...decoys]);
     all.forEach((syl, i) => {
-      const x = PT(260 + i * (980 / Math.max(1, all.length - 1)), 425 + ((i % 2) - 0.5) * 330);
+      let x = PT(260 + i * (980 / Math.max(1, all.length - 1)), 425 + ((i % 2) - 0.5) * 330);
+      // V1.83.4 (N4): the portrait stage is centre-CROPPED ('slice') — on a
+      // tall narrow phone the visible band starts at ST.cropX, and the old
+      // fixed x put the outer stones partly off-screen. Clamp every stone
+      // (radius included) inside the visible band.
+      const rx9 = PT(92, 118);
+      x = Math.min(Math.max(x, (ST.cropX || 0) + rx9 + 24), SW - (ST.cropX || 0) - rx9 - 24);
       const y = PT(430 + (i % 2) * 150, 640 + Math.floor(i / 2) * 250);
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, padLayer);
       S('ellipse', { cx: 0, cy: 10, rx: PT(92, 118), ry: PT(34, 44), fill: '#2C6B2A' }, g);
       S('ellipse', { cx: 0, cy: 0, rx: PT(92, 118), ry: PT(34, 44), fill: '#59C14E', stroke: '#2C6B2A', 'stroke-width': 4 }, g);
       S('path', { d: 'M 0 0 L 58 -20 A 60 24 0 0 0 30 -26 Z', fill: '#2C6B2A', opacity: 0.4 }, g);
       S('text', { x: 0, y: PT(12, 16), 'text-anchor': 'middle', 'font-size': PT(40, 52), 'font-weight': 800, 'font-family': 'inherit', fill: colorFor(syl), stroke: '#fff', 'stroke-width': 0.8, text: syl }, g);
-      const anim = g.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x + rnd(-36, 36)}px,${y + rnd(-18, 18)}px)` }, { transform: `translate(${x}px,${y}px)` }], { duration: rnd(3200, 5200), iterations: Infinity });
+      const anim = g.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x + rnd(-16, 16)}px,${y + rnd(-18, 18)}px)` }, { transform: `translate(${x}px,${y}px)` }], { duration: rnd(3200, 5200), iterations: Infinity }); // V1.83.4 (N4): drift halved (±16) so a clamped stone can never drift off the edge
       driftAnims.push(anim);
       g.addEventListener('pointerdown', ev => {
         ev.preventDefault();
@@ -8644,7 +8754,9 @@ function buildRhyme(host, ST) {
     const pairs = shuffle(bank.slice()).slice(0, 3);
     const left = pairs.map((p2, i) => ({ w: p2[0], pair: i })), right = shuffle(pairs.map((p2, i) => ({ w: p2[1], pair: i })));
     const mk = (item, side, i) => {
-      const x = side === 0 ? PT(400, 210) : PT(1100, 640), y = PT(260 + i * 180, 460 + i * 260);
+      let x = side === 0 ? PT(400, 230) : PT(1100, 615);
+      const y = PT(260 + i * 180, 560 + i * 260); // V1.83.4 (N3): portrait rows start at 560 (was 460) — the first row sat under the instruction (mission) card, which hid the SOURIS/TAPIS pair; 560 stage units clears the card's worst-case bottom at phone scale
+      x = Math.min(Math.max(x, (ST.cropX || 0) + 165), SW - (ST.cropX || 0) - 165); // V1.83.4 (N3): never outside the truly visible band
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardG);
       const bg = S('rect', { x: PT(-170, -150), y: -48, width: PT(340, 300), height: 96, rx: 24, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 5 }, g);
       S('text', { y: 12, 'text-anchor': 'middle', 'font-size': Math.min(40, PT(300, 260) / (item.w.length * 0.6)), 'font-weight': 800, fill: '#4A3AA8', 'font-family': 'inherit', text: item.w }, g);
@@ -15088,6 +15200,7 @@ function buildGradeDock() {
       ['gd-corr', 'help-card', 'cs-speak', 'cs-films', 'ch-demo', 'net-toast'].forEach(id9 => { const e9 = document.getElementById(id9); if (e9) e9.remove(); });
       $('cheer-card').classList.remove('on');
       save.grade = i;
+      save.gradePicked = 1; // V1.83.4: this child HAS a grade now — the picker starts closed on the next visit
       syncGradeBuckets();
       persist();
       updateStarPill();
@@ -15482,6 +15595,20 @@ $('scene-map').addEventListener('pointerdown', ev => {
   if (t9 && t9.closest && t9.closest('.station')) return; // island taps still play
   dismissGradeDock();
 });
+// V1.83.4: tap-outside that cannot miss — the v1.83.3 listener lived only on
+// #scene-map, so a tap landing on a station's hit area or on any overlay
+// above the map never dismissed the picker. This capture-phase document
+// listener closes the picker for ANY tap outside the dock / reopen tab
+// itself; it never prevents the tap, so island taps still play (entering a
+// zone hides the dock anyway).
+document.addEventListener('pointerdown', ev => {
+  try {
+    if (gradeDockOff || activeZone) return;
+    const t9 = ev.target;
+    if (t9 && t9.closest && (t9.closest('#grade-dock') || t9.closest('#grade-tab'))) return;
+    dismissGradeDock();
+  } catch (e) {}
+}, true);
 async function hardResetZero() {
   window.__RESETTING__ = true;
   sceneBump();
