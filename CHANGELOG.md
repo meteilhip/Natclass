@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.83.1 — Round 14: bilingual PIN mail, picker flags, stamp text, tablet fit (Dec 8, 2026)
+
+Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. The independent retest of v1.83.0 scored **5/10**; this round fixes the five items below with the smallest in-place changes. The demo recreation (animated cartoon redesign + question-style overhaul) remains a separate track, as before.
+
+- **Bilingual PIN e-mail** — `api/send-pin.js` no longer hard-codes French: it takes a `lang` parameter from the request body (default `fr`) and sends the full English subject/text/HTML beside the unchanged French ones (EN subject: "Your Natclass Parent Space PIN code"). Sender stays `Natclass <support@nateiva.com>` via Resend. The PIN-recovery call in play.html (and its offline Outbox retry) now passes the app's current UI language.
+- **Language picker flags** — `paintLang()` renders 🇨🇲 FR · 🇺🇸 EN (standing rule: French carries the Cameroon flag), in the emoji-flag style the app already uses in content; toggle behaviour unchanged.
+- **Version stamp text** — the visible `#ver-tag` label now goes through the existing `T()` translation like its tooltip: "🔄 Vider Cache" / "🔄 Clear Cache" instead of hard-coded French.
+- **Tablet fit 768×1024** — a portrait-stage CSS rule scoped to tablet portrait (700–950px wide) gives the stage element the stage's own 850×1500 aspect and scales it to the viewport height, so the whole stage — défi button included — fits 768×1024 without scrolling. Other sizes untouched.
+- Version bumped to 1.83.1 (APP_VERSION, package.json, service-worker cache v1-83-1 in both sw.js copies; play.html and public/play.html byte-identical).
+
 ## v1.83.0 — Round 13: data safety, regressions, four-size fit (Dec 6, 2026)
 
 Same branch `feat/natclass-nine`, still NOT merged — production stays v1.70.2. The independent retest of v1.82.0 scored **6/10**. This round is correctness, data safety and regressions only — the demo recreation (animated cartoon redesign + question-style overhaul) is a separate research track and lands in the round after. Every item below was reproduced on the broken build first (fresh profiles, real UI paths only, no seeded state — except item 7's legacy-entry plant, which reproduces a save shape an older build/sync could leave), then fixed with the smallest in-place change and re-proven by playing. Per-item evidence: docs/AUDIT-PACKAGE.md.

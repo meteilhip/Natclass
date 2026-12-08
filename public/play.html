@@ -33,6 +33,17 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .scene{ position:absolute; inset:0; opacity:0; visibility:hidden; pointer-events:none; transition:opacity 0.2s ease; transform:none; }
 .scene.on{ opacity:1; visibility:visible; pointer-events:auto; transform:none; }
 .scene svg.stage{ width:100%; height:100%; display:block; }
+/* V1.83.1 (round-14 fix): TABLET PORTRAIT FIT — at 768×1024 the portrait stage
+   (850×1500) is taller than the 4:3 viewport, so width-scaling cropped its top
+   and bottom and the défi button (scene y≈1430) sat below the fold. Scoped to
+   tablet portrait ONLY: the stage element takes the stage's own aspect (no
+   crop) and is scaled down to the viewport height, so the whole stage — défi
+   button included — fits 768×1024 without scrolling. Pointer math goes through
+   getScreenCTM()/bounding-rect ratios, which account for this transform.
+   Every other size keeps the rule above, untouched. */
+@media (min-width:700px) and (max-width:950px) and (orientation:portrait){
+  .scene svg.stage{ height:calc(100vw * 1500 / 850); transform:scale(calc(100vh / (100vw * 1500 / 850))); transform-origin:top center; }
+}
 
 /* ---------- HUD ---------- */
 #hud{ position:absolute; top:0; left:0; right:0; padding:10px 14px; display:flex; align-items:center; gap:10px; z-index:40; pointer-events:none; }
@@ -1042,7 +1053,7 @@ const Parent = {
     const fg9 = ov.querySelector('#pg-forgot');
     if (fg9 && FAM && FAM.email) fg9.addEventListener('click', () => { // recovery 1: the PIN is e-mailed from support@nateiva.com
       fg9.textContent = '\u23F3 ' + T('Envoi en cours\u2026', 'Sending\u2026');
-      fetch('api/send-pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '' }) })
+      fetch('api/send-pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '', lang: save.lang || 'fr' }) })
         .then(r9 => r9.json().catch(() => ({})).then(j9 => ({ s: r9.status, j: j9 })))
         .then(({ s, j }) => {
           if (s === 200 && j.ok) {
@@ -1052,7 +1063,7 @@ const Parent = {
           } else { Parent._forgotFallback(ov, cb); }
         })
         .catch(() => {
-          Outbox.push({ url: 'api/send-pin', body: { email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '' } });
+          Outbox.push({ url: 'api/send-pin', body: { email: FAM.email, pin: String(FAM.pin || ''), family: FAM.name || '', lang: save.lang || 'fr' } });
           fg9.textContent = '\uD83D\uDCE4 ' + T('Hors-ligne : le PIN partira tout seul à la reconnexion', 'Offline: the PIN will send itself when back online');
           setTimeout(() => Parent._forgotFallback(ov, cb), 2200);
         });
@@ -1817,7 +1828,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.0';
+const APP_VERSION = '1.83.1';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -14898,7 +14909,7 @@ ZONE_BUILDERS.puzzle = function (host) {
 function paintLang() {
   const b = $('btn-lang');
   b.classList.add('langbtn');
-  b.innerHTML = '<span class="' + (isEN() ? '' : 'on') + '">FR</span><span class="lsep">\u00B7</span><span class="' + (isEN() ? 'on' : '') + '">EN</span>';
+  b.innerHTML = '<span class="' + (isEN() ? '' : 'on') + '">🇨🇲 FR</span><span class="lsep">\u00B7</span><span class="' + (isEN() ? 'on' : '') + '">🇺🇸 EN</span>';
   const fab9 = $('act-fab'); // V1.72: the Chapitres label translates with the rest of the UI
   if (fab9) fab9.textContent = T('📚 Chapitres', '📚 Chapters');
 }
@@ -15327,7 +15338,7 @@ async function hardResetZero() {
   } catch (e) {}
   _rawST(() => { window.location.replace(window.location.pathname + '?v=' + APP_VERSION + '.' + Date.now()); }, 250);
 }
-$('ver-tag').textContent = '🚀 v' + APP_VERSION + ' • 🔄 Vider Cache';
+$('ver-tag').textContent = '🚀 v' + APP_VERSION + ' • ' + T('🔄 Vider Cache', '🔄 Clear Cache');
 $('ver-tag').title = T('Version v' + APP_VERSION + ' • Touche pour tout remettre à zéro et vider le cache', 'Version v' + APP_VERSION + ' • Tap to reset to zero and clear cache');
 $('ver-tag').addEventListener('click', () => { sfx.tap(); hardResetZero(); });
 if ('serviceWorker' in navigator) {
