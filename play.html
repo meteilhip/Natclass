@@ -97,7 +97,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 #mission-trick{ flex:0 0 auto; width:44px; height:44px; margin-left:auto; display:flex; align-items:center; justify-content:center; font-size:1.5rem; background:#FFF8E1; border:3px solid #FFD23F; border-radius:50%; cursor:pointer; transition:transform 0.2s; animation:bob 2.4s ease-in-out infinite; }
 #mission-trick:active{ transform:scale(0.85); }
 #mission-speaker{ margin-left:0; }
-@media(max-width:760px){ #mission-subject{ font-size:0.62rem; padding:4px 8px; border-width:2px; max-width:34%; overflow:hidden; text-overflow:ellipsis; } #mission-text{ font-size:0.92rem; line-height:1.22; } }
+@media(max-width:760px){ #mission-subject{ font-size:0.62rem; padding:4px 8px; border-width:2px; max-width:46%; white-space:normal; line-height:1.05; text-align:center; } /* V1.83.2: subject chips wrap instead of truncating with an ellipsis */ #mission-text{ font-size:0.92rem; line-height:1.22; } }
 
 /* ---------- Progress gems ---------- */
 #round-gems{ position:absolute; top:72px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:36; } /* V1.73: the gems row lives BELOW the header buttons — at top:18px it sat on top of them (retest: dots overlap the header in nearly every game) */
@@ -311,21 +311,28 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* rotate hint for big playground zones on portrait phones */
 #rotate-hint{ position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:45; background:rgba(43,45,66,0.9); color:#fff; font-weight:800; padding:10px 20px; border-radius:999px; font-size:0.92rem; display:none; align-items:center; gap:8px; box-shadow:var(--shadow); pointer-events:none; white-space:nowrap; }
 #rotate-hint.on{ display:flex; animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
-#live-caption{ position:fixed; left:50%; bottom:74px; transform:translateX(-50%); z-index:95; max-width:min(760px,92vw); background:rgba(27,31,75,0.92); color:#fff; font-weight:800; font-size:0.95rem; line-height:1.35; padding:8px 16px; border-radius:16px; border:2px solid #FFD23F; box-shadow:0 6px 20px rgba(0,0,0,0.28); text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s ease; white-space:normal; word-break:break-word; }
+#live-caption{ position:fixed; left:0; right:0; bottom:0; z-index:95; background:rgba(27,31,75,0.92); color:#fff; font-weight:800; font-size:0.82rem; line-height:1.3; padding:5px 12px; border-top:2px solid #FFD23F; box-shadow:0 -4px 14px rgba(0,0,0,0.22); text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s ease; white-space:normal; word-break:break-word; max-height:42px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } /* V1.83.2: the narration caption is a slim strip on the very bottom edge — it used to float at bottom:74px over the back/grade/game controls on nearly every screen */
 #live-caption.on{ opacity:1; }
-@media(max-width:600px){ #live-caption{ bottom:64px; font-size:0.84rem; padding:6px 12px; } }
+@media(max-width:600px){ #live-caption{ font-size:0.8rem; padding:5px 10px; } }
 #ver-tag{ position:absolute; right:8px; bottom:4px; z-index:45; font-size:0.65rem; font-weight:800; color:#2B2D42; background:rgba(255,255,255,0.88); padding:3px 9px; border-radius:999px; border:2px solid rgba(43,45,66,0.2); cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
 #ver-tag:hover{ background:#FFF; border-color:#E5252A; color:#E5252A; }
+/* V1.83.2: bottom chrome clears the new caption strip (bottom 0–42px), and on
+   phones the child pill sits ABOVE the grade dock instead of covering the
+   CE1/CM2 pills. */
+#grade-dock{ bottom:48px; }
+#companion-chip{ bottom:48px; }
+#ver-tag{ bottom:46px; }
+@media(max-width:760px){ #companion-chip{ bottom:104px; } }
 /* FLUID HUD LAW: the top bar is sized from the viewport itself, so all 7 buttons + the star
    pill fit ONE row on every width (412, 390, 360, 260...) — a wrapped HUD was covering the
    question text on real phones. These sit after every @media block on purpose: they win. */
 @media(max-width:560px){
-  #hud{ padding:6px 5px; gap:clamp(3px,1vw,6px); flex-wrap:nowrap; }
-  .hbtn{ width:clamp(32px,9vw,44px); height:clamp(32px,9vw,44px); border-width:2px; flex:0 0 auto; }
+  #hud{ padding:6px 5px; gap:clamp(2px,0.8vw,5px); flex-wrap:nowrap; }
+  .hbtn{ width:clamp(30px,8.4vw,40px); height:clamp(30px,8.4vw,40px); border-width:2px; flex:0 0 auto; }
   .hbtn svg{ width:clamp(16px,4.6vw,22px); height:clamp(16px,4.6vw,22px); }
-  #btn-lang{ width:auto; min-width:clamp(48px,13vw,64px); padding:0 clamp(4px,1.4vw,8px); font-size:clamp(0.62rem,2.6vw,0.82rem); }
+  #btn-lang{ width:auto; min-width:clamp(44px,12vw,58px); padding:0 clamp(3px,1vw,7px); font-size:clamp(0.6rem,2.4vw,0.8rem); }
   #btn-parent,#btn-help{ font-size:clamp(0.8rem,3vw,1.05rem); }
-  #star-pill{ padding:3px clamp(5px,1.6vw,9px); font-size:clamp(0.78rem,3vw,0.95rem); }
+  #star-pill{ padding:3px clamp(4px,1.4vw,8px); font-size:clamp(0.74rem,2.8vw,0.92rem); margin-left:auto; flex:0 1 auto; min-width:0; }
   #star-pill svg{ width:clamp(13px,3.6vw,17px); height:clamp(13px,3.6vw,17px); }
   #mission-bar{ top:calc(clamp(32px,9vw,44px) + 48px); padding-top:9px; } /* V1.73: a real stack — header, then the gems row, then the mission card. v1.72 tucked the gems INSIDE the mission's top padding; on the device they overlapped the header text instead */
   #round-gems{ top:calc(clamp(32px,9vw,44px) + 16px); }
@@ -414,7 +421,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-card.now{ border-color:#FFD23F; box-shadow:0 0 0 5px rgba(255,210,63,0.55), 0 12px 30px rgba(0,0,0,0.25); animation:appleFloat 2.6s ease-in-out infinite; }
 .act-chap{ position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:#2B2D42; color:#FFD23F; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #FFD23F; white-space:nowrap; }
 .act-lock{ position:absolute; top:8px; right:10px; font-size:1.3rem; }
-.act-now-tag{ position:absolute; bottom:-12px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #fff; white-space:nowrap; }
+.act-card.now{ padding-bottom:30px; }
+.act-now-tag{ position:absolute; bottom:6px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #fff; white-space:nowrap; }
 .act-ic{ width:74px; height:74px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.3rem; color:#fff; box-shadow:inset 0 -5px 10px rgba(0,0,0,0.18); }
 .act-name{ margin-top:9px; font-weight:800; font-size:1.05rem; color:#2B2D42; }
 .act-done{ position:absolute; top:-10px; right:-6px; font-size:1.3rem; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
@@ -1186,7 +1194,7 @@ const Parent = {
           '<div class="pp-row"><button class="pp-day" id="pp-syncnow" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Synchroniser maintenant', 'Sync now') + '</button></div>'
         : '<div class="pp-stat" style="font-size:0.8rem">' + T('Relie tes appareils : crée un code sur CE téléphone, puis tape-le sur l\u2019autre. Les progrès des enfants se suivent partout.', 'Link your devices: create a code on THIS phone, then type it on the other. Children\u2019s progress follows everywhere.') + '</div>' +
           '<div class="pp-row"><button class="pp-day" id="pp-synccreate" style="min-width:auto;padding:0 12px">\u2728 ' + T('Créer le code famille', 'Create the family code') + '</button>' +
-          '<input id="pp-synccode" maxlength="12" placeholder="' + T('ou tape un code...', 'or type a code...') + '" style="width:130px;text-transform:uppercase;letter-spacing:2px"><button class="pp-day" id="pp-syncjoin" style="min-width:auto;padding:0 12px">\u2705</button></div>') +
+          '<input id="pp-synccode" maxlength="12" placeholder="' + T('Code famille…', 'Family code…') + '" style="width:190px;text-transform:uppercase;letter-spacing:1px"><button class="pp-day" id="pp-syncjoin" style="min-width:auto;padding:0 12px">\u2705</button></div>') +
       '<h3>\uD83D\uDC6A ' + T('Famille', 'Family') + '</h3>' +
       (FAM
         ? '<div class="pp-row">' + (FAM.kids || []).map(k9 => '<div class="pp-stat">\uD83E\uDDD2 ' + k9.n + '</div>').join('') + '<button class="pp-day" id="pp-addkid" style="min-width:auto;padding:0 12px">\u2795 ' + T('Enfant', 'Child') + '</button><button class="pp-day" id="pp-switch" style="min-width:auto;padding:0 12px">\uD83D\uDD04 ' + T('Changer de joueur', 'Switch player') + '</button></div>'
@@ -1229,7 +1237,7 @@ const Parent = {
     });
     const sjB = ov.querySelector('#pp-syncjoin'); if (sjB) sjB.addEventListener('click', async () => {
       const v9 = (ov.querySelector('#pp-synccode').value || '').trim().toUpperCase();
-      if (!/^[A-Z2-9]{8,12}$/.test(v9)) { ov.querySelector('#pp-synccode').value = ''; ov.querySelector('#pp-synccode').placeholder = '\u274C 10 lettres/chiffres'; return; }
+      if (!/^[A-Z2-9]{8,12}$/.test(v9)) { ov.querySelector('#pp-synccode').value = ''; ov.querySelector('#pp-synccode').placeholder = T('\u274C 10 caractères', '\u274C 10 characters'); return; }
       SYNC.setCode(v9); SYNC.lastAt = 0; await SYNC.run();
       ov.classList.remove('on'); this.panel(viewKid);
     });
@@ -1551,7 +1559,8 @@ function say(fr, en, rate, forceLang) {
   if (rawText) {
     try {
       const lc = document.getElementById('live-caption');
-      if (lc) {
+      if (lc && say._suppressCaption) { clearTimeout(say._capT); lc.classList.remove('on'); lc.textContent = ''; }
+      else if (lc) {
         // V1.80 (round-10 A2): while a miss panel is open showing THIS exact
         // text — the SVG miss bar's note (#mb-note) or a quiz miss row's
         // note (.qm-note) — the caption bar must not repeat it underneath:
@@ -1828,7 +1837,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.1';
+const APP_VERSION = '1.83.2';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3541,7 +3550,7 @@ function buildTrailMap(host) {
   // V1.73: some device WebViews collapse an SVG whose height is only "auto"
   // (the whole trail map becomes a 0-height strip — the retest's blank map).
   // Pin the pixel height from the viewBox ratio so it can never collapse.
-  try { svg.style.height = Math.round((host.clientWidth || innerWidth) * TH / W) + 'px'; } catch (e) {}
+  try { const w9 = Math.max(host.clientWidth || 0, innerWidth || 0, 320); svg.style.width = '100%'; svg.style.height = Math.round(w9 * TH / W) + 'px'; } catch (e) {} // V1.83.2: width never trusts a 0 clientWidth on a hidden scene (blank-island hardening)
   gradDefs(svg);
   S('rect', { width: W, height: TH, fill: 'url(#gSky)' }, svg);
   // the long island
@@ -3819,23 +3828,41 @@ function showMap() {
   // WebView left the scene empty forever. The front door must NEVER be blank:
   // build errors (and a station-less result) fall back to a plain island
   // grid whose buttons call the very same enterZone.
+  const gridFallback9 = () => {
+    const host = $('scene-map'); host.innerHTML = ''; host.classList.remove('scroll');
+    const grid = H('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
+    visibleZones().forEach(z => {
+      const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
+      b.textContent = T(z.fr, z.en);
+      b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
+    });
+  };
   try {
     buildMap();
     if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
   } catch (e) {
     window.__mapError = String(e && e.message || e);
-    try {
-      const host = $('scene-map'); host.innerHTML = ''; host.classList.remove('scroll');
-      const grid = H('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:96px 14px 120px;overflow-y:auto;height:100%;box-sizing:border-box;' }, host);
-      visibleZones().forEach(z => {
-        const b = H('button', { class: 'qz-chip', style: 'font-size:1rem;padding:16px 10px;border:3px solid ' + z.color + ';border-radius:18px;font-weight:900;' }, grid);
-        b.textContent = T(z.fr, z.en);
-        b.addEventListener('click', () => { sfx.boing(); enterZone(z.key); });
-      });
-    } catch (e2) {}
+    try { gridFallback9(); } catch (e2) {}
   }
   $('scene-game').classList.remove('on');
   $('scene-map').classList.add('on');
+  // V1.83.2 (live defect #1): a device WebView can still collapse the trail
+  // SVG AFTER a successful build (stations in the DOM, nothing on screen —
+  // the home island read as a blank blue gradient and lessons were only
+  // reachable via Search). After the first real paint, verify a station is
+  // actually rendered with a non-zero box; if not, the grid takes over —
+  // the front door is never blank.
+  try {
+    requestAnimationFrame(() => {
+      try {
+        const sm9 = $('scene-map'); if (!sm9 || !sm9.classList.contains('on') || activeZone) return;
+        const svg9 = sm9.querySelector('svg.trail'); if (!svg9) return;
+        const st9 = sm9.querySelector('.station'); if (!st9) return;
+        const sr9 = st9.getBoundingClientRect(), vr9 = svg9.getBoundingClientRect();
+        if (vr9.height < 60 || sr9.width === 0 || sr9.height === 0) { window.__mapError = 'trail svg collapsed after paint'; gridFallback9(); }
+      } catch (e) {}
+    });
+  } catch (e) {}
   say('Choisis ton île !', 'Pick your adventure!');
 }
 let currentTrick = null;
@@ -9107,13 +9134,18 @@ function buildGrowLab(ST) {
   S('rect', { y: SH - PT(140, 200), width: SW, height: PT(140, 200), fill: 'url(#gGrass)' }, svg);
   const PX = PT(750, 425), PY = SH - PT(150, 215);
   let water = 2, sun = 2, growth = 0, day = 1, wilted = false;
+  // V1.83.2: the 5-day experiment SURVIVES a rebuild — a language switch
+  // re-enters the zone and used to reset the experiment to Day 1 while the
+  // UI claimed progress was kept. State now lives on the save and is
+  // written back by paint() after every change.
+  try { const gl9 = save.growLab; if (gl9) { if (typeof gl9.water === 'number') water = gl9.water; if (typeof gl9.sun === 'number') sun = gl9.sun; growth = gl9.growth || 0; day = gl9.day || 1; wilted = !!gl9.wilted; } } catch (e) {}
   const plantG = S('g', { transform: `translate(${PX},${PY})` }, svg);
   S('path', { d: 'M -90 0 L 90 0 L 64 86 L -64 86 Z', fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 6 }, plantG);
   const rootsG = S('g', { opacity: 0 }, plantG);
   [[-30, 40], [0, 52], [30, 40]].forEach(([rx, ry]) => S('path', { d: `M 0 6 Q ${rx} ${ry * 0.6} ${rx * 1.4} ${ry + 26}`, stroke: '#F4E3C1', 'stroke-width': 5, fill: 'none' }, rootsG));
   const bodyG = S('g', {}, plantG);
   const lvl = S('g', {}, svg);
-  const HUDY = PT(120, 250);
+  const HUDY = PT(120, 400); // V1.83.2: portrait controls start lower — the day header + steppers used to sit under the mission (instruction) card
   function pips(x, n, col) {
     const g = S('g', { transform: `translate(${x},${HUDY + 52})` }, lvl);
     for (let i = 0; i < 4; i++) S('circle', { cx: -45 + i * 30, r: 11, fill: i < n ? col : '#fff', stroke: col, 'stroke-width': 3.5 }, g);
@@ -9142,8 +9174,10 @@ function buildGrowLab(ST) {
     if (growth >= 5 && !dead) S('text', { x: bend + 36, y: -H9 + 30, 'font-size': 46, 'font-family': 'inherit', text: '\u{1F96D}' }, bodyG);
   }
   function paint() {
+    try { save.growLab = { water, sun, growth, day, wilted }; persist(); } catch (e) {}
     lvl.innerHTML = '';
-    S('text', { x: PT(750, 425), y: PT(66, 190), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day + ' — règle l’eau et le soleil, puis passe la nuit !', '☀️ DAY ' + day + ' — set water and sun, then pass the night!') }, lvl);
+    S('text', { x: PT(750, 425), y: PT(66, 330), 'text-anchor': 'middle', 'font-size': PT(32, 34), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day, '☀️ DAY ' + day) }, lvl);
+    S('text', { x: PT(750, 425), y: PT(100, 368), 'text-anchor': 'middle', 'font-size': PT(22, 21), 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('Règle l’eau et le soleil, puis passe la nuit !', 'Set water and sun, then pass the night!') }, lvl); // V1.83.2: two short lines, lower — the one long line was clipped at the right edge and hid behind the instruction card on Days 4–5
     const LX = PT(330, 220), RX = PT(1170, 630);
     S('text', { x: LX, y: HUDY, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#1C7ED6', 'font-family': 'inherit', text: '\u{1F4A7} ' + T('EAU', 'WATER') }, lvl);
     pips(LX, water, '#1C7ED6');
@@ -9195,9 +9229,9 @@ function buildGrowLab(ST) {
     }
     paint();
   }
+  paint(); // V1.83.2: controls paint FIRST, in the builder's first frame — the water/sun steppers used to appear only seconds into the first load
   mission('EXPÉRIENCE : règle l’EAU et le SOLEIL chaque jour. Juste ce qu’il faut, la plante grandit. Trop ou pas assez... elle fane !', 'EXPERIMENT: set the WATER and the SUN each day. Just enough, the plant grows. Too much or too little... it wilts!', ZONE_ICONS.garden);
   say('Bienvenue au laboratoire du jardin ! Ta mission : faire grandir ta plante jusqu’au fruit. Règle l’eau et le soleil, puis passe la nuit... et observe !', 'Welcome to the garden lab! Your mission: grow your plant all the way to the fruit. Set the water and the sun, pass the night... and watch!', 0.74);
-  paint();
 }
 
 /* ---- CM: pixel-art by coordinates (grid reading: colour cell C4) ---- */
@@ -12752,33 +12786,50 @@ function buildDuel(host, cfg) {
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     if (q.dots) p.appendChild(dotsEl(q));
     if (got.speak) say(T(q.qf, q.qe) + ' ... ' + got.speak[0], T(q.qf, q.qe) + ' ... ' + got.speak[1], 0.74);
+    const timeUp = H('div', { text: '' }, p);
+    timeUp.style.cssText = 'display:none;text-align:center;font-weight:900;font-size:1.05rem;color:#C92A2A;background:#FFE3E3;border:3px solid #E5252A;border-radius:14px;padding:7px 10px;margin:6px 0;';
     const barW = H('div', {}, p);
     barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
     const bar = H('div', {}, barW);
     const slow = consecMiss >= 2 ? 2600 : 0;
-    bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;transition:width ' + ((THINK + slow) / 1000) + 's linear;';
-    requestAnimationFrame(() => { bar.style.width = '0%'; });
+    bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;';
+    // V1.83.2: ONE place arms the duel clock — the first arm AND every
+    // re-arm (Retry, and See-How's "my turn") go through here, so a retry
+    // always gets a FULL fresh bar + a live robot timer (the bar used to
+    // stay drained at 0% with the robot timer already cleared).
+    function armTimer() {
+      clearTimeout(robotTimer);
+      bar.style.transition = 'none'; bar.style.width = '100%';
+      try { void bar.offsetWidth; } catch (e) {}
+      bar.style.transition = 'width ' + ((THINK + slow) / 1000) + 's linear';
+      requestAnimationFrame(() => { bar.style.width = '0%'; });
+      robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
+    }
     const grid = H('div', { class: 'qz-answers' }, p);
     let settled = false;
     const btns = [];
     function robotPlays() {
       if (settled || activeZone !== cfg.zone) return;
       settled = true;
+      // V1.83.2: expiry is ANNOUNCED — a visible "time's up" banner + the
+      // spoken line starts with it, so a tap that lands just after the
+      // clock is never silently lost: the child sees WHY the robot plays.
+      try { timeUp.style.display = 'block'; timeUp.textContent = T('⏰ Temps écoulé ! Le robot joue…', "⏰ Time's up! The robot plays…"); } catch (e) {}
       const correct = Math.random() < ACC;
       btns.forEach(x => x.disabled = true);
       if (correct) {
         bot++;
         btns[q.ci] && btns[q.ci].classList.add('good');
         sfx.tap();
-        say('Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
+        say('Temps écoulé ! Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', "Time's up! Beep-boop! I found it: " + q.ch[q.ci][1] + '! Next one is yours, champion!');
       } else {
         const wrong = (q.ci + 1) % q.ch.length;
         btns[wrong] && btns[wrong].classList.add('bad');
-        say('Bzzt... je me suis trompé ! Les robots aussi apprennent !', 'Bzzt... I got it wrong! Robots learn too!');
+        say('Temps écoulé ! Bzzt... je me suis trompé ! Les robots aussi apprennent !', "Time's up! Bzzt... I got it wrong! Robots learn too!");
       }
       setTimeout(roundEnd, 2200);
     }
-    robotTimer = setTimeout(robotPlays, THINK + slow + ri(-300, 500));
+    armTimer();
     let inRetry = false;
     function showNext(autoMs) {
       if (p.querySelector('.qz-btnrow .qz-next')) return;
@@ -12822,13 +12873,21 @@ function buildDuel(host, cfg) {
           bot++; consecMiss++;
           Rounds.miss(); sfx.bad();
           say('Le robot prend le point ! À toi de choisir : voir comment faire, passer, ou réessayer la question.', 'The robot takes the point! Your choice: see how, skip, or retry this question.', 0.84);
+          // V1.83.2: after See-How ("À MOI D'ESSAYER !") AND on direct
+          // Retry, the SAME question comes back LIVE: answer buttons
+          // re-enabled (except the wrong pick) and a fresh full clock —
+          // See-How used to end on a dead question (all buttons disabled,
+          // bar at 0) and Retry never restarted the timer. The Miss Law
+          // stays pure: re-arming happens only because the child chose
+          // Voir or Réessayer — nothing fires automatically.
+          const reArmDuel = () => { inRetry = true; settled = false; btns.forEach(x => { if (x !== b) x.disabled = false; }); armTimer(); say(T(q.qf, q.qe), T(q.qf, q.qe), 0.85); };
           const pairs = [];
           const maxS = Math.max(q.sf ? q.sf.length : 0, q.se ? q.se.length : 0);
           for (let si = 0; si < maxS; si++) pairs.push([q.sf && q.sf[si] ? q.sf[si] : (q.se ? q.se[si] : ''), q.se && q.se[si] ? q.se[si] : (q.sf ? q.sf[si] : '')]);
           quizMissRow(p, {
             steps: pairs.length ? pairs : undefined,
-            explain: () => showStepsPanel(pairs.length ? pairs : [[q.qf, q.qe]], () => showNext(0)),
-            retry: () => { inRetry = true; settled = false; btns.forEach(x => { if (x !== b) x.disabled = false; }); say(T(q.qf, q.qe), T(q.qf, q.qe), 0.85); },
+            explain: () => showStepsPanel(pairs.length ? pairs : [[q.qf, q.qe]], reArmDuel),
+            retry: reArmDuel,
             skip: () => roundEnd()
           });
         }
@@ -13414,7 +13473,7 @@ ZONE_BUILDERS.parrot = function (host) {
       ['THREE', 'FREE', 'TH : mets la langue entre les dents !', 'TH: put your tongue between your teeth!']
     ];
     let target = null, pairLang = 'fr', tip = null, roundLive = false, replayT = null;
-    function speakTarget(rate) { speakWaves(); mouthShow(target); say(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); }
+    function speakTarget(rate) { speakWaves(); mouthShow(target); say._suppressCaption = true; try { say(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); } finally { say._suppressCaption = false; } } // V1.83.2: LISTENING law — the caption must never print the word the child has to HEAR (it showed '💬 FER' and the child read instead of listening)
     function nextRound() {
       clearInterval(replayT);
       cardLayer.innerHTML = '';
@@ -13439,6 +13498,11 @@ ZONE_BUILDERS.parrot = function (host) {
           colorWord(wg2, wtext, fs, fs * 0.35);
         } else colorWord(g, wtext, fs, fs * 0.35);
         fxPop(g);
+        // V1.83.2: a transparent hit layer covers the WHOLE card, on top of
+        // the letters/picture — taps on the word art itself (e.g. the VERRE
+        // card, whose letters sit over the background rect's hit area in
+        // some WebViews) can no longer land on a dead spot.
+        S('rect', { x: -wCard / 2, y: -hCard / 2, width: wCard, height: hCard, fill: 'rgba(0,0,0,0)', 'pointer-events': 'all' }, g);
         cards.push({ g, bgR, wtext });
         g.addEventListener('pointerdown', () => {
           sfx.tap();
@@ -13461,7 +13525,7 @@ ZONE_BUILDERS.parrot = function (host) {
             bgR.setAttribute('stroke', '#E5252A');
             setTimeout(() => bgR.setAttribute('stroke', '#0CA678'), 900);
             sfx.bad();
-            say('Écoute la différence : ' + pair[0] + '... ' + pair[1] + '... Je répète : ' + target + ' !', 'Hear the difference: ' + pair[0] + '... ' + pair[1] + '... Again: ' + target + '!', 0.68, pairLang === 'en' ? 'en-US' : 'fr-FR');
+            say._suppressCaption = true; try { say('Écoute la différence : ' + pair[0] + '... ' + pair[1] + '... Je répète : ' + target + ' !', 'Hear the difference: ' + pair[0] + '... ' + pair[1] + '... Again: ' + target + '!', 0.68, pairLang === 'en' ? 'en-US' : 'fr-FR'); } finally { say._suppressCaption = false; } // V1.83.2: same listening law on the miss replay
           }
         });
       });
@@ -14912,6 +14976,9 @@ function paintLang() {
   b.innerHTML = '<span class="' + (isEN() ? '' : 'on') + '">🇨🇲 FR</span><span class="lsep">\u00B7</span><span class="' + (isEN() ? 'on' : '') + '">🇺🇸 EN</span>';
   const fab9 = $('act-fab'); // V1.72: the Chapitres label translates with the rest of the UI
   if (fab9) fab9.textContent = T('📚 Chapitres', '📚 Chapters');
+  // V1.83.2: the version pill re-renders WITH the language — it was set once
+  // at boot, so in English it still read "Vider Cache" after a switch.
+  try { const vt9 = $('ver-tag'); if (vt9) { vt9.textContent = '🚀 v' + APP_VERSION + ' • ' + T('🔄 Vider Cache', '🔄 Clear Cache'); vt9.title = T('Version v' + APP_VERSION + ' • Touche pour tout remettre à zéro et vider le cache', 'Version v' + APP_VERSION + ' • Tap to reset to zero and clear cache'); } } catch (e) {}
 }
 function buildHudIcons() {
   $('btn-home').appendChild(iconSvg(svg => { S('path', { d: 'M 3 11 L 12 3 L 21 11 M 6 10 L 6 20 L 18 20 L 18 10', stroke: '#fff', 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg); }));
@@ -15145,7 +15212,7 @@ $('btn-search').addEventListener('click', () => {
   sfx.tap();
   $('search-overlay').classList.add('on');
   $('search-input').value = '';
-  $('search-input').placeholder = T('Une matière… ou une question : pourquoi il pleut ?', 'A subject… or a question: why does it rain?');
+  $('search-input').placeholder = T('Une matière… ou une question ?', 'A subject… or a question?'); // V1.83.2: shorter — the long placeholder was clipped at phone width
   renderSearch('');
   say('Tape une matière, ou pose une question à Sage le hibou : il sait presque tout !', 'Type a subject, or ask Sage the owl a question: he knows almost everything!');
   setTimeout(() => $('search-input').focus(), 150);
@@ -15338,6 +15405,8 @@ async function hardResetZero() {
   } catch (e) {}
   _rawST(() => { window.location.replace(window.location.pathname + '?v=' + APP_VERSION + '.' + Date.now()); }, 250);
 }
+$('star-pill').style.cursor = 'pointer';
+$('star-pill').addEventListener('click', () => { sfx.tap(); try { fxPop($('star-pill')); } catch (e) {} const n9 = updateStarPill(); say('Tu as ' + n9 + ' étoiles ! Continue, champion !', 'You have ' + n9 + ' stars! Keep going, champion!'); });
 $('ver-tag').textContent = '🚀 v' + APP_VERSION + ' • ' + T('🔄 Vider Cache', '🔄 Clear Cache');
 $('ver-tag').title = T('Version v' + APP_VERSION + ' • Touche pour tout remettre à zéro et vider le cache', 'Version v' + APP_VERSION + ' • Tap to reset to zero and clear cache');
 $('ver-tag').addEventListener('click', () => { sfx.tap(); hardResetZero(); });
