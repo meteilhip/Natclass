@@ -43,6 +43,7 @@ check the owner's own asks is incomplete.**
 | 35 | The game won’t go to the next level automatically — check all games | ✅ v1.77 | Every next / continue / finish control in every game, and the end-of-chapter card, moves on by itself once the voice has finished (countdown bar; a tap skips). PLAY gate AUTO law. |
 | 36 | Replace the Momo orchard game | ⏸ on hold | Proposal (bead-frame workshop) paused at the owner’s request; waiting for the go-ahead or another concept. |
 | 37 | km → m: show in the picture that it is like adding 000, with arrows and highlights showing the movement | ✅ v1.77 | Animated measure table (km hm dam m / kg… g / L dL cL): arrows ×10 hop column to column, each 0 drops in highlighted, “+ 000” braced, the small part slides up into its columns. In the lesson (one zero per spoken phrase), on the À TOI card and in the 💡 hint. |
+| 38 | Step 1/2: country flags; add Nigeria, Côte d’Ivoire, Congo, Kinshasa and every French- or English-speaking country of Africa and Europe — with their curriculum, implemented in their school classes | ✅ v1.78 | 29 new countries (38 in all), drawn flags, each with its own class names on the class pills, curriculum framework and end-of-primary exam; hero colours and “Mon pays” per country. CURR gate covers them. |
 
 ## The block method (owner ask, Dec 6: "block approach to solve")
 Adapted from the teaching tools the top-rated apps document publicly — the Singapore **bar model**

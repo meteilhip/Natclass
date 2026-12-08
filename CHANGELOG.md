@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.78.0 — 2026-12-08
+**38 countries, each with its own flag, curriculum and class names.**
+- **New countries.** French-speaking Africa: Côte d’Ivoire, Sénégal, RD Congo (Kinshasa), Congo (Brazzaville), Gabon, Bénin, Togo, Burkina Faso, Guinée, Niger, Tchad. English-speaking Africa: Nigeria, Ghana, Kenya, Uganda, Tanzania, Rwanda, South Africa, Zambia, Zimbabwe, Malawi, Sierra Leone, The Gambia, Botswana, Mauritius. Europe: Luxembourg, United Kingdom (England), Ireland, Malta — alongside Cameroon, France, Belgium, Switzerland, Italy, Spain, Canada and the US.
+- **Their own school classes.** The class pills show each country's real class names (e.g. Nigeria Nur. · Pry 1…Pry 6, RD Congo Mat. · 1re…6e, Kenya PP1–PP2 · Gr.1…Gr.6, England Nursery · Reception · Y1…Y5–6), mapped by content to the game's bands; the end-of-primary exam is the country's own (CEPE, CFEE, ENAFEP, FSLC / Common Entrance, KPSEA, PLE, PSLE, KS2 SATs…). Framework and mapping per country: `docs/CURRICULA.md`.
+- **Real drawn flags** (flag emoji do not show on Windows) on step 1 of the first launch, in the country picker (grouped: French-speaking Africa, English-speaking Africa, Europe, North America), on the ⋯ menu and on the hero's flag, cape and shirt.
+- **Heroes in each country's colours**, darker skin by default for African countries, and "Mon pays" questions (capital, continent, a landmark) for every country.
+- **Fix: invite and save links on a new phone.** On a first visit the offline service worker reloaded the page about a second after it opened, which lost `?join=` (group invite) and `?restore=` (cloud save) links. Both links are now kept on the device until they are handled, so they survive that reload.
+- **CI:** the CURR gate now checks 38 countries and 46 class-year expectations.
+
 ## v1.77.0 — 2026-12-07
 **No more stuck games, games move on by themselves, a progress strip in every game, and a new programming island.**
 - **Stuck games fixed.** Opening 💡 → 🎬 Démo 3D during a game and closing it stopped the game's timers (the bubble-sorting sea went empty for good). The demo now only stops the voice.

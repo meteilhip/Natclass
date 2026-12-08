@@ -578,6 +578,10 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
 .cty-opt small{ display:block; font-weight:600; color:#8A93AD; font-size:0.68rem; overflow-wrap:anywhere; line-height:1.25; }
 .cty-opt.on{ border-color:#E5252A; background:#FFF1F1; }
 .cty-opt .fl{ font-size:1.5rem; flex:none; }
+.flg{ display:inline-block; vertical-align:middle; width:1.5em; height:1em; border-radius:2px; overflow:hidden; flex:none; }
+.cty-opt .fl .flg{ width:36px; height:24px; display:block; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,0.25); }
+.cty-reg{ grid-column:1/-1; font-weight:900; font-size:0.82rem; color:#5E60CE; margin:10px 2px 5px; }
+.hero-cty .cty-opt small{ display:block; font-weight:700; color:#8A93AD; font-size:0.62rem; line-height:1.2; margin-top:2px; overflow-wrap:anywhere; }
 .cty-close{ width:100%; min-height:44px; border-radius:999px; border:2px solid rgba(17,24,39,0.18); background:linear-gradient(135deg,#FF2A32 0%,#E5252A 100%); color:#fff; font-family:inherit; font-weight:800; font-size:0.95rem; cursor:pointer; }
 .gpill.cty{ min-width:40px; font-size:1.05rem; }
 #more-pop button{ font-family:inherit; font-weight:800; font-size:1rem; min-height:46px; padding:6px 16px; border-radius:999px; border:2px solid rgba(17,24,39,0.18); background:#F4F6FF; color:#2B2D42; cursor:pointer; text-align:left; white-space:nowrap; }
@@ -736,7 +740,7 @@ const GRADES = [
    cls[d] = [code, full FR name, full EN name, typical age]. One game band per year; the last band
    covers the final primary year(s). ---- */
 const COUNTRIES = {
-  CM: { flag: '🇨🇲', fr: 'Afrique (Cameroun, CEMAC)', en: 'Africa (Cameroon, CEMAC)', ref: 'MINEDUB · CONFEMEN-PASEC · NERDC · CBC', lang: null,
+  CM: { flag: '🇨🇲', fr: 'Cameroun (CEMAC, bilingue)', en: 'Cameroon (CEMAC, bilingual)', ref: 'MINEDUB · CONFEMEN-PASEC · NERDC · CBC', lang: null,
     cls: null, exam: ['CEP / FSLC', 'CEP / FSLC'] },
   FR: { flag: '🇫🇷', fr: 'France', en: 'France', ref: 'Programmes cycles 1–3 (2024–2025)', lang: 'fr',
     cls: [['PS–MS', 'Petite & moyenne section', 'Pre-school (PS–MS)', '3–4'], ['GS', 'Grande section', 'Reception (GS)', '5'], ['CP', 'CP', 'Year 1 (CP)', '6'], ['CE1', 'CE1', 'Year 2 (CE1)', '7'], ['CE2', 'CE2', 'Year 3 (CE2)', '8'], ['CM1', 'CM1', 'Year 4 (CM1)', '9'], ['CM2', 'CM2', 'Year 5 (CM2)', '10']],
@@ -761,9 +765,107 @@ const COUNTRIES = {
     exam: ['OQRE 6e', 'EQAO Grade 6'] },
   US: { flag: '🇺🇸', fr: 'États-Unis', en: 'United States', ref: 'Common Core State Standards', lang: 'en',
     cls: [['Pre-K', 'Pré-maternelle', 'Pre-K', '3–4'], ['K', 'Kindergarten', 'Kindergarten', '5'], ['Gr.1', '1re année (Grade 1)', 'Grade 1', '6'], ['Gr.2', '2e année (Grade 2)', 'Grade 2', '7'], ['Gr.3', '3e année (Grade 3)', 'Grade 3', '8'], ['Gr.4', '4e année (Grade 4)', 'Grade 4', '9'], ['Gr.5–6', '5e–6e année', 'Grades 5–6', '10–11']],
-    exam: ['Test d’État', 'State test'] }
+    exam: ['Test d’État', 'State test'] },
+  // v1.78 — every French- or English-speaking country of Africa and Europe the owner asked for: each with its OWN
+  // class names (shown on the class pills) mapped by content to the game bands, its curriculum framework and its
+  // end-of-primary exam. Sources: docs/CURRICULA.md.
+  CI: { flag: "🇨🇮", fr: "Côte d’Ivoire", en: "Côte d’Ivoire (Ivory Coast)", ref: "MENA · Programmes éducatifs (APC)", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEPE", "CEPE"] },
+  SN: { flag: "🇸🇳", fr: "Sénégal", en: "Senegal", ref: "MEN · Curriculum de l’éducation de base (CEB)", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CI", "CI", "CI (Primary 1)", "6"], ["CP", "CP", "CP (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CFEE", "CFEE"] },
+  CD: { flag: "🇨🇩", fr: "RD Congo (Kinshasa)", en: "DR Congo (Kinshasa)", ref: "MEPST · Programme national de l’enseignement primaire", lang: "fr",
+    cls: [["Mat.", "1re–3e maternelle", "Nursery 1–3", "3–5"], ["1re", "1re année primaire", "Primary year 1", "6"], ["2e", "2e année primaire", "Primary year 2", "7"], ["3e", "3e année primaire", "Primary year 3", "8"], ["4e", "4e année primaire", "Primary year 4", "9"], ["5e", "5e année primaire", "Primary year 5", "10"], ["6e", "6e année primaire", "Primary year 6", "11"]],
+    exam: ["ENAFEP", "ENAFEP (end of primary)"] },
+  CG: { flag: "🇨🇬", fr: "Congo (Brazzaville)", en: "Congo (Brazzaville)", ref: "MEPSA · Programmes de l’enseignement primaire", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEPE", "CEPE"] },
+  GA: { flag: "🇬🇦", fr: "Gabon", en: "Gabon", ref: "MEN · Programmes du primaire (APC)", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEP", "CEP"] },
+  BJ: { flag: "🇧🇯", fr: "Bénin", en: "Benin", ref: "MEMP · Programmes d’études (APC)", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CI", "CI", "CI (Primary 1)", "6"], ["CP", "CP", "CP (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEP", "CEP"] },
+  TG: { flag: "🇹🇬", fr: "Togo", en: "Togo", ref: "MEPSTA · Programmes de l’enseignement primaire", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEPD", "CEPD"] },
+  BF: { flag: "🇧🇫", fr: "Burkina Faso", en: "Burkina Faso", ref: "MENAPLN · Curricula de l’enseignement de base", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEP", "CEP"] },
+  GN: { flag: "🇬🇳", fr: "Guinée", en: "Guinea", ref: "MENA · Programmes de l’enseignement élémentaire", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEE", "CEE"] },
+  NE: { flag: "🇳🇪", fr: "Niger", en: "Niger", ref: "MEN · Curriculum de l’enseignement de base", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CI", "CI", "CI (Primary 1)", "6"], ["CP", "CP", "CP (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CFEPD", "CFEPD"] },
+  TD: { flag: "🇹🇩", fr: "Tchad", en: "Chad", ref: "MENPC · Programmes de l’enseignement primaire", lang: "fr",
+    cls: [["Mat.", "Maternelle", "Pre-school (nursery)", "3–5"], ["CP1", "CP1", "CP1 (Primary 1)", "6"], ["CP2", "CP2", "CP2 (Primary 2)", "7"], ["CE1", "CE1", "CE1 (Primary 3)", "8"], ["CE2", "CE2", "CE2 (Primary 4)", "9"], ["CM1", "CM1", "CM1 (Primary 5)", "10"], ["CM2", "CM2", "CM2 (Primary 6)", "11"]],
+    exam: ["CEP", "CEP"] },
+  NG: { flag: "🇳🇬", fr: "Nigeria", en: "Nigeria", ref: "NERDC · 9-Year Basic Education Curriculum", lang: "en",
+    cls: [["Nur.", "Nursery 1–2 (maternelle)", "Nursery 1–2", "3–5"], ["Pry 1", "Primary 1", "Primary 1", "6"], ["Pry 2", "Primary 2", "Primary 2", "7"], ["Pry 3", "Primary 3", "Primary 3", "8"], ["Pry 4", "Primary 4", "Primary 4", "9"], ["Pry 5", "Primary 5", "Primary 5", "10"], ["Pry 6", "Primary 6", "Primary 6", "11"]],
+    exam: ["FSLC / Common Entrance", "FSLC / Common Entrance"] },
+  GH: { flag: "🇬🇭", fr: "Ghana", en: "Ghana", ref: "NaCCA · Standards-Based Curriculum (2019)", lang: "en",
+    cls: [["KG", "KG1–KG2 (maternelle)", "Kindergarten 1–2", "4–5"], ["B1", "Basic 1", "Basic 1", "6"], ["B2", "Basic 2", "Basic 2", "7"], ["B3", "Basic 3", "Basic 3", "8"], ["B4", "Basic 4", "Basic 4", "9"], ["B5", "Basic 5", "Basic 5", "10"], ["B6", "Basic 6", "Basic 6", "11"]],
+    exam: ["Évaluation B6", "Basic 6 assessment"] },
+  KE: { flag: "🇰🇪", fr: "Kenya", en: "Kenya", ref: "KICD · Competency-Based Curriculum (CBC)", lang: "en",
+    cls: [["PP1–PP2", "Pré-primaire 1–2", "Pre-primary 1–2", "4–5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6", "Grade 6", "Grade 6", "11"]],
+    exam: ["KPSEA", "KPSEA (Grade 6)"] },
+  UG: { flag: "🇺🇬", fr: "Ouganda", en: "Uganda", ref: "NCDC · Primary curriculum", lang: "en",
+    cls: [["Nur.", "Nursery (maternelle)", "Nursery", "3–5"], ["P1", "Primary 1", "Primary 1", "6"], ["P2", "Primary 2", "Primary 2", "7"], ["P3", "Primary 3", "Primary 3", "8"], ["P4", "Primary 4", "Primary 4", "9"], ["P5", "Primary 5", "Primary 5", "10"], ["P6–P7", "Primary 6–7", "Primary 6–7", "11–12"]],
+    exam: ["PLE", "PLE (Primary Leaving Exam)"] },
+  TZ: { flag: "🇹🇿", fr: "Tanzanie", en: "Tanzania", ref: "TIE · Primary curriculum", lang: "en",
+    cls: [["Pre-pr.", "Pré-primaire", "Pre-primary", "4–5"], ["Std 1", "Standard 1", "Standard 1", "6"], ["Std 2", "Standard 2", "Standard 2", "7"], ["Std 3", "Standard 3", "Standard 3", "8"], ["Std 4", "Standard 4", "Standard 4", "9"], ["Std 5", "Standard 5", "Standard 5", "10"], ["Std 6–7", "Standard 6–7", "Standard 6–7", "11–12"]],
+    exam: ["PSLE", "PSLE (Standard 7)"] },
+  RW: { flag: "🇷🇼", fr: "Rwanda", en: "Rwanda", ref: "REB · Competence-Based Curriculum", lang: null,
+    cls: [["Nur.", "Nursery 1–3 (maternelle)", "Nursery 1–3", "3–5"], ["P1", "Primary 1", "Primary 1", "6"], ["P2", "Primary 2", "Primary 2", "7"], ["P3", "Primary 3", "Primary 3", "8"], ["P4", "Primary 4", "Primary 4", "9"], ["P5", "Primary 5", "Primary 5", "10"], ["P6", "Primary 6", "Primary 6", "11"]],
+    exam: ["PLE", "Primary Leaving Exam"] },
+  ZA: { flag: "🇿🇦", fr: "Afrique du Sud", en: "South Africa", ref: "CAPS · Department of Basic Education", lang: "en",
+    cls: [["Gr.R", "Grade R (maternelle)", "Grade R (Reception)", "5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6–7", "Grade 6–7", "Grade 6–7", "11–12"]],
+    exam: ["Évaluation systémique", "Systemic Evaluation"] },
+  ZM: { flag: "🇿🇲", fr: "Zambie", en: "Zambia", ref: "CDC · Zambia Education Curriculum Framework", lang: "en",
+    cls: [["ECE", "Petite enfance (ECE)", "Early Childhood (ECE)", "3–5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6–7", "Grade 6–7", "Grade 6–7", "11–12"]],
+    exam: ["Examen Grade 7", "Grade 7 exam"] },
+  ZW: { flag: "🇿🇼", fr: "Zimbabwe", en: "Zimbabwe", ref: "MoPSE · Competence-Based Curriculum", lang: "en",
+    cls: [["ECD", "Petite enfance (ECD A–B)", "ECD A–B", "4–5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6–7", "Grade 6–7", "Grade 6–7", "11–12"]],
+    exam: ["Examen ZIMSEC Grade 7", "ZIMSEC Grade 7"] },
+  MW: { flag: "🇲🇼", fr: "Malawi", en: "Malawi", ref: "MoE · Primary curriculum", lang: "en",
+    cls: [["ECD", "Petite enfance (ECD)", "Early Childhood (ECD)", "3–5"], ["Std 1", "Standard 1", "Standard 1", "6"], ["Std 2", "Standard 2", "Standard 2", "7"], ["Std 3", "Standard 3", "Standard 3", "8"], ["Std 4", "Standard 4", "Standard 4", "9"], ["Std 5", "Standard 5", "Standard 5", "10"], ["Std6–8", "Standard 6–8", "Standard 6–8", "11–13"]],
+    exam: ["PSLCE", "PSLCE"] },
+  SL: { flag: "🇸🇱", fr: "Sierra Leone", en: "Sierra Leone", ref: "MBSSE · Basic Education curriculum", lang: "en",
+    cls: [["Nur.", "Pré-scolaire (maternelle)", "Pre-school", "3–5"], ["Cl.1", "Class 1", "Class 1", "6"], ["Cl.2", "Class 2", "Class 2", "7"], ["Cl.3", "Class 3", "Class 3", "8"], ["Cl.4", "Class 4", "Class 4", "9"], ["Cl.5", "Class 5", "Class 5", "10"], ["Cl.6", "Class 6", "Class 6", "11"]],
+    exam: ["NPSE", "NPSE"] },
+  GM: { flag: "🇬🇲", fr: "Gambie", en: "The Gambia", ref: "MoBSE · Basic Education curriculum", lang: "en",
+    cls: [["ECD", "Petite enfance (ECD)", "Early Childhood (ECD)", "3–5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6", "Grade 6", "Grade 6", "11"]],
+    exam: ["NAT", "National Assessment Test"] },
+  BW: { flag: "🇧🇼", fr: "Botswana", en: "Botswana", ref: "MoBE · Primary curriculum", lang: "en",
+    cls: [["Pre-pr.", "Pré-primaire", "Reception (pre-primary)", "5"], ["Std 1", "Standard 1", "Standard 1", "6"], ["Std 2", "Standard 2", "Standard 2", "7"], ["Std 3", "Standard 3", "Standard 3", "8"], ["Std 4", "Standard 4", "Standard 4", "9"], ["Std 5", "Standard 5", "Standard 5", "10"], ["Std 6–7", "Standard 6–7", "Standard 6–7", "11–12"]],
+    exam: ["PSLE", "PSLE"] },
+  MU: { flag: "🇲🇺", fr: "Maurice", en: "Mauritius", ref: "NCF · Nine-Year Continuous Basic Education", lang: null,
+    cls: [["Pre-pr.", "Pré-primaire", "Pre-primary", "3–5"], ["Gr.1", "Grade 1", "Grade 1", "6"], ["Gr.2", "Grade 2", "Grade 2", "7"], ["Gr.3", "Grade 3", "Grade 3", "8"], ["Gr.4", "Grade 4", "Grade 4", "9"], ["Gr.5", "Grade 5", "Grade 5", "10"], ["Gr.6", "Grade 6", "Grade 6", "11"]],
+    exam: ["PSAC", "PSAC"] },
+  LU: { flag: "🇱🇺", fr: "Luxembourg", en: "Luxembourg", ref: "Plan d’études de l’enseignement fondamental", lang: "fr",
+    cls: [["C1", "Cycle 1 (précoce + préscolaire)", "Cycle 1 (early years)", "3–5"], ["C2.1", "Cycle 2.1", "Cycle 2.1", "6"], ["C2.2", "Cycle 2.2", "Cycle 2.2", "7"], ["C3.1", "Cycle 3.1", "Cycle 3.1", "8"], ["C3.2", "Cycle 3.2", "Cycle 3.2", "9"], ["C4.1", "Cycle 4.1", "Cycle 4.1", "10"], ["C4.2", "Cycle 4.2", "Cycle 4.2", "11"]],
+    exam: ["Orientation 4.2", "Cycle 4.2 orientation"] },
+  GB: { flag: "🇬🇧", fr: "Royaume-Uni (Angleterre)", en: "United Kingdom (England)", ref: "National Curriculum in England (2014)", lang: "en",
+    cls: [["Nursery", "Nursery (3–4)", "Nursery", "3–4"], ["Recep.", "Reception", "Reception", "5"], ["Y1", "Year 1", "Year 1", "6"], ["Y2", "Year 2", "Year 2", "7"], ["Y3", "Year 3", "Year 3", "8"], ["Y4", "Year 4", "Year 4", "9"], ["Y5–6", "Year 5–6", "Years 5–6", "10–11"]],
+    exam: ["SATs KS2", "KS2 SATs"] },
+  IE: { flag: "🇮🇪", fr: "Irlande", en: "Ireland", ref: "Primary Curriculum Framework (NCCA, 2023)", lang: "en",
+    cls: [["Jr Inf.", "Junior Infants", "Junior Infants", "4–5"], ["Sr Inf.", "Senior Infants", "Senior Infants", "5–6"], ["1st", "1st Class", "1st Class", "6–7"], ["2nd", "2nd Class", "2nd Class", "7–8"], ["3rd", "3rd Class", "3rd Class", "8–9"], ["4th", "4th Class", "4th Class", "9–10"], ["5th–6th", "5th–6th Class", "5th–6th Class", "10–12"]],
+    exam: ["Tests standardisés 6th", "Standardised tests (6th Class)"] },
+  MT: { flag: "🇲🇹", fr: "Malte", en: "Malta", ref: "Learning Outcomes Framework (MEYR)", lang: "en",
+    cls: [["KG1", "Kindergarten 1", "Kindergarten 1", "3–4"], ["KG2", "Kindergarten 2", "Kindergarten 2", "4–5"], ["Yr1", "Year 1", "Year 1", "5–6"], ["Yr2", "Year 2", "Year 2", "6–7"], ["Yr3", "Year 3", "Year 3", "7–8"], ["Yr4", "Year 4", "Year 4", "8–9"], ["Yr5–6", "Year 5–6", "Years 5–6", "9–11"]],
+    exam: ["Benchmark fin du primaire", "End of Primary Benchmark"] }
 };
-const COUNTRY_ORDER = ['CM', 'FR', 'BE', 'CH', 'IT', 'ES', 'QC', 'ON', 'US'];
+const COUNTRY_ORDER = ["CM", "CI", "SN", "CD", "CG", "GA", "BJ", "TG", "BF", "GN", "NE", "TD", "NG", "GH", "KE", "UG", "TZ", "RW", "ZA", "ZM", "ZW", "MW", "SL", "GM", "BW", "MU", "FR", "BE", "CH", "LU", "GB", "IE", "MT", "IT", "ES", "QC", "ON", "US"];
+const COUNTRY_REGION = { CM: 'afr-fr', CI: 'afr-fr', SN: 'afr-fr', CD: 'afr-fr', CG: 'afr-fr', GA: 'afr-fr', BJ: 'afr-fr', TG: 'afr-fr', BF: 'afr-fr', GN: 'afr-fr', NE: 'afr-fr', TD: 'afr-fr',
+  NG: 'afr-en', GH: 'afr-en', KE: 'afr-en', UG: 'afr-en', TZ: 'afr-en', RW: 'afr-en', ZA: 'afr-en', ZM: 'afr-en', ZW: 'afr-en', MW: 'afr-en', SL: 'afr-en', GM: 'afr-en', BW: 'afr-en', MU: 'afr-en',
+  FR: 'eu', BE: 'eu', CH: 'eu', LU: 'eu', GB: 'eu', IE: 'eu', MT: 'eu', IT: 'eu', ES: 'eu', QC: 'am', ON: 'am', US: 'am' };
+const REGION_NAME = { 'afr-fr': ['🌍 Afrique francophone', '🌍 French-speaking Africa'], 'afr-en': ['🌍 Afrique anglophone', '🌍 English-speaking Africa'], eu: ['🇪🇺 Europe', '🇪🇺 Europe'], am: ['🌎 Amérique du Nord', '🌎 North America'] };
+const isAfrica = k => /^afr/.test(COUNTRY_REGION[k] || '');
+// real drawn flags (flag emoji do not show on Windows) — 30×20 SVG
+const FLAG_SVG = {"CM": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#007A5E\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#CE1126\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FCD116\"/><polygon points=\"15.00,6.40 15.89,8.78 18.42,8.89 16.44,10.47 17.12,12.91 15.00,11.51 12.88,12.91 13.56,10.47 11.58,8.89 14.11,8.78\" fill=\"#FCD116\"/>", "CI": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#F77F00\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#009E60\"/>", "SN": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#00853F\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FDEF42\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#E31B23\"/><polygon points=\"15.00,6.60 15.84,8.84 18.23,8.95 16.36,10.44 17.00,12.75 15.00,11.43 13.00,12.75 13.64,10.44 11.77,8.95 14.16,8.84\" fill=\"#00853F\"/>", "CD": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#007FFF\"/><polygon points=\"0,17 0,20 4,20 30,4 30,0 26,0\" fill=\"#F7D618\"/><polygon points=\"0,18.6 0,20 1.8,20 30,2.6 30,0 28.2,0\" fill=\"#CE1021\"/><polygon points=\"5.50,1.40 6.34,3.64 8.73,3.75 6.86,5.24 7.50,7.55 5.50,6.23 3.50,7.55 4.14,5.24 2.27,3.75 4.66,3.64\" fill=\"#F7D618\"/>", "CG": "<polygon points=\"0,0 20,0 0,20\" fill=\"#009543\"/><polygon points=\"20,0 30,0 30,0 10,20 0,20\" fill=\"#FBDE4A\"/><polygon points=\"30,0 30,20 10,20\" fill=\"#DC241F\"/>", "GA": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#009E60\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#FCD116\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#3A75C4\"/>", "BJ": "<rect x=\"0\" y=\"0\" width=\"12\" height=\"20\" fill=\"#008751\"/><rect x=\"12\" y=\"0\" width=\"18\" height=\"10\" fill=\"#FCD116\"/><rect x=\"12\" y=\"10\" width=\"18\" height=\"10\" fill=\"#E8112D\"/>", "TG": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"4\" fill=\"#006A4E\"/><rect x=\"0\" y=\"4\" width=\"30\" height=\"4\" fill=\"#FFCE00\"/><rect x=\"0\" y=\"8\" width=\"30\" height=\"4\" fill=\"#006A4E\"/><rect x=\"0\" y=\"12\" width=\"30\" height=\"4\" fill=\"#FFCE00\"/><rect x=\"0\" y=\"16\" width=\"30\" height=\"4\" fill=\"#006A4E\"/><rect x=\"0\" y=\"0\" width=\"12\" height=\"12\" fill=\"#D21034\"/><polygon points=\"6.00,2.40 6.89,4.78 9.42,4.89 7.44,6.47 8.12,8.91 6.00,7.51 3.88,8.91 4.56,6.47 2.58,4.89 5.11,4.78\" fill=\"#FFFFFF\"/>", "BF": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"10\" fill=\"#EF2B2D\"/><rect x=\"0\" y=\"10\" width=\"30\" height=\"10\" fill=\"#009E49\"/><polygon points=\"15.00,6.60 15.84,8.84 18.23,8.95 16.36,10.44 17.00,12.75 15.00,11.43 13.00,12.75 13.64,10.44 11.77,8.95 14.16,8.84\" fill=\"#FCD116\"/>", "GN": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#CE1126\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FCD116\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#009460\"/>", "NE": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#E05206\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#0DB02B\"/><circle cx=\"15\" cy=\"10\" r=\"2.4\" fill=\"#E05206\"/>", "TD": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#002664\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FECB00\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#C60C30\"/>", "NG": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#008751\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#008751\"/>", "GH": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#CE1126\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#FCD116\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#006B3F\"/><polygon points=\"15.00,6.80 15.79,8.91 18.04,9.01 16.28,10.42 16.88,12.59 15.00,11.34 13.12,12.59 13.72,10.42 11.96,9.01 14.21,8.91\" fill=\"#000000\"/>", "KE": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6\" fill=\"#000000\"/><rect x=\"0\" y=\"6\" width=\"30\" height=\"1.2\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"7.2\" width=\"30\" height=\"5.6\" fill=\"#BB0000\"/><rect x=\"0\" y=\"12.8\" width=\"30\" height=\"1.2\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"14\" width=\"30\" height=\"6\" fill=\"#006600\"/><ellipse cx=\"15\" cy=\"10\" rx=\"3\" ry=\"6.2\" fill=\"#BB0000\" stroke=\"#000\" stroke-width=\"0.8\"/><ellipse cx=\"15\" cy=\"10\" rx=\"1.1\" ry=\"3\" fill=\"#FFFFFF\"/>", "UG": "<rect x=\"0\" y=\"0.0\" width=\"30\" height=\"3.3333333333333335\" fill=\"#000000\"/><rect x=\"0\" y=\"3.3333333333333335\" width=\"30\" height=\"3.3333333333333335\" fill=\"#FCDC04\"/><rect x=\"0\" y=\"6.666666666666667\" width=\"30\" height=\"3.3333333333333335\" fill=\"#D90000\"/><rect x=\"0\" y=\"10.0\" width=\"30\" height=\"3.3333333333333335\" fill=\"#000000\"/><rect x=\"0\" y=\"13.333333333333334\" width=\"30\" height=\"3.3333333333333335\" fill=\"#FCDC04\"/><rect x=\"0\" y=\"16.666666666666668\" width=\"30\" height=\"3.3333333333333335\" fill=\"#D90000\"/><circle cx=\"15\" cy=\"10\" r=\"3.6\" fill=\"#FFFFFF\"/><circle cx=\"15\" cy=\"10\" r=\"1.6\" fill=\"#9CA3AF\"/>", "TZ": "<polygon points=\"0,0 26,0 0,17\" fill=\"#1EB53A\"/><polygon points=\"30,3 30,20 4,20\" fill=\"#00A3DD\"/><polygon points=\"0,17 0,20 4,20 30,3 30,0 26,0\" fill=\"#FCD116\"/><polygon points=\"0,18.4 0,20 2,20 30,1.6 30,0 28,0\" fill=\"#000000\"/>", "RW": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"10\" fill=\"#00A1DE\"/><rect x=\"0\" y=\"10\" width=\"30\" height=\"5\" fill=\"#FAD201\"/><rect x=\"0\" y=\"15\" width=\"30\" height=\"5\" fill=\"#20603D\"/><circle cx=\"24\" cy=\"5\" r=\"2.6\" fill=\"#E5BE01\"/>", "ZA": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"10\" fill=\"#DE3831\"/><rect x=\"0\" y=\"10\" width=\"30\" height=\"10\" fill=\"#002395\"/><polygon points=\"0,0 4,0 15,7.6 30,7.6 30,12.4 15,12.4 4,20 0,20\" fill=\"#FFFFFF\"/><polygon points=\"0,1.6 2,1.6 13.4,8.6 30,8.6 30,11.4 13.4,11.4 2,18.4 0,18.4\" fill=\"#007A4D\"/><polygon points=\"0,3.4 9,10 0,16.6\" fill=\"#FFB612\"/><polygon points=\"0,4.6 7.4,10 0,15.4\" fill=\"#000000\"/>", "ZM": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#198A00\"/><rect x=\"18\" y=\"8\" width=\"4\" height=\"12\" fill=\"#DE2010\"/><rect x=\"22\" y=\"8\" width=\"4\" height=\"12\" fill=\"#000000\"/><rect x=\"26\" y=\"8\" width=\"4\" height=\"12\" fill=\"#EF7D00\"/><path d=\"M21 5 Q24 2.4 27 5 Q24 4 21 5 Z\" fill=\"#EF7D00\"/>", "ZW": "<rect x=\"0\" y=\"0.0\" width=\"30\" height=\"2.857142857142857\" fill=\"#006400\"/><rect x=\"0\" y=\"2.857142857142857\" width=\"30\" height=\"2.857142857142857\" fill=\"#FFD200\"/><rect x=\"0\" y=\"5.714285714285714\" width=\"30\" height=\"2.857142857142857\" fill=\"#D40000\"/><rect x=\"0\" y=\"8.571428571428571\" width=\"30\" height=\"2.857142857142857\" fill=\"#000000\"/><rect x=\"0\" y=\"11.428571428571429\" width=\"30\" height=\"2.857142857142857\" fill=\"#D40000\"/><rect x=\"0\" y=\"14.285714285714286\" width=\"30\" height=\"2.857142857142857\" fill=\"#FFD200\"/><rect x=\"0\" y=\"17.142857142857142\" width=\"30\" height=\"2.857142857142857\" fill=\"#006400\"/><polygon points=\"0,0 11,10 0,20\" fill=\"#FFFFFF\"/><polygon points=\"4.20,7.40 4.84,9.12 6.67,9.20 5.24,10.34 5.73,12.10 4.20,11.09 2.67,12.10 3.16,10.34 1.73,9.20 3.56,9.12\" fill=\"#D40000\"/>", "MW": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#000000\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#CE1126\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#339E35\"/><path d=\"M9.5 6.6 A5.5 5.5 0 0 1 20.5 6.6 Z\" fill=\"#CE1126\"/>", "SL": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#1EB53A\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#0072C6\"/>", "GM": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.5\" fill=\"#CE1126\"/><rect x=\"0\" y=\"6.5\" width=\"30\" height=\"7\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"7.6\" width=\"30\" height=\"4.8\" fill=\"#0C1C8C\"/><rect x=\"0\" y=\"13.5\" width=\"30\" height=\"6.5\" fill=\"#3A7728\"/>", "BW": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#75AADB\"/><rect x=\"0\" y=\"7\" width=\"30\" height=\"6\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"8\" width=\"30\" height=\"4\" fill=\"#000000\"/>", "MU": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"5\" fill=\"#EA2839\"/><rect x=\"0\" y=\"5\" width=\"30\" height=\"5\" fill=\"#1A206D\"/><rect x=\"0\" y=\"10\" width=\"30\" height=\"5\" fill=\"#FFD500\"/><rect x=\"0\" y=\"15\" width=\"30\" height=\"5\" fill=\"#00A551\"/>", "FR": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#0055A4\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#EF4135\"/>", "BE": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#000000\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FDDA24\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#EF3340\"/>", "CH": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#DA291C\"/><rect x=\"13\" y=\"4\" width=\"4\" height=\"12\" fill=\"#FFFFFF\"/><rect x=\"9\" y=\"8\" width=\"12\" height=\"4\" fill=\"#FFFFFF\"/>", "LU": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"6.67\" fill=\"#EF3340\"/><rect x=\"0\" y=\"6.67\" width=\"30\" height=\"6.67\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"13.33\" width=\"30\" height=\"6.67\" fill=\"#00A3E0\"/>", "GB": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0 L30 20 M30 0 L0 20\" stroke=\"#FFFFFF\" stroke-width=\"4\"/><path d=\"M0 0 L30 20 M30 0 L0 20\" stroke=\"#C8102E\" stroke-width=\"1.4\"/><rect x=\"12\" y=\"0\" width=\"6\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"7\" width=\"30\" height=\"6\" fill=\"#FFFFFF\"/><rect x=\"13.2\" y=\"0\" width=\"3.6\" height=\"20\" fill=\"#C8102E\"/><rect x=\"0\" y=\"8.2\" width=\"30\" height=\"3.6\" fill=\"#C8102E\"/>", "IE": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#169B62\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FF883E\"/>", "MT": "<rect x=\"0\" y=\"0\" width=\"15\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"15\" y=\"0\" width=\"15\" height=\"20\" fill=\"#CF142B\"/><rect x=\"3.2\" y=\"2\" width=\"1.6\" height=\"4.8\" fill=\"#9CA3AF\"/><rect x=\"1.6\" y=\"3.6\" width=\"4.8\" height=\"1.6\" fill=\"#9CA3AF\"/>", "IT": "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#009246\"/><rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"0\" width=\"10\" height=\"20\" fill=\"#CE2B37\"/>", "ES": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"5\" fill=\"#AA151B\"/><rect x=\"0\" y=\"5\" width=\"30\" height=\"10\" fill=\"#F1BF00\"/><rect x=\"0\" y=\"15\" width=\"30\" height=\"5\" fill=\"#AA151B\"/>", "QC": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"0\" width=\"7.5\" height=\"20\" fill=\"#D80621\"/><rect x=\"22.5\" y=\"0\" width=\"7.5\" height=\"20\" fill=\"#D80621\"/><path d=\"M15 4.2 L16.2 6.8 L18.2 6 L17.4 9.6 L19.6 8.6 L19 10.6 L20.6 11.2 L17 13.6 L17.4 15 L15.4 14.6 L15.4 16.6 L14.6 16.6 L14.6 14.6 L12.6 15 L13 13.6 L9.4 11.2 L11 10.6 L10.4 8.6 L12.6 9.6 L11.8 6 L13.8 6.8 Z\" fill=\"#D80621\"/>", "ON": "<rect x=\"0\" y=\"0\" width=\"30\" height=\"20\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"0\" width=\"7.5\" height=\"20\" fill=\"#D80621\"/><rect x=\"22.5\" y=\"0\" width=\"7.5\" height=\"20\" fill=\"#D80621\"/><path d=\"M15 4.2 L16.2 6.8 L18.2 6 L17.4 9.6 L19.6 8.6 L19 10.6 L20.6 11.2 L17 13.6 L17.4 15 L15.4 14.6 L15.4 16.6 L14.6 16.6 L14.6 14.6 L12.6 15 L13 13.6 L9.4 11.2 L11 10.6 L10.4 8.6 L12.6 9.6 L11.8 6 L13.8 6.8 Z\" fill=\"#D80621\"/>", "US": "<rect x=\"0\" y=\"0.0\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"1.5384615384615385\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"3.076923076923077\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"4.615384615384615\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"6.153846153846154\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"7.6923076923076925\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"9.23076923076923\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"10.76923076923077\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"12.307692307692308\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"13.846153846153847\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"15.384615384615385\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"16.923076923076923\" width=\"30\" height=\"1.5384615384615385\" fill=\"#FFFFFF\"/><rect x=\"0\" y=\"18.46153846153846\" width=\"30\" height=\"1.5384615384615385\" fill=\"#B22234\"/><rect x=\"0\" y=\"0\" width=\"12\" height=\"10.76923076923077\" fill=\"#3C3B6E\"/><circle cx=\"1.50\" cy=\"1.30\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"3.75\" cy=\"1.30\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"6.00\" cy=\"1.30\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"8.25\" cy=\"1.30\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"10.50\" cy=\"1.30\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"1.50\" cy=\"3.10\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"3.75\" cy=\"3.10\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"6.00\" cy=\"3.10\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"8.25\" cy=\"3.10\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"10.50\" cy=\"3.10\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"1.50\" cy=\"4.90\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"3.75\" cy=\"4.90\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"6.00\" cy=\"4.90\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"8.25\" cy=\"4.90\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"10.50\" cy=\"4.90\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"1.50\" cy=\"6.70\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"3.75\" cy=\"6.70\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"6.00\" cy=\"6.70\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"8.25\" cy=\"6.70\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"10.50\" cy=\"6.70\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"1.50\" cy=\"8.50\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"3.75\" cy=\"8.50\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"6.00\" cy=\"8.50\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"8.25\" cy=\"8.50\" r=\"0.45\" fill=\"#FFFFFF\"/><circle cx=\"10.50\" cy=\"8.50\" r=\"0.45\" fill=\"#FFFFFF\"/>"};
+function flagSvg(k, cls) { return '<svg class="flg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 30 20" aria-hidden="true">' + (FLAG_SVG[k] || FLAG_SVG.CM) + '<rect width="30" height="20" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/></svg>'; }
 const GRADES_CM = GRADES.map(g => Object.assign({}, g));
 function curCountry() { return COUNTRIES[save && save.country] || COUNTRIES.CM; }
 function examName() { const e = curCountry().exam; return T(e[0], e[1]); }
@@ -1989,7 +2091,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.77.0';
+const APP_VERSION = '1.78.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -10357,6 +10459,37 @@ const QUIZ_TOPICS = [
       ON: ['le Canada', 'Canada', NA, ['Ottawa', 'Toronto', 'Montréal', 'Vancouver'], ['Les Grands Lacs sont faits d’…', 'The Great Lakes are made of…', ['💧 eau douce', '💧 fresh water'], [['🏜 sable', '🏜 sand'], ['🧊 glace toute l’année', '🧊 ice all year']]], 'en Amérique du Nord', 'in North America'],
       US: ['les États-Unis', 'the United States', NA, ['Washington, D.C.', 'New York', 'Los Angeles', 'Chicago'], ['Le Mississippi est un…', 'The Mississippi is a…', ['🏞 fleuve', '🏞 river'], [['🏔 volcan', '🏔 volcano'], ['🏜 désert', '🏜 desert']]], 'en Amérique du Nord', 'in North America']
     };
+    Object.assign(P, {
+      CI: ["la Côte d’Ivoire", "Côte d’Ivoire", AF, ["Yamoussoukro", "Abidjan", "Bouaké", "Dakar"], ["La Côte d’Ivoire est le 1er producteur mondial de…", "Côte d’Ivoire is the world’s top producer of…", ["🍫 cacao", "🍫 cocoa"], [["🍎 pommes", "🍎 apples"], ["🌾 blé", "🌾 wheat"]]], "en Afrique de l’Ouest", "in West Africa"],
+      SN: ["le Sénégal", "Senegal", AF, ["Dakar", "Saint-Louis", "Thiès", "Bamako"], ["Le Sénégal est un…", "The Senegal is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      CD: ["la RD Congo", "the DR Congo", AF, ["Kinshasa", "Lubumbashi", "Goma", "Brazzaville"], ["Autour du fleuve Congo pousse une immense…", "Around the Congo River grows a huge…", ["🌳 forêt tropicale", "🌳 rainforest"], [["🏜 désert", "🏜 desert"], ["🧊 banquise", "🧊 ice field"]]], "en Afrique centrale", "in Central Africa"],
+      CG: ["le Congo", "the Congo", AF, ["Brazzaville", "Pointe-Noire", "Dolisie", "Kinshasa"], ["Le Congo est un très grand…", "The Congo is a very big…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique centrale", "in Central Africa"],
+      GA: ["le Gabon", "Gabon", AF, ["Libreville", "Port-Gentil", "Franceville", "Malabo"], ["L’Ogooué est un…", "The Ogooué is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique centrale", "in Central Africa"],
+      BJ: ["le Bénin", "Benin", AF, ["Porto-Novo", "Cotonou", "Parakou", "Lomé"], ["Ganvié est un village bâti sur un…", "Ganvié is a village built on a…", ["🏞 lac", "🏞 lake"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      TG: ["le Togo", "Togo", AF, ["Lomé", "Kara", "Sokodé", "Accra"], ["Lomé, la capitale, est au bord de l’…", "Lomé, the capital, is by the…", ["🌊 océan Atlantique", "🌊 Atlantic Ocean"], [["🏔 montagne", "🏔 mountain"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      BF: ["le Burkina Faso", "Burkina Faso", AF, ["Ouagadougou", "Bobo-Dioulasso", "Koudougou", "Niamey"], ["Le Burkina Faso n’a pas de…", "Burkina Faso has no…", ["🌊 mer", "🌊 sea"], [["🌳 arbres", "🌳 trees"], ["🏘 villes", "🏘 towns"]]], "en Afrique de l’Ouest", "in West Africa"],
+      GN: ["la Guinée", "Guinea", AF, ["Conakry", "Kankan", "Labé", "Bamako"], ["Le fleuve Niger prend sa source en…", "The Niger River starts in…", ["🇬🇳 Guinée", "🇬🇳 Guinea"], [["🇫🇷 France", "🇫🇷 France"], ["🇪🇬 Égypte", "🇪🇬 Egypt"]]], "en Afrique de l’Ouest", "in West Africa"],
+      NE: ["le Niger", "Niger", AF, ["Niamey", "Zinder", "Maradi", "Ouagadougou"], ["Une grande partie du Niger est un…", "A large part of Niger is a…", ["🏜 désert", "🏜 desert"], [["🌊 océan", "🌊 ocean"], ["🧊 glacier", "🧊 glacier"]]], "en Afrique de l’Ouest", "in West Africa"],
+      TD: ["le Tchad", "Chad", AF, ["N’Djaména", "Moundou", "Abéché", "Niamey"], ["Le Tchad a donné son nom à un grand…", "Chad gave its name to a big…", ["🏞 lac", "🏞 lake"], [["🏔 volcan", "🏔 volcano"], ["🌊 océan", "🌊 ocean"]]], "en Afrique centrale", "in Central Africa"],
+      NG: ["le Nigeria", "Nigeria", AF, ["Abuja", "Lagos", "Kano", "Accra"], ["Le Niger est un…", "The Niger is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      GH: ["le Ghana", "Ghana", AF, ["Accra", "Kumasi", "Tamale", "Lomé"], ["Le lac Volta est un très grand…", "Lake Volta is a very big…", ["🏞 lac", "🏞 lake"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      KE: ["le Kenya", "Kenya", AF, ["Nairobi", "Mombasa", "Kisumu", "Kampala"], ["Le lac Victoria est un très grand…", "Lake Victoria is a very big…", ["🏞 lac", "🏞 lake"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Est", "in East Africa"],
+      UG: ["l’Ouganda", "Uganda", AF, ["Kampala", "Entebbe", "Gulu", "Nairobi"], ["Le Nil est un…", "The Nile is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Est", "in East Africa"],
+      TZ: ["la Tanzanie", "Tanzania", AF, ["Dodoma", "Dar es Salaam", "Arusha", "Nairobi"], ["Le Kilimandjaro est une très haute…", "Kilimanjaro is a very high…", ["🏔 montagne", "🏔 mountain"], [["🏞 rivière", "🏞 river"], ["🏝 île", "🏝 island"]]], "en Afrique de l’Est", "in East Africa"],
+      RW: ["le Rwanda", "Rwanda", AF, ["Kigali", "Huye", "Rubavu", "Kampala"], ["Le Rwanda est le pays des mille…", "Rwanda is the land of a thousand…", ["⛰ collines", "⛰ hills"], [["🏝 îles", "🏝 islands"], ["🏜 déserts", "🏜 deserts"]]], "en Afrique de l’Est", "in East Africa"],
+      ZA: ["l’Afrique du Sud", "South Africa", AF, ["Pretoria", "Johannesburg", "Durban", "Harare"], ["Le cap de Bonne-Espérance est au bord de l’…", "The Cape of Good Hope is by the…", ["🌊 océan", "🌊 ocean"], [["🏜 désert", "🏜 desert"], ["🌳 forêt", "🌳 forest"]]], "au sud de l’Afrique", "in southern Africa"],
+      ZM: ["la Zambie", "Zambia", AF, ["Lusaka", "Ndola", "Kitwe", "Harare"], ["Les chutes Victoria sont une énorme…", "Victoria Falls is a huge…", ["💦 cascade", "💦 waterfall"], [["🏔 montagne", "🏔 mountain"], ["🏜 dune", "🏜 dune"]]], "en Afrique australe", "in southern Africa"],
+      ZW: ["le Zimbabwe", "Zimbabwe", AF, ["Harare", "Bulawayo", "Mutare", "Lusaka"], ["Le Grand Zimbabwe est une ancienne ville en…", "Great Zimbabwe is an ancient city made of…", ["🧱 pierre", "🧱 stone"], [["🪵 bois", "🪵 wood"], ["🧊 glace", "🧊 ice"]]], "en Afrique australe", "in southern Africa"],
+      MW: ["le Malawi", "Malawi", AF, ["Lilongwe", "Blantyre", "Zomba", "Lusaka"], ["Le lac Malawi est un très grand…", "Lake Malawi is a very big…", ["🏞 lac", "🏞 lake"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique australe", "in southern Africa"],
+      SL: ["la Sierra Leone", "Sierra Leone", AF, ["Freetown", "Bo", "Kenema", "Monrovia"], ["Freetown, la capitale, est au bord de l’…", "Freetown, the capital, is by the…", ["🌊 océan Atlantique", "🌊 Atlantic Ocean"], [["🏜 désert", "🏜 desert"], ["🏔 montagne", "🏔 mountain"]]], "en Afrique de l’Ouest", "in West Africa"],
+      GM: ["la Gambie", "The Gambia", AF, ["Banjul", "Serrekunda", "Brikama", "Dakar"], ["La Gambie est traversée par un…", "The Gambia is crossed by a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Afrique de l’Ouest", "in West Africa"],
+      BW: ["le Botswana", "Botswana", AF, ["Gaborone", "Francistown", "Maun", "Pretoria"], ["Le Kalahari est un…", "The Kalahari is a…", ["🏜 désert", "🏜 desert"], [["🌊 océan", "🌊 ocean"], ["🧊 glacier", "🧊 glacier"]]], "en Afrique australe", "in southern Africa"],
+      MU: ["Maurice", "Mauritius", AF, ["Port-Louis", "Curepipe", "Quatre Bornes", "Saint-Denis"], ["Maurice est une…", "Mauritius is an…", ["🏝 île", "🏝 island"], [["🏜 désert", "🏜 desert"], ["🏔 chaîne de volcans enneigés", "🏔 snowy volcano chain"]]], "dans l’océan Indien", "in the Indian Ocean"],
+      LU: ["le Luxembourg", "Luxembourg", EU, ["Luxembourg", "Esch-sur-Alzette", "Differdange", "Bruxelles"], ["Le Luxembourg n’a pas de…", "Luxembourg has no…", ["🌊 mer", "🌊 sea"], [["🏰 châteaux", "🏰 castles"], ["🌳 forêts", "🌳 forests"]]], "en Europe de l’Ouest", "in Western Europe"],
+      GB: ["le Royaume-Uni", "the United Kingdom", EU, ["London", "Manchester", "Birmingham", "Paris"], ["La Tamise est un…", "The Thames is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Europe de l’Ouest", "in Western Europe"],
+      IE: ["l’Irlande", "Ireland", EU, ["Dublin", "Cork", "Galway", "Belfast"], ["La Shannon est un…", "The Shannon is a…", ["🏞 fleuve", "🏞 river"], [["🏔 volcan", "🏔 volcano"], ["🏜 désert", "🏜 desert"]]], "en Europe de l’Ouest", "in Western Europe"],
+      MT: ["Malte", "Malta", EU, ["Valletta", "Mdina", "Sliema", "Rome"], ["Malte est une…", "Malta is an…", ["🏝 île", "🏝 island"], [["🏜 désert", "🏜 desert"], ["🏔 haute montagne", "🏔 high mountain"]]], "en Europe du Sud, en Méditerranée", "in southern Europe, in the Mediterranean"]
+    });
     const c = P[save.country] || P.CM;
     const cont = [c[2]].concat([AF, EU, NA, AS].filter(x => x !== c[2]).slice(0, 3));
     const BANK = [
@@ -15397,9 +15530,10 @@ async function raceWatch(code) {
 function raceDeepLink() {
   let code = '';
   try { code = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) {}
+  try { if (code.length === 6) sessionStorage.setItem('nateiva_dl_join', code); else code = sessionStorage.getItem('nateiva_dl_join') || ''; } catch (e) {}
   if (code.length !== 6) return;
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
-  const go = n => { if (document.getElementById('hero-ov') || document.querySelector('#cp-overlay.on, #kp-overlay.on, #fs-overlay.on')) { if (n > 0) _rawST(() => go(n - 1), 1200); return; } raceJoin(code); };
+  const go = n => { if (document.getElementById('hero-ov') || document.querySelector('#cp-overlay.on, #kp-overlay.on, #fs-overlay.on')) { if (n > 0) _rawST(() => go(n - 1), 1200); return; } try { sessionStorage.removeItem('nateiva_dl_join'); } catch (e) {} raceJoin(code); };
   _rawST(() => go(200), 1400);
 }
 
@@ -15418,6 +15552,7 @@ const HERO_ACC = [['none', 'Rien', 'None'], ['ball', 'Ballon', 'Ball'], ['book',
 const HERO_FLAGPOS = [['none', 'Pas de drapeau', 'No flag'], ['hand', 'Dans la main', 'In the hand'], ['shirt', 'Sur le maillot', 'On the shirt'], ['cape', 'En cape', 'As a cape']];
 /* simple, recognisable flags (drawn, no image files) */
 function heroFlag(g, k, x, y, w, h) {
+  if (FLAG_SVG[k]) { const fg = S('g', { transform: `translate(${x},${y}) scale(${w / 30},${h / 20})` }, g); fg.innerHTML = FLAG_SVG[k]; S('rect', { x, y, width: w, height: h, fill: 'none', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1 }, g); return; }
   const R = (xx, yy, ww, hh, c) => S('rect', { x: xx, y: yy, width: ww, height: hh, fill: c }, g);
   const v3 = (a, b, c) => { R(x, y, w / 3, h, a); R(x + w / 3, y, w / 3, h, b); R(x + (2 * w) / 3, y, w / 3, h, c); };
   switch (k) {
@@ -15433,10 +15568,10 @@ function heroFlag(g, k, x, y, w, h) {
   S('rect', { x, y, width: w, height: h, fill: 'none', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1 }, g);
 }
 function heroStar(cx, cy, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? ' L ' : 'M ') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); } return d + ' Z'; }
-const FLAG_COLS = { CM: ['#007A5E', '#CE1126', '#FCD116'], FR: ['#0055A4', '#FFFFFF', '#EF4135'], BE: ['#000000', '#FDDA24', '#EF3340'], CH: ['#DA291C', '#FFFFFF', '#DA291C'], IT: ['#009246', '#FFFFFF', '#CE2B37'], ES: ['#AA151B', '#F1BF00', '#AA151B'], QC: ['#D80621', '#FFFFFF', '#D80621'], ON: ['#D80621', '#FFFFFF', '#D80621'], US: ['#3C3B6E', '#FFFFFF', '#B22234'] };
+const FLAG_COLS = { CI: ["#F77F00", "#FFFFFF", "#009E60"], SN: ["#00853F", "#FDEF42", "#E31B23"], CD: ["#007FFF", "#F7D618", "#CE1021"], CG: ["#009543", "#FBDE4A", "#DC241F"], GA: ["#009E60", "#FCD116", "#3A75C4"], BJ: ["#008751", "#FCD116", "#E8112D"], TG: ["#006A4E", "#FFCE00", "#D21034"], BF: ["#EF2B2D", "#009E49", "#FCD116"], GN: ["#CE1126", "#FCD116", "#009460"], NE: ["#E05206", "#FFFFFF", "#0DB02B"], TD: ["#002664", "#FECB00", "#C60C30"], NG: ["#008751", "#FFFFFF", "#008751"], GH: ["#CE1126", "#FCD116", "#006B3F"], KE: ["#000000", "#BB0000", "#006600"], UG: ["#000000", "#FCDC04", "#D90000"], TZ: ["#1EB53A", "#000000", "#00A3DD"], RW: ["#00A1DE", "#FAD201", "#20603D"], ZA: ["#007A4D", "#FFB612", "#DE3831"], ZM: ["#198A00", "#DE2010", "#EF7D00"], ZW: ["#006400", "#FFD200", "#D40000"], MW: ["#000000", "#CE1126", "#339E35"], SL: ["#1EB53A", "#FFFFFF", "#0072C6"], GM: ["#CE1126", "#0C1C8C", "#3A7728"], BW: ["#75AADB", "#000000", "#FFFFFF"], MU: ["#EA2839", "#1A206D", "#FFD500"], LU: ["#EF3340", "#FFFFFF", "#00A3E0"], GB: ["#012169", "#FFFFFF", "#C8102E"], IE: ["#169B62", "#FFFFFF", "#FF883E"], MT: ["#FFFFFF", "#CF142B", "#CF142B"], CM: ['#007A5E', '#CE1126', '#FCD116'], FR: ['#0055A4', '#FFFFFF', '#EF4135'], BE: ['#000000', '#FDDA24', '#EF3340'], CH: ['#DA291C', '#FFFFFF', '#DA291C'], IT: ['#009246', '#FFFFFF', '#CE2B37'], ES: ['#AA151B', '#F1BF00', '#AA151B'], QC: ['#D80621', '#FFFFFF', '#D80621'], ON: ['#D80621', '#FFFFFF', '#D80621'], US: ['#3C3B6E', '#FFFFFF', '#B22234'] };
 function heroDefault(country, name) {
   const fc = FLAG_COLS[country] || FLAG_COLS.CM;
-  return { v: 1, preset: 'foot', skin: HERO_SKIN[country === 'CM' ? 4 : 1], hair: 'short', hairC: HERO_HAIR_C[0], top: 'jersey', topC: fc[0], botC: '#2B2D42', cape: 'none', capeC: fc[1] === '#FFFFFF' ? fc[2] : fc[1], hat: 'cap', hatC: fc[2] === '#FFFFFF' ? fc[0] : fc[2], flag: 'hand', acc: 'ball', glasses: false, name: name || '', country: country || 'CM' };
+  return { v: 1, preset: 'foot', skin: HERO_SKIN[isAfrica(country) ? 4 : 1], hair: 'short', hairC: HERO_HAIR_C[0], top: 'jersey', topC: fc[0], botC: '#2B2D42', cape: 'none', capeC: fc[1] === '#FFFFFF' ? fc[2] : fc[1], hat: 'cap', hatC: fc[2] === '#FFFFFF' ? fc[0] : fc[2], flag: 'hand', acc: 'ball', glasses: false, name: name || '', country: country || 'CM' };
 }
 /* country heroes: a starting point the child then changes as they like */
 function heroPresets(country) {
@@ -15459,7 +15594,12 @@ function heroPresets(country) {
     ON: [P('hockey', 'Hockey player', 'Hockey player', { top: 'jersey', topC: '#D80621', hat: 'none', acc: 'stick', flag: 'shirt' }), P('erable', 'Maple scarf', 'Maple scarf', { top: 'stripes', topC: '#D80621', hat: 'band', hatC: '#D80621', acc: 'book' })],
     US: [P('baseball', 'Joueur de baseball', 'Baseball player', { top: 'jersey', topC: '#3C3B6E', hat: 'cap', hatC: '#B22234', acc: 'bat', flag: 'shirt' }), P('nasa', 'Explorateur de l’espace', 'Space explorer', { top: 'space', topC: '#FFFFFF', hat: 'none', acc: 'rocket', flag: 'hand' })]
   };
-  return (local[country] || local.CM).concat(universal);
+  // v1.78: every other country gets heroes in ITS flag colours (no Cameroonian costume for a Kenyan child)
+  const nm = COUNTRIES[country] ? T(COUNTRIES[country].fr, COUNTRIES[country].en) : '';
+  const regional = isAfrica(country)
+    ? [P('pagne', 'Tenue en pagne · ' + nm, 'Wax-print outfit · ' + nm, { top: 'pattern', topC: fc[0], hat: 'none', acc: 'drum', flag: 'hand', hair: 'curly' }), P('docteur', 'Petit docteur · ' + nm, 'Little doctor · ' + nm, { top: 'coat', topC: '#FFFFFF', botC: fc[0], hat: 'none', acc: 'book', flag: 'shirt', hair: 'puffs' })]
+    : [P('maillot', 'Maillot · ' + nm, 'Team shirt · ' + nm, { top: 'jersey', topC: fc[0], acc: 'ball', flag: 'hand' }), P('ecolier', 'Écolier · ' + nm, 'Schoolchild · ' + nm, { top: 'tee', topC: fc[1] === '#FFFFFF' ? fc[2] : fc[1], hat: 'none', acc: 'book', flag: 'shirt' })];
+  return (local[country] || (country === 'CM' ? local.CM : regional)).concat(universal);
 }
 function heroFit(txt, maxW, size) { let z = size; while (z > 6 && lsEstW(txt, z) > maxW) z -= 0.5; return z; }
 /* draws the hero centred at (x,y); about 150×210 units at s = 1 */
@@ -15612,11 +15752,15 @@ function showWelcome() {
   H('h2', {}, card).textContent = '🌍 ' + T('Bienvenue ! Choisis ton pays', 'Welcome! Choose your country');
   H('p', { class: 'rc-sub' }, card).textContent = T('Tes classes et tes leçons suivent le programme de ton pays. Tu pourras changer quand tu veux.', 'Your classes and lessons follow your country’s curriculum. You can change any time.');
   const grid = H('div', { class: 'hero-cty' }, card);
+  let reg9 = '';
   COUNTRY_ORDER.forEach(k => {
     const c = COUNTRIES[k];
+    if (COUNTRY_REGION[k] !== reg9) { reg9 = COUNTRY_REGION[k]; H('div', { class: 'cty-reg' }, grid).textContent = T(REGION_NAME[reg9][0], REGION_NAME[reg9][1]); }
     const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, grid);
-    b.innerHTML = '<span class="fl">' + c.flag + '</span><span></span>';
+    b.innerHTML = '<span class="fl">' + flagSvg(k) + '</span><span></span>';
     b.lastChild.textContent = T(c.fr, c.en);
+    const cl9 = c.cls ? c.cls.slice(1).map(x => x[0]).join(' · ') : GRADES_CM.slice(1).map(x => x.code).join(' · ');
+    H('small', {}, b.lastChild).textContent = cl9;
     b.addEventListener('click', () => {
       sfx.tap();
       save.country = k; save.countryChosen = 1;
@@ -15739,9 +15883,10 @@ function restoreAsk(pre) {
 function saveDeepLink() {
   let code = '';
   try { code = (new URLSearchParams(location.search).get('restore') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) {}
+  try { if (SYNC.okCode(code)) sessionStorage.setItem('nateiva_dl_restore', code); else code = sessionStorage.getItem('nateiva_dl_restore') || ''; } catch (e) {}
   if (!SYNC.okCode(code)) return;
   try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
-  _rawST(() => restoreAsk(code), 1600);
+  _rawST(() => { try { sessionStorage.removeItem('nateiva_dl_restore'); } catch (e) {} restoreAsk(code); }, 1600);
 }
 /* AUTOSAVE: every action is saved on the device at once; after each completed activity the save
    is also backed up to the cloud automatically (a personal save code is created silently the first
@@ -16038,11 +16183,13 @@ function openCountryPicker() {
   const card = H('div', { id: 'cty-card' }, ov);
   H('h3', {}, card).textContent = T('Mon pays et mon programme', 'My country and my curriculum');
   H('p', {}, card).textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme. Ta progression dans chaque pays est gardée : tu peux revenir quand tu veux.', 'Classes take your country\u2019s names, and each class plays its own curriculum. Your progress in each country is kept: come back any time.');
+  let reg9 = '';
   COUNTRY_ORDER.forEach(k => {
     const c = COUNTRIES[k];
+    if (COUNTRY_REGION[k] !== reg9) { reg9 = COUNTRY_REGION[k]; H('div', { class: 'cty-reg' }, card).textContent = T(REGION_NAME[reg9][0], REGION_NAME[reg9][1]); }
     const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, card);
     const names = c.cls ? c.cls.map(x => x[0]).join(' · ') : GRADES_CM.map(x => x.code).join(' · ');
-    b.innerHTML = '<span class="fl">' + c.flag + '</span><span>' + T(c.fr, c.en) + '<small>' + names + '</small><small>' + c.ref + '</small></span>';
+    b.innerHTML = '<span class="fl">' + flagSvg(k) + '</span><span>' + T(c.fr, c.en) + '<small>' + names + '</small><small>' + c.ref + '</small></span>';
     b.addEventListener('click', ev9 => {
       ev9.stopPropagation(); sfx.tap();
       if (k === save.country) { ov.classList.remove('on'); return; }
@@ -16064,7 +16211,7 @@ function buildGradeDock() {
   applyCountry();
   const dock = $('grade-dock'); dock.innerHTML = '';
   const cf = H('button', { class: 'gpill cty', 'aria-label': T('Choisir mon pays', 'Choose my country') }, dock);
-  cf.innerHTML = curCountry().flag + '<small>' + T('pays', 'country') + '</small>';
+  cf.innerHTML = flagSvg(save.country) + '<small>' + T('pays', 'country') + '</small>';
   cf.addEventListener('click', ev9 => { ev9.stopPropagation(); sfx.tap(); openCountryPicker(); });
   GRADES.forEach((g, i) => {
     const b = H('button', { class: 'gpill' + (i === save.grade ? ' on' : '') }, dock);
@@ -16448,7 +16595,7 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloaded) return;
+      if (reloaded) return; // ?join= / ?restore= links survive this reload (kept in sessionStorage until handled)
       reloaded = true;
       if (!activeZone) window.location.reload(); // never yank a kid out of a game mid-round
     });

@@ -58,7 +58,28 @@ const EXPECT = [
   ['BE', 'P2', 3, ['tables']],
   ['BE', 'P5–P6', 6, ['decimaux', 'pourcentages', 'volume']],
   ['CH', '4H', 3, ['tables']],
-  ['CH', '7H–8H', 6, ['decimaux', 'pourcentages', 'volume']]
+  ['CH', '7H–8H', 6, ['decimaux', 'pourcentages', 'volume']],
+  // v1.78 — French- and English-speaking Africa and Europe
+  ['CI', 'CP2', 2, ['addition', 'soustraction']],
+  ['CI', 'CE1', 3, ['tables']],
+  ['CI', 'CM2', 6, ['decimaux', 'pourcentages', 'proportion']],      // CEPE scope
+  ['SN', 'CI', 1, ['addition']],
+  ['CD', '3e', 3, ['tables']],
+  ['CD', '5e', 5, ['fractions', 'decimaux']],
+  ['CD', '6e', 6, ['pourcentages', 'volume']],                       // ENAFEP scope
+  ['NG', 'Pry 2', 2, ['addition', 'soustraction']],
+  ['NG', 'Pry 4', 4, ['tables', 'division']],
+  ['NG', 'Pry 6', 6, ['pourcentages', 'decimaux']],
+  ['GH', 'B3', 3, ['tables']],
+  ['KE', 'Gr.4', 4, ['tables', 'division', 'fractions']],
+  ['KE', 'Gr.6', 6, ['decimaux', 'pourcentages']],                   // KPSEA scope
+  ['ZA', 'Gr.6–7', 6, ['decimaux', 'pourcentages', 'volume']],
+  ['GB', 'Y3', 4, ['tables', 'division', 'perimetre', 'fractions']], // NC Year 3: 3, 4, 8 tables, perimeter
+  ['GB', 'Y4', 5, ['decimaux', 'aire', 'fractions']],                // NC Year 4: decimals, area by counting squares
+  ['GB', 'Y5–6', 6, ['pourcentages', 'volume', 'proportion']],
+  ['IE', '5th–6th', 6, ['decimaux', 'pourcentages']],
+  ['LU', 'C3.2', 4, ['tables', 'division']],
+  ['MT', 'Yr5–6', 6, ['decimaux', 'pourcentages']]
 ];
 const fails = [];
 const reach = (d, id) => W.QUIZ_TOPICS.some(t => t.id === id && d >= t.lo && d <= t.hi);

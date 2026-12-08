@@ -111,9 +111,9 @@ for (const [w, h] of [[250, 540], [390, 844], [1366, 768]]) {
     if (!code || !lastOk[0]) { const dbg = await pg.evaluate(async () => { const S = window.__WORLD__.SYNC; const body = JSON.stringify({ payload: S.collect(), updatedAt: Date.now() }); try { const r = await fetch(S.base + '/v1/blob/' + S.code(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); return r.status + ' ' + (await r.text()).slice(0, 80) + ' len=' + body.length + ' resetting=' + window.__RESETTING__; } catch (e) { return 'ERR ' + e.message; } }); F(tag + ' the cloud save did not happen: code=' + code + ' ' + JSON.stringify(lastOk) + ' manual: ' + dbg); }
     if (code && lastOk[0]) {
     const other = await (await browser.newContext({ viewport: { width: 412, height: 915 } })).newPage();
-    await other.addInitScript(u => { localStorage.setItem('nateiva_sync_url', u); if (sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 0, lang: 'fr', sound: false, country: 'CM', countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 } })); }, SYNC_URL);
+    await other.addInitScript(u => { localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_sync_url', u); if (sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 0, lang: 'fr', sound: false, country: 'CM', countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 } })); }, SYNC_URL);
     await other.goto(APP + '?restore=' + code, { waitUntil: 'load' });
-    await other.waitForTimeout(2600);
+    for (let w = 0; w < 24; w++) { await other.waitForTimeout(400); if (await other.evaluate(() => [...document.querySelectorAll('#race-card .rc-btn')].some(b => /Récupérer|Get it/.test(b.textContent)))) break; }
     const okBtn = await other.evaluate(() => { const b = [...document.querySelectorAll('#race-card .rc-btn')].find(b => /Récupérer|Get it/.test(b.textContent)); if (b) { b.click(); return ''; } return (document.querySelector('#race-card') || document.body).innerText.slice(0, 200); });
     if (okBtn) F(tag + ' the ?restore= link did not offer to get the save back; screen: ' + okBtn.replace(/\s+/g, ' '));
     await other.waitForTimeout(4500);

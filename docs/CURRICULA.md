@@ -31,6 +31,45 @@ How the mapping was chosen:
 - **Africa stays the default.** Existing players keep MAT→CM2 and their saved progress. Changing
   country only relabels the classes, so progress is kept.
 
+
+## 1b. French- and English-speaking Africa and Europe (v1.78)
+
+Each country shows its OWN class names on the class pills, mapped by content to the game bands. African systems start primary at age 6, so the first primary year is band 1 (like Cameroon's SIL / Primary 1). England, Ireland and Malta start formal school earlier, so they are mapped like France (Reception / Senior Infants / Kindergarten 2 = band 1). Systems with a 7- or 8-year primary (Uganda, Tanzania, South Africa, Zambia, Zimbabwe, Botswana, Malawi) fold the last years into band 6 (e.g. "P6–P7", "Std6–8").
+
+| Country | Curriculum framework | Classes (band 0 → 6) | End of primary |
+|---|---|---|---|
+| 🇨🇮 Côte d’Ivoire | MENA · Programmes éducatifs (APC) | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEPE |
+| 🇸🇳 Sénégal | MEN · Curriculum de l’éducation de base (CEB) | Mat. · CI · CP · CE1 · CE2 · CM1 · CM2 | CFEE |
+| 🇨🇩 RD Congo (Kinshasa) | MEPST · Programme national de l’enseignement primaire | Mat. · 1re · 2e · 3e · 4e · 5e · 6e | ENAFEP |
+| 🇨🇬 Congo (Brazzaville) | MEPSA · Programmes de l’enseignement primaire | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEPE |
+| 🇬🇦 Gabon | MEN · Programmes du primaire (APC) | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEP |
+| 🇧🇯 Bénin | MEMP · Programmes d’études (APC) | Mat. · CI · CP · CE1 · CE2 · CM1 · CM2 | CEP |
+| 🇹🇬 Togo | MEPSTA · Programmes de l’enseignement primaire | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEPD |
+| 🇧🇫 Burkina Faso | MENAPLN · Curricula de l’enseignement de base | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEP |
+| 🇬🇳 Guinée | MENA · Programmes de l’enseignement élémentaire | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEE |
+| 🇳🇪 Niger | MEN · Curriculum de l’enseignement de base | Mat. · CI · CP · CE1 · CE2 · CM1 · CM2 | CFEPD |
+| 🇹🇩 Tchad | MENPC · Programmes de l’enseignement primaire | Mat. · CP1 · CP2 · CE1 · CE2 · CM1 · CM2 | CEP |
+| 🇳🇬 Nigeria | NERDC · 9-Year Basic Education Curriculum | Nur. · Pry 1 · Pry 2 · Pry 3 · Pry 4 · Pry 5 · Pry 6 | FSLC / Common Entrance |
+| 🇬🇭 Ghana | NaCCA · Standards-Based Curriculum (2019) | KG · B1 · B2 · B3 · B4 · B5 · B6 | Évaluation B6 |
+| 🇰🇪 Kenya | KICD · Competency-Based Curriculum (CBC) | PP1–PP2 · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6 | KPSEA |
+| 🇺🇬 Ouganda | NCDC · Primary curriculum | Nur. · P1 · P2 · P3 · P4 · P5 · P6–P7 | PLE |
+| 🇹🇿 Tanzanie | TIE · Primary curriculum | Pre-pr. · Std 1 · Std 2 · Std 3 · Std 4 · Std 5 · Std 6–7 | PSLE |
+| 🇷🇼 Rwanda | REB · Competence-Based Curriculum | Nur. · P1 · P2 · P3 · P4 · P5 · P6 | PLE |
+| 🇿🇦 Afrique du Sud | CAPS · Department of Basic Education | Gr.R · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6–7 | Évaluation systémique |
+| 🇿🇲 Zambie | CDC · Zambia Education Curriculum Framework | ECE · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6–7 | Examen Grade 7 |
+| 🇿🇼 Zimbabwe | MoPSE · Competence-Based Curriculum | ECD · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6–7 | Examen ZIMSEC Grade 7 |
+| 🇲🇼 Malawi | MoE · Primary curriculum | ECD · Std 1 · Std 2 · Std 3 · Std 4 · Std 5 · Std6–8 | PSLCE |
+| 🇸🇱 Sierra Leone | MBSSE · Basic Education curriculum | Nur. · Cl.1 · Cl.2 · Cl.3 · Cl.4 · Cl.5 · Cl.6 | NPSE |
+| 🇬🇲 Gambie | MoBSE · Basic Education curriculum | ECD · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6 | NAT |
+| 🇧🇼 Botswana | MoBE · Primary curriculum | Pre-pr. · Std 1 · Std 2 · Std 3 · Std 4 · Std 5 · Std 6–7 | PSLE |
+| 🇲🇺 Maurice | NCF · Nine-Year Continuous Basic Education | Pre-pr. · Gr.1 · Gr.2 · Gr.3 · Gr.4 · Gr.5 · Gr.6 | PSAC |
+| 🇱🇺 Luxembourg | Plan d’études de l’enseignement fondamental | C1 · C2.1 · C2.2 · C3.1 · C3.2 · C4.1 · C4.2 | Orientation 4.2 |
+| 🇬🇧 Royaume-Uni (Angleterre) | National Curriculum in England (2014) | Nursery · Recep. · Y1 · Y2 · Y3 · Y4 · Y5–6 | SATs KS2 |
+| 🇮🇪 Irlande | Primary Curriculum Framework (NCCA, 2023) | Jr Inf. · Sr Inf. · 1st · 2nd · 3rd · 4th · 5th–6th | Tests standardisés 6th |
+| 🇲🇹 Malte | Learning Outcomes Framework (MEYR) | KG1 · KG2 · Yr1 · Yr2 · Yr3 · Yr4 · Yr5–6 | Benchmark fin du primaire |
+
+The CURR gate checks a sample of these countries' classes against the maths their framework sets that year (section 2).
+
 ## 2. What each class must reach (checked by the CURR gate)
 
 | Country | Class | Band | Topics that must be reachable that year | Official anchor |
