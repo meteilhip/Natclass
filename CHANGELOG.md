@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.83.1 — 2026-12-09
+**The Dec 9 retest fixes that apply to main, ported onto main** (owner's branch discipline: fixes are applied on the branch production serves — the same fixes were built and independently tested as v1.83.5 on the nine line, which cannot merge into main; they are ported here by behaviour).
+- **Search finds what children type.** Matching is accent-insensitive (typing "academie" or "foret" works) and search now also matches chapter/activity names: "Oreille Magique" finds Perroquet Coco instead of "no result".
+- **Oreille Magique: the "Touche et RÉPÈTE" line is no longer cut.** The microphone row and the continue arrow move up into the safe area of the stage (measured before: the label's bottom edge sat past the screen's bottom edge at 1366×768, 1440×730 and 1920×1080, flush with it in portrait); the two word cards lift slightly to match.
+- **LEÇON / FINAL card text no longer touches the card edge.** The small gold/green line on the chapter-menu LEÇON and FINAL cards gets breathing room (bottom padding 16px → 26px + line spacing) — measured at 0px clearance before, at every screen size.
+- **AGENT-RULES.md added at the repo root** — the living agent rules (multi-agent branch discipline, independent testing, process rules) now travel with the repo, per the owner's Dec 9, 2026 rule.
+- **Checked and deliberately NOT changed** (verified absent on main by code inspection and measured play): the island-map safety-check machinery (it exists only on the nine line — main's map is a different builder and renders); the chapter-menu / rhyme-row overlap fixes (main reserves the instruction band by design and hides the mission bar in-zone; measured clear at all four sizes); the grade-picker fix (main has no collapsible grade picker — the grade dock is a fixed bar by design).
+
+
 ## v1.83.0 — 2026-12-09
 **Clear goals, a demo that points and circles, a premium hero, and "Natclass by Nateiva".**
 - **Dessine en code (Code Cart):** the goal is now a checklist.

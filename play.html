@@ -328,7 +328,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .act-title{ font-size:1.6rem; font-weight:800; color:#fff; text-shadow:0 3px 8px rgba(0,0,0,0.35); text-align:center; }
 .act-sub{ font-weight:800; color:rgba(255,255,255,0.92); margin-top:-8px; font-size:clamp(0.68rem,2.4vw,0.88rem); line-height:1.22; white-space:normal; overflow-wrap:break-word; max-width:min(680px,96%); text-align:center; }
 .act-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(156px,1fr)); gap:18px; width:min(680px,96%); margin-top:4px; }
-.act-card{ background:rgba(255,255,255,0.94); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:18px 12px 16px; text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.16s ease, box-shadow 0.16s ease; position:relative; font-family:inherit; }
+.act-card{ background:rgba(255,255,255,0.94); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:18px 12px 26px; text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.16s ease, box-shadow 0.16s ease; position:relative; font-family:inherit; }
+/* V1.83.1: the LEÇON / FINAL sub-line gets real line spacing + bottom clearance (it rendered flush against the card's bottom edge). */
+.act-card-sub{ line-height:1.35; padding-bottom:2px; }
 .act-card:active{ transform:scale(0.96); }
 .act-card:hover{ transform:translateY(-3px); }
 .act-name{ font-size:clamp(0.78rem,2.9vw,1rem); overflow-wrap:break-word; line-height:1.18; }
@@ -2343,7 +2345,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.0';
+const APP_VERSION = '1.83.1';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -4685,8 +4687,8 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
-    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
-    if (a.id === '_lesson') { const rl2 = H('div', {}, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
+    if (isFinal) { const rl = H('div', { class: 'act-card-sub' }, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
+    if (a.id === '_lesson') { const rl2 = H('div', { class: 'act-card-sub' }, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
@@ -14720,7 +14722,7 @@ ZONE_BUILDERS.parrot = function (host) {
       target = pair[ri(0, 1)];
       const cards = [];
       words.forEach((wtext, i) => {
-        const x = PT(430 + i * 640, 425), y = PT(640, 750 + i * 230);
+        const x = PT(430 + i * 640, 425), y = PT(640, 720 + i * 205); // V1.83.1: cards lifted with the mic row (below) so the whole listening row clears the stage's bottom edge
         const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardLayer);
         const wCard = PT(300, 340), hCard = PT(130, 165);
         const bgR = S('rect', { x: -wCard / 2, y: -hCard / 2, width: wCard, height: hCard, rx: 26, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, g);
@@ -14767,7 +14769,7 @@ ZONE_BUILDERS.parrot = function (host) {
       replayT = setInterval(() => { if (activeZone !== 'parrot' || !roundLive) { clearInterval(replayT); return; } speakTarget(); }, 8000);
     }
     function micBonus(targetWord, lang2, proceed) {
-      const mg = S('g', { transform: PT('translate(600,760)', 'translate(300,1380)'), class: 'grab' }, cardLayer);
+      const mg = S('g', { transform: PT('translate(750,630)', 'translate(300,1095)'), class: 'grab' }, cardLayer); // V1.83.1: mic row lifted into the safe area — at (600,760)/(300,1380) the RÉPÈTE label sat at the stage's very bottom edge and was cut on screen
       const ring = S('circle', { r: PT(56, 68), fill: '#FF6FB5', stroke: '#fff', 'stroke-width': 6 }, mg);
       S('rect', { x: -10, y: -28, width: 20, height: 34, rx: 10, fill: '#fff' }, mg);
       S('path', { d: 'M -20 0 Q -20 22 0 22 Q 20 22 20 0 M 0 22 L 0 36 M -14 36 L 14 36', stroke: '#fff', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, mg);
@@ -14796,7 +14798,7 @@ ZONE_BUILDERS.parrot = function (host) {
           say(err === 'no-speech-end' || err === 'no-speech' ? 'Je ne t’ai pas entendu... parle fort, tout près du téléphone !' : 'J’ai entendu autre chose... réessaie : ' + targetWord, 'Speak up, close to the phone, and try again: ' + targetWord, 0.72, lang2 === 'en' ? 'en-US' : 'fr-FR');
         }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
-      const cb2 = S('g', { transform: PT('translate(930,760)', 'translate(560,1380)'), class: 'grab' }, cardLayer);
+      const cb2 = S('g', { transform: PT('translate(930,630)', 'translate(500,1095)'), class: 'grab' }, cardLayer); // V1.83.1: continue arrow lifted with the mic row
       S('circle', { r: PT(48, 58), fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, cb2);
       S('path', { d: 'M -14 0 L 10 0 M 0 -12 L 14 0 L 0 12', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cb2);
       cb2.addEventListener('pointerdown', ev4 => { ev4.stopPropagation(); sfx.tap(); proceed(); });
@@ -17046,8 +17048,25 @@ function openAsk(prefill) {
   say('Dis-moi ce que tu veux faire, ou pose-moi une question !', 'Tell me what you want to do, or ask me a question!');
   setTimeout(() => $('search-input').focus(), 150);
 }
+/* V1.83.1: accent-insensitive search — a child typing without accents
+   ("academie", "foret") still finds the island, and a search also matches the
+   islands' CHAPTER (activity) names, so "Oreille Magique" finds Perroquet Coco
+   instead of "no result". */
+function fold9(s2) { return (s2 || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function menuHit9(key, qf) {
+  try {
+    const menu = ZONE_MENUS[key];
+    if (!menu || !qf) return false;
+    return (menu(D()) || []).some(a => {
+      if (!a) return false;
+      const af = fold9(a.fr), ae = fold9(a.en);
+      return af.includes(qf) || ae.includes(qf) || (af.length >= 3 && qf.includes(af)) || (ae.length >= 3 && qf.includes(ae));
+    });
+  } catch (e) { return false; }
+}
 function renderSearch(q) {
   q = (q || '').trim().toLowerCase();
+  const qf = fold9(q);
   const box = $('search-results'); box.innerHTML = '';
   try { askActions(q, box); } catch (e) {}
   if (!q) {
@@ -17077,11 +17096,12 @@ function renderSearch(q) {
     } else renderSearch._said = null;
   }
   const hits = ZONES.filter(z => !q ||
-    z.topics.some(t => t.includes(q) || q.includes(t)) ||
-    T(z.fr, z.en).toLowerCase().includes(q) ||
-    T(z.subject.fr, z.subject.en).toLowerCase().includes(q));
+    z.topics.some(t => fold9(t).includes(qf) || qf.includes(fold9(t))) ||
+    fold9(T(z.fr, z.en)).includes(qf) ||
+    fold9(T(z.subject.fr, z.subject.en)).includes(qf) ||
+    menuHit9(z.key, qf));
   const d = D();
-  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => k.includes(q) || q.includes(k)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
+  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => fold9(k).includes(qf) || qf.includes(fold9(k))) || fold9(T(th.fr, th.en)).includes(qf) || th.items.some(it => fold9(T(it.fr, it.en)).includes(qf))));
   (q ? tHits.slice(0, 2) : []).forEach(th => {
     const card = H('div', { class: 'sr-card' }, box);
     const sv2 = document.createElementNS(NS, 'svg');
@@ -17092,7 +17112,7 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: ((save.themeBadges || {})[th.id] ? '\uD83C\uDFC5 ' : '') + T(th.fr, th.en) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); Themes.pending = th; enterZone('themes'); });
   });
-  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q)));
+  const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => fold9(k).includes(qf) || qf.includes(fold9(k))) || fold9(T(t.f, t.e)).includes(qf)));
   qt.slice(0, 3).forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');
