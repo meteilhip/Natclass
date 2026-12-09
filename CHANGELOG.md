@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.82.0 — 2026-12-09
+**A teaching simulator in every demo, accessibility for every child, a warmer and smoother voice, and a premium game bar.**
+- **Teaching simulator (I do → we do → you do, gradual release).** Every chapter demo shows a phase strip: 👀 Je montre › 🤝 Ensemble › 🙋 À toi.
+  - A guide hand flies to what each phrase talks about. New pieces travel to their place along an arc (with a dotted trail), lines and arrows draw themselves, and numbers count up to their value.
+  - Scenes without step-by-step pieces still teach: every object gets gentle life. On each phrase the hand points at the object it names (matched by number, emoji or word) and lifts it.
+  - In the "Ensemble" steps the child touches the highlighted piece to move on; the last step hands over to the game.
+- **Exercises move too:** counting pictures drop in one by one with a counting rhythm, and each group bobs. Right and wrong answers also show ✓ / ✗, never colour alone.
+- **♿ Accessibilité** (in ⋯ and in ✨ Demande), saved per child:
+  - bigger text and buttons;
+  - strong contrast;
+  - easy reading for dyslexia (letter and word spacing, line height, clear typeface);
+  - captions always (stay 1.8× longer);
+  - slower voice;
+  - no time pressure (the robot waits twice as long, mock exams last twice as long);
+  - calm motion (decorative loops play once, no flashing, no transition wipes).
+- **Voice: fluid, warm, native.**
+  - The studio voice now reads a whole sentence in one breath (natural rise and fall, its own pauses), instead of one clip per comma. Pictures still move on their phrase: from the server's word timings when it has them, otherwise from each phrase's share of the text.
+  - New voices: Vivienne (native French, fr-FR) and Ava (US English, en-US), kept in their native accent. The server retries before falling back to Denise / Jenny, and the app retries once before any device voice.
+  - A slightly brisker, warmer pace.
+- **Premium game bar:** calm glass buttons, one dark primary (⬅), a gold 💡, the ✨ always a perfect circle. Sound and music move into ⋯ during games.
+- **Kid-friendly transitions:** entering an island opens a bubble of its colour from where the child tapped, and going back to the map does the same in sky blue (off in calm motion).
+
+## v1.81.0 — 2026-12-09
+**A sleek map, and the version always in sight.**
+- **The version is on the map:** a small "v1.81.0" sits in the corner of the Natclass card, on every screen size (before, it was hidden on phones). Tap it to refresh the app.
+- **One quiet header card** replaces the title banner + separate progress pill. "Natclass", a thin progress bar and "CM2 · 3 / 25 îles" sit together, and the islands start higher.
+- **Map top bar:** no 🏠 on the map (you are already home). 🎓 Prépa École is the one red button; ✨ Demande and ⋯ are quiet glass circles; ⭐ on the right. When space is tight, "Demande", then "Prépa École", keep only their icon. Nothing is ever cut at the edge (the ⭐ was cut on some phones).
+- **Calmer islands:** no row of grey empty stars (the "0/5 ⭐" count already says it, and earned stars still show). No repeated class code under every island name, and a lighter subtitle.
+- **No clouds drifting behind the top bar.** On wide screens the parrot and the sun flank the card instead of sitting under the buttons. The "Choisis ton île !" caption sits above the class dock instead of on it.
+
 ## v1.80.0 — 2026-12-08
 **Zero friction: fewer buttons, one obvious next step, an assistant one tap away, and every long screen scrolls.**
 - **✨ Demande (assistant), on every screen.** One tap opens "Que veux-tu faire ? Je t'y emmène !". The child types or speaks (🎤, where the phone can listen) a wish or a question: *jouer avec mes amis*, *changer de classe*, *fractions*, *examen*, *pourquoi il pleut ?*. Up to three matching actions appear first and take the child there in one tap. Sage's answers, quiz topics and islands follow, a few at a time. With nothing typed, it shows 4–6 quick wishes for where the child is (in a game: help, hear again, map, Prépa).

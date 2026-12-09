@@ -170,7 +170,7 @@ async function runGrade(grade) {
 }
 async function pickers() { // the long lists scroll with a finger too
   const pg = await newPage(6);
-  for (const [name, open, box] of [['country picker', () => window.__WORLD__.openCountryPicker ? window.__WORLD__.openCountryPicker() : document.querySelector('#grade-dock .gpill.cty').click(), '#cty-card'], ['Prépa · subjects', () => { window.__WORLD__.enterZone('academy', 'revision'); }, '.quiz-wrap']]) {
+  for (const [name, open, box] of [['country picker', () => window.__WORLD__.openCountryPicker ? window.__WORLD__.openCountryPicker() : document.querySelector('#grade-dock .gpill.cty').click(), '#cty-card'], ['accessibility panel', () => window.__WORLD__.A11Y.open(), '.a11y-card'], ['Prépa · subjects', () => { window.__WORLD__.enterZone('academy', 'revision'); }, '.quiz-wrap']]) {
     await pg.evaluate(open); await pg.waitForTimeout(1400);
     await pg.evaluate(() => { const b = [...document.querySelectorAll('#scene-game g.grab')].find(b => /PARTI|GO!/.test(b.textContent)); if (b) b.dispatchEvent(new Event('click')); }); await pg.waitForTimeout(900);
     await pg.evaluate(() => { const k = document.getElementById('chd-skip'); if (k) k.click(); }); await pg.waitForTimeout(900);
@@ -180,7 +180,7 @@ async function pickers() { // the long lists scroll with a finger too
     const m = await pg.evaluate(b => { const e = document.querySelector(b); if (!e) return null; const r = e.getBoundingClientRect(); return { sh: e.scrollHeight, ch: e.clientHeight, x: r.left + r.width / 2, y: Math.min(innerHeight - 60, r.top + r.height * 0.75), y2: Math.max(60, r.top + r.height * 0.25) }; }, box);
     if (!m) { fails.push('SCROLL — ' + name + ' did not open'); continue; }
     if (m.sh > m.ch + 20) { await drag(pg, m.x, m.y, m.y2); const st = await pg.evaluate(b => document.querySelector(b).scrollTop, box); if (st <= 0) fails.push('SCROLL — ' + name + ' is taller than the screen but does not scroll with a finger'); }
-    await pg.evaluate(() => { document.querySelectorAll('#cty-overlay').forEach(e => e.classList.remove('on')); try { window.__WORLD__.showMap(); } catch (e) {} }); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { document.querySelectorAll('#cty-overlay').forEach(e => e.classList.remove('on')); document.querySelectorAll('#a11y-ov').forEach(e => e.remove()); try { window.__WORLD__.showMap(); } catch (e) {} }); await pg.waitForTimeout(300);
   }
   await pg.context().close();
 }
