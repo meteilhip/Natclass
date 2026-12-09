@@ -1,10 +1,10 @@
-# The Nateiva Gold Standard
+# The Nateiva Doctrines
 
-**What it is:** the doctrine and principles every NATEIVA SARL product follows: apps, platforms, sites, PRDs (Product Requirements Documents) and features, now and in the future.
-**Who must read it:** every person and every AI agent (Claude, Codex or any other) **before** planning, building, testing or releasing anything in this repository.
-**The rule:** every build and every PRD ends with a **Gold Standard Scorecard**. **Every category must score at least 8 out of 10.** A category under 8 blocks the release until it is fixed, or until the owner (Noah Eteme) writes in the PR (Pull Request) that he accepts the gap and why.
+**What they are:** the doctrines and principles every NATEIVA SARL product follows: apps, platforms, sites, PRDs (Product Requirements Documents) and features, now and in the future.
+**Who must read them:** every person and every AI agent (Claude, Codex or any other) **before** planning, building, testing or releasing anything in this repository.
+**The rule:** every build and every PRD ends with a **Doctrines Scorecard**. **Every category must score at least 8 out of 10.** A category under 8 blocks the release until it is fixed, or until the owner (Noah Eteme) writes in the PR (Pull Request) that he accepts the gap and why.
 
-Skill that runs this review: `.claude/skills/nateiva-gold-standard/SKILL.md` (also saved as a Claude skill).
+Skill that runs this review: `.claude/skills/nateiva-doctrines/SKILL.md` (also saved as a Claude skill).
 
 ---
 
@@ -47,10 +47,10 @@ Skill that runs this review: `.claude/skills/nateiva-gold-standard/SKILL.md` (al
 
 Repo rules (CLAUDE.md, AGENTS.md, README, release process, version bumps, data safety) always win on process. This doctrine adds the product test.
 
-## 4. The Gold Standard Scorecard (copy into every PR and PRD)
+## 4. The Doctrines Scorecard (copy into every PR and PRD)
 
 ```
-## Gold Standard Scorecard — <product> <version> — <date>
+## Doctrines Scorecard — <product> <version> — <date>
 Scored by: <Claude | Codex | person>   Evidence: <screens, files, numbers>
 
 | # | Category | Score /10 | Evidence | Fix if < 8 |

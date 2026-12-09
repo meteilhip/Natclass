@@ -2,7 +2,7 @@
 
 ## Tests
 
-### Gold Standard Scorecard (docs/NATEIVA_GOLD_STANDARD.md) — every category must be ≥ 8/10
+### Doctrines Scorecard (docs/NATEIVA_DOCTRINES.md) — every category must be ≥ 8/10
 | # | Category | Score /10 | Evidence | Fix if < 8 |
 |---|---|---|---|---|
 | 1 | Saves time | | | |
@@ -22,4 +22,4 @@
 | 15 | Blue Ocean (ERRC) | | | |
 | 16 | Purple Cow | | | |
 
-- [ ] I read docs/NATEIVA_GOLD_STANDARD.md · Lowest score: __/10 · Codex re-score attached
+- [ ] I read docs/NATEIVA_DOCTRINES.md · Lowest score: __/10 · Codex re-score attached

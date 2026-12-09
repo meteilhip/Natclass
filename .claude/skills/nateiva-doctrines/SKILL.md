@@ -1,15 +1,15 @@
 ---
-name: nateiva-gold-standard
-description: Score any Nateiva app, platform, site, PRD or change against the Nateiva Gold Standard (16 categories incl. Innovator's Dilemma, Blue Ocean, Purple Cow); every category must reach 8/10. Use before building, before release, and when asked to check or review a repo.
+name: nateiva-doctrines
+description: Score any Nateiva app, platform, site, PRD or change against the Nateiva Doctrines (16 categories incl. Innovator's Dilemma, Blue Ocean, Purple Cow); every category must reach 8/10. Use before building, before release, and when asked to check or review a repo.
 ---
 
-# Nateiva Gold Standard review
+# Nateiva Doctrines review
 
 Use this for every NATEIVA SARL product (Nattela, Natsela, Nateiva Services, Nateiva Learn, NatComply, Natclass, Horizon, Nateiva Tracker, school products and every future repo): when planning a feature, before a release, when writing or updating a PRD (Product Requirements Document), and whenever the owner asks to "check", "review", "audit" or "score" against the doctrine.
 
 ## Steps
 
-1. Read the repo's own rules first: `CLAUDE.md`, `AGENTS.md`, `README`, the PRD, and `docs/NATEIVA_GOLD_STANDARD.md`. If the doctrine file is missing from the repo, add it (copy from meteilhip/Nattela `docs/NATEIVA_GOLD_STANDARD.md`) in the same PR and point `AGENTS.md` and `CLAUDE.md` to it.
+1. Read the repo's own rules first: `CLAUDE.md`, `AGENTS.md`, `README`, the PRD, and `docs/NATEIVA_DOCTRINES.md`. If the doctrine file is missing from the repo, add it (copy from meteilhip/Nattela `docs/NATEIVA_DOCTRINES.md`) in the same PR and point `AGENTS.md` and `CLAUDE.md` to it.
 2. Look at the real thing: screens or screenshots, flows, prices, code paths, test results. Never score from a description alone. If something is not there, write "missing".
 3. Score the 16 categories from 0 to 10, each with one line of evidence:
    1 Saves time · 2 Easy · 3 Frictionless · 4 Reliable · 5 Secure · 6 Connected (easy integration with other tools) · 7 Affordable · 8 Built for the masses · 9 Attractive to the masses · 10 Sleek, premium, clean, unclogged, simple flow · 11 Solves a real pain · 12 Partners make it huge · 13 Huge addressable market · 14 Innovator's Dilemma · 15 Blue Ocean (ERRC grid) · 16 Purple Cow.
@@ -17,7 +17,7 @@ Use this for every NATEIVA SARL product (Nattela, Natsela, Nateiva Services, Nat
 4. **Gate: every category must be at least 8/10.** For each category under 8, give the smallest concrete fix (remove, merge, rename, add, price, test with users) and mark the release BLOCKED until fixed or until the owner accepts the gap in writing.
 5. Add the partners-by-country table (below), the top 3 changes with the biggest effect, and what to cut. Harsh and honest: name the weak parts first.
 6. Define every acronym and explain how every figure is calculated.
-7. Put the scorecard in the PR description (builds) or in the PRD (documents), using the template in `docs/NATEIVA_GOLD_STANDARD.md`.
+7. Put the scorecard in the PR description (builds) or in the PRD (documents), using the template in `docs/NATEIVA_DOCTRINES.md`.
 
 ## What each doctrine checks
 - **Innovator's Dilemma (bottom-up):** serve the customers incumbents ignore because they look too small; start simpler and cheaper ("good enough"), then move up without losing the bottom.
