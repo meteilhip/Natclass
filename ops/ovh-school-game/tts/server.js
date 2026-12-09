@@ -6,7 +6,7 @@
 const http = require('http');
 const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 const PORT = process.env.PORT || 8093;
-const VOICES = { fr: 'fr-FR-VivienneMultilingualNeural', en: 'en-US-AvaMultilingualNeural', es: 'es-ES-ElviraNeural', de: 'de-DE-KatjaNeural', zh: 'zh-CN-XiaoxiaoNeural' };
+const VOICES = { fr: 'fr-FR-DeniseNeural', en: 'en-US-AvaNeural', es: 'es-ES-ElviraNeural', de: 'de-DE-KatjaNeural', zh: 'zh-CN-XiaoxiaoNeural' };
 // accepts BOTH param dialects: t|q|text, l|lang (fr, en-US, es-ES, de-DE, zh-CN…), r (-10%) | rate (0.88 multiplier)
 const pickLang = v => { const k = String(v || 'fr').slice(0, 2).toLowerCase(); return VOICES[k] ? k : 'fr'; };
 const pickRate = (r, mult) => { if (r) return r; const m = parseFloat(mult); if (m > 0.3 && m < 2) { const p = Math.round((m - 1) * 100); return (p >= 0 ? '+' : '') + p + '%'; } return '-10%'; };

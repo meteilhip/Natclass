@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.84.0 — 2026-12-09
+**"On résout en 4 blocs": maths solved with real objects, step by step, and a slower, native voice.** (Branch `feat/blocks-voice-1.84`, waiting for the owner's approval to merge.)
+- **Block simulator (`BlockSim`).** A maths sum is solved in four numbered blocks, with frogs, chicks, apples, fish, butterflies or ladybugs drawn as glossy 3D blocks that breathe:
+  - **Bloc 1 and Bloc 2 (👀 I show):** objects are placed one by one as the voice counts "1, 2, 3, 4". Each gets a number badge, the hand points and a gold circle highlights it.
+  - **Bloc 3 (🤝 together):** the child touches each object to count it. To share, one touch deals a round onto the plates; to multiply, the child touches each group and the running total shows (4, 8, 12). The hand shows the next one and helps after 6.5 s.
+  - **Bloc 4 (🙋 your turn):** the equation sits at the bottom with a glowing "?". The child picks among three big answers. A right answer fills the "?", the buddy jumps and confetti flies. A wrong one shows ✗ and "count the objects again with your finger"; after two misses, or 20 s, the right answer glows.
+  - **Forms:**
+    - a + b, a − b, a × b and a ÷ b;
+    - a + ? = c and ? + b = c, by filling the empty boxes;
+    - a − ? = c, by sending the extras away;
+    - a × ? = c and ? × b = c, by sharing into equal groups, so the answer is never shown before Bloc 4.
+    - Limits: up to 40 objects, multiplication up to 10 × 10, division up to 6 plates.
+  - **Where it opens:**
+    - the 💡 Coup de pouce card (🧱 4 blocs), whenever a sum is on screen;
+    - the inline quiz trick ("Voir en 4 blocs");
+    - every wrong answer in the Prépa mock exams that is a sum (before, a generic slide).
+- **Voice: slower, with native pronunciation.**
+  - Back to native single-language voices: Denise (fr-FR) and Ava (en-US). The multilingual voices guessed the language of short French phrases and slipped into an English accent.
+  - Teacher pace (about 16–22 % slower than normal speech): MAT–SIL 0.78, older classes 0.84. One sentence per breath, with a 0.5–0.65 s pause between sentences. The youngest (MAT–SIL) hear phrase by phrase, with a real pause at every comma.
+  - Maths is read the way a teacher says it:
+    - "3/4" → "trois quarts" (un demi, un tiers…, halves, thirds… in English);
+    - "5 x 6" → "5 fois 6";
+    - "7 - 3" → "7 moins 3";
+    - "4 + ? = 7" → "4 plus combien égale 7";
+    - "8h30" → "8 heures 30".
+  - The new voice cache key (`vv=3`) replaces every stored clip.
+
 ## v1.83.1 — 2026-12-09
 **The Dec 9 retest fixes that apply to main, ported onto main** (owner's branch discipline: fixes are applied on the branch production serves — the same fixes were built and independently tested as v1.83.5 on the nine line, which cannot merge into main; they are ported here by behaviour).
 - **Search finds what children type.** Matching is accent-insensitive (typing "academie" or "foret" works) and search now also matches chapter/activity names: "Oreille Magique" finds Perroquet Coco instead of "no result".

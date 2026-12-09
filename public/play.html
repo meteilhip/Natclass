@@ -592,6 +592,27 @@ body.a11y-calm *, body.a11y-calm *::before, body.a11y-calm *::after{ animation-i
 .cc-ni.ok{ background:#EBFBEE; border-color:#40C057; } .cc-ni.ok b{ color:#2B8A3E; } .cc-ni.ok::after{ content:'✓'; font-weight:900; color:#2B8A3E; }
 .cc-ni.next{ border-color:#E5252A; box-shadow:0 0 0 4px rgba(229,37,42,0.16); animation:ccNext 1.3s ease-in-out infinite; }
 @keyframes ccNext{ 50%{ transform:scale(1.06); } }
+
+/* v1.84 block simulator */
+#bs-ov{ position:fixed; inset:0; z-index:150; background:rgba(15,18,48,0.6); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:10px; }
+.bs-card{ width:min(680px,100%); max-height:calc(100dvh - 20px); overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; background:#fff; border-radius:28px; padding:14px; box-sizing:border-box; box-shadow:0 26px 60px rgba(15,18,48,0.4); animation:a11yIn 0.36s cubic-bezier(.2,.9,.3,1.2) both; }
+.bs-head{ display:flex; align-items:center; gap:10px; }
+.bs-ttl{ flex:1; min-width:0; font-weight:900; color:#1B1F4B; font-size:clamp(0.95rem,4.2vw,1.2rem); }
+.bs-x{ flex:none; width:40px; height:40px; border-radius:50%; border:2px solid rgba(17,24,39,0.14); background:#F1F3FA; font-size:1rem; font-weight:900; color:#1B1F4B; cursor:pointer; }
+.bs-blocks{ display:flex; gap:6px; margin:10px 0 6px; }
+.bs-blocks span{ flex:1; text-align:center; padding:6px 2px; border-radius:12px; background:#F1F3FA; color:#9AA3BF; font-weight:900; font-size:clamp(0.68rem,3vw,0.85rem); transition:all 0.3s; white-space:nowrap; }
+.bs-blocks span.on{ background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; transform:translateY(-2px); box-shadow:0 6px 12px rgba(229,37,42,0.3); }
+.bs-blocks span.done{ background:#EBFBEE; color:#2B8A3E; }
+.bs-svg{ width:100%; height:auto; display:block; border-radius:20px; touch-action:manipulation; }
+.bs-blk{ cursor:pointer; }
+.bs-cap{ margin:10px 2px 4px; padding:10px 14px; border-radius:16px; background:#FFF9DB; border:2px solid #FFE066; font-weight:800; color:#3B2A00; font-size:clamp(0.92rem,3.9vw,1.06rem); line-height:1.45; min-height:2.9em; }
+.bs-ctl{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+.bs-ans{ min-width:76px; min-height:58px; border-radius:18px; border:3px solid #1B1F4B; background:#fff; font:inherit; font-weight:900; font-size:1.6rem; color:#1B1F4B; cursor:pointer; box-shadow:0 6px 0 #1B1F4B; transition:transform 0.1s; animation:prepIn 0.35s ease both; }
+.bs-ans:active{ transform:translateY(4px); box-shadow:0 2px 0 #1B1F4B; }
+.bs-ans.ok{ background:#2F9E44; color:#fff; border-color:#2B8A3E; box-shadow:0 6px 0 #1F6E35; }
+.bs-ans.ok::after{ content:' ✓'; } .bs-ans.no{ background:#FFE3E3; color:#C92A2A; border-color:#C92A2A; box-shadow:0 6px 0 #C92A2A; opacity:0.7; } .bs-ans.no::after{ content:' ✗'; }
+.bs-ans.hint{ animation:ccNext 1s ease-in-out infinite; border-color:#F59F00; }
+body.a11y-big .bs-ans{ min-width:90px; min-height:68px; font-size:1.9rem; }
 /* teaching simulator */
 .ts-phase{ display:flex; justify-content:center; align-items:center; gap:4px; flex-wrap:wrap; margin:0 0 8px; font-weight:900; font-size:clamp(0.66rem,2.9vw,0.8rem); color:#9AA3BF; }
 .ts-phase span{ padding:4px 9px; border-radius:999px; background:#F1F3FA; white-space:nowrap; }
@@ -1689,6 +1710,12 @@ _rawSI(() => { try { Parent.tick(); } catch (e) {} }, 60000);
    it exists (OVH route, localhost:8081); Web Speech best-native voice is the fallback (Vercel). */
 const NTTS = { state: 'unknown', base: 'api/tts', audio: null, src: null, abort: null, cache: new Map(), fails: 0 };
 /* math & science symbols MUST be spoken as clean natural words — never raw ASCII or emoji codepoints */
+function fracWords(a, b, fr) { // spoken fractions, the way a teacher says them
+  if (!b || b > 1000 || a > 1000) return a + (fr ? ' sur ' : ' over ') + b;
+  if (fr) { const D = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 7: 'septième', 8: 'huitième', 9: 'neuvième', 10: 'dixième', 100: 'centième', 1000: 'millième' }; const w = D[b]; if (!w) return a + ' sur ' + b; return (a === 1 ? 'un ' : a + ' ') + (a > 1 && b !== 3 ? w + 's' : w); }
+  const E = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 100: ['hundredth', 'hundredths'], 1000: ['thousandth', 'thousandths'] }[b];
+  return E ? (a === 1 ? 'one ' + E[0] : a + ' ' + E[1]) : a + ' over ' + b;
+}
 function speakable(t9, lang9) {
   const fr9 = !/^en/.test(lang9 || (isEN() ? 'en' : 'fr'));
   return String(t9 || '')
@@ -1705,7 +1732,12 @@ function speakable(t9, lang9) {
     .replace(/<\s*(\d)/g, fr9 ? ' plus petit que $1' : ' less than $1')
     .replace(/>\s*(\d)/g, fr9 ? ' plus grand que $1' : ' greater than $1')
     .replace(/\+/g, fr9 ? ' plus ' : ' plus ')
-    .replace(/(\d)\s*\/\s*(\d)/g, fr9 ? '$1 sur $2' : '$1 over $2')
+    .replace(/(\d+)\s*\/\s*(\d+)/g, (m0, a, b) => fracWords(+a, +b, fr9)) // v1.84: "3/4" says "trois quarts", not "3 sur 4"
+    .replace(/(\d)\s*[x]\s*(\d)/g, fr9 ? '$1 fois $2' : '$1 times $2')
+    .replace(/(\d)\s+-\s+(\d)/g, fr9 ? '$1 moins $2' : '$1 minus $2')
+    .replace(/(\d)\s*=\s*(\d|\?)/g, fr9 ? '$1 égale $2' : '$1 equals $2')
+    .replace(/(^|[\s(])\?(?=\s*[=+×x÷\-−]|\s*$)/g, fr9 ? '$1 combien ' : '$1 how many ')
+    .replace(/(\d{1,2})\s*h\s*(\d{2})\b/g, fr9 ? '$1 heures $2' : '$1 $2')
     .replace(/\u00F7/g, fr9 ? ' divisé par ' : ' divided by ')
     .replace(/\u00D7(\d)/g, fr9 ? 'fois $1' : 'times $1')
     .replace(/[\u00D7]\s*/g, fr9 ? ' fois ' : ' times ')
@@ -1827,7 +1859,7 @@ function probeNTTS() {
       try {
         const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid = ctl ? _rawST(() => ctl.abort(), 4500) : null;
-        const r = await fetch(base + '?lang=fr-FR&rate=0.82&vv=2&text=Bonjour', ctl ? { signal: ctl.signal } : {});
+        const r = await fetch(base + '?lang=fr-FR&rate=0.82&vv=3&text=Bonjour', ctl ? { signal: ctl.signal } : {});
         if (tid) _rawCT(tid);
         const ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
         if (r.ok && /audio|mpeg|octet/i.test(ct)) {
@@ -1865,7 +1897,7 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
     NTTS.abort = ctl;
     const tid = ctl ? _rawST(() => ctl.abort(), 6500) : null;
     try {
-      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=2&text=' + encodeURIComponent(textSlice), ctl ? { signal: ctl.signal } : {});
+      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=3&text=' + encodeURIComponent(textSlice), ctl ? { signal: ctl.signal } : {});
       if (tid) _rawCT(tid);
       if (!r.ok) throw new Error('tts ' + r.status);
       ab = await r.arrayBuffer();
@@ -1939,7 +1971,7 @@ function splitBeats(raw) {
   }
   return out;
 }
-function narrRate(rate) { return (rate || (D() <= 1 ? 0.8 : 0.85)) * (document.body.classList.contains('a11y-slow') ? 0.88 : 1); }
+function narrRate(rate) { return (rate || (D() <= 1 ? 0.78 : 0.84)) * (document.body.classList.contains('a11y-slow') ? 0.88 : 1); }
 function showCaption(rawText) {
   try {
     const lc = document.getElementById('live-caption');
@@ -1964,7 +1996,7 @@ function ntFetch(clean, lang, rate) {
       if (NTTS.state !== 'on') return null;
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tid = ctl ? _rawST(() => ctl.abort(), 8000) : null;
-      const q9 = (NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=2&text=' + encodeURIComponent(txt);
+      const q9 = (NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=3&text=' + encodeURIComponent(txt);
       let r = await fetch(q9, ctl ? { signal: ctl.signal } : {});
       if (!r.ok) r = await fetch(q9 + '&try=2', ctl ? { signal: ctl.signal } : {}); // v1.82: one quiet retry before any robot voice
       if (tid) _rawCT(tid);
@@ -2074,7 +2106,7 @@ function narrate(fr, en, opts) {
     if (!alive()) return;
     let mode = save.sound ? 'neural' : 'silent', bufs = null, voice = null;
     const cleans = pieces.map(p => speakable(p.t, lang));
-    if (mode === 'neural' && !opts.piecewise) {
+    if (mode === 'neural' && !opts.piecewise && D() > 1) { // the youngest (MAT–SIL) keep phrase-by-phrase clips with real pauses at every comma
       /* v1.82 FLUID VOICE: the studio voice reads whole sentences in one breath (natural rise and fall,
          its own pauses at every comma and full stop) instead of chopped pieces. Each picture beat still
          fires on its phrase: at the server's word timing when it has one, otherwise by its share of the text. */
@@ -2082,9 +2114,9 @@ function narrate(fr, en, opts) {
       pieces.forEach((p, k) => {
         if (!g || g.len + cleans[k].length > 380) { g = { from: k, to: k, len: 0 }; groups.push(g); }
         g.to = k; g.len += cleans[k].length + 1;
-        if (/[.!?…]$/.test(p.t) && g.len > 140) g = null; // long enough: a sentence end closes the breath
+        if (/[.!?…:]$/.test(p.t) || g.len > 220) g = null; // v1.84: one sentence per breath, so a real pause follows every sentence
       });
-      const fRate = 1 - (1 - rate) * 0.55; // studio voices sound warm and clear close to their natural pace
+      const fRate = rate; // v1.84 (owner: too fast): keep the full teacher pace — about 15–20 % slower than normal speech
       const gTxt = gr => cleans.slice(gr.from, gr.to + 1).filter(Boolean).join(' ');
       const gBufs = groups.map(gr => gTxt(gr) ? ntFetch(gTxt(gr), lang, fRate) : Promise.resolve(null));
       const first = await gBufs[0];
@@ -2108,7 +2140,7 @@ function narrate(fr, en, opts) {
           });
           if (!alive()) return;
           if (!ok) { for (const k of ks) { beat(k, est(pieces[k])); await wait(est(pieces[k])); if (!alive()) return; } }
-          if (gi < groups.length - 1) await wait(220);
+          if (gi < groups.length - 1) await wait(D() <= 1 ? 650 : 480); // a breath between sentences, like a teacher
         }
         finish();
         return;
@@ -2345,7 +2377,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.1';
+const APP_VERSION = '1.84.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -5665,7 +5697,232 @@ const PLAIN_WORDS = {
 /* v1.79.1 EXPLAIN-ANIMATED — the same teaching as the island lessons, reusable anywhere (Prépa tests, topic practice,
    exam results): ① the STEPS appear one by one, then ② the 3D animated demo plays phrase by phrase in the warm slow
    voice, the phrase being said lights up and the picture moves on its phrase, ③ the trick to remember. */
+/* ======================= v1.84 BLOCK SIMULATOR — "on résout en 4 blocs" =======================
+   A maths equation is solved the way a great teacher does it at the board, with real objects:
+     Bloc 1 + Bloc 2 = I DO   (the teacher builds the problem with frogs, chicks, apples… one by one)
+     Bloc 3          = WE DO  (the child touches each object to count / share / fill — the hand helps)
+     Bloc 4          = YOU DO (the child picks the answer; the equation fills in; party!)
+   Every move is narrated at a slow teacher pace, pointed at by the hand and circled in gold.
+   Handles a+b, a−b, a×b, a÷b and the missing-number forms (a+?=c, ?+b=c, a−?=c, a×?=c, ?×b=c). */
+const BS_THEMES = [
+  ['🐸', 'grenouille', 'grenouilles', 'frog', 'frogs', '#8CE99A', '#2F9E44'], ['🐥', 'poussin', 'poussins', 'chick', 'chicks', '#FFE066', '#F08C00'],
+  ['🍎', 'pomme', 'pommes', 'apple', 'apples', '#FFA8A8', '#E03131'], ['🐠', 'poisson', 'poissons', 'fish', 'fish', '#A5D8FF', '#1971C2'],
+  ['🦋', 'papillon', 'papillons', 'butterfly', 'butterflies', '#D0BFFF', '#6741D9'], ['🐞', 'coccinelle', 'coccinelles', 'ladybug', 'ladybugs', '#FFC9C9', '#C92A2A']
+];
+const BlockSim = {
+  parse(txt) {
+    const s = String(txt || '').replace(/\s+/g, ' ').replace(/[−–]/g, '-').replace(/[x*]/g, '×').replace(/:/g, '÷');
+    const m = /(\d{1,3}|\?|…|_+)\s*([+\-×÷])\s*(\d{1,3}|\?|…|_+)\s*=\s*(\d{1,3}|\?|…|_+)/.exec(s) || /(\d{1,2})\s*([+\-×÷])\s*(\d{1,2})\s*(?:=\s*)?\?/.exec(s);
+    if (!m) return null;
+    const N = v => /^\d+$/.test(v || '') ? +v : null;
+    let a = N(m[1]), b = N(m[3]), c = m[4] != null ? N(m[4]) : null; const op = m[2];
+    const unk = a == null ? 'a' : b == null ? 'b' : 'c';
+    if ([a, b, c].filter(v => v == null).length !== 1) return null;
+    if (op === '+') { if (unk === 'c') c = a + b; else if (unk === 'a') a = c - b; else b = c - a; }
+    if (op === '-') { if (unk === 'c') c = a - b; else if (unk === 'a') return null; else b = a - c; }
+    if (op === '×') { if (unk === 'c') c = a * b; else if (unk === 'a') { if (c % b) return null; a = c / b; } else { if (c % a) return null; b = c / a; } }
+    if (op === '÷') { if (unk !== 'c' || !b || a % b) return null; c = a / b; }
+    if ([a, b, c].some(v => v == null || v < 0 || !Number.isInteger(v))) return null;
+    const big = op === '+' ? Math.max(a + b, c) : op === '-' ? a : op === '×' ? c : a;
+    if (big > 40 || big < 1 || (op === '×' && (a > 10 || b > 10)) || (op === '÷' && b > 6)) return null;
+    return { a, b, c, op, unk, ans: unk === 'a' ? a : unk === 'b' ? b : c };
+  },
+  find() { // the equation the child is working on right now
+    const hq = window.__activeQuizHint && window.__activeQuizHint.q;
+    const pool = [];
+    if (hq) pool.push(T(hq.qf, hq.qe), hq.qf, hq.qe);
+    try { pool.push(...[...document.querySelectorAll('#scene-game .qz-q, #scene-game text, #mission-bar, #scene-game .qz-panel b')].map(e => e.textContent)); } catch (e) {}
+    for (const t of pool) { const p = this.parse(t); if (p) return p; }
+    return null;
+  },
+  open(eq, onClose) {
+    if (!eq) return false;
+    sfx.boing(); closeAllModals(); stopVoice();
+    const th = BS_THEMES[(eq.a * 7 + eq.b * 3 + eq.c) % BS_THEMES.length];
+    const nn = n => n === 1 ? T(th[1], th[3]) : T(th[2], th[4]);
+    const opW = { '+': T('plus', 'plus'), '-': T('moins', 'minus'), '×': T('fois', 'times'), '÷': T('divisé par', 'divided by') }[eq.op];
+    const opS = { '+': '+', '-': '−', '×': '×', '÷': '÷' }[eq.op];
+    const ov = H('div', { id: 'bs-ov' }, document.body);
+    const card = H('div', { class: 'bs-card', role: 'dialog', 'aria-label': T('Résoudre en 4 blocs', 'Solve in 4 blocks') }, ov);
+    const head = H('div', { class: 'bs-head' }, card);
+    const ttl = H('div', { class: 'bs-ttl' }, head);
+    const x = H('button', { class: 'bs-x', 'aria-label': T('Fermer', 'Close'), text: '✕' }, head);
+    const dots = H('div', { class: 'bs-blocks' }, card);
+    for (let i = 1; i <= 4; i++) H('span', { 'data-b': i, text: T('Bloc ', 'Block ') + i }, dots);
+    const ph = H('div', { class: 'ts-phase bs-phase' }, card);
+    const svg = S('svg', { viewBox: '0 0 600 360', class: 'bs-svg' }, card);
+    const cap = H('div', { class: 'bs-cap' }, card);
+    const ctl = H('div', { class: 'bs-ctl' }, card);
+    let alive = true, tok = 0;
+    const close = (ok) => { if (!alive) return; alive = false; stopVoice(); ov.remove(); try { onClose && onClose(ok); } catch (e) {} };
+    x.addEventListener('click', () => close(false));
+    // ----- drawing helpers -----
+    const defs = S('defs', {}, svg);
+    const grd = (id, c1, c2) => { const L = S('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); S('stop', { offset: '0%', 'stop-color': c1 }, L); S('stop', { offset: '100%', 'stop-color': c2 }, L); return `url(#${id})`; };
+    const fA = grd('bsA', '#FFFFFF', th[5]), fB = grd('bsB', '#FFFFFF', '#A5D8FF'), fG = grd('bsG', '#FFF9DB', '#FFD43B');
+    S('rect', { x: 0, y: 0, width: 600, height: 360, rx: 22, fill: grd('bsBg', '#F8F9FF', '#E7F5FF') }, svg);
+    S('rect', { x: 0, y: 292, width: 600, height: 68, fill: 'rgba(140,233,154,0.35)' }, svg);
+    const layer = S('g', {}, svg), eqG = S('g', {}, svg);
+    let buddy = null; try { buddy = drawCompanionAt(svg, 44, 268, 0.42); fxBob(buddy, 6, 2200); } catch (e) {}
+    const cheer = () => { if (!buddy) return; A9(buddy, [{ transform: 'translateY(0)' }, { transform: 'translateY(-26px) rotate(-8deg)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-18px) rotate(8deg)' }, { transform: 'translateY(0)' }], { duration: 900, fill: 'none' }); };
+    const A9 = (el, kf, o) => { if (document.body.classList.contains('a11y-calm')) return null; try { return el.animate(kf, Object.assign({ duration: 500, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'both' }, o)); } catch (e) { return null; } };
+    const cell = n => Math.max(34, Math.min(70, 540 / Math.min(8, Math.max(4, n))));
+    const pos = (i, n, y0, cols) => { cols = cols || Math.min(8, n); const s = cell(Math.max(n, cols)); const r = Math.floor(i / cols), c = i % cols; const w = Math.min(n, cols) * s; return [300 - w / 2 + c * s + s / 2, y0 + r * (s + 6)]; };
+    const block = (x0, y0, fill, s) => {
+      const outer = S('g', { transform: `translate(${x0},${y0})`, class: 'bs-blk' }, layer), bob = S('g', {}, outer), g = S('g', {}, bob);
+      bob.style.transformBox = 'fill-box'; if (!document.body.classList.contains('a11y-calm')) try { bob.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(-4px) rotate(${(Math.random() - 0.5) * 6}deg)` }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 1600 + Math.random() * 900, iterations: Infinity, delay: 800, easing: 'ease-in-out' }); } catch (e) {} // alive: every object breathes
+      g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+      const h = s / 2 - 2;
+      S('rect', { x: -h, y: -h + 3, width: 2 * h, height: 2 * h, rx: 9, fill: 'rgba(30,40,80,0.18)' }, g);
+      S('rect', { x: -h, y: -h, width: 2 * h, height: 2 * h, rx: 9, fill, stroke: th[6], 'stroke-width': 2 }, g);
+      S('rect', { x: -h + 4, y: -h + 3, width: 2 * h - 8, height: h * 0.45, rx: 6, fill: '#fff', opacity: 0.55 }, g);
+      S('text', { x: 0, y: s * 0.17, 'text-anchor': 'middle', 'font-size': s * 0.5, text: th[0] }, g);
+      const badge = S('g', { opacity: 0 }, outer); S('circle', { cx: h - 2, cy: -h + 2, r: 10, fill: '#E5252A', stroke: '#fff', 'stroke-width': 2 }, badge); const bt = S('text', { x: h - 2, y: -h + 6.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit' }, badge);
+      return { outer, g, x: x0, y: y0, s, mark(n) { bt.textContent = n; badge.setAttribute('opacity', 1); A9(badge, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300 }); }, unmark() { badge.setAttribute('opacity', 0); },
+        moveTo(nx, ny, ms) { const ox = this.x, oy = this.y; this.x = nx; this.y = ny; outer.setAttribute('transform', `translate(${nx},${ny})`); A9(g, [{ transform: `translate(${ox - nx}px,${oy - ny}px)` }, { transform: `translate(${(ox - nx) / 2}px,${(oy - ny) / 2 - 30}px)`, offset: 0.5 }, { transform: 'translate(0,0)' }], { duration: ms || 650, easing: 'ease-in-out' }); } };
+    };
+    const popIn = (b, delay, from) => A9(b.g, [{ transform: `translate(${from ? from[0] - b.x : 0}px,${from ? from[1] - b.y : -40}px) scale(0.3)`, opacity: 0 }, { transform: 'translate(0,-12px) scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: delay || 0 });
+    const hand = () => TeachSim.hand(svg);
+    const point = (x0, y0, r, n) => { const h = hand(); svg.appendChild(h); TeachSim.moveHand(h, Math.min(570, x0 + 10), Math.min(340, y0 + 14), 420); TeachSim.spot(svg, x0, y0, r, 1150, n); svg.querySelectorAll('.ts-spot rect[mask]').forEach(m => m.setAttribute('fill', 'rgba(12,14,40,0.22)')); };
+    const eqCard = (fill) => { // the equation, with the unknown as a glowing box
+      eqG.innerHTML = '';
+      const parts = [eq.unk === 'a' ? (fill ? String(eq.a) : '?') : String(eq.a), opS, eq.unk === 'b' ? (fill ? String(eq.b) : '?') : String(eq.b), '=', eq.unk === 'c' ? (fill ? String(eq.c) : '?') : String(eq.c)];
+      const W = parts.length * 52; S('rect', { x: 300 - W / 2 - 14, y: 300, width: W + 28, height: 50, rx: 25, fill: '#fff', stroke: '#1B1F4B', 'stroke-width': 2.5 }, eqG);
+      parts.forEach((p, i) => { const cx = 300 - W / 2 + i * 52 + 26; const isU = (i === 0 && eq.unk === 'a') || (i === 2 && eq.unk === 'b') || (i === 4 && eq.unk === 'c'); if (isU) { S('rect', { x: cx - 21, y: 305, width: 42, height: 40, rx: 10, fill: fill ? '#D3F9D8' : '#FFF3BF', stroke: fill ? '#2F9E44' : '#F59F00', 'stroke-width': 3 }, eqG); }
+        const t = S('text', { x: cx, y: 335, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 900, fill: isU ? (fill ? '#2B8A3E' : '#E67700') : '#1B1F4B', 'font-family': 'inherit', text: p }, eqG); if (isU && fill) A9(t, [{ transform: 'scale(0.2)' }, { transform: 'scale(1.4)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 600 }); });
+    };
+    // ----- narration that drives the pictures (one action per phrase) -----
+    const talk = (fr, en, acts) => new Promise(res => {
+      const my = ++tok; cap.textContent = T(fr, en);
+      narrate(fr, en, { noCaption: true, onBeat: (k, ms) => { if (alive && my === tok && acts && acts[k]) try { acts[k](ms); } catch (e) {} }, onDone: () => _rawST(() => res(), 350) });
+      _rawST(() => { if (my === tok) res(); }, 30000);
+    });
+    const wait = ms => new Promise(r => _rawST(r, ms));
+    const setBloc = (n, phase, fr, en) => {
+      ttl.textContent = '🧱 ' + T('Bloc ', 'Block ') + n + ' / 4 — ' + T(fr, en);
+      dots.querySelectorAll('span').forEach(s => { const b = +s.dataset.b; s.className = b < n ? 'done' : b === n ? 'on' : ''; });
+      ph.innerHTML = [['👀', T('Je montre', 'I show')], ['🤝', T('Ensemble', 'Together')], ['🙋', T('À toi', 'Your turn')]].map((p, i) => '<span class="' + (i === phase ? 'on' : i < phase ? 'done' : '') + '">' + p[0] + ' ' + p[1] + '</span>').join('<i>›</i>');
+      svg.querySelectorAll('.ts-spot').forEach(e => e.remove());
+    };
+    // WE DO: the child touches each object; the hand shows the next one, and helps if nobody touches
+    const tapEach = (items, onTap) => new Promise(res => {
+      let i = 0, idle = null;
+      const next = () => { if (!alive) return; if (i >= items.length) { res(); return; } const it = items[i]; point(it.x, it.y, it.s * 0.62, 0); clearTimeout(idle); idle = _rawST(() => doTap(it), 6500); };
+      const doTap = it => { if (!alive || items.indexOf(it) !== i) return; i++; sfx.tap(); onTap(it, i); A9(it.g, [{ transform: 'scale(1)' }, { transform: 'scale(1.25) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 360 }); _rawST(next, 520); };
+      items.forEach(it => it.outer.addEventListener('pointerdown', ev => { ev.stopPropagation(); doTap(it); }));
+      svg.addEventListener('pointerdown', () => { if (i < items.length) doTap(items[i]); });
+      next();
+    });
+    const countWords = n => Array.from({ length: n }, (_, i) => String(i + 1)).join(', ') + '.';
+    // ----- the four blocks, per operation -----
+    const run = async () => {
+      let blocks = [];
+      eqCard(false);
+      await talk('On va résoudre ' + eq.a + ' ' + opW + ' ' + eq.b + ' en 4 blocs. C’est parti !', 'Let’s solve ' + eq.a + ' ' + opW + ' ' + eq.b + ' in 4 blocks. Here we go!');
+      if (!alive) return;
+      const placeRow = (n, y0, fill, startIdx, total, cols) => Array.from({ length: n }, (_, i) => { const [px, py] = pos(startIdx + i, total, y0, cols); return block(px, py, fill, cell(Math.max(total, cols || 0))); });
+      if (eq.op === '+' && eq.unk === 'c') {
+        setBloc(1, 0, 'je pose ' + eq.a, 'I place ' + eq.a);
+        const A = placeRow(eq.a, 70, fA, 0, eq.a); A.forEach(b => b.g.style.opacity = 0);
+        await talk('Bloc 1 : je pose ' + eq.a + ' ' + nn(eq.a) + '. ' + countWords(eq.a), 'Block 1: I place ' + eq.a + ' ' + nn(eq.a) + '. ' + countWords(eq.a), [null, ...A.map((b, i) => () => { b.g.style.opacity = 1; popIn(b); b.mark(i + 1); point(b.x, b.y, b.s * 0.6, 1); })]);
+        setBloc(2, 0, 'j’en ajoute ' + eq.b, 'I add ' + eq.b);
+        const B = placeRow(eq.b, 70 + 2 * cell(eq.a) + 30, fB, 0, eq.b); B.forEach(b => b.g.style.opacity = 0);
+        await talk('Bloc 2 : j’en ajoute ' + eq.b + '. ' + countWords(eq.b), 'Block 2: I add ' + eq.b + '. ' + countWords(eq.b), [null, ...B.map((b, i) => () => { b.g.style.opacity = 1; popIn(b, 0, [620, 60]); b.mark(i + 1); point(b.x, b.y, b.s * 0.6, 2); })]);
+        setBloc(3, 1, 'on réunit et on compte', 'put together and count');
+        blocks = A.concat(B); const tot = blocks.length;
+        await talk('Bloc 3 : je réunis les deux groupes.', 'Block 3: I put the two groups together.', [() => blocks.forEach((b, i) => { b.unmark(); const [px, py] = pos(i, tot, 90); b.moveTo(px, py, 700); })]);
+        await talk('Compte avec moi : touche chaque ' + nn(1) + ' !', 'Count with me: touch each ' + nn(1) + '!');
+        await tapEach(blocks, (b, n) => { b.mark(n); say(String(n), String(n)); });
+      } else if (eq.op === '-' && eq.unk === 'c') {
+        setBloc(1, 0, 'je pose ' + eq.a, 'I place ' + eq.a);
+        blocks = placeRow(eq.a, 90, fA, 0, eq.a); blocks.forEach(b => b.g.style.opacity = 0);
+        await talk('Bloc 1 : je pose ' + eq.a + ' ' + nn(eq.a) + '. ' + countWords(eq.a), 'Block 1: I place ' + eq.a + ' ' + nn(eq.a) + '. ' + countWords(eq.a), [null, ...blocks.map((b, i) => () => { b.g.style.opacity = 1; popIn(b); b.mark(i + 1); point(b.x, b.y, b.s * 0.6, 1); })]);
+        setBloc(2, 0, 'j’en enlève ' + eq.b, 'I take away ' + eq.b);
+        const gone = blocks.slice(eq.a - eq.b);
+        await talk('Bloc 2 : j’en enlève ' + eq.b + '. Hop, elles s’en vont !', 'Block 2: I take away ' + eq.b + '. Off they go!', [null, () => gone.forEach((b, i) => { b.unmark(); point(b.x, b.y, b.s * 0.6, 2); S('rect', { x: b.x - b.s / 2 + 2, y: b.y - b.s / 2 + 2, width: b.s - 4, height: b.s - 4, rx: 9, fill: 'none', stroke: '#ADB5BD', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, layer); A9(b.g, [{ transform: 'none', opacity: 1 }, { transform: `translate(${120 + i * 10}px,-160px) rotate(25deg) scale(0.5)`, opacity: 0 }], { duration: 900, delay: i * 120, easing: 'ease-in' }); })]);
+        blocks = blocks.slice(0, eq.a - eq.b); blocks.forEach(b => b.unmark());
+        setBloc(3, 1, 'on compte ce qui reste', 'count what is left');
+        await talk('Bloc 3 : combien en reste-t-il ? Touche chaque ' + nn(1) + ' qui reste !', 'Block 3: how many are left? Touch each ' + nn(1) + ' that stayed!');
+        await tapEach(blocks, (b, n) => { b.mark(n); say(String(n), String(n)); });
+      } else if (eq.op === '×' && eq.unk === 'c') {
+        const rows = eq.unk === 'a' ? eq.a : eq.a, per = eq.b; // a groups of b
+        setBloc(1, 0, eq.unk === 'c' ? rows + ' groupes' : 'je pose ' + eq.c, eq.unk === 'c' ? rows + ' groups' : 'I place ' + eq.c);
+        const s = Math.max(28, Math.min(64, 236 / Math.max(rows, 1) - 10, 500 / per));
+        const trays = [];
+        for (let r = 0; r < rows; r++) { const y = 46 + r * (s + 10); const tr = S('rect', { x: 300 - (per * s) / 2 - 12, y: y - s / 2 - 4, width: per * s + 24, height: s + 8, rx: 14, fill: '#fff', stroke: '#C5D0F0', 'stroke-width': 2.5, opacity: 0 }, layer); trays.push({ el: tr, y }); }
+        await talk(eq.unk === 'c' ? 'Bloc 1 : je fais ' + rows + ' groupes.' : 'Bloc 1 : j’ai ' + eq.c + ' ' + nn(eq.c) + ' à ranger en groupes de ' + (eq.unk === 'a' ? eq.b : eq.a) + '.', eq.unk === 'c' ? 'Block 1: I make ' + rows + ' groups.' : 'Block 1: I have ' + eq.c + ' ' + nn(eq.c) + ' to sort into groups of ' + (eq.unk === 'a' ? eq.b : eq.a) + '.', [() => trays.forEach((t, i) => { t.el.setAttribute('opacity', 1); A9(t.el, [{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: i * 140 }); }), () => point(300, trays[0].y, Math.max(40, per * s / 2), 1)]);
+        setBloc(2, 0, per + ' dans chaque groupe', per + ' in each group');
+        trays.forEach((t, r) => { for (let c = 0; c < per; c++) { const b = block(300 - (per * s) / 2 + c * s + s / 2, t.y, r % 2 ? fB : fA, s); b.g.style.opacity = 0; b.row = r; blocks.push(b); } });
+        await talk('Bloc 2 : je mets ' + per + ' ' + nn(per) + ' dans chaque groupe.', 'Block 2: I put ' + per + ' ' + nn(per) + ' in each group.', [() => blocks.forEach((b, i) => { b.g.style.opacity = 1; popIn(b, i * 60, [300, -40]); })]);
+        setBloc(3, 1, 'on compte de ' + per + ' en ' + per, 'count in ' + per + 's');
+        await talk('Bloc 3 : on compte de ' + per + ' en ' + per + '. Touche chaque groupe !', 'Block 3: we count in ' + per + 's. Touch each group!');
+        const heads = trays.map((t, r) => { const rb = blocks.filter(b => b.row === r); return { outer: rb[0].outer, g: rb[0].g, x: 300, y: t.y, s: Math.min(90, per * s / 2), rb }; });
+        heads.forEach(hh => hh.rb.forEach(b => b.outer.addEventListener('pointerdown', ev => { ev.stopPropagation(); hh.outer.dispatchEvent(new Event('pointerdown')); })));
+        await tapEach(heads, (hh, n) => { hh.rb.forEach(b => A9(b.g, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 400 })); hh.rb[hh.rb.length - 1].mark(n * per); say(String(n * per), String(n * per)); });
+      } else if (eq.op === '÷' || eq.op === '×') { // ÷ and the missing factor (4 × ? = 20): share the total into equal groups
+        const plates = eq.op === '÷' ? eq.b : (eq.unk === 'a' ? eq.b : eq.a), totalN = eq.op === '÷' ? eq.a : eq.c;
+        setBloc(1, 0, 'je pose ' + totalN, 'I place ' + totalN);
+        blocks = placeRow(totalN, 60, fA, 0, totalN); blocks.forEach(b => b.g.style.opacity = 0);
+        await talk('Bloc 1 : je pose ' + totalN + ' ' + nn(totalN) + '.', 'Block 1: I place ' + totalN + ' ' + nn(totalN) + '.', [() => blocks.forEach((b, i) => { b.g.style.opacity = 1; popIn(b, i * 50); })]);
+        setBloc(2, 0, plates + ' assiettes', plates + ' plates');
+        const pw = 540 / plates, P = Array.from({ length: plates }, (_, i) => ({ x: 30 + pw * i + pw / 2, y: 230, n: 0 }));
+        P.forEach((p, i) => { const e = S('ellipse', { cx: p.x, cy: p.y + 30, rx: Math.min(60, pw / 2 - 6), ry: 16, fill: '#fff', stroke: '#C5D0F0', 'stroke-width': 3 }, layer); A9(e, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: i * 120 }); });
+        await talk('Bloc 2 : je prépare ' + plates + ' assiettes.', 'Block 2: I set out ' + plates + ' plates.', [() => point(300, 260, 120, 2)]);
+        setBloc(3, 1, 'on partage un par un', 'share one by one');
+        await talk('Bloc 3 : on partage, une à une, chacun son tour. Touche pour donner !', 'Block 3: we share, one each, taking turns. Touch to give!');
+        const rounds = []; for (let k = 0; k < blocks.length; k += plates) { const L = blocks.slice(k, k + plates); rounds.push({ outer: L[0].outer, g: L[0].g, x: L[0].x, y: L[0].y, s: L[0].s, L }); }
+        rounds.forEach(r => r.L.forEach(b => b.outer.addEventListener('pointerdown', ev => { ev.stopPropagation(); r.outer.dispatchEvent(new Event('pointerdown')); })));
+        const s2 = Math.min(30, (pw - 20) / 3);
+        await tapEach(rounds, (r, n) => { r.L.forEach((b, j) => { const p = P[j]; const k = p.n++; b.moveTo(p.x - s2 + (k % 3) * s2, p.y + 12 - Math.floor(k / 3) * (s2 - 6), 520); A9(b.g, [{ transform: 'scale(1)' }, { transform: `scale(${s2 / b.s})` }], { duration: 520, fill: 'forwards' }); }); say(T('Un chacun : ', 'One each: ') + n, T('Un chacun : ', 'One each: ') + n); });
+      } else { // missing-number forms with + and −: fill the empty slots / send the extras away
+        const total = eq.op === '+' ? eq.c : eq.a, have = eq.op === '+' ? (eq.unk === 'a' ? eq.b : eq.a) : eq.c;
+        setBloc(1, 0, eq.op === '+' ? 'il en faut ' + total : 'il y en a ' + total, eq.op === '+' ? total + ' needed' : 'there are ' + total);
+        const slots = Array.from({ length: total }, (_, i) => { const [px, py] = pos(i, total, 100); const s = cell(total); const r = S('rect', { x: px - s / 2 + 2, y: py - s / 2 + 2, width: s - 4, height: s - 4, rx: 9, fill: '#fff', stroke: '#ADB5BD', 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0 }, layer); return { r, x: px, y: py, s }; });
+        await talk(eq.op === '+' ? 'Bloc 1 : il en faut ' + total + ' en tout. Je dessine ' + total + ' cases.' : 'Bloc 1 : au début, il y a ' + total + ' ' + nn(total) + '.', eq.op === '+' ? 'Block 1: we need ' + total + ' in all. I draw ' + total + ' boxes.' : 'Block 1: at first there are ' + total + ' ' + nn(total) + '.', [null, () => slots.forEach((sl, i) => { sl.r.setAttribute('opacity', 1); A9(sl.r, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: i * 50 }); })]);
+        if (eq.op === '+') {
+          setBloc(2, 0, 'j’en ai déjà ' + have, 'I already have ' + have);
+          const H9 = slots.slice(0, have).map((sl, i) => { const b = block(sl.x, sl.y, fA, sl.s); b.g.style.opacity = 0; return b; });
+          await talk('Bloc 2 : j’en ai déjà ' + have + '. ' + countWords(have), 'Block 2: I already have ' + have + '. ' + countWords(have), [null, ...H9.map((b, i) => () => { b.g.style.opacity = 1; popIn(b); b.mark(i + 1); point(b.x, b.y, b.s * 0.6, 2); })]);
+          setBloc(3, 1, 'on remplit les cases vides', 'fill the empty boxes');
+          await talk('Bloc 3 : combien de cases vides ? Touche chacune pour la remplir !', 'Block 3: how many empty boxes? Touch each one to fill it!');
+          const empty = slots.slice(have).map(sl => { const b = block(sl.x, sl.y, fB, sl.s); b.g.style.opacity = 0.15; return b; });
+          await tapEach(empty, (b, n) => { b.g.style.opacity = 1; popIn(b, 0, [620, 40]); b.mark(n); say(String(n), String(n)); });
+        } else {
+          blocks = slots.map(sl => block(sl.x, sl.y, fA, sl.s)); blocks.forEach(b => popIn(b));
+          setBloc(2, 0, 'il doit en rester ' + have, have + ' must stay');
+          await talk('Bloc 2 : à la fin, il doit en rester ' + have + '. Je garde ' + have + ' ' + nn(have) + '.', 'Block 2: at the end, ' + have + ' must stay. I keep ' + have + ' ' + nn(have) + '.', [null, () => { blocks.slice(0, have).forEach((b, i) => b.mark(i + 1)); point(blocks[0].x + (have - 1) * blocks[0].s / 2, blocks[0].y, Math.max(40, have * blocks[0].s / 2), 2); }]);
+          setBloc(3, 1, 'les autres s’en vont', 'the others leave');
+          await talk('Bloc 3 : touche les autres pour les faire partir, et compte-les !', 'Block 3: touch the others to send them away, and count them!');
+          await tapEach(blocks.slice(have), (b, n) => { b.mark(n); say(String(n), String(n)); A9(b.g, [{ transform: 'none', opacity: 1 }, { transform: 'translate(140px,-170px) rotate(25deg) scale(0.5)', opacity: 0.15 }], { duration: 800, delay: 200, easing: 'ease-in', fill: 'forwards' }); });
+        }
+      }
+      if (!alive) return;
+      // ----- Bloc 4: YOU DO -----
+      setBloc(4, 2, 'à toi !', 'your turn!');
+      const ask = eq.unk === 'c' ? eq.a + ' ' + opW + ' ' + eq.b + ' égale combien ?' : eq.unk === 'a' ? 'combien ' + opW + ' ' + eq.b + ' égale ' + eq.c + ' ?' : eq.a + ' ' + opW + ' combien égale ' + eq.c + ' ?';
+      const askEn = eq.unk === 'c' ? eq.a + ' ' + opW + ' ' + eq.b + ' equals how many?' : eq.unk === 'a' ? 'how many ' + opW + ' ' + eq.b + ' equals ' + eq.c + '?' : eq.a + ' ' + opW + ' how many equals ' + eq.c + '?';
+      point(300, 325, 70, 4);
+      await talk('Bloc 4 : ' + ask + ' À toi : choisis la bonne réponse !', 'Block 4: ' + askEn + ' Your turn: pick the right answer!');
+      const opts9 = [eq.ans]; for (const d9 of [1, -1, 2, -2, 3]) { const v = eq.ans + d9; if (v >= 0 && !opts9.includes(v) && opts9.length < 3) opts9.push(v); }
+      opts9.sort(() => Math.random() - 0.5);
+      let wrong = 0;
+      _rawST(() => { if (alive && !ctl.querySelector('.ok')) { const good = [...ctl.querySelectorAll('.bs-ans')].find(z => z.textContent === String(eq.ans)); if (good) good.classList.add('hint'); say('Recompte les ' + th[2] + ' : la réponse est sur l’écran !', 'Count the ' + th[4] + ' again: the answer is on the screen!'); } }, 20000);
+      opts9.forEach(v => { const b = H('button', { class: 'bs-ans', text: String(v) }, ctl); b.addEventListener('click', () => {
+        if (!alive) return;
+        if (v === eq.ans) { sfx.win ? sfx.win() : sfx.boing(); cheer(); ctl.querySelectorAll('button').forEach(z => z.disabled = true); b.classList.add('ok'); eqCard(true); try { confetti(40); } catch (e) {}
+          blocks.forEach((bk, i) => A9(bk.g, [{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], { duration: 500, delay: i * 40 }));
+          const full = (eq.unk === 'a' ? eq.ans : eq.a) + ' ' + opW + ' ' + (eq.unk === 'b' ? eq.ans : eq.b) + (T(' égale ', ' equals ')) + (eq.unk === 'c' ? eq.ans : eq.c);
+          talk('Bravo ! ' + full + '. Tu as tout compris !', 'Well done! ' + full + '. You got it!').then(() => wait(700)).then(() => close(true));
+        } else { wrong++; sfx.bad(); b.classList.add('no'); b.disabled = true; A9(b, [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 360 }); say('Presque ! Recompte les ' + th[2] + ' avec ton doigt.', 'Almost! Count the ' + th[4] + ' again with your finger.'); blocks.forEach((bk, i) => A9(bk.g, [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 400, delay: i * 90 })); if (wrong >= 2) { const good = [...ctl.querySelectorAll('.bs-ans')].find(z => z.textContent === String(eq.ans)); if (good) good.classList.add('hint'); } }
+      }); });
+    };
+    run();
+    return true;
+  }
+};
+
 function explainAnimated(container, t, q, onDone, opts) {
+  { const eq9 = BlockSim.parse(q && T(q.qf, q.qe)); if (eq9 && BlockSim.open(eq9, () => { try { onDone && onDone(); } catch (e) {} })) return; } // v1.84: a sum is explained with blocks
   opts = opts || {};
   const box = H('div', { class: 'xa-box' });
   if (opts.before && opts.before.parentNode === container) container.insertBefore(box, opts.before); else container.appendChild(box);
@@ -17324,6 +17581,7 @@ $('btn-help').addEventListener('click', () => {
         '<ol style="margin:6px 0 0 20px;color:#2B2D42;line-height:1.45;">' + stepsToShow.map(st => '<li>' + st + '</li>').join('') + '</ol>';
       ib.querySelector('#qz-ih-x').addEventListener('click', () => ib.remove());
       try { const cs9 = qh.q && convSpec(qh.q); if (cs9) convCard(ib, cs9, qh.answered ? 3 : 2); } catch (e) {}
+      try { const eq9 = BlockSim.parse(qh.q && T(qh.q.qf, qh.q.qe)); if (eq9) { const bb = H('button', { class: 'bs-ans', text: '🧱 ' + T('Voir en 4 blocs', 'See it in 4 blocks') }, ib); bb.style.cssText = 'font-size:1rem;min-height:46px;margin-top:8px;width:100%;box-shadow:0 4px 0 #1B1F4B'; bb.addEventListener('click', () => BlockSim.open(eq9)); } } catch (e) {}
       say(stepsToShow.join(' '), stepsToShow.join(' '), 0.76);
       return;
     }
@@ -17338,9 +17596,11 @@ $('btn-help').addEventListener('click', () => {
     '<div class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:0.98rem">' + mTxt + '</div>' +
     (tTxt ? '<div class="pp-weak" style="background:#F3F0FF;border-color:#D0BFFF">\u2728 ' + tTxt + '</div>' : '') +
     '<div class="pp-row" style="justify-content:center">' +
+    (BlockSim.find() ? '<button class="pp-close" id="hc-blocks" style="background:linear-gradient(135deg,#FF922B,#E8590C);margin-top:6px;">🧱 ' + T('4 blocs', '4 blocks') + '</button>' : '') +
     (activeZone && CH_DEMO[activeZone] ? '<button class="pp-close" id="hc-demo" style="background:linear-gradient(135deg,#06D6A0,#118AB2);margin-top:6px;">🎬 ' + T('Démo 3D', '3D Demo') + '</button>' : '') +
     '<button class="pp-close" id="hc-say" style="margin-top:6px;">\uD83D\uDD0A ' + T('Écouter', 'Listen') + '</button><button class="pp-close" id="hc-x" style="background:#5E60CE;margin-top:6px;">' + T('Compris !', 'Got it!') + '</button></div></div>';
   document.body.appendChild(hv);
+  const hcBl = hv.querySelector('#hc-blocks'); if (hcBl) hcBl.addEventListener('click', () => { hv.remove(); BlockSim.open(BlockSim.find()); });
   const hcDemo = hv.querySelector('#hc-demo');
   if (hcDemo) hcDemo.addEventListener('click', () => {
     hv.remove();
@@ -17621,7 +17881,7 @@ _rawSI(() => {
   } catch (e) {}
 }, 300);
 addEventListener('pagehide', () => { try { persist(); if (SYNC.code()) { SYNC.lastAt = 0; SYNC.run(true); } } catch (e) {} }); // autosave when the app is closed // v1.76: invitation links, save links, payments — for every player
-window.__WORLD__ = { A11Y, TeachSim, openCountryPicker, openAsk, askNorm, ctySearch, renderSearch, convSpec, convCard, lessonConv, autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+window.__WORLD__ = { A11Y, TeachSim, BlockSim, openCountryPicker, openAsk, askNorm, ctySearch, renderSearch, convSpec, convCard, lessonConv, autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>
