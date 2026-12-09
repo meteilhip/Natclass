@@ -15,7 +15,7 @@ mkdirSync('map-failures', { recursive: true });
 const fails = [];
 for (const [w, h] of SCREENS) for (const grade of [0, 3, 6]) for (const lang of ['fr', 'en']) {
   const pg = await browser.newPage({ viewport: { width: w, height: h } });
-  await pg.addInitScript(([g, l]) => { localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: l, sound: false, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 }, onboarded: 1 })); }, [grade, lang]);
+  await pg.addInitScript(([g, l]) => { localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: l, sound: false, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 }, onboarded: 1 })); }, [grade, lang]);
   await pg.goto(URL0, { waitUntil: 'load' });
   await pg.waitForTimeout(1300);
   await pg.evaluate(() => { document.querySelectorAll('#net-toast, .toast').forEach(e => e.remove()); const o = document.getElementById('cp-ov'); if (o) o.remove(); ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('on'); }); });

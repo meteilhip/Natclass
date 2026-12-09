@@ -16,7 +16,7 @@ async function combo(w, h, grade) {
   const pg = await browser.newPage({ viewport: { width: w, height: h } });
   const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
-  await pg.addInitScript(g => { localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: 'fr', sound: false, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: {} })); }, grade);
+  await pg.addInitScript(g => { localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: 'fr', sound: false, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: {} })); }, grade);
   await pg.goto(APP, { waitUntil: 'load' });
   await pg.waitForTimeout(1200);
   await pg.evaluate(() => { const o = document.getElementById('cp-ov'); if (o) o.remove(); ['pp-overlay', 'pg-overlay', 'fs-overlay', 'kp-overlay', 'cp-overlay'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('on'); }); });

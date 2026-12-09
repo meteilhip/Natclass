@@ -8,6 +8,9 @@
 //   AUTO   — a game never waits on a "next / continue / finish" tap: it moves on by itself (owner report
 //            v1.76: Code with Momo stopped on 🏆 TERMINER), and the end-of-chapter card opens the next chapter.
 //   PROG   — the progress strip is visible, says how many rounds are left, and never covers the game.
+//   SCROLL — (owner report v1.79: "impossible to scroll down") anything taller than the screen scrolls with
+//            a real finger drag, nothing tappable is left out of reach below the screen, and the long
+//            pickers (country list) scroll too.
 // Needs the dev server (node scripts/dev-server.mjs). Run: node scripts/play-test.mjs  (GRADES=0,3 to narrow)
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -27,7 +30,7 @@ async function newPage(grade) {
   pg.on('pageerror', e => pg.errs.push(e.message));
   await pg.addInitScript(g => {
     if (sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted', '1');
-    localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: 'fr', sound: false, country: 'CM', countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } }));
+    localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: g, lang: 'fr', sound: false, country: 'CM', countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } }));
   }, grade);
   await pg.goto(APP, { waitUntil: 'load' });
   await pg.waitForTimeout(1200);
@@ -44,6 +47,7 @@ const SNAP = () => {
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.pointerEvents === 'none' || +cs.opacity === 0) return false;
     const r = e.getBoundingClientRect(); return r.width > 6 && r.height > 6;
   });
+  const scrollerOf = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 2) return a; } return null; };
   const vis = [], cut = [];
   els.forEach(e => {
     const clip = e.querySelector && e.querySelector('[clip-path] > rect'); // a jigsaw piece: only its clipped slice is visible
@@ -52,13 +56,15 @@ const SNAP = () => {
     if (!inside) return;
     vis.push({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
     const big = r.width < vw * 0.9; // ignore full-width panels
-    if (big && (r.left < -3 || r.right > vw + 3 || r.bottom > vh + 3)) cut.push((e.textContent || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 14) + ` [${Math.round(r.left)},${Math.round(r.right)}]`);
+    if (big && (r.left < -3 || r.right > vw + 3 || (r.bottom > vh + 3 && !scrollerOf(e)))) cut.push((e.textContent || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 14) + ` [${Math.round(r.left)},${Math.round(r.right)}]`);
   });
   const RE = /(suivant|suivante|continuer|terminer|niveau suivant|essai suivant|next|continue|finish)/i;
   const nextUp = [...host.querySelectorAll('button, g.grab')].some(e => { if (e.closest('.act-menu, [data-noauto]')) return false; const t = (e.textContent || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 60 || !RE.test(t) || /valider|submit/i.test(t)) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 8 && cs.display !== 'none' && cs.visibility !== 'hidden' && (e.tagName !== 'BUTTON' || (!e.disabled && (!e.classList.contains('qz-next') || e.classList.contains('on')))); });
+  const unreach = [...host.querySelectorAll('button, .qz-opt')].filter(e => { if (e.closest('svg')) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false; const r = e.getBoundingClientRect(); return r.height > 6 && r.top >= vh - 2 && !scrollerOf(e); }).map(e => (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 16));
+  let scr = null; host.querySelectorAll('*').forEach(a => { if (scr || a.closest('svg')) return; const cs = getComputedStyle(a); if (/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 40 && a.clientHeight > 120) { const r = a.getBoundingClientRect(); scr = { x: Math.round(r.left + r.width / 2), y: Math.round(Math.min(vh - 60, r.top + r.height * 0.7)), y2: Math.round(Math.max(top + 40, r.top + r.height * 0.25)) }; a.__scrTest = 1; } });
   const gp = document.getElementById('game-prog'), gr = gp.getBoundingClientRect();
   return {
-    nextUp, zone: W9.activeZone, vis: vis.length, pick: vis.length ? vis[Math.floor(Math.random() * vis.length)] : null, cut,
+    unreach, scr, nextUp, zone: W9.activeZone, vis: vis.length, pick: vis.length ? vis[Math.floor(Math.random() * vis.length)] : null, cut,
     cheer: document.body.classList.contains('cheering') || document.getElementById('cheer-card').classList.contains('on'),
     idx: W9.Rounds.idx, sub: W9.Rounds.subN || 0, menu: !!host.querySelector('.act-menu, .prep-hub'),
     gpOn: getComputedStyle(gp).display !== 'none', gpTxt: document.getElementById('gp-lbl').textContent, gpBottom: gr.bottom, top,
@@ -66,6 +72,12 @@ const SNAP = () => {
   };
 };
 
+async function drag(pg, x, y1, y2) { // a real finger: touchStart → moves → touchEnd (honours touch-action like a phone)
+  const cdp = pg.__cdp || (pg.__cdp = await pg.context().newCDPSession(pg));
+  const tp = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await tp('touchStart', y1); for (let k = 1; k <= 16; k++) { await tp('touchMove', Math.round(y1 + (y2 - y1) * k / 16)); await pg.waitForTimeout(10); } await tp('touchEnd', y2);
+  await pg.waitForTimeout(450);
+}
 async function playGame(pg, zk, act, tag, checkCheer) {
   games++;
   await pg.evaluate(([k, a]) => { const W9 = window.__WORLD__; W9.enterZone(k, a); }, [zk, act]);
@@ -74,7 +86,7 @@ async function playGame(pg, zk, act, tag, checkCheer) {
   await pg.evaluate(() => { const b = [...document.querySelectorAll('#scene-game g.grab')].find(b => /PARTI|GO!/.test(b.textContent)); if (b) b.dispatchEvent(new Event('click')); });
   await pg.evaluate(() => { const s = document.getElementById('chd-skip'); if (s) s.click(); });
   await pg.waitForTimeout(700);
-  const t0 = Date.now(); let lastVisAt = Date.now(), idx0 = null, sub0 = 0, moved = false, demoDone = false, cutSeen = null, gpChecked = false;
+  const t0 = Date.now(); let lastVisAt = Date.now(), idx0 = null, sub0 = 0, moved = false, demoDone = false, cutSeen = null, gpChecked = false, scrChecked = false, unreachSeen = null;
   while (Date.now() - t0 < PLAY_MS) {
     const s = await pg.evaluate(SNAP);
     if (!s.zone) { fails.push(tag + ': the game left the island by itself'); return; }
@@ -85,6 +97,17 @@ async function playGame(pg, zk, act, tag, checkCheer) {
     if (s.vis) lastVisAt = Date.now();
     else if (Date.now() - lastVisAt > 5200) { fails.push(tag + ': STUCK — nothing to tap on screen for 5 s' + (demoDone ? ' (after the 💡 → 🎬 demo)' : '')); await pg.screenshot({ path: `play-failures/${tag.replace(/[^\w-]+/g, '_')}.png`, timeout: 8000 }).catch(() => {}); return; }
     if (s.cut.length && !cutSeen) cutSeen = s.cut.slice(0, 3).join(' · ');
+    if (s.unreach.length && !unreachSeen) unreachSeen = s.unreach.slice(0, 3).join(' · ');
+    if (s.scr && !scrChecked) { // SCROLL: a finger drag really scrolls the tall panel
+      scrChecked = true;
+      // the finger may scroll the big panel or an inner list: any of them moving counts
+      await pg.evaluate(() => { document.querySelectorAll('#scene-game *').forEach(e => { if (!e.closest('svg') && e.scrollHeight > e.clientHeight + 2) e.__st0 = e.scrollTop; }); });
+      await drag(pg, s.scr.x, s.scr.y, s.scr.y2);
+      const movedS = await pg.evaluate(() => { let m = false; document.querySelectorAll('#scene-game *').forEach(e => { if (e.__st0 != null) { if (e.scrollTop > e.__st0) m = true; e.scrollTop = e.__st0; delete e.__st0; } delete e.__scrTest; }); return m; });
+      const before = 0, after = movedS ? 1 : 0;
+      if (after <= before && await pg.evaluate(() => !!document.querySelector('#scene-game .quiz-wrap, #scene-game .qz-panel'))) fails.push(tag + ': SCROLL — the panel is taller than the screen but a finger drag does not scroll it ' + (process.env.DEBUG ? JSON.stringify(s.scr) + ' ' + await pg.evaluate(p => { let x = document.elementFromPoint(p.x, p.y), o = []; while (x) { o.push((x.id || x.className.baseVal || x.className || x.tagName).toString().slice(0, 16) + ':' + x.scrollHeight + '/' + x.clientHeight); x = x.parentElement; } return o.join('>'); }, s.scr) : ''));
+      lastVisAt = Date.now(); continue;
+    }
     if (!gpChecked && Date.now() - t0 > 1500) {
       gpChecked = true;
       if (!s.gpOn) fails.push(tag + ': PROG — no progress strip while playing');
@@ -103,13 +126,14 @@ async function playGame(pg, zk, act, tag, checkCheer) {
       let gone = false;
       const sig0 = await pg.evaluate(() => document.getElementById('scene-game').innerText + '|' + document.querySelector('#scene-game svg.stage, #scene-game')?.textContent.length + '|' + window.__WORLD__.Rounds.idx);
       for (let w = 0; w < 32 && !gone; w++) { await pg.waitForTimeout(500); const s2 = await pg.evaluate(SNAP); gone = !s2.nextUp || (await pg.evaluate(() => document.getElementById('scene-game').innerText + '|' + document.querySelector('#scene-game svg.stage, #scene-game')?.textContent.length + '|' + window.__WORLD__.Rounds.idx)) !== sig0; }
-      if (!gone) { fails.push(tag + ': AUTO — waits on a next/finish button instead of moving on by itself'); return; }
+      if (!gone) { const nb = await pg.evaluate(() => [...document.querySelectorAll('#scene-game button, #scene-game g.grab')].map(e => (e.textContent || '').replace(/\s+/g, ' ').trim()).filter(t => t && t.length < 60 && /(suivant|suivante|continuer|terminer|next|continue|finish)/i.test(t)).join(' | ')); await pg.screenshot({ path: `play-failures/${tag.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {}); fails.push(tag + ': AUTO — waits on a next/finish button instead of moving on by itself: ' + nb); return; }
       moved = true; continue;
     }
     if (s.pick) { await pg.mouse.click(s.pick.x, s.pick.y); }
     await pg.waitForTimeout(650);
   }
   if (cutSeen) fails.push(tag + ': EDGE — cut by the screen edge: ' + cutSeen);
+  if (unreachSeen) fails.push(tag + ': SCROLL — out of reach below the screen (nothing scrolls to it): ' + unreachSeen);
   if (checkCheer) { // finishing a chapter opens the next one by itself
     const nx = await pg.evaluate(() => { const W9 = window.__WORLD__; W9.Rounds.zone = W9.activeZone; W9.Rounds.over = false; W9.zoneComplete(); const n = document.getElementById('cheer-btn').textContent; return { cur: W9.ZoneAct.cur, hasNext: /➡/.test(n) }; });
     if (nx.hasNext) {
@@ -131,7 +155,9 @@ async function runGrade(grade) {
       return [z.key, acts];
     });
   });
+  const ONLY = (process.env.ZONES || '').split(',').filter(Boolean);
   for (const [zk, acts] of plan) {
+    if (ONLY.length && !ONLY.includes(zk)) continue;
     for (const [ai, a] of acts.entries()) {
       const tag = `[${W}x${H} g${grade}] ${zk}${a ? '/' + a : ''}`;
       try { await playGame(pg, zk, a, tag, ai === 0 && acts.length > 1); } catch (e) { fails.push(tag + ': ' + e.message.split('\n')[0]); }
@@ -142,7 +168,23 @@ async function runGrade(grade) {
   pg.errs.forEach(e => fails.push(`[g${grade}] page error: ${e}`));
   await pg.context().close();
 }
-await Promise.all(GRADES.map(runGrade));
+async function pickers() { // the long lists scroll with a finger too
+  const pg = await newPage(6);
+  for (const [name, open, box] of [['country picker', () => window.__WORLD__.openCountryPicker ? window.__WORLD__.openCountryPicker() : document.querySelector('#grade-dock .gpill.cty').click(), '#cty-card'], ['Prépa · subjects', () => { window.__WORLD__.enterZone('academy', 'revision'); }, '.quiz-wrap']]) {
+    await pg.evaluate(open); await pg.waitForTimeout(1400);
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('#scene-game g.grab')].find(b => /PARTI|GO!/.test(b.textContent)); if (b) b.dispatchEvent(new Event('click')); }); await pg.waitForTimeout(900);
+    await pg.evaluate(() => { const k = document.getElementById('chd-skip'); if (k) k.click(); }); await pg.waitForTimeout(900);
+    await pg.evaluate(() => { const l = [...document.querySelectorAll('.prep-link')].find(b => /trimestre|term/i.test(b.textContent)); if (l) l.click(); });
+    await pg.waitForTimeout(600);
+    await pg.evaluate(() => { const c = [...document.querySelectorAll('.prep-card')][0]; if (c) c.click(); }); await pg.waitForTimeout(600);
+    const m = await pg.evaluate(b => { const e = document.querySelector(b); if (!e) return null; const r = e.getBoundingClientRect(); return { sh: e.scrollHeight, ch: e.clientHeight, x: r.left + r.width / 2, y: Math.min(innerHeight - 60, r.top + r.height * 0.75), y2: Math.max(60, r.top + r.height * 0.25) }; }, box);
+    if (!m) { fails.push('SCROLL — ' + name + ' did not open'); continue; }
+    if (m.sh > m.ch + 20) { await drag(pg, m.x, m.y, m.y2); const st = await pg.evaluate(b => document.querySelector(b).scrollTop, box); if (st <= 0) fails.push('SCROLL — ' + name + ' is taller than the screen but does not scroll with a finger'); }
+    await pg.evaluate(() => { document.querySelectorAll('#cty-overlay').forEach(e => e.classList.remove('on')); try { window.__WORLD__.showMap(); } catch (e) {} }); await pg.waitForTimeout(300);
+  }
+  await pg.context().close();
+}
+await Promise.all([...GRADES.map(runGrade), pickers()]);
 await browser.close();
 fails.forEach(f => console.log('✗ ' + f));
 console.log(fails.length

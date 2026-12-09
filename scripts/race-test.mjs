@@ -27,7 +27,7 @@ async function device(name, w, h, online = true, country = 'CM') {
   const pg = await ctx.newPage();
   pg.on('pageerror', e => F(name + ' page error: ' + e.message));
   await pg.addInitScript(([api, on, cty]) => {
-    localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 3, lang: 'fr', sound: false, country: cty, countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } }));
+    localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 3, lang: 'fr', sound: false, country: cty, countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } }));
     localStorage.setItem('nateiva_race_url', on ? api : 'http://localhost:1/none');
   }, [API, online, country]);
   await pg.goto(APP, { waitUntil: 'load' });

@@ -27,7 +27,7 @@ async function device(name, country = 'CM', w = 390, h = 844) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   const pg = await ctx.newPage();
   pg.on('pageerror', e => F(name + ' page error: ' + e.message));
-  await pg.addInitScript(([b, c]) => { localStorage.setItem('nateiva_pay_url', b + '/v1/pay'); localStorage.setItem('nateiva_race_url', b + '/v1/race'); localStorage.setItem('nateiva_sync_url', b); if (sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 3, lang: 'fr', sound: false, country: c, countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } })); }, [B, country]);
+  await pg.addInitScript(([b, c]) => { localStorage.setItem('nateiva_pay_url', b + '/v1/pay'); localStorage.setItem('nateiva_race_url', b + '/v1/race'); localStorage.setItem('nateiva_sync_url', b); if (sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted', '1'); localStorage.setItem('nateiva_clean_v163', '1'); localStorage.setItem('nateiva_world_v1', JSON.stringify({ grade: 3, lang: 'fr', sound: false, country: c, countryChosen: 1, companion: { kind: 'coco', name: 'Coco', level: 1 }, seenIntro: {}, demoSeen: { __all: 1 } })); }, [B, country]);
   await pg.goto(APP, { waitUntil: 'load' });
   await pg.waitForTimeout(1300);
   return pg;

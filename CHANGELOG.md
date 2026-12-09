@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.80.0 — 2026-12-08
+**Zero friction: fewer buttons, one obvious next step, an assistant one tap away, and every long screen scrolls.**
+- **✨ Demande (assistant), on every screen.** One tap opens "Que veux-tu faire ? Je t'y emmène !". The child types or speaks (🎤, where the phone can listen) a wish or a question: *jouer avec mes amis*, *changer de classe*, *fractions*, *examen*, *pourquoi il pleut ?*. Up to three matching actions appear first and take the child there in one tap. Sage's answers, quiz topics and islands follow, a few at a time. With nothing typed, it shows 4–6 quick wishes for where the child is (in a game: help, hear again, map, Prépa).
+- **Search bar in both country lists** (welcome step 1 and "Mon pays"). Accents are optional, and French, English and everyday names all work (Ivory Coast, Kinshasa, RDC/DRC, Brazzaville, UK/England, USA…). Empty regions hide, and Enter picks the first match.
+- **Calmer bars.**
+  - Map: 🏠 · 🎓 Prépa École · ✨ Demande · ⋯ · ⭐.
+  - In a game: ⬅ · 🏠 · ✨ · 💡 · ⋯ · ⭐.
+  - Language, sound, music, help, parents, hero, country, save and "play with friends" are in ⋯ (and in the assistant).
+- **Prépa École home rethought.**
+  - One big card starts the right revision straight away: this term, and the next subject not done yet ("Maths · Trimestre 1 · 10 questions · 0/5 matières faites").
+  - Under it, two tiles (📝 Examen blanc, ⚔️ Défi robot) and quiet links (💪 your weakest topic, 🧭 other subject or term).
+  - The programme block and the "specific topic" card are gone: the assistant finds any topic.
+- **Every long screen scrolls with a finger.** Scrolling panels get touch-action pan-y and contained overscroll. A new SCROLL law in the play test drags a real finger on every game's tall panel, flags anything tappable left below the screen with nothing to scroll to it, and checks that the country list and Prépa lists scroll.
+- **Théâtre Kalulu:** while the story plays, a "⏭ À moi !" pill lets the child jump straight to their choice. The screen never has nothing to touch.
+- **Free drawing (Atelier magique):** ✅ TERMINER is the child's own choice and is never pressed for them.
+- **Phones: no small scroll box inside a scrolling page.** The code list (Code Cart) and reading passages now grow, and the page itself scrolls. Before, a finger placed on them scrolled nothing.
+- **Fix: step-by-step lessons stopped moving on by themselves after the first step** when the same "▶ Étape suivante" button stays on screen (Labo des Maths lessons). The re-arm check sat after an early return and never ran.
+- **Test fix that matters:** the PLAY, MAP, JOURNEY, RACE and PAY test fixtures were wiped by the one-time storage clean-up, so the play test only ever ran Maternelle games, under the welcome card. Now the fixtures set the clean-up flag: the play test really plays MAT, CE1, CE2 and CM2 (260 games, up from 148), which is how the theatre, Code Cart and drawing issues above were found.
+- **Old versions no longer stay open on a phone.** If an update arrives while a child is in a game, the app now reloads the moment they are back on the map (before, it waited for a manual reload).
+
 ## v1.79.1 — 2026-12-08
 - **Prépa École explains like the island lessons.** A wrong answer in a revision test or in topic practice now opens the same teaching, right under the question: ① the steps appear one by one, ② the animated 3D demo plays phrase by phrase in the warm slow voice (the phrase being said lights up and the picture moves on it), ③ the trick to remember. "Question suivante" waits until the explanation ends (or "J'ai compris"); "🔁 Revoir" replays it.
 - **Tiny phones:** below 300 px the map's Prépa button shows just 🎓 so the ⭐ counter stays on screen.

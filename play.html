@@ -470,6 +470,36 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 .gps.done i{ width:100%; background:linear-gradient(135deg,#FF2A32,#E5252A); }
 #gp-lbl{ flex:0 0 auto; font-weight:900; font-size:12px; line-height:1; color:#2B2D42; white-space:nowrap; }
 #gp-lbl b{ color:#E5252A; }
+/* v1.79.2 ZERO-FRICTION: a clean map bar (🏠 · 🎓 Prépa · ✨ Demande · ⋯ · ⭐) and an assistant one tap away, everywhere */
+body:not(.ingame) #btn-lang, body:not(.ingame) #btn-sound, body:not(.ingame) #btn-music, body:not(.ingame) #btn-parent, body:not(.ingame) #btn-help, body:not(.ingame) #btn-search{ display:none !important; }
+body:not(.ingame) #btn-more{ display:flex !important; }
+body.ingame #btn-search{ display:none !important; }
+#btn-ask{ width:auto; padding:0 14px; gap:6px; display:inline-flex; align-items:center; font-weight:900; font-size:0.95rem; color:#3B2A00; background:linear-gradient(135deg,#FFE066,#FFB703); }
+#btn-ask span{ font-size:0.9rem; }
+body.ingame #btn-ask{ padding:0; justify-content:center; }
+body.ingame #btn-ask span{ display:none; }
+body.askmini #btn-ask span{ display:none; }
+body.askmini #btn-ask{ padding:0; justify-content:center; width:var(--hb, 44px); }
+@media (max-width: 340px){ body.ingame #btn-home{ display:none !important; } }
+#ask-title{ font-weight:900; color:#3F3D9E; font-size:clamp(1.02rem,4.4vw,1.2rem); margin:0 4px 8px; }
+#ask-mic{ flex:none; width:46px; height:46px; border-radius:50%; border:none; background:linear-gradient(135deg,#5E60CE,#3F3D9E); color:#fff; font-size:1.2rem; cursor:pointer; }
+#ask-mic.rec{ background:linear-gradient(135deg,#FF2A32,#E5252A); animation:prepPulse 1.2s infinite; }
+.ask-acts{ display:flex; flex-direction:column; gap:8px; margin:4px 0 12px; }
+.ask-act{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-radius:18px; border:2px solid rgba(17,24,39,0.14); background:#fff; font:inherit; font-weight:900; color:#2B2D42; cursor:pointer; box-shadow:0 4px 12px rgba(27,31,75,0.08); animation:prepIn 0.3s ease both; }
+.ask-act .ai{ flex:none; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:#F1F3FA; font-size:1.3rem; font-weight:900; color:#3F3D9E; }
+.ask-act small{ display:block; font-weight:700; color:#6C757D; font-size:0.78rem; margin-top:2px; }
+.ask-act .ag{ margin-left:auto; color:#E5252A; font-size:1.1rem; }
+.ask-sec{ font-weight:900; color:#868E96; font-size:0.78rem; margin:10px 2px 6px; }
+.ask-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
+.ask-chip{ border:2px solid #5E60CE33; background:#F5F4FF; color:#3F3D9E; font:inherit; font-weight:900; font-size:0.9rem; padding:9px 14px; border-radius:999px; cursor:pointer; animation:prepIn 0.3s ease both; }
+.cty-search{ display:block; width:100%; box-sizing:border-box; margin:4px 0 8px; padding:12px 16px; border-radius:999px; border:2px solid #C9D3EE; font:inherit; font-size:1rem; font-weight:700; outline:none; background:#fff; }
+.cty-search:focus{ border-color:#5E60CE; box-shadow:0 0 0 4px #5E60CE22; }
+.cty-search{ position:sticky; top:0; z-index:3; }
+#search-input{ min-width:0; }
+#search-close{ flex:none; width:46px; height:46px; }
+#search-results > .ask-sec, #search-results > .ask-chips, #search-results > .ask-acts, #search-results > .sage-chips, #search-results > .sage-card{ grid-column:1/-1; }
+@media (max-width:420px){ #search-panel{ padding:12px; border-width:3px; } #search-input{ font-size:0.95rem; padding:9px 14px; } #ask-mic, #search-close{ width:42px; height:42px; } }
+.cty-none{ grid-column:1/-1; text-align:center; font-weight:800; color:#868E96; padding:10px; }
 /* v1.79.1 animated explanation inside Prépa tests */
 @keyframes xaIn { from{ opacity:0; transform:translateX(-12px); } to{ opacity:1; transform:none; } }
 .xa-box{ margin:12px 0; padding:12px; border-radius:20px; background:#FFFDF5; border:3px solid #FFD23F; box-shadow:0 6px 16px rgba(27,31,75,0.10); }
@@ -493,6 +523,29 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 .prep-h{ font-weight:900; font-size:clamp(1.05rem,4.6vw,1.35rem); color:#3F3D9E; text-align:center; margin:2px 0 6px; }
 .prep-lead{ font-weight:900; font-size:clamp(1rem,4.4vw,1.25rem); color:#2B2D42; text-align:center; margin:8px 0 12px; }
 .prep-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+/* v1.79.2 Prépa home: one hero card, two tiles, quiet links — nothing else */
+.prep-hero{ position:relative; display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:18px 50px 18px 16px; margin:4px 0 12px; border-radius:26px; border:none; cursor:pointer; font:inherit; color:#fff; background:linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #1B1F4B)); box-shadow:0 12px 26px color-mix(in srgb, var(--c) 40%, transparent); animation:prepIn 0.42s ease both, prepPulse 2s ease-in-out 0.8s infinite; }
+.prep-hero .ph-ic{ flex:none; width:64px; height:64px; border-radius:20px; background:rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; font-size:34px; }
+.prep-hero .ph-tx{ display:flex; flex-direction:column; min-width:0; }
+.prep-hero small{ font-size:0.78rem; font-weight:900; opacity:0.9; }
+.prep-hero b{ font-size:clamp(1rem,5vw,1.3rem); line-height:1.15; overflow-wrap:break-word; word-break:normal; }
+.prep-hero, .prep-hero *{ word-break:normal !important; overflow-wrap:break-word !important; }
+@media (max-width:360px){ .prep-hero .ph-ic{ display:none; } .prep-hero{ padding:14px 38px 14px 14px; } .prep-hero .ph-go{ right:12px; } }
+.prep-hero i{ font-style:normal; font-size:0.8rem; font-weight:700; opacity:0.92; margin-top:2px; }
+.prep-hero .ph-go{ position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:1.4rem; }
+.prep-duo{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.prep-tile{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 6px; border-radius:22px; background:#fff; border:3px solid var(--c); font:inherit; font-weight:900; color:#2B2D42; cursor:pointer; animation:prepIn 0.4s ease both; box-shadow:0 6px 14px rgba(27,31,75,0.08); }
+.prep-tile span{ font-size:30px; line-height:1; }
+.prep-tile b{ font-size:0.95rem; text-align:center; }
+.prep-more{ display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:12px; }
+.prep-link{ border:none; background:none; font:inherit; font-weight:800; color:#4A4DB8; font-size:0.9rem; padding:8px 10px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#4A4DB855; }
+@media (prefers-reduced-motion: reduce){ .prep-hero, .prep-tile{ animation:none; } }
+/* v1.79.2 in-game bar: ⬅ 🏠 ✨ 💡 ⋯ ⭐ — language and replay live in ⋯ and the mission bar 🔊 */
+body.ingame #btn-lang, body.ingame #btn-say{ display:none !important; }
+/* phones: no small scroll box inside a scrolling page (a finger on it would scroll nothing) — the page scrolls instead */
+@media (max-width:760px){ .cc-lines, .qz-passage{ max-height:none !important; overflow-y:visible !important; } }
+/* every scrolling panel scrolls with a finger, everywhere */
+.quiz-wrap, #scene-map.scroll, #cty-card, #hero-card, #search-panel, #search-results, .pp-card, #pp-overlay, #tg-overlay{ touch-action:pan-y; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 @media (min-width:720px){ .prep-grid:not(.one){ grid-template-columns:1fr 1fr; } }
 .prep-card{ position:relative; display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px 44px 14px 14px; border-radius:22px; background:#fff; border:3px solid var(--c); color:#2B2D42; cursor:pointer; font:inherit; box-shadow:0 8px 20px rgba(27,31,75,0.12); animation:prepIn 0.42s ease both; }
 .prep-card .pc-ic{ flex:none; width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:900; color:#fff; background:var(--c); }
@@ -671,6 +724,7 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
     <button class="hbtn ig" id="btn-back" title="Retour / Back" aria-label="Retour / Back">⬅</button>
     <button class="hbtn" id="btn-home" title="Île / Island" aria-label="Accueil / Home"></button>
     <button class="hbtn" id="btn-prep" title="Prépa École / School Prep" aria-label="Prépa École / School Prep">🎓<span>Prépa École</span></button>
+    <button class="hbtn" id="btn-ask" title="Demande-moi / Ask me" aria-label="Assistant">✨<span id="btn-ask-l">Demande</span></button>
     <button class="hbtn alt" id="btn-lang" title="FR / EN"></button>
     <button class="hbtn sun" id="btn-sound" title="Son / Sound"></button>
     <button class="hbtn sun" id="btn-music" title="Musique / Music"></button>
@@ -692,7 +746,8 @@ body.ingame .quiz-wrap{ padding-top:calc(var(--stageTop, 92px) + 6px); }
   <div id="confetti-layer"></div>
   <div id="search-overlay">
     <div id="search-panel">
-      <div id="search-head"><input id="search-input" type="text" autocomplete="off" spellcheck="false"><button id="search-close">✖</button></div>
+      <div id="ask-title"></div>
+      <div id="search-head"><input id="search-input" type="text" autocomplete="off" spellcheck="false"><button id="ask-mic" title="Parle / Speak" aria-label="Micro">🎤</button><button id="search-close">✖</button></div>
       <div id="search-results"></div>
     </div>
   </div>
@@ -2164,7 +2219,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.79.1';
+const APP_VERSION = '1.80.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -5938,7 +5993,7 @@ function buildGrandDefi(host, z) {
     { // HELP THAT DRAWS THE WAY: reveal the method steps one by one — never the answer itself
       const sList9 = (isEN() ? q.se : q.sf) || [];
       if (sList9.length) {
-        const hb9 = H('button', { class: 'qz-chip', text: '\uD83C\uDD98 ' + T('Je suis perdu — montre-moi le chemin', 'I\u2019m lost — show me the way') }, p);
+        const hb9 = H('button', { class: 'qz-chip', 'data-noauto': '1', text: '\uD83C\uDD98 ' + T('Je suis perdu — montre-moi le chemin', 'I\u2019m lost — show me the way') }, p);
         const box9 = H('div', {}, p);
         box9.style.cssText = 'display:none;background:#F3F0FF;border:3px solid #D0BFFF;border-radius:14px;padding:10px 12px;font-weight:800;color:#4A3AA8;margin:6px 0;text-align:left;';
         let rev9 = 0;
@@ -8108,7 +8163,14 @@ ZONE_BUILDERS.theatre = function (host) {
     say(L.fr, L.en);
     const ms = Math.max(2600, T(L.fr, L.en).length * (D() <= 1 ? 110 : 80));
     lineIdx++;
-    setTimeout(playLine, ms);
+    clearTimeout(playLine._t); playLine._t = setTimeout(playLine, ms);
+    // v1.80: the child is never left with nothing to touch — ⏭ jumps straight to their turn
+    if (!answerG.querySelector('.th-skip')) {
+      const sk = S('g', { class: 'grab th-skip', transform: `translate(${PT(750, 425)},${PT(890, 1010)})` }, answerG);
+      S('rect', { x: -110, y: -34, width: 220, height: 68, rx: 34, fill: '#fff', stroke: '#F25CA2', 'stroke-width': 5 }, sk);
+      S('text', { x: 0, y: 11, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 900, fill: '#C2255C', 'font-family': 'inherit' }, sk).textContent = '⏭ ' + T('À moi !', 'My turn!');
+      sk.addEventListener('pointerdown', ev => { ev.preventDefault(); sfx.tap(); clearTimeout(playLine._t); stopVoice(); lineIdx = story.lines.length; sk.remove(); playLine(); });
+    }
   }
   function askQuestion() {
     if (activeZone !== 'theatre') return;
@@ -10404,7 +10466,7 @@ ZONE_BUILDERS.create = function (host) {
   S('rect', { x: -16, y: -10, width: 32, height: 20, rx: 6, fill: '#FF9BC0', stroke: '#E5252A', 'stroke-width': 2.5, transform: 'rotate(-20)' }, er);
   er.addEventListener('pointerdown', () => { eraser = true; sfx.tap(); document.querySelectorAll('[data-pal]').forEach(b => b.setAttribute('stroke', '#C9D3EE')); erBg.setAttribute('stroke', '#E5252A'); say('Gomme magique !', 'Magic eraser!'); });
   // done button — clear labelled pill, active from the very first stamp!
-  const doneBtn = S('g', { transform: PT('translate(1320,730)', 'translate(425,1165)'), class: 'grab', opacity: 0 }, svg);
+  const doneBtn = S('g', { transform: PT('translate(1320,730)', 'translate(425,1165)'), class: 'grab', opacity: 0, 'data-noauto': '1' }, svg); // free creation: the child decides when the picture is finished
   S('rect', { x: -118, y: -36, width: 236, height: 72, rx: 36, fill: '#2E9E5B', stroke: '#fff', 'stroke-width': 5 }, doneBtn);
   S('text', { y: 10, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '✅ ' + T('TERMINER', 'FINISH') }, doneBtn);
   doneBtn.addEventListener('pointerdown', () => {
@@ -11507,22 +11569,28 @@ ZONE_BUILDERS.academy = function (host) {
     const p = H('div', { class: 'qz-panel prep-hub' }, wrap);
     const hd = H('div', { class: 'prep-h' }, p); hd.textContent = '🎓 ' + T('Prépa École', 'School Prep') + ' · ' + gradeName;
     if (view === 'home') {
-      H('div', { class: 'prep-lead', text: T('Que veux-tu faire aujourd’hui ?', 'What do you want to do today?') }, p);
-      const g = H('div', { class: 'prep-grid' }, p);
-      card(g, 0, '📚', T('Réviser une matière', 'Revise a subject'), T('1 · trimestre → 2 · matière → 3 · 10 questions', '1 · term → 2 · subject → 3 · 10 questions'), '#1C7ED6', () => go('trim'), { rec: true, badge: T('Commence ici', 'Start here') });
-      card(g, 1, '📝', T('Passer un examen blanc', 'Take a mock exam'), SESSIONS.map(x => T(x.fr, x.en)).join(' → '), '#E5252A', () => go('exams'));
+      // v1.79.2 ONE obvious next step: the big card starts the right revision straight away
+      // (this term · the next subject not done yet); everything else is two small tiles.
+      const bestOf = sb => (save.examBest || {})[save.grade + '_t' + nowTrim + '_' + sb];
+      const nextSj = SUBJ_CARDS.find(x => bestOf(x[0]) == null) || SUBJ_CARDS.slice().sort((x, y) => (bestOf(x[0]) || 0) - (bestOf(y[0]) || 0))[0];
+      const doneN = SUBJ_CARDS.filter(x => bestOf(x[0]) != null).length;
+      const hero = H('button', { class: 'prep-hero' }, p); hero.style.setProperty('--c', nextSj[4]);
+      hero.innerHTML = '<span class="ph-ic"></span><span class="ph-tx"><small></small><b></b><i></i></span><span class="ph-go">▶</span>';
+      hero.querySelector('.ph-ic').textContent = nextSj[1];
+      hero.querySelector('small').textContent = doneN ? T('On continue !', 'Let’s keep going!') : T('Commence ici', 'Start here');
+      hero.querySelector('b').textContent = T(nextSj[2], nextSj[3]) + ' · ' + T('Trimestre ', 'Term ') + nowTrim;
+      hero.querySelector('i').textContent = T('10 questions', '10 questions') + ' · ' + doneN + '/' + SUBJ_CARDS.length + ' ' + T('matières faites', 'subjects done');
+      hero.addEventListener('click', () => { activeTrim = nowTrim; pickSubj = nextSj[0]; go('ready'); });
+      const g = H('div', { class: 'prep-duo' }, p);
+      const tile = (i, ic, tt, col, fn) => { const b = H('button', { class: 'prep-tile' }, g); b.style.setProperty('--c', col); b.style.animationDelay = (0.12 + i * 0.08) + 's'; b.innerHTML = '<span></span><b></b>'; b.firstChild.textContent = ic; b.lastChild.textContent = tt; b.addEventListener('click', fn); };
+      tile(0, '📝', T('Examen blanc', 'Mock exam'), '#E5252A', () => go('exams'));
+      tile(1, '⚔️', T('Défi robot', 'Robot duel'), '#2B2D42', () => { sfx.boing(); enterZone('academy', 'battle'); });
       const wk = weakTopics();
-      if (wk.length) card(g, 2, '💪', T('Mes points faibles', 'My weak spots'), wk.slice(0, 3).map(t => T(t.f, t.e)).join(' · '), '#0CA678', () => { sfx.boing(); playTopic(wk[0]); });
-      card(g, wk.length ? 3 : 2, '⚔️', T('Défi contre le robot', 'Challenge the robot'), T('Quiz Battle : réponds avant Quizzo !', 'Quiz Battle: answer before Quizzo!'), '#2B2D42', () => { sfx.boing(); enterZone('academy', 'battle'); }, { small: true });
-      card(g, wk.length ? 4 : 3, '🔎', T('Un sujet précis', 'One specific topic'), T('fractions, homophones, capitales…', 'fractions, homophones, capitals…'), '#9B5DE5', () => go('search'), { small: true });
-      const log0 = ((save.examLog || {})[save.grade] || []);
-      if (log0.length) H('div', { class: 'prep-note', text: T('Tes derniers examens : ', 'Your last exams: ') + log0.slice(-4).join(' → ') }, p);
-      const cur = CURRICULUM[save.grade] || CURRICULUM[0];
-      const det = H('details', { class: 'prep-prog' }, p);
-      H('summary', { text: '📋 ' + T('Le programme officiel ' + gradeName, 'The official ' + gradeName + ' curriculum') }, det);
-      H('div', {}, det).innerHTML = '🔢 ' + T(cur.m[0], cur.m[1]) + '<br>📖 ' + T(cur.l[0], cur.l[1]) + '<br>🔬 ' + T(cur.s[0], cur.s[1]) + '<br>🌍 ' + T(cur.g[0], cur.g[1]);
-      if (!saidHome) { saidHome = true; say('Prépa École ! Choisis : réviser une matière, ou passer un examen blanc.', 'School Prep! Choose: revise a subject, or take a mock exam.', 0.86); }
-      mission('Prépa École ' + gradeName + ' : réviser une matière ou passer un examen blanc.', gradeName + ' School Prep: revise a subject or take a mock exam.', ZONE_ICONS.academy);
+      const more = H('div', { class: 'prep-more' }, p);
+      if (wk.length) { const w9 = H('button', { class: 'prep-link' }, more); w9.textContent = '💪 ' + T('Revoir : ', 'Practise: ') + T(wk[0].f, wk[0].e); w9.addEventListener('click', () => { sfx.boing(); playTopic(wk[0]); }); }
+      const o9 = H('button', { class: 'prep-link' }, more); o9.textContent = '🧭 ' + T('Autre matière ou trimestre', 'Other subject or term'); o9.addEventListener('click', () => go('trim'));
+      if (!saidHome) { saidHome = true; say('Prépa École ! Touche la grande carte pour commencer.', 'School Prep! Tap the big card to start.', 0.86); }
+      mission('Prépa École ' + gradeName + ' : touche la grande carte pour commencer.', gradeName + ' School Prep: tap the big card to start.', ZONE_ICONS.academy);
     } else if (view === 'trim') {
       stepper(p, 0);
       H('div', { class: 'prep-lead', text: T('Étape 1 : quel trimestre ?', 'Step 1: which term?') }, p);
@@ -15263,6 +15331,7 @@ function paintLang() {
   const b = $('btn-lang');
   b.classList.add('langbtn');
   b.innerHTML = '<span class="' + (isEN() ? '' : 'on') + '">FR</span><span class="lsep">\u00B7</span><span class="' + (isEN() ? 'on' : '') + '">EN</span>';
+  try { $('btn-ask-l').textContent = T('Demande', 'Ask'); } catch (e) {}
 }
 function buildHudIcons() {
   $('btn-home').appendChild(iconSvg(svg => { S('path', { d: 'M 3 11 L 12 3 L 21 11 M 6 10 L 6 20 L 18 20 L 18 10', stroke: '#fff', 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg); }));
@@ -15907,6 +15976,29 @@ function firstRun() {
   if (companionDef()) return;
   if (!save.countryChosen) showWelcome(); else heroEditor({ first: true });
 }
+/* v1.79.2 COUNTRY SEARCH — type a few letters (any language, accents optional) and only matching countries stay */
+const CTY_ALIAS = { CM: 'cameroon cameroun yaounde douala', CI: 'ivory coast cote divoire abidjan', SN: 'senegal dakar', CD: 'rdc drc congo kinshasa zaire lubumbashi', CG: 'congo brazzaville', GA: 'gabon libreville', BJ: 'benin cotonou', TG: 'togo lome', BF: 'burkina faso ouagadougou', GN: 'guinee guinea conakry', NE: 'niger niamey', TD: 'tchad chad ndjamena', NG: 'nigeria lagos abuja', GH: 'ghana accra', KE: 'kenya nairobi', UG: 'uganda ouganda kampala', TZ: 'tanzania tanzanie dar', RW: 'rwanda kigali', ZA: 'south africa afrique du sud rsa johannesburg', ZM: 'zambia zambie lusaka', ZW: 'zimbabwe harare', MW: 'malawi', SL: 'sierra leone freetown', GM: 'gambia gambie banjul', BW: 'botswana gaborone', MU: 'mauritius maurice', FR: 'france paris', BE: 'belgique belgium bruxelles brussels', CH: 'suisse switzerland geneve', LU: 'luxembourg', GB: 'uk united kingdom royaume uni england angleterre britain scotland wales london', IE: 'ireland irlande dublin', MT: 'malta malte', IT: 'italie italy', ES: 'espagne spain', QC: 'quebec canada montreal', ON: 'ontario canada toronto', US: 'usa etats unis united states america amerique' };
+function ctySearch(card, grid, before) {
+  const inp = document.createElement('input');
+  inp.className = 'cty-search'; inp.type = 'search'; inp.autocomplete = 'off'; inp.spellcheck = false;
+  inp.placeholder = '🔍 ' + T('Cherche ton pays : Nigeria, Kinshasa, UK…', 'Find your country: Nigeria, Kinshasa, UK…');
+  inp.setAttribute('aria-label', T('Chercher un pays', 'Search a country'));
+  card.insertBefore(inp, before);
+  const none = H('div', { class: 'cty-none' }, grid); none.style.display = 'none';
+  none.textContent = T('Aucun pays trouvé. Essaie un autre nom.', 'No country found. Try another name.');
+  const opts = [...grid.querySelectorAll('.cty-opt[data-cty]')];
+  opts.forEach(b => { const k = b.dataset.cty, c = COUNTRIES[k]; b.dataset.q = askNorm(c.fr + ' ' + c.en + ' ' + k + ' ' + (CTY_ALIAS[k] || '') + ' ' + (c.cls ? c.cls.map(x => x[0]).join(' ') : '')); });
+  inp.addEventListener('click', ev => ev.stopPropagation());
+  inp.addEventListener('input', () => {
+    const q = askNorm(inp.value), toks = q.split(' ').filter(Boolean);
+    let n = 0;
+    opts.forEach(b => { const ok = !toks.length || toks.every(w => b.dataset.q.split(' ').some(x => x.startsWith(w))); b.style.display = ok ? '' : 'none'; if (ok) n++; });
+    grid.querySelectorAll('.cty-reg').forEach(h => { let e = h.nextElementSibling, any = false; while (e && !e.classList.contains('cty-reg')) { if (e.classList.contains('cty-opt') && e.style.display !== 'none') any = true; e = e.nextElementSibling; } h.style.display = any ? '' : 'none'; });
+    none.style.display = n ? 'none' : '';
+  });
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const f = opts.find(b => b.style.display !== 'none'); if (f) f.click(); } });
+  return inp;
+}
 function showWelcome() {
   let ov = document.getElementById('hero-ov'); if (ov) ov.remove();
   ov = H('div', { id: 'hero-ov' }, document.body);
@@ -15933,6 +16025,7 @@ function showWelcome() {
       heroEditor({ first: true, step: T('Étape 2 sur 2', 'Step 2 of 2'), title: '🦸 ' + T('Crée ton héros !', 'Design your hero!'), done: () => { try { buildMap(); } catch (e) {} } });
     });
   });
+  ctySearch(card, grid, grid);
   say('Bienvenue ! Choisis ton pays.', 'Welcome! Choose your country.');
 }
 /* CHANGE COUNTRY ANY TIME — progress is kept per country: come back and find everything again */
@@ -16294,6 +16387,7 @@ function mapFit() {
   const hit = (a, c) => a.width > 0 && c.width > 0 && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
   const fold = ['btn-search', 'btn-help', 'btn-parent', 'btn-music', 'btn-sound', 'btn-lang'];
   fold.forEach(id => { const e = $(id); if (e) e.classList.remove('mh'); });
+  b.classList.remove('askmini');
   b.classList.toggle('mapc', innerWidth < 1100);
   const over = () => {
     const kids = [...hud.children].filter(e => e.offsetWidth > 0 && getComputedStyle(e).position !== 'absolute');
@@ -16303,6 +16397,7 @@ function mapFit() {
   };
   if (over()) b.classList.add('mapc');
   for (let k = 0; k < fold.length && over(); k++) $(fold[k]).classList.add('mh');
+  if (over()) b.classList.add('askmini'); // the ✨ stays, only its word goes
   try { b.style.setProperty('--r1h', Math.round(hud.getBoundingClientRect().bottom) + 'px'); } catch (e) {}
   // class dock: one row when it fits, otherwise two balanced rows — every class always visible
   dock.classList.remove('two'); dock.style.width = '';
@@ -16345,12 +16440,13 @@ function openCountryPicker() {
   ov.innerHTML = '';
   const card = H('div', { id: 'cty-card' }, ov);
   H('h3', {}, card).textContent = T('Mon pays et mon programme', 'My country and my curriculum');
-  H('p', {}, card).textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme. Ta progression dans chaque pays est gardée : tu peux revenir quand tu veux.', 'Classes take your country\u2019s names, and each class plays its own curriculum. Your progress in each country is kept: come back any time.');
+  const ctyP9 = H('p', {}, card); ctyP9.textContent = T('Les classes prennent les noms de ton pays, et chaque classe joue les leçons de son programme. Ta progression dans chaque pays est gardée : tu peux revenir quand tu veux.', 'Classes take your country\u2019s names, and each class plays its own curriculum. Your progress in each country is kept: come back any time.');
+  const lst9 = H('div', { class: 'cty-list' }, card);
   let reg9 = '';
   COUNTRY_ORDER.forEach(k => {
     const c = COUNTRIES[k];
-    if (COUNTRY_REGION[k] !== reg9) { reg9 = COUNTRY_REGION[k]; H('div', { class: 'cty-reg' }, card).textContent = T(REGION_NAME[reg9][0], REGION_NAME[reg9][1]); }
-    const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, card);
+    if (COUNTRY_REGION[k] !== reg9) { reg9 = COUNTRY_REGION[k]; H('div', { class: 'cty-reg' }, lst9).textContent = T(REGION_NAME[reg9][0], REGION_NAME[reg9][1]); }
+    const b = H('button', { class: 'cty-opt' + (save.country === k ? ' on' : ''), 'data-cty': k }, lst9);
     const names = c.cls ? c.cls.map(x => x[0]).join(' · ') : GRADES_CM.map(x => x.code).join(' · ');
     b.innerHTML = '<span class="fl">' + flagSvg(k) + '</span><span>' + T(c.fr, c.en) + '<small>' + names + '</small><small>' + c.ref + '</small></span>';
     b.addEventListener('click', ev9 => {
@@ -16366,9 +16462,11 @@ function openCountryPicker() {
       _rawST(() => { try { location.reload(); } catch (e) {} }, 900);
     });
   });
+  ctySearch(card, lst9, lst9);
   const x = H('button', { class: 'cty-close' }, card); x.textContent = T('Fermer', 'Close');
   x.addEventListener('click', ev9 => { ev9.stopPropagation(); ov.classList.remove('on'); });
   ov.classList.add('on');
+  if (innerWidth >= 700) _rawST(() => { try { card.querySelector('.cty-search').focus(); } catch (e) {} }, 200);
 }
 function buildGradeDock() {
   applyCountry();
@@ -16501,14 +16599,65 @@ function sageAnswer(q) {
   }
   return best;
 }
+
+/* v1.79.2 ASSISTANT ✨ — one tap from anywhere: say or type what you want, it takes you there.
+   Actions (where to go / what to change) come first, then Sage's answers, themes, quiz topics and islands. */
+const askNorm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').trim();
+const ASK_ACTIONS = () => [
+  { ic: '💡', fr: 'Aide pour cette question', en: 'Help with this question', sfr: 'Les étapes et la démo animée', sen: 'The steps and the animated demo', kw: 'aide help comprends pas understand difficile hard bloque stuck explique explain comment how indice hint astuce trick', show: () => !!activeZone, go: () => $('btn-help').click() },
+  { ic: '🗣', fr: 'Réécouter la consigne', en: 'Hear the instruction again', kw: 'reecouter repeter repeat again consigne instruction entendre hear redire', show: () => !!activeZone, go: () => $('btn-say').click() },
+  { ic: '🗺', fr: 'La carte des îles', en: 'The island map', sfr: 'Choisir un autre jeu', sen: 'Choose another game', kw: 'carte map accueil home iles islands menu jeux games autre jeu another changer de jeu', go: () => showMap() },
+  { ic: '🎓', fr: 'Prépa École', en: 'School Prep', sfr: 'Réviser par trimestre · examens blancs', sen: 'Revise by term · mock exams', kw: 'prepa ecole school reviser revise revision examen exam test trimestre term cep cepe cfee enafep fslc kpsea sats devoir homework evaluation controle bilan', go: () => enterZone('academy', 'revision') },
+  { ic: '🏁', fr: 'Jouer avec des amis', en: 'Play with friends', sfr: 'Créer ou rejoindre un groupe, une course', sen: 'Create or join a group, a race', kw: 'amis friends ami friend groupe group course race inviter invite competition defi challenge ensemble together classe entiere whole class', go: () => openRace() },
+  { ic: '🎚', fr: 'Changer de classe', en: 'Change class', sfr: 'Touche ta classe en bas de l’écran', sen: 'Tap your class at the bottom of the screen', kw: 'classe class niveau level grade annee year maternelle sil cp ce1 ce2 cm1 cm2 primary primaire nursery', go: () => { showMap(); _rawST(() => { const dk = $('grade-dock'); try { dk.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.08)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 600, iterations: 3 }); } catch (e) {} say('Touche ta classe en bas de l’écran.', 'Tap your class at the bottom of the screen.'); }, 300); } },
+  { ic: '🌍', fr: 'Changer de pays', en: 'Change country', kw: 'pays country drapeau flag ' + COUNTRY_ORDER.map(k => askNorm(COUNTRIES[k].fr + ' ' + COUNTRIES[k].en)).join(' '), go: () => openCountryPicker() },
+  { ic: '🦸', fr: 'Mon héros', en: 'My hero', sfr: 'Couleurs, cape, casquette, drapeau', sen: 'Colours, cape, cap, flag', kw: 'heros hero personnage character deguise costume cape casquette avatar copain buddy dessiner design', go: () => heroEditor() },
+  { ic: '💾', fr: 'Ma sauvegarde', en: 'My save', kw: 'sauvegarde save sauver progres progress code perdu lost telephone phone appareil device', go: () => openSavePanel() },
+  { ic: '👨‍👩‍👧', fr: 'Espace parents', en: 'Parent space', sfr: 'Suivi, rapports, abonnement', sen: 'Progress, reports, subscription', kw: 'parent parents papa maman dad mum mom suivi rapport report abonnement subscription payer pay prix price enseignant teacher', go: () => $('btn-parent').click() },
+  { ic: 'FR·EN', fr: 'Changer de langue (FR / EN)', en: 'Change language (FR / EN)', kw: 'langue language anglais english francais french traduire translate', go: () => $('btn-lang').click() },
+  { ic: '🔊', fr: 'Son : marche / arrêt', en: 'Sound: on / off', kw: 'son sound volume muet mute bruit voix voice', go: () => $('btn-sound').click() },
+  { ic: '🎵', fr: 'Musique : marche / arrêt', en: 'Music: on / off', kw: 'musique music chanson song', go: () => $('btn-music').click() }
+].filter(a => !a.show || a.show());
+function askRun(a) { sfx.boing(); $('search-overlay').classList.remove('on'); closeAllModals(); _rawST(() => { try { a.go(); } catch (e) {} }, 60); }
+function askActions(q, box) {
+  const nq = askNorm(q), toks = nq.split(' ').filter(w => w.length >= 2);
+  const acts = ASK_ACTIONS();
+  if (!nq) { // nothing typed yet: the few things a child most often wants, for where they are
+    const quick = activeZone ? acts.filter(a => ['💡', '🗣', '🗺', '🎓'].includes(a.ic)) : acts.filter(a => ['🎓', '🏁', '🎚', '🦸', '🌍', '👨‍👩‍👧'].includes(a.ic));
+    H('div', { class: 'ask-sec', text: T('Je veux…', 'I want to…') }, box);
+    const row = H('div', { class: 'ask-chips' }, box);
+    quick.forEach((a, i) => { const c = H('button', { class: 'ask-chip' }, row); c.textContent = a.ic + ' ' + T(a.fr, a.en); c.style.animationDelay = (i * 0.04) + 's'; c.addEventListener('click', () => askRun(a)); });
+    return;
+  }
+  const scored = acts.map(a => { const kw = askNorm(a.kw + ' ' + a.fr + ' ' + a.en); let sc = 0; toks.forEach(w => { if (kw.split(' ').some(k => k === w || (w.length >= 3 && (k.startsWith(w) || w.startsWith(k) && k.length >= 3)))) sc++; }); return [a, sc]; }).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  if (!scored.length) return;
+  const list = H('div', { class: 'ask-acts' }, box);
+  scored.forEach(([a], i) => {
+    const b = H('button', { class: 'ask-act' }, list); b.style.animationDelay = (i * 0.05) + 's';
+    b.innerHTML = '<span class="ai"></span><span><span class="at"></span><small></small></span><span class="ag">▶</span>';
+    b.querySelector('.ai').textContent = a.ic; b.querySelector('.at').textContent = T(a.fr, a.en); b.querySelector('small').textContent = a.sfr ? T(a.sfr, a.sen) : '';
+    b.addEventListener('click', () => askRun(a));
+  });
+}
+function openAsk(prefill) {
+  sfx.tap(); closeAllModals();
+  $('search-overlay').classList.add('on');
+  $('ask-title').textContent = '✨ ' + T('Que veux-tu faire ? Je t’y emmène !', 'What do you want to do? I will take you there!');
+  $('search-input').value = prefill || '';
+  $('search-input').placeholder = T('Écris ou parle 🎤 : fractions, jouer avec des amis, changer de classe…', 'Type or speak 🎤: fractions, play with friends, change class…');
+  renderSearch(prefill || '');
+  say('Dis-moi ce que tu veux faire, ou pose-moi une question !', 'Tell me what you want to do, or ask me a question!');
+  setTimeout(() => $('search-input').focus(), 150);
+}
 function renderSearch(q) {
   q = (q || '').trim().toLowerCase();
   const box = $('search-results'); box.innerHTML = '';
+  try { askActions(q, box); } catch (e) {}
   if (!q) {
     renderSearch._said = null;
     const qrow = H('div', { class: 'sage-chips' }, box);
     H('div', { text: '\uD83E\uDD89 ' + T('Pose ta question à Sage le hibou :', 'Ask Sage the owl your question:'), style: 'width:100%;font-weight:800;color:#4A3AA8;font-size:1.02rem;' }, qrow);
-    SAGE_SAMPLES.forEach(s2 => {
+    SAGE_SAMPLES.slice(0, 3).forEach(s2 => {
       const ch = H('button', { class: 'sage-chip', text: T(s2[0], s2[1]) }, qrow);
       ch.addEventListener('click', () => { sfx.tap(); $('search-input').value = T(s2[0], s2[1]); renderSearch(T(s2[0], s2[1])); });
     });
@@ -16536,7 +16685,7 @@ function renderSearch(q) {
     T(z.subject.fr, z.subject.en).toLowerCase().includes(q));
   const d = D();
   const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => k.includes(q) || q.includes(k)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
-  (q ? tHits : THEMES_DATA.slice(0, 4)).forEach(th => {
+  (q ? tHits.slice(0, 2) : []).forEach(th => {
     const card = H('div', { class: 'sr-card' }, box);
     const sv2 = document.createElementNS(NS, 'svg');
     sv2.setAttribute('viewBox', '-60 -60 120 120'); sv2.style.width = sv2.style.height = '70px';
@@ -16547,7 +16696,7 @@ function renderSearch(q) {
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); Themes.pending = th; enterZone('themes'); });
   });
   const qt = QUIZ_TOPICS.filter(t => d >= t.lo && d <= t.hi && q && (t.kw.some(k => k.includes(q) || q.includes(k)) || T(t.f, t.e).toLowerCase().includes(q)));
-  qt.forEach(t => {
+  qt.slice(0, 3).forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');
     card.appendChild(ic);
@@ -16555,7 +16704,7 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: T(t.f, t.e) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); Academy.pending = t; enterZone('academy'); });
   });
-  const zonesToShow = q ? hits : ZONES;
+  const zonesToShow = q ? hits.slice(0, 4) : [];
   zonesToShow.forEach(z => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: z.color, 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); (ZONE_ICONS[z.key] || (() => {}))(gg); }, '-40 -40 80 80');
@@ -16571,7 +16720,22 @@ function renderSearch(q) {
   }
 }
 $('btn-search').appendChild(iconSvg(svg2 => { S('circle', { cx: 10.5, cy: 10.5, r: 6.5, fill: 'none', stroke: '#fff', 'stroke-width': 3 }, svg2); S('path', { d: 'M 15.5 15.5 L 21 21', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round' }, svg2); }));
-$('btn-search').addEventListener('click', () => {
+$('btn-ask').addEventListener('click', () => openAsk());
+{ // 🎤 speak instead of typing (when the browser can listen)
+  const SR9 = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('ask-mic');
+  if (!SR9) mic.style.display = 'none';
+  else mic.addEventListener('click', () => {
+    try {
+      stopVoice(); const r = new SR9(); r.lang = isEN() ? 'en-US' : 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      mic.classList.add('rec');
+      r.onresult = ev => { const tx = [...ev.results].map(x => x[0].transcript).join(' '); $('search-input').value = tx; renderSearch(tx); };
+      r.onend = r.onerror = () => mic.classList.remove('rec');
+      r.start();
+    } catch (e) { mic.classList.remove('rec'); }
+  });
+}
+$('btn-search').addEventListener('click', () => { openAsk(); });
+$('btn-search').addEventListener('click_old', () => {
   sfx.tap();
   $('search-overlay').classList.add('on');
   $('search-input').value = '';
@@ -16602,7 +16766,7 @@ $('btn-more').addEventListener('click', ev => {
   ev.stopPropagation(); sfx.tap();
   const pop = $('more-pop');
   if (pop.classList.contains('on')) { pop.classList.remove('on'); return; }
-  const items = [['🔊', T('Son', 'Sound'), 'btn-sound'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔍', T('Chercher', 'Search'), 'btn-search'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], [curCountry().flag, T('Mon pays', 'My country'), '#country'], ['🔄', 'v' + APP_VERSION + ' · ' + T('Vider le cache', 'Clear cache'), 'ver-tag'], ['🏁', T('Groupes et courses', 'Groups and races'), '#race'], ['💾', T('Ma sauvegarde', 'My save'), '#save'], ['🦸', T('Mon héros', 'My hero'), 'companion-edit']];
+  const items = [...(activeZone ? [['🗣', T('Réécouter', 'Listen again'), 'btn-say']] : []), ['🏁', T('Jouer avec des amis', 'Play with friends'), '#race'], ['🦸', T('Mon héros', 'My hero'), 'companion-edit'], [curCountry().flag, T('Mon pays', 'My country'), '#country'], ['💾', T('Ma sauvegarde', 'My save'), '#save'], ['🔒', T('Parents', 'Parents'), 'btn-parent'], ['FR·EN', T('Langue', 'Language'), 'btn-lang'], ['🔊', T('Son', 'Sound'), 'btn-sound'], ['🎵', T('Musique', 'Music'), 'btn-music'], ['❓', T('Aide', 'Help'), 'btn-help'], ['🔄', 'v' + APP_VERSION + ' · ' + T('Vider le cache', 'Clear cache'), 'ver-tag']];
   pop.innerHTML = '';
   items.forEach(([ic, lb, id]) => { const b9 = document.createElement('button'); b9.textContent = ic + '  ' + lb; b9.addEventListener('click', e9 => { e9.stopPropagation(); pop.classList.remove('on'); if (id === '#country') openCountryPicker(); else if (id === '#race') openRace(); else if (id === '#save') openSavePanel(); else $(id).click(); }); pop.appendChild(b9); });
   pop.classList.add('on');
@@ -16762,6 +16926,7 @@ if ('serviceWorker' in navigator) {
       if (reloaded) return; // ?join= / ?restore= links survive this reload (kept in sessionStorage until handled)
       reloaded = true;
       if (!activeZone) window.location.reload(); // never yank a kid out of a game mid-round
+      else _rawSI(() => { if (!activeZone && !document.querySelector('#hero-ov, #cty-overlay.on, #search-overlay.on, #pp-overlay.on')) window.location.reload(); }, 1500); // …but as soon as they are back on the map
     });
   } catch (e) {}
 }
@@ -16923,6 +17088,7 @@ const AutoNext = {
     this.armed.forEach(el => { if (!live.has(el)) { el.__anT = 0; el.__anH = 0; el.__anDone = 0; if (el.__anBar) { if (el.tagName === 'BUTTON') el.__anBar.style.width = '0%'; else el.__anBar.setAttribute('width', 0); } this.armed.delete(el); } });
     now.forEach(([el, ms]) => {
       this.armed.add(el);
+      if (el.__anDone && el.__anAt && performance.now() - el.__anAt > 2600) { el.__anDone = 0; el.__anT = 0; el.__anH = 0; } // v1.80: a step-through control the game keeps showing re-arms (this check sat after the return and never ran)
       if (el.__anDone) return;
       if (busy) el.__anH = (el.__anH || 0) + dt; // never wait on a long caption forever: 8 s at most
       el.__anT = (el.__anT || 0) + (busy && (el.__anH || 0) < 8000 ? 0 : dt);
@@ -16966,7 +17132,7 @@ _rawSI(() => {
   } catch (e) {}
 }, 300);
 addEventListener('pagehide', () => { try { persist(); if (SYNC.code()) { SYNC.lastAt = 0; SYNC.run(true); } } catch (e) {} }); // autosave when the app is closed // v1.76: invitation links, save links, payments — for every player
-window.__WORLD__ = { convSpec, convCard, lessonConv, autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
+window.__WORLD__ = { openCountryPicker, openAsk, askNorm, ctySearch, renderSearch, convSpec, convCard, lessonConv, autoSave, Pay, payAdmin, openSavePanel, restoreAsk, SYNC, heroEditor, showWelcome, firstRun, switchCountry, drawHeroAt, heroPresets, raceDeepLink, Race, openRace, raceJoin, raceWatch, raceResults, raceCreate, mapFit, splitBeats, narrate, lessonScript, lessonPerim, lessonArea, COUNTRIES, COUNTRY_ORDER, GRADES, applyCountry, examName, openCountryPicker, ZONES, ZONE_BUILDERS, enterZone, showMap, save, Rounds, QUIZ_TOPICS, CURRICULUM, Academy, ML_LESSONS, GRIOT_STORIES, THEMES_DATA, Themes, sageAnswer, Mastery, nextClass, renderSearch, prereqGap, lessonActs, Parent, ZONE_MENUS, clampBand, SYNC, Outbox, Frame, ZoneAct, zoneComplete, goBack, demoIntro, getChapterDemoSteps, get activeZone() { return activeZone; } };
 })();
 </script>
 </body>
