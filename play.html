@@ -380,7 +380,7 @@ body.cap-on #grade-tab{ bottom:calc(var(--capH,42px) + 6px); }
 .act-title{ font-size:1.6rem; font-weight:800; color:#fff; text-shadow:0 3px 8px rgba(0,0,0,0.35); text-align:center; }
 .act-sub{ font-weight:800; color:rgba(255,255,255,0.92); margin-top:-8px; font-size:clamp(0.68rem,2.4vw,0.88rem); line-height:1.22; white-space:normal; overflow-wrap:break-word; max-width:min(680px,96%); text-align:center; }
 .act-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(156px,1fr)); gap:18px; width:min(680px,96%); margin-top:4px; }
-.act-card{ background:rgba(255,255,255,0.94); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:18px 12px 16px; text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.16s ease, box-shadow 0.16s ease; position:relative; font-family:inherit; }
+.act-card{ background:rgba(255,255,255,0.94); backdrop-filter:blur(8px); border:4px solid #fff; border-radius:26px; padding:18px 12px 26px; /* V1.83.5: bottom padding 16→26px — the LEÇON/FINAL subtext's last line landed exactly ON the content-box bottom edge (0px slack), so its glyphs read as clipped at the card edge (Dec 9 retest, defect 4) */ text-align:center; cursor:pointer; box-shadow:0 12px 30px rgba(0,0,0,0.25); transition:transform 0.16s ease, box-shadow 0.16s ease; position:relative; font-family:inherit; }
 .act-card:active{ transform:scale(0.96); }
 .act-card:hover{ transform:translateY(-3px); }
 .act-name{ font-size:clamp(0.78rem,2.9vw,1rem); overflow-wrap:break-word; line-height:1.18; }
@@ -437,6 +437,7 @@ body.cap-on #grade-tab{ bottom:calc(var(--capH,42px) + 6px); }
 .act-card.locked .act-ic{ filter:grayscale(0.85); opacity:0.7; }
 .act-card.now{ border-color:#FFD23F; box-shadow:0 0 0 5px rgba(255,210,63,0.55), 0 12px 30px rgba(0,0,0,0.25); animation:appleFloat 2.6s ease-in-out infinite; }
 .act-chap{ position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:#2B2D42; color:#FFD23F; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #FFD23F; white-space:nowrap; }
+.act-card-sub{ line-height:1.35; padding-bottom:2px; } /* V1.83.5: the LEÇON/FINAL explainer line gets real line-height + a breath of room above the card's bottom padding */
 .act-lock{ position:absolute; top:8px; right:10px; font-size:1.3rem; }
 .act-card.now{ padding-bottom:30px; }
 .act-now-tag{ position:absolute; bottom:6px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#FF2A32,#E5252A); color:#fff; font-weight:800; font-size:0.78rem; padding:3px 12px; border-radius:999px; border:2px solid #fff; white-space:nowrap; }
@@ -1884,7 +1885,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.4';
+const APP_VERSION = '1.83.5';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3852,7 +3853,7 @@ let activeZone = null;
 /* V1.83.3 (live defect #4): the grade dock is dismissible — ✕ button, Escape,
    tap on empty map space, or re-tapping the current grade all close it; a
    small "Classe" tab reopens it. The state survives showMap()/Home. */
-let gradeDockOff = !!(save && save.gradePicked); // V1.83.4: a child who already picked a grade (save.gradePicked, set on every grade tap) starts with the picker CLOSED — it no longer opens by default over the island; the \"🎓 Classe ▴\" tab reopens it. A brand-new child (no pick yet) still sees it open.
+let gradeDockOff = true; // V1.83.5 (Dec 9 retest, defect 5): the picker starts CLOSED for every child — v1.83.4 initialised this from save.gradePicked, but that snapshot is read before the active kid's save is applied, so the dock still opened on first load. The \"🎓 Classe ▴\" tab reopens it; selecting a grade closes it again (buildGradeDock).
 function paintGradeDockVis() {
   try {
     const dock = $('grade-dock'), tab = $('grade-tab'), inGame = !!activeZone;
@@ -3889,6 +3890,16 @@ function dismissGradeDock() { gradeDockOff = true; paintGradeDockVis(); }
    min-height), styled independently of the SVG map layer, and the
    watchdog keeps re-verifying up to 7 s and verifies the FALLBACK's own
    visibility too. */
+/* V1.83.5 (Dec 9 retest, defect 1): an element whose opacity is 0 only
+   because an ENTRANCE animation/transition is still running (the scene's
+   0.2s fade-in, the stage's 0.3s sceneIn) is NOT invisible — it is on its
+   way in. The v1.83.4 check read exactly that window: buildMapSafe's
+   double-rAF verdict ran ~2 frames after every showMap(), found every
+   ancestor at opacity ~0, declared the healthy map blank and wiped it
+   into the fallback grid — while production v1.82.0, which has no such
+   check, simply faded the same map in. A STATIC opacity:0 (no running
+   animation) still fails the check, as before. */
+function elFading9(el) { try { return !!(el.getAnimations && el.getAnimations().some(a => a.playState === 'running')); } catch (e) { return false; } }
 function stationVisible9(st) {
   try {
     if (!st) return false;
@@ -3896,11 +3907,20 @@ function stationVisible9(st) {
     if (!r || r.width < 8 || r.height < 8) return false;
     if (r.right < 4 || r.bottom < 4 || r.left > innerWidth - 4 || r.top > innerHeight - 4) return false;
     let el = st;
-    while (el && el !== document.body) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; el = el.parentElement; }
+    while (el && el !== document.body) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || (parseFloat(cs.opacity) === 0 && !elFading9(el))) return false; el = el.parentElement; }
     const cx = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 2), cy = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 2);
     const hit = document.elementFromPoint(cx, cy);
     if (!hit) return false;
-    return hit === st || st.contains(hit) || !!(hit.closest && hit.closest('.station') === st);
+    if (hit === st || st.contains(hit) || !!(hit.closest && hit.closest('.station') === st)) return true;
+    // V1.83.5: covered by something OUTSIDE the map — the companion
+    // picker on first run, a modal, a header pill — is NOT a blank map:
+    // the cover is a legitimate overlay above the whole app and lifts
+    // again (the watchdog fired exactly this way ~1100ms into first run,
+    // under the picker). Only a cover INSIDE the map's own layer stack
+    // (the v1.83.3 failure: the background painted over the stations)
+    // counts as not-rendered.
+    const hostEl = st.closest('#scene-map');
+    return !hostEl || !hostEl.contains(hit);
   } catch (e) { return false; }
 }
 function mapFallbackVisible9() {
@@ -3956,7 +3976,7 @@ function buildMapSafe() {
     const h9 = $('scene-map'); if (h9) h9.classList.remove('fb9'); // a fresh build drops the fallback's scroll mode
     buildMap();
     if (!document.querySelectorAll('#scene-map .station').length) throw new Error('map built with no stations');
-    requestAnimationFrame(() => requestAnimationFrame(() => { try { if (mapLooksBlank9()) { window.__mapError = 'post-paint: stations exist in the DOM but none is visible/topmost'; mapGridFallback9(); } } catch (e) {} }));
+    _rawST(() => { try { if (mapLooksBlank9()) { window.__mapError = 'post-paint: stations exist in the DOM but none is visible/topmost'; mapGridFallback9(); } } catch (e) {} }, 750); // V1.83.5: 750ms, not double-rAF — the entrance fades (scene 0.2s + sceneIn 0.3s) must be OVER before a visibility verdict is read, or the check condemns the fade itself (see elFading9). The watchdog remains the backstop.
   } catch (e) {
     window.__mapError = String(e && e.message || e);
     mapGridFallback9();
@@ -4172,8 +4192,8 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
-    if (isFinal) { const rl = H('div', {}, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
-    if (a.id === '_lesson') { const rl2 = H('div', {}, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
+    if (isFinal) { const rl = H('div', { class: 'act-card-sub' }, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
+    if (a.id === '_lesson') { const rl2 = H('div', { class: 'act-card-sub' }, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
@@ -4202,17 +4222,25 @@ function showActMenu(host, z, acts) {
   // (mission) card — the card's height varies with its wrapped text, so a
   // fixed padding-top kept losing. Measure the card's REAL bottom after
   // paint and grow the menu's top padding past it.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  const clearHero9 = () => {
     try {
       const mb = $('mission-bar');
       if (mb && mb.classList.contains('on') && wrap.isConnected) {
-        const need = Math.ceil(mb.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top + 14);
+        // V1.83.5: OFFSET geometry, not getBoundingClientRect — the hero
+        // card is still inside its 0.4s scale(0→1) entrance when a rAF
+        // pass runs, so its rect bottom read far too high and the title
+        // stayed under the card (Dec 9 retest: 12px overlap at 1440×730
+        // DESPITE the v1.83.4 measured pass). offsetTop/offsetHeight are
+        // layout values: transforms never move them.
+        const yOf = el => { let y = 0; while (el) { y += el.offsetTop || 0; el = el.offsetParent; } return y; };
+        const need = Math.ceil((yOf(mb) + mb.offsetHeight) - yOf(wrap) + 14);
         const cur = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
         if (need > cur) wrap.style.paddingTop = need + 'px';
       }
     } catch (e) {}
-    fixCardWidths9();
-  }));
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => { clearHero9(); fixCardWidths9(); }));
+  _rawST(clearHero9, 650); // backstop re-measure once the hero's entrance has fully settled
 }
 function fixCardWidths9() {
   // V1.83.4 (N1): cards built while their scene is still transitioning in
@@ -8753,9 +8781,24 @@ function buildRhyme(host, ST) {
     const bank = isEN() ? R_EN : R_FR;
     const pairs = shuffle(bank.slice()).slice(0, 3);
     const left = pairs.map((p2, i) => ({ w: p2[0], pair: i })), right = shuffle(pairs.map((p2, i) => ({ w: p2[1], pair: i })));
+    // V1.83.5 (Dec 9 retest, defect 3): LANDSCAPE rows are fitted to the
+    // VISIBLE band. The v1.83.4 N3 lift covered portrait only — at
+    // 1440×730 the first landscape row (top at stage y 212) still sat
+    // under the instruction (mission) card, and the last row crowded the
+    // bottom chrome. The first centre now starts below the card's
+    // worst-case bottom (cropY + 212px + the card's half-height) and the
+    // row step compresses when the band is short; the last row keeps
+    // 84px of screen clear above the bottom edge (caption strip / fabs).
+    let y0L = 260, stepL = 180;
+    if (ST.landscape) {
+      const topC = (ST.cropY || 0) + ST.u(212) + 48;
+      const botC = (ST.cropY || 0) + ST.u(Math.max(320, innerHeight - 84)) - 48;
+      y0L = Math.max(260, topC);
+      if (y0L + 2 * stepL > botC) stepL = Math.max(120, (botC - y0L) / 2);
+    }
     const mk = (item, side, i) => {
       let x = side === 0 ? PT(400, 230) : PT(1100, 615);
-      const y = PT(260 + i * 180, 560 + i * 260); // V1.83.4 (N3): portrait rows start at 560 (was 460) — the first row sat under the instruction (mission) card, which hid the SOURIS/TAPIS pair; 560 stage units clears the card's worst-case bottom at phone scale
+      const y = PT(y0L + i * stepL, 560 + i * 260); // portrait rows unchanged (v1.83.4 N3: start at 560, below the instruction card's worst-case bottom at phone scale)
       x = Math.min(Math.max(x, (ST.cropX || 0) + 165), SW - (ST.cropX || 0) - 165); // V1.83.4 (N3): never outside the truly visible band
       const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardG);
       const bg = S('rect', { x: PT(-170, -150), y: -48, width: PT(340, 300), height: 96, rx: 24, fill: '#fff', stroke: '#9B5DE5', 'stroke-width': 5 }, g);
@@ -13674,7 +13717,7 @@ ZONE_BUILDERS.parrot = function (host) {
       target = pair[ri(0, 1)];
       const cards = [];
       words.forEach((wtext, i) => {
-        const x = PT(430 + i * 640, 425), y = PT(640, 750 + i * 230);
+        const x = PT(430 + i * 640, 425), y = PT(640, 720 + i * 205); // V1.83.5: portrait cards lifted (720/925, was 750/980) so the mic row + its RÉPÈTE label fit below them, clear of the caption strip at tablet portrait too (Dec 9 retest, defect 6)
         const g = S('g', { transform: `translate(${x},${y})`, class: 'grab' }, cardLayer);
         const wCard = PT(300, 340), hCard = PT(130, 165);
         const bgR = S('rect', { x: -wCard / 2, y: -hCard / 2, width: wCard, height: hCard, rx: 26, fill: '#fff', stroke: '#0CA678', 'stroke-width': 7 }, g);
@@ -13734,7 +13777,7 @@ ZONE_BUILDERS.parrot = function (host) {
       replayT = setInterval(() => { if (activeZone !== 'parrot' || !roundLive) { clearInterval(replayT); return; } speakTarget(); }, 8000);
     }
     function micBonus(targetWord, lang2, proceed) {
-      const mg = S('g', { transform: PT('translate(600,690)', 'translate(300,1190)'), class: 'grab' }, cardLayer); // V1.83.3 (live defect #3): the mic row sat at the very bottom edge of the stage (portrait y=1380/1500, label at 1492) — under the caption strip and the version pill. It now sits a full row higher, clear of both.
+      const mg = S('g', { transform: PT('translate(750,630)', 'translate(300,1095)'), class: 'grab' }, cardLayer); // V1.83.5: the mic row moves UP and (landscape) into the gap between the word cards — its "Touche et RÉPÈTE" label (baseline +98/+112) now lands clear of the bottom caption strip at every size (at 1440×730 it sat at stage y 788/850, behind the strip; at 768×1024 portrait the label crossed the strip too). V1.83.3 history: the row once sat at the stage's very bottom edge (portrait 1380/1500).
       const ring = S('circle', { r: PT(56, 68), fill: '#FF6FB5', stroke: '#fff', 'stroke-width': 6 }, mg);
       S('rect', { x: -10, y: -28, width: 20, height: 34, rx: 10, fill: '#fff' }, mg);
       S('path', { d: 'M -20 0 Q -20 22 0 22 Q 20 22 20 0 M 0 22 L 0 36 M -14 36 L 14 36', stroke: '#fff', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, mg);
@@ -13763,7 +13806,7 @@ ZONE_BUILDERS.parrot = function (host) {
           say(err === 'no-speech-end' || err === 'no-speech' ? 'Je ne t’ai pas entendu... parle fort, tout près du téléphone !' : 'J’ai entendu autre chose... réessaie : ' + targetWord, 'Speak up, close to the phone, and try again: ' + targetWord, 0.72, lang2 === 'en' ? 'en-US' : 'fr-FR');
         }, () => { ring.setAttribute('fill', '#E5252A'); lbl.textContent = T('🔴 J’ÉCOUTE — parle !', '🔴 LISTENING — speak!'); mlPulse(ring, 8); });
       });
-      const cb2 = S('g', { transform: PT('translate(930,690)', 'translate(500,1190)'), class: 'grab' }, cardLayer); // V1.83.3: same lift as the mic, and shifted left in portrait so the buddy pill (bottom-right) never covers the green next arrow (live defects #3/#5)
+      const cb2 = S('g', { transform: PT('translate(930,630)', 'translate(500,1095)'), class: 'grab' }, cardLayer); // V1.83.5: the arrow rises WITH the mic row in both orientations (landscape 630, portrait 1095) — left at the old 690 it covered the last letter of the RÉPÈTE label, whose centre moved right with the mic. V1.83.3: shifted left in portrait so the buddy pill (bottom-right) never covers the green next arrow (live defects #3/#5)
       S('circle', { r: PT(48, 58), fill: '#57CC57', stroke: '#fff', 'stroke-width': 6 }, cb2);
       S('path', { d: 'M -14 0 L 10 0 M 0 -12 L 14 0 L 0 12', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cb2);
       cb2.addEventListener('pointerdown', ev4 => { ev4.stopPropagation(); sfx.tap(); proceed(); });
@@ -15201,6 +15244,7 @@ function buildGradeDock() {
       $('cheer-card').classList.remove('on');
       save.grade = i;
       save.gradePicked = 1; // V1.83.4: this child HAS a grade now — the picker starts closed on the next visit
+      gradeDockOff = true; // V1.83.5: selecting a grade CLOSES the picker (on the preview it stayed open after a selection)
       syncGradeBuckets();
       persist();
       updateStarPill();
@@ -15325,8 +15369,13 @@ function sageAnswer(q) {
    only on: exact equality, the query (≥2 chars) inside the keyword, or
    the keyword appearing in the query as a WHOLE WORD (letter/digit
    boundaries, so 'a' inside "académie" never counts). */
+/* V1.83.5 (Dec 9 retest, defect 2): accent folding for search — a child
+   typing "oreille" or "academie" (no accents on a school keyboard) must
+   still match "Oreille" / "Académie". kwHit9 folds BOTH sides, so every
+   keyword path (topics, themes, quizzes, activity names) inherits it. */
+function fold9(s2) { return String(s2 || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function kwHit9(k, q) {
-  k = String(k || '').toLowerCase(); q = String(q || '').toLowerCase();
+  k = fold9(k); q = fold9(q);
   if (!k || !q) return false;
   if (k === q) return true;
   if (k.length >= 3 && (q === k + 's' || k === q + 's')) return true; // plural: 'leçons' finds kw 'leçon'
@@ -15334,8 +15383,21 @@ function kwHit9(k, q) {
   const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '([^\\p{L}\\p{N}]|$)', 'u').test(q);
 }
+/* V1.83.5: an island also matches when one of its ACTIVITIES matches —
+   "Oreille Magique" is the name of Perroquet Coco's first activity, not
+   of the island, so the island-only index returned "No results" for it
+   (and "ear" missed "Magic ear"). Menu names are matched in BOTH
+   languages, accent-folded, at the child's current level. */
+function menuHit9(key, qf) {
+  try {
+    const menu = ZONE_MENUS[key];
+    if (!menu) return false;
+    return (menu(D()) || []).some(a => a && (kwHit9(a.fr, qf) || kwHit9(a.en, qf) || fold9(a.fr).includes(qf) || fold9(a.en).includes(qf)));
+  } catch (e) { return false; }
+}
 function renderSearch(q) {
   q = (q || '').trim().toLowerCase();
+  const qf = fold9(q);
   const box = $('search-results'); box.innerHTML = '';
   if (!q) {
     renderSearch._said = null;
@@ -15365,10 +15427,11 @@ function renderSearch(q) {
   }
   const hits = ZONES.filter(z => !q ||
     z.topics.some(t => kwHit9(t, q)) ||
-    T(z.fr, z.en).toLowerCase().includes(q) ||
-    T(z.subject.fr, z.subject.en).toLowerCase().includes(q));
+    fold9(z.fr).includes(qf) || fold9(z.en).includes(qf) ||
+    fold9(z.subject.fr).includes(qf) || fold9(z.subject.en).includes(qf) ||
+    menuHit9(z.key, qf));
   const d = D();
-  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => kwHit9(k, q)) || T(th.fr, th.en).toLowerCase().includes(q) || th.items.some(it => T(it.fr, it.en).toLowerCase().includes(q))));
+  const tHits = THEMES_DATA.filter(th => q && (th.kw.some(k => kwHit9(k, q)) || fold9(th.fr).includes(qf) || fold9(th.en).includes(qf) || th.items.some(it => fold9(it.fr).includes(qf) || fold9(it.en).includes(qf))));
   (q ? tHits : THEMES_DATA).forEach(th => { // V1.73: the default catalogue shows EVERY theme — v1.72 sliced it to 4, so themes a child had found via search "vanished" from the catalogue on the next visit (retest item 10)
     const card = H('div', { class: 'sr-card' }, box);
     const sv2 = document.createElementNS(NS, 'svg');
@@ -15389,7 +15452,7 @@ function renderSearch(q) {
   // only the river island there (a v1.81 locked pass, regressed). The band
   // gate now applies ONLY to the generic "maths" sweep below; opening the
   // card plays the topic through playTopic, which is grade-safe.
-  const qt = QUIZ_TOPICS.filter(t => q && (t.kw.some(k => kwHit9(k, q)) || T(t.f, t.e).toLowerCase().includes(q) || (d >= t.lo && d <= t.hi && t.sub === 'm' && /math/i.test(q))));
+  const qt = QUIZ_TOPICS.filter(t => q && (t.kw.some(k => kwHit9(k, q)) || fold9(t.f).includes(qf) || fold9(t.e).includes(qf) || (d >= t.lo && d <= t.hi && t.sub === 'm' && /math/i.test(q))));
   qt.forEach(t => {
     const card = H('div', { class: 'sr-card' }, box);
     const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: '#5E60CE', 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); ZONE_ICONS.academy(gg); }, '-40 -40 80 80');
