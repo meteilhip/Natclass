@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.81.0 — 2026-12-09
+**A sleek map, and the version always in sight.**
+- **The version is on the map:** a small "v1.81.0" sits in the corner of the Natclass card, on every screen size (before, it was hidden on phones). Tap it to refresh the app.
+- **One quiet header card** replaces the title banner + separate progress pill. "Natclass", a thin progress bar and "CM2 · 3 / 25 îles" sit together, and the islands start higher.
+- **Map top bar:** no 🏠 on the map (you are already home). 🎓 Prépa École is the one red button; ✨ Demande and ⋯ are quiet glass circles; ⭐ on the right. When space is tight, "Demande", then "Prépa École", keep only their icon. Nothing is ever cut at the edge (the ⭐ was cut on some phones).
+- **Calmer islands:** no row of grey empty stars (the "0/5 ⭐" count already says it, and earned stars still show). No repeated class code under every island name, and a lighter subtitle.
+- **No clouds drifting behind the top bar.** On wide screens the parrot and the sun flank the card instead of sitting under the buttons. The "Choisis ton île !" caption sits above the class dock instead of on it.
+
 ## v1.80.0 — 2026-12-08
 **Zero friction: fewer buttons, one obvious next step, an assistant one tap away, and every long screen scrolls.**
 - **✨ Demande (assistant), on every screen.** One tap opens "Que veux-tu faire ? Je t'y emmène !". The child types or speaks (🎤, where the phone can listen) a wish or a question: *jouer avec mes amis*, *changer de classe*, *fractions*, *examen*, *pourquoi il pleut ?*. Up to three matching actions appear first and take the child there in one tap. Sage's answers, quiz topics and islands follow, a few at a time. With nothing typed, it shows 4–6 quick wishes for where the child is (in a game: help, hear again, map, Prépa).

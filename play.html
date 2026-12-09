@@ -473,6 +473,15 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 /* v1.79.2 ZERO-FRICTION: a clean map bar (🏠 · 🎓 Prépa · ✨ Demande · ⋯ · ⭐) and an assistant one tap away, everywhere */
 body:not(.ingame) #btn-lang, body:not(.ingame) #btn-sound, body:not(.ingame) #btn-music, body:not(.ingame) #btn-parent, body:not(.ingame) #btn-help, body:not(.ingame) #btn-search{ display:none !important; }
 body:not(.ingame) #btn-more{ display:flex !important; }
+/* v1.81 SLEEK MAP BAR — on the map you are home, so no 🏠. One red primary (🎓 Prépa École); ✨ and ⋯ are quiet glass circles. */
+body:not(.ingame) #btn-home{ display:none !important; }
+body:not(.ingame) #btn-prep{ background:linear-gradient(135deg,#FF2A32 0%,#E5252A 100%); border-color:#fff; animation:none; box-shadow:0 8px 18px rgba(229,37,42,0.32); }
+body:not(.ingame) #btn-ask, body:not(.ingame) #btn-more{ background:rgba(255,255,255,0.82); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border:2px solid rgba(17,24,39,0.14); color:#1B1F4B; box-shadow:0 6px 16px rgba(27,31,75,0.12); }
+body:not(.ingame) #btn-more{ color:#1B1F4B; }
+body:not(.ingame) #btn-ask span{ color:#1B1F4B; }
+body.prepmini #btn-prep span{ display:none; }
+body:not(.ingame) #live-caption{ bottom:calc(var(--dockH, 70px) + 10px); }
+body.prepmini #btn-prep{ width:var(--hb, 54px); padding:0; justify-content:center; }
 body.ingame #btn-search{ display:none !important; }
 #btn-ask{ width:auto; padding:0 14px; gap:6px; display:inline-flex; align-items:center; font-weight:900; font-size:0.95rem; color:#3B2A00; background:linear-gradient(135deg,#FFE066,#FFB703); }
 #btn-ask span{ font-size:0.9rem; }
@@ -1746,7 +1755,7 @@ function probeNTTS() {
       try {
         const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid = ctl ? _rawST(() => ctl.abort(), 4500) : null;
-        const r = await fetch(base + '?lang=fr-FR&rate=0.82&text=Bonjour', ctl ? { signal: ctl.signal } : {});
+        const r = await fetch(base + '?lang=fr-FR&rate=0.82&vv=2&text=Bonjour', ctl ? { signal: ctl.signal } : {});
         if (tid) _rawCT(tid);
         const ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
         if (r.ok && /audio|mpeg|octet/i.test(ct)) {
@@ -1784,7 +1793,7 @@ async function playNeuralVoice(clean, lang, rate, mySeq, myTok) {
     NTTS.abort = ctl;
     const tid = ctl ? _rawST(() => ctl.abort(), 6500) : null;
     try {
-      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&text=' + encodeURIComponent(textSlice), ctl ? { signal: ctl.signal } : {});
+      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=2&text=' + encodeURIComponent(textSlice), ctl ? { signal: ctl.signal } : {});
       if (tid) _rawCT(tid);
       if (!r.ok) throw new Error('tts ' + r.status);
       ab = await r.arrayBuffer();
@@ -1870,6 +1879,7 @@ function showCaption(rawText) {
   } catch (e) {}
 }
 const NT_INFLIGHT = new Map();
+const NT_WORDS = new WeakMap(); // mp3 buffer → [[ms, word]…] from the server, when it has them
 function ntFetch(clean, lang, rate) {
   const rVal = String(Math.round(Math.max(0.78, Math.min(0.96, rate || 0.86)) * 100) / 100);
   const txt = clean.slice(0, 560);
@@ -1882,11 +1892,14 @@ function ntFetch(clean, lang, rate) {
       if (NTTS.state !== 'on') return null;
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tid = ctl ? _rawST(() => ctl.abort(), 8000) : null;
-      const r = await fetch((NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&text=' + encodeURIComponent(txt), ctl ? { signal: ctl.signal } : {});
+      const q9 = (NTTS.base || 'api/tts') + '?lang=' + encodeURIComponent(lang) + '&rate=' + encodeURIComponent(rVal) + '&vv=2&text=' + encodeURIComponent(txt);
+      let r = await fetch(q9, ctl ? { signal: ctl.signal } : {});
+      if (!r.ok) r = await fetch(q9 + '&try=2', ctl ? { signal: ctl.signal } : {}); // v1.82: one quiet retry before any robot voice
       if (tid) _rawCT(tid);
       if (!r.ok) throw new Error('tts ' + r.status);
       const ab = await r.arrayBuffer();
       if (!ab || ab.byteLength < 100) throw new Error('empty');
+      try { const w9 = r.headers.get('X-Words'); if (w9) NT_WORDS.set(ab, JSON.parse(decodeURIComponent(w9))); } catch (e) {}
       if (NTTS.cache.size >= 160) NTTS.cache.delete(NTTS.cache.keys().next().value);
       NTTS.cache.set(key, ab);
       NTTS.fails = 0;
@@ -1989,6 +2002,47 @@ function narrate(fr, en, opts) {
     if (!alive()) return;
     let mode = save.sound ? 'neural' : 'silent', bufs = null, voice = null;
     const cleans = pieces.map(p => speakable(p.t, lang));
+    if (mode === 'neural' && !opts.piecewise) {
+      /* v1.82 FLUID VOICE: the studio voice reads whole sentences in one breath (natural rise and fall,
+         its own pauses at every comma and full stop) instead of chopped pieces. Each picture beat still
+         fires on its phrase: at the server's word timing when it has one, otherwise by its share of the text. */
+      const groups = []; let g = null;
+      pieces.forEach((p, k) => {
+        if (!g || g.len + cleans[k].length > 380) { g = { from: k, to: k, len: 0 }; groups.push(g); }
+        g.to = k; g.len += cleans[k].length + 1;
+        if (/[.!?…]$/.test(p.t) && g.len > 140) g = null; // long enough: a sentence end closes the breath
+      });
+      const fRate = 1 - (1 - rate) * 0.55; // studio voices sound warm and clear close to their natural pace
+      const gTxt = gr => cleans.slice(gr.from, gr.to + 1).filter(Boolean).join(' ');
+      const gBufs = groups.map(gr => gTxt(gr) ? ntFetch(gTxt(gr), lang, fRate) : Promise.resolve(null));
+      const first = await gBufs[0];
+      if (!alive()) return;
+      if (first) {
+        for (let gi = 0; gi < groups.length; gi++) {
+          const gr = groups[gi], ab = await gBufs[gi];
+          if (!alive()) return;
+          const ks = []; for (let k = gr.from; k <= gr.to; k++) ks.push(k);
+          if (!ab) { for (const k of ks) { beat(k, est(pieces[k])); await wait(est(pieces[k]) + pieces[k].gap); if (!alive()) return; } continue; }
+          const words = NT_WORDS.get(ab) || null;
+          const ok = await ntPlay(ab, alive, ms => {
+            // start time of each phrase inside the breath
+            const chars = ks.map(k => (cleans[k] || '').length + 1), totC = chars.reduce((a, b) => a + b, 0) || 1;
+            const wc = ks.map(k => ((cleans[k] || '').match(/[\p{L}\p{N}]+/gu) || []).length);
+            const useW = words && words.length && Math.abs(words.length - wc.reduce((a, b) => a + b, 0)) <= 2;
+            const lead = useW ? 0 : 120, span = Math.max(300, ms - lead - 250);
+            let accC = 0, accW = 0;
+            const starts = ks.map((k, i) => { let t; if (useW) t = (words[Math.min(words.length - 1, accW)] || [0])[0]; else t = lead + span * accC / totC; accC += chars[i]; accW += wc[i]; return Math.max(0, Math.round(t)); });
+            starts.forEach((t, i) => { const len = (i + 1 < starts.length ? starts[i + 1] : ms) - t; _rawST(() => { if (alive()) beat(ks[i], Math.max(200, len)); }, t); });
+          });
+          if (!alive()) return;
+          if (!ok) { for (const k of ks) { beat(k, est(pieces[k])); await wait(est(pieces[k])); if (!alive()) return; } }
+          if (gi < groups.length - 1) await wait(220);
+        }
+        finish();
+        return;
+      }
+      voice = webVoiceFor(lang); mode = voice ? 'web' : 'silent';
+    }
     if (mode === 'neural') {
       bufs = cleans.map(c => (c ? ntFetch(c, lang, rate) : Promise.resolve(null))); // all pieces fetched at once, played in order
       const first = await bufs[0];
@@ -2219,7 +2273,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.80.0';
+const APP_VERSION = '1.81.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3918,7 +3972,7 @@ function buildTrailMap(host) {
   const side0 = (N === 1 ? 560 : N * CW) >= 1250;
   const nbShown = (Mastery.classCount() >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1;
   const short = innerHeight < 520;
-  const topPad = (short ? 440 : compact ? 520 : 640) + (nbShown ? (side0 ? 40 : 130) : 0);
+  const topPad = (short ? 400 : compact ? 470 : 540) + (nbShown ? 110 : 0);
   const VZ = visibleZones().filter(zonePicked);
   const rows = Math.ceil(VZ.length / N);
   const TH = topPad + (rows - 1) * rowH + 470;
@@ -3931,29 +3985,33 @@ function buildTrailMap(host) {
   let wd = `M 0 ${TH - 160}`;
   for (let x = 0; x <= W + 60; x += 60) wd += ' q 30 -14 60 0';
   S('path', { d: wd, fill: 'none', stroke: 'rgba(255,255,255,0.5)', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
-  drawSun(svg, W - 144, 142, 1.05);
-  [[-60, 90, 0.9, 80], [300, 50, 0.75, 110]].forEach(([x, y, s2, dur]) => {
-    const c = drawCloud(svg, x, y, s2, 'rgba(255,255,255,0.95)');
+  [[-60, 420, 0.7, 90]].forEach(([x, y, s2, dur]) => { // one slow cloud, below the top bar (they used to pass behind the buttons)
+    const c = drawCloud(svg, x, y, s2, 'rgba(255,255,255,0.75)');
     c.animate([{ transform: `translate(${x}px,${y}px) scale(${s2})` }, { transform: `translate(${x + W + 260}px,${y}px) scale(${s2})` }], { duration: dur * 1000, iterations: Infinity });
   });
-  // title banner + class progress: side by side on wide maps, stacked on narrow ones
+  // v1.81 one quiet header card: brand + version, then the class progress on one line
   const side = W >= 1250;
-  const bw = Math.min(650, W - 80);
-  const titleX = side ? W / 2 - 230 : W / 2, titleY = short ? 200 : compact ? 250 : 318;
+  const bw = Math.min(560, W - 120);
+  const titleX = W / 2, titleY = short ? 190 : compact ? 230 : 290;
   const tg = S('g', { transform: `translate(${titleX},${titleY})` }, svg);
-  S('rect', { 'data-ui': 'title', x: -bw / 2, y: -62, width: bw, height: 118, rx: 59, fill: '#fff', stroke: '#F3C14B', 'stroke-width': 7, filter: 'drop-shadow(0 10px 18px rgba(43,45,66,0.28))' }, tg);
-  S('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 52, 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: 'Natclass' }, tg);
-  S('text', { x: 0, y: 36, 'text-anchor': 'middle', 'font-size': Math.min(24, (bw - 40) / 18), 'font-weight': 700, fill: '#8A93AD', 'font-family': 'inherit', text: T('Suis le chemin, touche une île !', 'Follow the path, tap an island!') }, tg);
-  if (!short || !side) { leoMapAvatar = drawCompanionAt(svg, 118, compact ? 120 : 180, 1.0); fxBob(leoMapAvatar, 14, 2400); } else leoMapAvatar = null;
-  const mc = Mastery.classCount();
-  const pw = Math.min(390, W - 100);
-  const pg = S('g', { transform: side ? `translate(${titleX + bw / 2 + 40 + pw / 2},${titleY})` : `translate(${W / 2},${titleY + 128})` }, svg);
-  S('rect', { 'data-ui': 'progress', x: -pw / 2, y: -34, width: pw, height: 68, rx: 34, fill: 'rgba(255,255,255,0.95)', stroke: mc >= visibleZones().length ? '#FFD23F' : '#C9D3EE', 'stroke-width': 5 }, pg);
-  drawCrown(pg, -pw / 2 + 45, -2, 0.78);
-  S('text', { x: 24, y: 11, 'text-anchor': 'middle', 'font-size': Math.min(30, (pw - 100) / 9), 'font-weight': 800, fill: '#2B2D42', 'font-family': 'inherit', text: GRADES[save.grade].code + ' : ' + mc + ' / ' + visibleZones().length + ' ' + T('îles', 'islands') }, pg);
+  const mc = Mastery.classCount(), allZ = visibleZones().length, full = mc >= allZ;
+  S('rect', { 'data-ui': 'title', x: -bw / 2, y: -66, width: bw, height: 132, rx: 44, fill: 'rgba(255,255,255,0.96)', stroke: full ? '#FFD23F' : 'rgba(17,24,39,0.14)', 'stroke-width': 3, filter: 'drop-shadow(0 12px 22px rgba(43,45,66,0.18))' }, tg);
+  S('text', { x: 0, y: -8, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 900, fill: '#1B1F4B', 'letter-spacing': '-1', 'font-family': 'inherit', text: 'Natclass' }, tg);
+  const vtx = S('text', { x: bw / 2 - 26, y: -34, 'text-anchor': 'end', 'font-size': 19, 'font-weight': 800, fill: '#9AA3BF', 'font-family': 'inherit', 'data-ver': '1', text: 'v' + APP_VERSION }, tg);
+  vtx.style.cursor = 'pointer'; vtx.addEventListener('click', () => { try { $('ver-tag').click(); } catch (e) {} });
+  // progress: a thin bar + "CM2 · 3 / 25 îles"
+  const pbw = bw - 120;
+  S('rect', { x: -pbw / 2, y: 22, width: pbw, height: 10, rx: 5, fill: '#E9ECF6' }, tg);
+  if (mc) S('rect', { x: -pbw / 2, y: 22, width: Math.max(14, pbw * mc / Math.max(1, allZ)), height: 10, rx: 5, fill: full ? '#FFB703' : '#E5252A' }, tg);
+  S('text', { x: 0, y: 58, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 800, fill: '#5C6485', 'font-family': 'inherit', 'data-ui': 'progress', text: (full ? '👑 ' : '') + GRADES[save.grade].code + ' · ' + mc + ' / ' + allZ + ' ' + T('îles', 'islands') }, tg);
+  // décor flanks the card when there is room (wide screens), otherwise sits between the top bar and the card
+  const roomy = W - bw >= 420;
+  drawSun(svg, roomy ? titleX + bw / 2 + 130 : W - 144, roomy ? titleY - 6 : 150, roomy ? 0.9 : 1.0);
+  if (roomy) { leoMapAvatar = drawCompanionAt(svg, titleX - bw / 2 - 120, titleY - 70, 0.82); fxBob(leoMapAvatar, 10, 2600); }
+  else if (!short) { leoMapAvatar = drawCompanionAt(svg, 110, compact ? 112 : 150, 0.82); fxBob(leoMapAvatar, 10, 2600); } else leoMapAvatar = null;
   if ((mc >= visibleZones().length || (save.champ || {})[save.grade]) && save.grade < GRADES.length - 1) {
     const nbw = Math.min(510, W - 80);
-    const nb = S('g', { transform: `translate(${W / 2},${side ? titleY + 116 : titleY + 222})`, class: 'grab' }, svg);
+    const nb = S('g', { transform: `translate(${W / 2},${titleY + 130})`, class: 'grab' }, svg);
     S('rect', { 'data-ui': 'next-class', x: -nbw / 2, y: -40, width: nbw, height: 80, rx: 40, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6, filter: 'drop-shadow(0 10px 18px rgba(229,37,42,0.4))' }, nb);
     S('text', { x: 0, y: -6, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: '🎓 ' + T('CLASSE TERMINÉE !', 'CLASS COMPLETE!') }, nb);
     S('text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 800, fill: '#FFE9A8', 'font-family': 'inherit', text: T('Passe en ' + GRADES[save.grade + 1].code + ' →', 'Move up to ' + GRADES[save.grade + 1].code + ' →') }, nb);
@@ -3990,7 +4048,7 @@ function buildTrailMap(host) {
     S('circle', { r: 107, fill: 'none', stroke: '#F3C14B', 'stroke-width': 4, opacity: 0.9 }, ring);
     const icg = S('g', { transform: 'scale(1.8)' }, ring); (ZONE_ICONS[z.key] || (() => {}))(icg);
     const starRow = S('g', { transform: 'translate(-57,116)' }, st);
-    for (let k = 0; k < 3; k++) { const sg2 = S('g', { transform: `translate(${k * 41},0)` }, starRow); drawStarIcon(sg2, 1.55, (save.stars[z.key] || 0) > k ? '#FFD23F' : '#E6E9F5'); }
+    const sN = save.stars[z.key] || 0; if (sN) for (let k = 0; k < sN && k < 3; k++) { const sg2 = S('g', { transform: `translate(${k * 41},0)` }, starRow); drawStarIcon(sg2, 1.55, '#FFD23F'); } // only earned stars: no grey clutter
     const zActs = Mastery.zoneActs(z.key), zDone = zActs.filter(a => Mastery.has(z.key, a.id)).length;
     if (Mastery.zoneDone(z.key)) { const cw = drawCrown(st, 0, -118, 1.15); fxBob(cw, 6, 2600); }
     else if (zActs.length > 1) S('text', { x: 64, y: -84, 'font-size': 27, 'font-weight': 800, fill: '#5E60CE', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: zDone + '/' + zActs.length + ' ⭐' }, st);
@@ -4001,8 +4059,8 @@ function buildTrailMap(host) {
     const nm = T(z.fr, z.en);
     S('text', { x: 0, y: 260, 'text-anchor': 'middle', 'font-size': Math.max(24, Math.min(37, (maxW - 10) / Math.max(1, lsEstW(nm, 1)))), 'font-weight': 800, fill: '#2B2D42', stroke: '#FFFFFF', 'stroke-width': 7, 'paint-order': 'stroke', 'font-family': 'inherit', text: nm }, st);
     const lvP = zLv(z, D());
-    const sub = GRADES[save.grade].code + ' · ' + T(lvP[0], lvP[1]);
-    wrapWords(sub, maxW - 10, 24, 2).forEach((ln, k) => S('text', { x: 0, y: 296 + k * 29, 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 800, fill: '#5E60CE', stroke: '#FFFFFF', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln }, st));
+    const sub = T(lvP[0], lvP[1]).replace(/\s*(CM2|CM1|CE2|CE1|CP|SIL|MAT|Year \d|Grade \d)\s*$/i, ''); // the class is already on the dock
+    wrapWords(sub, maxW - 10, 24, 2).forEach((ln, k) => S('text', { x: 0, y: 296 + k * 29, 'text-anchor': 'middle', 'font-size': 23, 'font-weight': 700, fill: '#4F55A8', stroke: 'rgba(255,255,255,0.9)', 'stroke-width': 5, 'paint-order': 'stroke', 'font-family': 'inherit', text: ln }, st));
     st.addEventListener('click', () => { sfx.boing(); window.__trailScroll = host.scrollTop; enterZone(z.key); });
   });
   requestAnimationFrame(() => { host.scrollTop = window.__trailScroll || 0; });
@@ -16387,7 +16445,7 @@ function mapFit() {
   const hit = (a, c) => a.width > 0 && c.width > 0 && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
   const fold = ['btn-search', 'btn-help', 'btn-parent', 'btn-music', 'btn-sound', 'btn-lang'];
   fold.forEach(id => { const e = $(id); if (e) e.classList.remove('mh'); });
-  b.classList.remove('askmini');
+  b.classList.remove('askmini', 'prepmini');
   b.classList.toggle('mapc', innerWidth < 1100);
   const over = () => {
     const kids = [...hud.children].filter(e => e.offsetWidth > 0 && getComputedStyle(e).position !== 'absolute');
@@ -16398,6 +16456,7 @@ function mapFit() {
   if (over()) b.classList.add('mapc');
   for (let k = 0; k < fold.length && over(); k++) $(fold[k]).classList.add('mh');
   if (over()) b.classList.add('askmini'); // the ✨ stays, only its word goes
+  if (over()) b.classList.add('prepmini'); // then 🎓 keeps only its cap
   try { b.style.setProperty('--r1h', Math.round(hud.getBoundingClientRect().bottom) + 'px'); } catch (e) {}
   // class dock: one row when it fits, otherwise two balanced rows — every class always visible
   dock.classList.remove('two'); dock.style.width = '';
@@ -16409,6 +16468,7 @@ function mapFit() {
     dock.style.width = Math.min(innerWidth - 8, per * (pw + 6) + 20) + 'px';
   }
   const d = dock.getBoundingClientRect();
+  b.style.setProperty('--dockH', Math.round(Math.max(0, innerHeight - d.top)) + 'px'); // the map caption sits above the class dock, never on it
   const chip = $('companion-chip');
   if (chip && chip.parentNode !== hud) {
     chip.classList.remove('mini'); chip.style.bottom = '';
