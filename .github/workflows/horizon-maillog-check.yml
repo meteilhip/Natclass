@@ -1,0 +1,83 @@
+name: Horizon mail log check (one-off)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SSH_DIR: ${{ github.workspace }}/.ops-ssh
+    steps:
+      - name: Prepare the SSH identity (dedicated key, or password fallback)
+        env:
+          OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
+          OVH_SSH_PRIVATE_KEY: ${{ secrets.OVH_SSH_PRIVATE_KEY }}
+          OVH_SSH_KNOWN_HOSTS: ${{ secrets.OVH_SSH_KNOWN_HOSTS }}
+          OVH_SSH_PASSWORD: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$OVH_SSH_HOST" || { echo "Missing OVH_SSH_HOST repository secret" >&2; exit 1; }
+          install -m 700 -d "$SSH_DIR"
+          if [ -n "${OVH_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$OVH_SSH_KNOWN_HOSTS" > "$SSH_DIR/known_hosts"
+          else
+            ssh-keyscan -H "$OVH_SSH_HOST" > "$SSH_DIR/known_hosts" 2>/dev/null
+            test -s "$SSH_DIR/known_hosts" || { echo "ssh-keyscan failed" >&2; exit 1; }
+          fi
+          chmod 600 "$SSH_DIR/known_hosts"
+          if [ -n "${OVH_SSH_PRIVATE_KEY:-}" ]; then
+            printf '%s\n' "$OVH_SSH_PRIVATE_KEY" > "$SSH_DIR/id_ed25519"
+            chmod 600 "$SSH_DIR/id_ed25519"
+          elif [ -n "${OVH_SSH_PASSWORD:-}" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq sshpass >/dev/null
+          else
+            echo "Provide either OVH_SSH_PRIVATE_KEY or OVH_SSH_PASSWORD" >&2; exit 1
+          fi
+          cat > "$SSH_DIR/ssh.sh" <<'WRAP'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          SSH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          OPTS=(-o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes -o ConnectTimeout=20)
+          if [ -f "$SSH_DIR/id_ed25519" ]; then
+            exec ssh -i "$SSH_DIR/id_ed25519" -o IdentitiesOnly=yes "${OPTS[@]}" "$@"
+          else
+            exec sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no "${OPTS[@]}" "$@"
+          fi
+          WRAP
+          cat > "$SSH_DIR/scp.sh" <<'WRAP'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          SSH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          OPTS=(-o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes -o ConnectTimeout=20)
+          if [ -f "$SSH_DIR/id_ed25519" ]; then
+            exec scp -i "$SSH_DIR/id_ed25519" -o IdentitiesOnly=yes "${OPTS[@]}" "$@"
+          else
+            exec sshpass -e scp -o PreferredAuthentications=password -o PubkeyAuthentication=no "${OPTS[@]}" "$@"
+          fi
+          WRAP
+          chmod 700 "$SSH_DIR/ssh.sh" "$SSH_DIR/scp.sh"
+
+      - name: Read the last mail_log rows on the Horizon server
+        env:
+          OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
+          OVH_SSH_USER: ${{ secrets.OVH_SSH_USER }}
+          SSHPASS: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$OVH_SSH_USER" || { echo "Missing OVH_SSH_USER" >&2; exit 1; }
+          cat > "$SSH_DIR/check.sh" <<'CSCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd /opt/horizon/app/deploy/ovh
+          DC="sudo -n docker compose"
+          $DC exec -T db psql -U horizon -d horizon -At -F ' | ' -c "select id, to_char(at at time zone 'Africa/Douala','YYYY-MM-DD HH24:MI'), kind, ok, coalesce(detail,'') from mail_log order by at desc limit 6" </dev/null
+          echo "MAILLOG_CHECK_DONE"
+          CSCRIPT
+          "$SSH_DIR/scp.sh" "$SSH_DIR/check.sh" "$OVH_SSH_USER@$OVH_SSH_HOST:/tmp/.hz_check.sh"
+          "$SSH_DIR/ssh.sh" "$OVH_SSH_USER@$OVH_SSH_HOST" "bash /tmp/.hz_check.sh; rc=\$?; rm -f /tmp/.hz_check.sh; exit \$rc"
