@@ -104,7 +104,7 @@ jobs:
           fi
           unset PASS
           echo "HZ_SMTP lines now in .env (count): $($SUDO grep -c '^HZ_SMTP_' .env)"
-          if docker compose version >/dev/null 2>&1; then DC="docker compose"; elif sudo -n docker compose version >/dev/null 2>&1; then DC="sudo -n docker compose"; else echo "NO_DOCKER_ACCESS" >&2; exit 1; fi
+          if sudo -n docker compose version >/dev/null 2>&1; then DC="sudo -n docker compose"; elif docker compose version >/dev/null 2>&1; then DC="docker compose"; else echo "NO_DOCKER_ACCESS" >&2; exit 1; fi
           $DC up -d api
           for i in $(seq 1 15); do
             if $DC exec -T api printenv HZ_SMTP_USER >/dev/null 2>&1; then break; fi
