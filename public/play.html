@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Natclass • Île aux Découvertes</title>
+<title>Natclass by Nateiva • Île aux Découvertes</title>
 <!--
   NATEIVA WORLD v1.0 — Brand-new cutting-edge kids experience (built from zero).
   Only the LEARNING OBJECTIVES are shared with the classic arcade:
@@ -430,6 +430,9 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .cc-why{ flex-basis:100%; color:#FFD8A8; font-family:inherit; font-weight:700; font-size:0.85rem; padding-left:2em; }
 .cc-empty{ color:#ADB5BD; font-family:inherit; font-weight:700; padding:8px; text-align:center; }
 .cc-row{ display:flex; gap:8px; margin:6px 0; }
+.cc-row > *{ min-width:0; } .cc-clr{ flex:none; }
+@media (max-width:380px){ .cc-clr span{ display:none; } .cc-clr{ padding:6px 14px; } }
+@media (max-width:340px){ .cc-ni code{ display:none; } }
 .cc-in{ flex:1 1 auto; min-width:0; min-height:48px; font-size:1.05rem; font-family:ui-monospace,Menlo,Consolas,monospace; border:3px solid #7048E8; border-radius:14px; padding:6px 12px; }
 .cc-btn{ font-family:inherit; font-weight:900; font-size:1rem; min-height:48px; padding:6px 16px; border-radius:999px; border:3px solid #fff; background:linear-gradient(135deg,#9775FA,#7048E8); color:#fff; cursor:pointer; white-space:nowrap; }
 .cc-play{ flex:1 1 auto; background:linear-gradient(135deg,#FF2A32,#E5252A); font-size:1.15rem; } .cc-clr{ background:linear-gradient(135deg,#868E96,#495057); }
@@ -475,7 +478,11 @@ body:not(.ingame) #btn-lang, body:not(.ingame) #btn-sound, body:not(.ingame) #bt
 body:not(.ingame) #btn-more{ display:flex !important; }
 /* v1.81 SLEEK MAP BAR — on the map you are home, so no 🏠. One red primary (🎓 Prépa École); ✨ and ⋯ are quiet glass circles. */
 body:not(.ingame) #btn-home{ display:none !important; }
-body:not(.ingame) #btn-prep{ background:linear-gradient(135deg,#FF2A32 0%,#E5252A 100%); border-color:#fff; animation:none; box-shadow:0 8px 18px rgba(229,37,42,0.32); }
+body:not(.ingame) #btn-prep{ background:linear-gradient(135deg,#FF2A32 0%,#E5252A 100%); border-color:#fff; box-shadow:0 8px 18px rgba(229,37,42,0.32); animation:prepBeat 2.2s ease-in-out infinite; position:relative; }
+body:not(.ingame) #btn-prep::after{ content:''; position:absolute; inset:-3px; border-radius:inherit; border:3px solid rgba(255,42,50,0.55); animation:prepRing 2.2s ease-out infinite; pointer-events:none; }
+@keyframes prepBeat{ 0%,100%{ transform:scale(1); } 12%{ transform:scale(1.07); } 24%{ transform:scale(1); } }
+@keyframes prepRing{ 0%{ opacity:0.9; transform:scale(1); } 70%,100%{ opacity:0; transform:scale(1.35,1.6); } }
+@media (prefers-reduced-motion: reduce){ body:not(.ingame) #btn-prep, body:not(.ingame) #btn-prep::after{ animation:none; } }
 body:not(.ingame) #btn-ask, body:not(.ingame) #btn-more{ background:rgba(255,255,255,0.82); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border:2px solid rgba(17,24,39,0.14); color:#1B1F4B; box-shadow:0 6px 16px rgba(27,31,75,0.12); }
 body:not(.ingame) #btn-more{ color:#1B1F4B; }
 body:not(.ingame) #btn-ask span{ color:#1B1F4B; }
@@ -577,6 +584,12 @@ body.a11y-calm *, body.a11y-calm *::before, body.a11y-calm *::after{ animation-i
 .qd-sep{ display:inline-block; margin:0 12px; color:#C9D3EE; vertical-align:middle; }
 @keyframes qdIn{ from{ opacity:0; transform:translateY(-40px) scale(0.4); } to{ opacity:1; transform:none; } }
 @keyframes qdBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+.cc-need{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:6px; }
+.cc-ni{ display:inline-flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; border-radius:999px; background:#fff; border:2px solid #D0BFFF; font-size:0.86rem; cursor:pointer; transition:all 0.25s; }
+.cc-ni i{ font-style:normal; font-size:1.1rem; } .cc-ni b{ font-weight:900; color:#3B2A84; } .cc-ni code{ font-size:0.72rem; background:#F3F0FF; color:#5F3DC4; padding:2px 6px; border-radius:8px; font-weight:800; }
+.cc-ni.ok{ background:#EBFBEE; border-color:#40C057; } .cc-ni.ok b{ color:#2B8A3E; } .cc-ni.ok::after{ content:'✓'; font-weight:900; color:#2B8A3E; }
+.cc-ni.next{ border-color:#E5252A; box-shadow:0 0 0 4px rgba(229,37,42,0.16); animation:ccNext 1.3s ease-in-out infinite; }
+@keyframes ccNext{ 50%{ transform:scale(1.06); } }
 /* teaching simulator */
 .ts-phase{ display:flex; justify-content:center; align-items:center; gap:4px; flex-wrap:wrap; margin:0 0 8px; font-weight:900; font-size:clamp(0.66rem,2.9vw,0.8rem); color:#9AA3BF; }
 .ts-phase span{ padding:4px 9px; border-radius:999px; background:#F1F3FA; white-space:nowrap; }
@@ -2330,7 +2343,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.82.0';
+const APP_VERSION = '1.83.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -3067,7 +3080,34 @@ function actDemo(zKey, actId) {
   A['farm/invest'] = () => ({ steps: [L('Le grand marché : les PRIX changent chaque saison. Ce tableau dit : cacao 🍫 × 3 cette saison !', 'The big market: PRICES change every season. This board says: cocoa 🍫 × 3 this season!'), L('Je calcule : cacao = 4 × 3 soleils × 3 = 36 pièces, pour 4 pièces dépensées. Bénéfice : 32 !', 'I work it out: cocoa = 4 × 3 suns × 3 = 36 coins, for 4 coins spent. Profit: 32!'), L('Mais Bouki vole 50 % (la MOITIÉ) des champs sans chien : protège ton cacao ! À TOI !', 'But Bouki steals 50% (HALF) of unguarded plots: protect your cocoa! YOUR TURN!')], scene(svg, k) { farmScene(svg, k, 'invest'); } });
   // ---------- CODE-CARTOON ----------
   const ccScene = (svg, lines, k, draw) => { DMK.bg(svg, '#1B1E3B', '#1B1E3B'); S('rect', { x: 290, y: 20, width: 210, height: 250, rx: 14, fill: draw.bg || '#BDE0FE' }, svg); S('rect', { x: 290, y: 220, width: 210, height: 50, fill: '#8CE99A' }, svg); lines.forEach((ln, i) => { const on = i <= k; DMK.t(svg, 30, 50 + i * 34, (i + 1) + '  ' + ln, 17, on ? '#B2F2BB' : '#5C6784', { 'text-anchor': 'start', stroke: '#1B1E3B' }); if (on) DMK.t(svg, 270, 50 + i * 34, '✓', 17, '#57CC57', { stroke: '#1B1E3B' }); }); (draw.items || []).forEach(([e, x, y, fs, at]) => { if (k >= at) DMK.pop(DMK.em(svg, x, y, e, fs), 0); }); };
-  A['codecart/draw'] = () => { const EN = isEN(); const ls = EN ? ['background blue', 'sun', 'tree 2'] : ['fond bleu', 'soleil', 'arbre 2']; const tap9 = d <= 2; return { steps: [L(tap9 ? 'Ici, on DESSINE avec du code ! Je touche la puce « ' + ls[0] + ' » : elle écrit une ligne et le ciel devient bleu.' : 'Ici, on DESSINE avec du code ! Je tape « ' + ls[0] + ' » et je touche Ajouter : le ciel devient bleu.', tap9 ? 'Here we DRAW with code! I tap the chip “' + ls[0] + '”: it writes a line and the sky turns blue.' : 'Here we DRAW with code! I type “' + ls[0] + '” and tap Add: the sky turns blue.'), L('Ligne 2 : « ' + ls[1] + ' » → un soleil apparaît. Chaque ligne = une chose dans le dessin.', 'Line 2: “' + ls[1] + '” → a sun appears. Each line = one thing in the picture.'), L('Ligne 3 : « ' + ls[2] + ' » → DEUX arbres. Le nombre dit combien ! Refais le dessin demandé. À TOI !', 'Line 3: “' + ls[2] + '” → TWO trees. The number says how many! Rebuild the asked picture. YOUR TURN!')], scene(svg, k) { ccScene(svg, ls, k, { bg: '#4CC9F0', items: [['☀️', 470, 60, 32, 1], ['🌳', 330, 230, 40, 2], ['🌳', 380, 230, 40, 2]] }); } }; };
+  A['codecart/draw'] = () => { // v1.83 authored simulation: goal checklist → each typed line builds the picture → every item ticks ✓
+    const EN = isEN(); const ls = EN ? ['background blue', 'sun', 'tree 2'] : ['fond bleu', 'soleil', 'arbre 2']; const tap9 = d <= 2;
+    const need = EN ? [['🎨', 'blue background'], ['☀️', 'a sun'], ['🌳', '2 trees']] : [['🎨', 'fond bleu'], ['☀️', 'un soleil'], ['🌳', '2 arbres']];
+    return { steps: [
+      L('D’abord, je lis le DÉFI 🎯 en haut : un fond bleu, un soleil et deux arbres. Mon code doit construire ces trois choses.', 'First, I read the CHALLENGE 🎯 at the top: a blue background, a sun and two trees. My code must build these three things.'),
+      L(tap9 ? 'Ligne 1 : je touche la puce « ' + ls[0] + ' ». Regarde : le ciel devient bleu, et la case est cochée !' : 'Ligne 1 : je tape « ' + ls[0] + ' ». Regarde : le ciel devient bleu, et la case est cochée !', (tap9 ? 'Line 1: I tap the chip “' : 'Line 1: I type “') + ls[0] + '”. Look: the sky turns blue, and the box is ticked!'),
+      L('Ligne 2 : « ' + ls[1] + ' ». Le soleil arrive dans le ciel. Deuxième case cochée !', 'Line 2: “' + ls[1] + '”. The sun comes into the sky. Second box ticked!'),
+      L('Ligne 3 : « ' + ls[2] + ' ». Le nombre 2 dit combien : deux arbres poussent ! Tout est coché : dessin réussi. À TOI !', 'Line 3: “' + ls[2] + '”. The number 2 says how many: two trees grow! Everything is ticked: picture done. YOUR TURN!')
+    ], scene(svg, k) {
+      DMK.bg(svg, '#1B1E3B', '#2A2E5C');
+      const calm = document.body.classList.contains('a11y-calm'), A9 = (el, kf, o) => { if (!calm) try { el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.3,1.3,.5,1)' }, o)); } catch (e) {} };
+      // the challenge card (top) — each item ticks when its line is written
+      S('rect', { x: 14, y: 12, width: 262, height: 92, rx: 16, fill: '#fff', 'data-say': 'défi challenge lis read choses things' }, svg);
+      S('text', { x: 28, y: 36, 'font-size': 16, 'font-weight': 900, fill: '#5F3DC4', 'font-family': 'inherit', text: '🎯 ' + (EN ? 'Challenge' : 'Défi') }, svg);
+      need.forEach(([ic, tx], i) => { const y = 58 + i * 16, done = i < k; const it = S('g', {}, svg); S('text', { x: 30, y, 'font-size': 13, 'font-family': 'inherit', text: ic }, it); S('text', { x: 50, y, 'font-size': 13, 'font-weight': 800, fill: done ? '#2B8A3E' : '#3B2A84', 'font-family': 'inherit', text: tx }, it);
+        const bx = S('g', { transform: `translate(250,${y - 5})` }, svg); S('circle', { r: 7, fill: done ? '#40C057' : '#fff', stroke: done ? '#2B8A3E' : '#C9D3EE', 'stroke-width': 2 }, bx); if (done) { const tk = S('path', { d: 'M -3.5 0 L -1 2.8 L 4 -3', stroke: '#fff', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, bx); if (i === k - 1) A9(bx, [{ transform: `translate(250px,${y - 5}px) scale(0)` }, { transform: `translate(250px,${y - 5}px) scale(1.5)`, offset: 0.6 }, { transform: `translate(250px,${y - 5}px) scale(1)` }], { duration: 520, delay: 1500 }); } });
+      // the code editor (bottom-left) — the new line types itself letter by letter
+      S('rect', { x: 14, y: 116, width: 262, height: 158, rx: 14, fill: '#11142B', stroke: '#3B3F74', 'stroke-width': 2, 'data-say': 'ligne line tape type puce chip code' }, svg);
+      ls.forEach((ln, i) => { if (i >= k) return; const y = 146 + i * 30; S('text', { x: 28, y, 'font-size': 14, fill: '#5C6485', 'font-family': 'monospace', text: String(i + 1) }, svg); const tx = S('text', { x: 48, y, 'font-size': 16, 'font-weight': 700, fill: '#8CE99A', 'font-family': 'monospace', text: i === k - 1 && !calm ? '' : ln }, svg);
+        if (i === k - 1 && !calm) { let c = 0; const tick = () => { if (!tx.isConnected) return; tx.textContent = ln.slice(0, ++c) + (c < ln.length ? '▌' : ''); if (c < ln.length) _rawST(tick, 70); }; _rawST(tick, 450); } });
+      // the picture (right) — what the code makes
+      const sky = S('rect', { x: 292, y: 12, width: 214, height: 262, rx: 16, fill: k >= 1 ? '#4CC9F0' : '#F1F3FA', 'data-say': 'ciel sky bleu blue regarde look' }, svg);
+      if (k === 1) A9(sky, [{ fill: '#F1F3FA' }, { fill: '#F1F3FA', offset: 0.55 }, { fill: '#4CC9F0' }], { duration: 2000, easing: 'ease-in-out' });
+      S('rect', { x: 292, y: 222, width: 214, height: 52, fill: '#57CC57' }, svg);
+      if (k >= 2) { const sun = S('text', { x: 460, y: 70, 'text-anchor': 'middle', 'font-size': 46, text: '☀️', 'data-say': 'soleil sun arrive comes' }, svg); if (k === 2) A9(sun, [{ transform: 'translate(80px,-80px) rotate(-90deg)', opacity: 0 }, { transform: 'translate(0,0) rotate(0deg)', opacity: 1 }], { duration: 1100, delay: 1500 }); }
+      if (k >= 3) [350, 410].forEach((tx, i) => { const tr = S('text', { x: tx, y: 232, 'text-anchor': 'middle', 'font-size': 50, text: '🌳', 'data-say': 'arbres trees poussent grow nombre number deux two' }, svg); tr.style.transformBox = 'fill-box'; tr.style.transformOrigin = '50% 100%'; A9(tr, [{ transform: 'scaleY(0) scaleX(0.4)' }, { transform: 'scaleY(1.15) scaleX(1)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 900, delay: 1500 + i * 350 }); });
+      if (k >= 3) { const ok = S('g', { transform: 'translate(399,140)', 'data-say': 'réussi done coché ticked toi turn' }, svg); S('rect', { x: -80, y: -20, width: 160, height: 40, rx: 20, fill: '#2B8A3E', stroke: '#fff', 'stroke-width': 3 }, ok); S('text', { y: 7, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: '✓ ' + (EN ? 'Picture done!' : 'Dessin réussi !') }, ok); A9(ok, [{ transform: 'translate(399px,140px) scale(0)' }, { transform: 'translate(399px,140px) scale(1.15)', offset: 0.7 }, { transform: 'translate(399px,140px) scale(1)' }], { duration: 600, delay: 3200 }); }
+    } }; };
   A['codecart/anim'] = () => { const EN = isEN(); const ls = EN ? ['move 2', 'jump', 'move 1'] : ['avance 2', 'saute', 'avance 1']; return { steps: [L('Le héros doit attraper l’étoile ⭐ sur la case 5, mais un rocher 🪨 est sur la case 3 !', 'The hero must catch the star ⭐ on tile 5, but a rock 🪨 sits on tile 3!'), L('J’écris : « ' + ls[0] + ' » (cases 1-2), « ' + ls[1] + ' » (2 cases d’un bond, par-dessus le rocher), « ' + ls[2] + ' ».', 'I write: “' + ls[0] + '” (tiles 1-2), “' + ls[1] + '” (2 tiles in one leap, over the rock), “' + ls[2] + '”.'), L('▶ JOUER : le héros exécute chaque ligne dans l’ordre et attrape l’étoile ✓ ! Compte les cases avant d’écrire. À TOI !', '▶ PLAY: the hero runs each line in order and catches the star ✓! Count the tiles before writing. YOUR TURN!')], scene(svg, k) { DMK.bg(svg, '#BDE0FE', '#BDE0FE'); S('rect', { y: 200, width: 520, height: 90, fill: '#8CE99A' }, svg); for (let t = 0; t <= 6; t++) { S('rect', { x: 40 + t * 70 - 26, y: 194, width: 52, height: 10, rx: 4, fill: '#fff' }, svg); DMK.t(svg, 40 + t * 70, 230, t, 14); } DMK.em(svg, 250, 190, '🪨', 32); DMK.em(svg, 390, 180, '⭐', 32); const hx = k === 2 ? 390 : 40; DMK.em(svg, hx, 186, '🦁', 36); if (k >= 1) { DMK.arc(svg, 40, 180, 170, 20, '#2B2D42', ls[0]); DMK.arc(svg, 180, 320, 170, 80, '#E5252A', ls[1]); DMK.arc(svg, 320, 390, 170, 20, '#2B2D42', ls[2]); } if (k === 0) DMK.ring(svg, 250, 180, 26, '#FF4D57'); } }; };
   A['codecart/film'] = () => { const EN = isEN(); const ls = EN ? ['hero monkey', 'background pink', 'repeat 3 jump', 'say I am a star!'] : ['héros singe', 'fond rose', 'répète 3 saute', 'dis Je suis une star !']; return { steps: [L('Ton dessin animé : d’abord le DÉCOR et le HÉROS : « ' + ls[0] + ' », « ' + ls[1] + ' ».', 'Your cartoon: first the SET and the HERO: “' + ls[0] + '”, “' + ls[1] + '”.'), L('Puis les ACTIONS. Une BOUCLE évite de répéter : « ' + ls[2] + ' » = 3 sauts d’un coup !', 'Then the ACTIONS. A LOOP saves repeating: “' + ls[2] + '” = 3 jumps at once!'), L('Enfin il PARLE : « ' + ls[3] + ' ». ▶ JOUER : ton film se joue ! Invente le tien. À TOI !', 'Finally it TALKS: “' + ls[3] + '”. ▶ PLAY: your film plays! Invent yours. YOUR TURN!')], scene(svg, k) { ccScene(svg, ls, k + (k >= 1 ? 1 : 0), { bg: '#FF8FC7', items: [['🐒', 360, 210, 40, 0]] }); if (k >= 1) for (let i = 0; i < 3; i++) DMK.arc(svg, 330 + i * 40, 370 + i * 40, 200, 50, '#5F3DC4'); if (k === 2) DMK.pill(svg, 410, 70, ls[3].replace(/^(dis|say) /, ''), '#fff', '#2B2D42', 13); } }; };
   // ---------- WORLD LANGUAGES ----------
@@ -3416,6 +3456,7 @@ const TeachSim = {
     h.__x0 = h.__x; h.__y0 = h.__y;
     const fly = Math.max(320, Math.min(700, ms * 0.35));
     this.moveHand(h, Math.max(20, Math.min(500, mx + 8)), Math.max(20, Math.min(270, my + 10)), fly);
+    { const rr = Math.max(24, Math.min(90, Math.max(...c.map(q => Math.hypot(q[0] - mx, q[1] - my) + Math.max(q[2], q[3]) / 2)) + 8)); scene.__stepN = (scene.__stepN || 0) + 1; const sn = scene.__stepN; _rawST(() => this.spot(scene, mx, my, rr, ms, sn), fly * 0.6); }
     grp.forEach((el, i) => _rawST(() => { if (el.isConnected) this.reveal(el, ms, scene); }, fly * 0.35 + i * Math.min(160, ms / Math.max(2, grp.length * 2))));
   },
 
@@ -3433,20 +3474,41 @@ const TeachSim = {
       outer.setAttribute('class', 'ts-w'); el.parentNode.insertBefore(outer, el); outer.appendChild(inner); inner.appendChild(el);
       outer.style.transformBox = inner.style.transformBox = 'fill-box'; outer.style.transformOrigin = inner.style.transformOrigin = 'center';
       if (!document.body.classList.contains('a11y-calm')) { const amp = 2 + Math.random() * 3, d = 2200 + Math.random() * 1400, sw = (Math.random() - 0.5) * 6; try { outer.animate([{ transform: 'translate(0px,0px) rotate(0deg)' }, { transform: `translate(${sw}px,${-amp}px) rotate(${sw / 3}deg)` }, { transform: 'translate(0px,0px) rotate(0deg)' }], { duration: d, iterations: Infinity, delay: -Math.random() * d, easing: 'ease-in-out' }); } catch (e) {} }
-      out.push({ inner, text: (el.textContent || '').toLowerCase(), b });
+      out.push({ inner, text: (el.textContent || '').toLowerCase(), say: (el.getAttribute('data-say') || '').toLowerCase(), b });
     });
     scene.__tour = out; scene.__tourI = 0;
     return out;
+  },
+
+  /* v1.83 SPOTLIGHT: the rest of the scene dims, a gold circle DRAWS itself around what the phrase is about,
+     and a numbered badge counts the steps of the explanation (① ② ③…) — the eye knows exactly where to look */
+  spot(scene, x, y, r, ms, n) {
+    try {
+      scene.querySelectorAll('.ts-spot').forEach(e => e.remove());
+      const calm = document.body.classList.contains('a11y-calm');
+      const g = S('g', { class: 'ts-spot', 'pointer-events': 'none' }, scene);
+      const mid = 'tsm' + Math.random().toString(36).slice(2, 7);
+      const m = S('mask', { id: mid }, g); S('rect', { x: -50, y: -50, width: 700, height: 450, fill: '#fff' }, m); S('circle', { cx: x, cy: y, r: r + 6, fill: '#000' }, m);
+      const dim = S('rect', { x: -50, y: -50, width: 700, height: 450, fill: 'rgba(12,14,40,0.38)', mask: `url(#${mid})` }, g);
+      const ring = S('circle', { cx: x, cy: y, r, fill: 'none', stroke: '#FFD23F', 'stroke-width': 5, 'stroke-linecap': 'round', transform: `rotate(-90 ${x} ${y})` }, g);
+      const C = 2 * Math.PI * r; ring.style.strokeDasharray = C;
+      if (n) { const bx = Math.min(505, x + r * 0.74), by = Math.max(14, y - r * 0.74); S('circle', { cx: bx, cy: by, r: 12, fill: '#E5252A', stroke: '#fff', 'stroke-width': 2.5 }, g); S('text', { x: bx, y: by + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: String(n) }, g); }
+      if (!calm) { dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' }); ring.animate([{ strokeDashoffset: C }, { strokeDashoffset: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }); }
+      const life = Math.max(1100, ms - 120);
+      _rawST(() => { try { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).onfinish = () => g.remove(); } catch (e) { g.remove(); } }, life);
+      scene.appendChild(scene.querySelector('.ts-hand') || g);
+    } catch (e) {}
   },
   tourBeat(scene, phrase, ms) {
     const L = scene.__tour; if (!L || !L.length) return;
     const w = String(phrase || '').toLowerCase(), toks = (w.match(/[\p{L}\p{N}]{2,}|\d|\p{Extended_Pictographic}/gu) || []);
     let best = -1, bs = 0;
-    L.forEach((c, i) => { if (!c.text) return; let sc = 0; toks.forEach(t => { if (c.text.includes(t)) sc += /\d/.test(t) ? 3 : 1; }); if (sc > bs) { bs = sc; best = i; } });
+    L.forEach((c, i) => { if (!c.text && !c.say) return; let sc = 0; toks.forEach(t => { if (c.say && c.say.split(' ').includes(t)) sc += 4; else if (c.text.includes(t)) sc += /\d/.test(t) ? 3 : 1; }); if (sc > bs) { bs = sc; best = i; } }); // data-say = what an authored picture is about
     if (best < 0) { best = scene.__tourI % L.length; scene.__tourI++; }
     const c = L[best], h = this.hand(scene); scene.appendChild(h);
     const [x, y] = this.center(c.inner);
     this.moveHand(h, Math.max(20, Math.min(500, x + 10)), Math.max(24, Math.min(272, y + 14)), Math.max(320, Math.min(650, ms * 0.3)));
+    { const [, , w9, h9] = this.center(c.inner); scene.__stepN = (scene.__stepN || 0) + 1; const sn = scene.__stepN; _rawST(() => this.spot(scene, x, y, Math.max(24, Math.min(80, Math.max(w9, h9) / 2 + 10)), ms, sn), Math.max(260, Math.min(560, ms * 0.26))); }
     if (document.body.classList.contains('a11y-calm')) return;
     try { c.inner.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-12px) scale(1.18)', offset: 0.35 }, { transform: 'translateY(-6px) scale(1.12)', offset: 0.7 }, { transform: 'translateY(0) scale(1)' }], { duration: Math.max(900, Math.min(1600, ms)), delay: Math.max(280, Math.min(600, ms * 0.28)), easing: 'ease-in-out' }); } catch (e) {}
   },
@@ -3500,6 +3562,7 @@ function demoIntro(z, actId, cb, forceShow, midGame) {
     const nb9 = ov.querySelector('#chd-next');
     nb9.textContent = !last9 ? T('Étape suivante ▶', 'Next step ▶') : '🎮 ' + T('JOUER MAINTENANT !', 'PLAY NOW!');
     try { card9.animate([{ opacity: 0.4, transform: 'rotateY(22deg)' }, { opacity: 1, transform: 'rotateY(0)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
+    scene9.__stepN = 0;
     render3DSimulatorStage(scene9, z.key, actId, k9);
     // I DO → WE DO → YOU DO
     const ph9 = steps9.length <= 1 ? 2 : last9 ? 2 : k9 >= Math.ceil((steps9.length - 1) / 2) ? 1 : 0;
@@ -4179,7 +4242,8 @@ function buildTrailMap(host) {
   const tg = S('g', { transform: `translate(${titleX},${titleY})` }, svg);
   const mc = Mastery.classCount(), allZ = visibleZones().length, full = mc >= allZ;
   S('rect', { 'data-ui': 'title', x: -bw / 2, y: -66, width: bw, height: 132, rx: 44, fill: 'rgba(255,255,255,0.96)', stroke: full ? '#FFD23F' : 'rgba(17,24,39,0.14)', 'stroke-width': 3, filter: 'drop-shadow(0 12px 22px rgba(43,45,66,0.18))' }, tg);
-  S('text', { x: 0, y: -8, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 900, fill: '#1B1F4B', 'letter-spacing': '-1', 'font-family': 'inherit', text: 'Natclass' }, tg);
+  const brand = S('text', { x: 0, y: -8, 'text-anchor': 'middle', 'font-size': 50, 'font-weight': 900, fill: '#1B1F4B', 'letter-spacing': '-1', 'font-family': 'inherit' }, tg);
+  S('tspan', { text: 'Natclass' }, brand); S('tspan', { dx: 10, 'font-size': 21, 'font-weight': 800, fill: '#E5252A', 'letter-spacing': '0', text: 'by Nateiva' }, brand);
   const vtx = S('text', { x: bw / 2 - 26, y: -34, 'text-anchor': 'end', 'font-size': 19, 'font-weight': 800, fill: '#9AA3BF', 'font-family': 'inherit', 'data-ver': '1', text: 'v' + APP_VERSION }, tg);
   vtx.style.cursor = 'pointer'; vtx.addEventListener('click', () => { try { $('ver-tag').click(); } catch (e) {} });
   // progress: a thin bar + "CM2 · 3 / 25 îles"
@@ -14258,6 +14322,18 @@ const CC_TARGETS = d => [
   { fr: 'Un héros LION de couleur ROUGE, fond ORANGE', en: 'A LION hero coloured RED, ORANGE background', need: { heros: '🦁', couleur: '#FF4D57', fond: '#FF9F1C' } },
   { fr: 'Fond NOIR, LUNE, ÉTOILES, MAISON et 2 ARBRES', en: 'BLACK background, MOON, STARS, HOUSE and 2 TREES', need: { fond: '#2B2D42', lune: 1, etoiles: 1, maison: 1, arbre: 2 } }
 ].slice(0, d <= 2 ? 5 : 6);
+function ccNeedInfo(k, v) { // [icon, fr, en, command to type]
+  const col = Object.keys(CC_COL).find(n => CC_COL[n] === v && /^[a-zé]+$/.test(n) && !['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'black', 'white', 'brown', 'grey', 'gray'].includes(n)) || '';
+  const colEn = Object.keys(CC_COL).find(n => CC_COL[n] === v && ['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink', 'black', 'white', 'brown', 'grey'].includes(n)) || col;
+  const hero = Object.keys(CC_HERO).find(n => CC_HERO[n] === v) || '';
+  const M = {
+    fond: ['🎨', 'fond ' + col, colEn + ' background', 'fond ' + col], sol: ['🟩', 'sol ' + col, colEn + ' ground', 'sol ' + col],
+    soleil: ['☀️', 'un soleil', 'a sun', 'soleil'], lune: ['🌙', 'une lune', 'a moon', 'lune'], nuage: ['☁️', 'un nuage', 'a cloud', 'nuage'], etoiles: ['✨', 'des étoiles', 'stars', 'etoiles'],
+    arbre: ['🌳', v + ' arbre' + (v > 1 ? 's' : ''), v + ' tree' + (v > 1 ? 's' : ''), 'arbre ' + v], maison: ['🏠', 'une maison', 'a house', 'maison'], fleur: ['🌸', v + ' fleur' + (v > 1 ? 's' : ''), v + ' flower' + (v > 1 ? 's' : ''), 'fleur ' + v],
+    heros: [v, 'héros ' + hero, hero + ' hero', 'héros ' + hero], couleur: ['🖍️', 'couleur ' + col, colEn + ' colour', 'couleur ' + col]
+  };
+  return M[k] || ['•', k, k, k];
+}
 const CC_LEVELS = [{ star: 4, rock: 0 }, { star: 5, rock: 3 }, { star: 6, rock: 2 }, { star: 7, rock: 4 }, { star: 8, rock: 3, say: true }];
 ZONE_BUILDERS.codecart = function (host) {
   const d = D(), act0 = ZoneAct.cur || 'draw', chipsOnly = /0$/.test(act0), act = act0.replace(/0$/, ''), tok = window.__sceneTok, alive = () => ngAlive('codecart', act0, tok);
@@ -14276,7 +14352,7 @@ ZONE_BUILDERS.codecart = function (host) {
   const chips = H('div', { class: 'cc-chips' + (chipsOnly ? ' big' : '') }, panel);
   if (chipsOnly) { row.style.display = 'none'; panel.insertBefore(H('div', { class: 'cc-goal', text: '👆 ' + T('Touche les puces : chaque puce écrit une ligne de code !', 'Tap the chips: each chip writes a line of code!') }), chips); }
   const play = H('button', { class: 'cc-btn cc-play', text: '▶ ' + T('JOUER', 'PLAY') }, ctl);
-  const clr = H('button', { class: 'cc-btn cc-clr', text: '🧹 ' + T('Effacer', 'Clear') }, ctl);
+  const clr = H('button', { class: 'cc-btn cc-clr', 'aria-label': T('Effacer', 'Clear') }, ctl); clr.innerHTML = '🧹<span> ' + T('Effacer', 'Clear') + '</span>';
   let prog = [], level = 0, playing = false, used = new Set(), films = 0;
   if (act === 'film') Rounds.start('codecart', 3);
   const targets = CC_TARGETS(d);
@@ -14369,7 +14445,13 @@ ZONE_BUILDERS.codecart = function (host) {
   });
   /* ---------- goals ---------- */
   function setGoal() {
-    if (act === 'draw') { const tg = targets[level]; goal.innerHTML = ''; H('b', { text: '🎯 ' + T('Dessine en code : ', 'Draw in code: ') + T(tg.fr, tg.en) }, goal); }
+    if (act === 'draw') { // v1.83: the goal is a checklist — each piece shows its icon, the exact command to type, and ✓ when it is in the picture
+      const tg = targets[level]; goal.innerHTML = '';
+      H('b', { text: '🎯 ' + T('Ton dessin doit avoir :', 'Your picture needs:') }, goal);
+      const ul = H('div', { class: 'cc-need' }, goal);
+      Object.keys(tg.need).forEach(k => { const it = H('span', { class: 'cc-ni', 'data-k': k }, ul); it.innerHTML = '<i></i><b></b><code></code>'; const [ic, fr, en, cmd] = ccNeedInfo(k, tg.need[k]); it.querySelector('i').textContent = ic; it.querySelector('b').textContent = T(fr, en); it.querySelector('code').textContent = cmd; it.addEventListener('click', () => { if (chipsOnly || playing) return; inp.value = cmd; inp.focus(); sfx.tap(); }); });
+      markNeeds();
+    }
     else if (act === 'anim') { const L = CC_LEVELS[level]; goal.textContent = '🎯 ' + T('Amène le héros sur l’étoile ⭐ (case ' + L.star + ')' + (L.rock ? ' — saute par-dessus le rocher 🪨 (case ' + L.rock + ')' : '') + (L.say ? ', puis fais-le parler avec « dis » !' : ''), 'Bring the hero to the star ⭐ (tile ' + L.star + ')' + (L.rock ? ' — jump over the rock 🪨 (tile ' + L.rock + ')' : '') + (L.say ? ', then make it talk with “say”!' : '')); }
     else goal.textContent = '🎯 ' + T('Crée ton dessin animé : un héros, un décor, des actions' + (d >= 5 ? ', une boucle « répète »' : '') + ' et des paroles. Puis ▶ JOUER !', 'Create your cartoon: a hero, a set, actions' + (d >= 5 ? ', a “repeat” loop' : '') + ' and words. Then ▶ PLAY!');
     title.textContent = '💻 ' + T(act === 'draw' ? 'DESSINE EN CODE' : act === 'anim' ? 'ANIME TON HÉROS' : 'MON DESSIN ANIMÉ', act === 'draw' ? 'DRAW IN CODE' : act === 'anim' ? 'ANIMATE YOUR HERO' : 'MY CARTOON') + ' — ' + T('étoile ', 'star ') + Math.min(Rounds.total, Rounds.idx + 1) + '/' + Rounds.total;
@@ -14380,12 +14462,21 @@ ZONE_BUILDERS.codecart = function (host) {
     if (Rounds.gem()) { setTimeout(() => { if (alive()) zoneComplete(); }, 1200); return; }
     setTimeout(() => { if (!alive()) return; if (act !== 'film') { level = Math.min(level + 1, (act === 'draw' ? targets.length : CC_LEVELS.length) - 1); prog = []; heroX = 0; renderLines(); } setGoal(); draw(); }, 1800);
   }
+  function markNeeds() { // tick what is already drawn, point at what is missing (and the 💡 says exactly that)
+    if (act !== 'draw') return; computeScene(); const tg = targets[level]; const miss = [];
+    goal.querySelectorAll('.cc-ni').forEach(el => { const k = el.dataset.k, v = tg.need[k], ok = typeof v === 'number' ? scene[k] >= v : scene[k] === v; el.classList.toggle('ok', ok); if (!ok) miss.push(el); });
+    goal.querySelectorAll('.cc-ni.next').forEach(e => e.classList.remove('next')); if (miss[0]) miss[0].classList.add('next');
+    const cmds = miss.map(e => e.querySelector('code').textContent);
+    currentTrick = cmds.length ? ['Il manque : ' + cmds.map(c => '« ' + c + ' »').join(', ') + '. Tape une commande par ligne, puis regarde ton dessin changer !', 'Still missing: ' + cmds.map(c => '“' + c + '”').join(', ') + '. Type one command per line and watch your picture change!'] : ['Tout est là ! Bravo !', 'Everything is there! Well done!'];
+  }
   function check() {
-    if (act !== 'draw') return; computeScene(); const tg = targets[level];
+    if (act !== 'draw') return; markNeeds(); computeScene(); const tg = targets[level];
     const ok = Object.keys(tg.need).every(k => { const v = tg.need[k]; return typeof v === 'number' ? scene[k] >= v : scene[k] === v; });
     if (ok && !check._done) { check._done = true; win(T('🖼️ Dessin réussi !', '🖼️ Picture done!')); setTimeout(() => { check._done = false; }, 1900); }
   }
   setGoal(); renderLines(); draw();
+  if (act !== 'draw') currentTrick = act === 'anim' ? ['Compte les cases jusqu’à l’étoile. « saute » fait 2 cases : saute depuis la case juste avant le rocher !', 'Count the tiles to the star. “jump” moves 2 tiles: jump from the tile right before the rock!'] : ['Un héros, un décor, des actions et des paroles avec « dis ». Puis ▶ JOUER !', 'A hero, a set, actions and words with “say”. Then ▶ PLAY!'];
+  if (act === 'draw') { const tg9 = targets[level]; _rawST(() => { if (alive()) say('Ton défi : ' + tg9.fr.toLowerCase() + '. Regarde la liste : chaque ligne de code ajoute un morceau au dessin.', 'Your challenge: ' + tg9.en.toLowerCase() + '. Look at the list: every line of code adds a piece to the picture.'); }, 1400); }
   if (chipsOnly) mission(act === 'draw' ? 'DESSINE AVEC LE CODE : touche les puces (fond bleu, soleil…). Chaque puce ajoute une ligne et ton dessin se construit !' : 'FAIS MARCHER LE HÉROS : touche « avance 1 », « saute »… puis ▶ JOUER pour attraper l’étoile !', act === 'draw' ? 'DRAW WITH CODE: tap the chips (background blue, sun…). Each chip adds a line and your picture builds itself!' : 'MAKE THE HERO WALK: tap “move 1”, “jump”… then ▶ PLAY to catch the star!', ZONE_ICONS.codecart);
   else mission(act === 'draw' ? 'DESSINE EN CODE : tape des commandes (fond bleu, soleil, arbre 2…). Ton dessin se construit à chaque ligne !' : act === 'anim' ? 'ANIME TON HÉROS : écris le programme (avance 2, saute…) puis ▶ JOUER. Attrape l’étoile !' : 'MON DESSIN ANIMÉ : invente ta scène en code, puis ▶ JOUER pour voir ton film !',
     act === 'draw' ? 'DRAW IN CODE: type commands (background blue, sun, tree 2…). Your picture builds with every line!' : act === 'anim' ? 'ANIMATE YOUR HERO: write the program (move 2, jump…) then ▶ PLAY. Catch the star!' : 'MY CARTOON: invent your scene in code, then ▶ PLAY to watch your film!', ZONE_ICONS.codecart);
@@ -16077,81 +16168,132 @@ function heroPresets(country) {
   return (local[country] || (country === 'CM' ? local.CM : regional)).concat(universal);
 }
 function heroFit(txt, maxW, size) { let z = size; while (z > 6 && lsEstW(txt, z) > maxW) z -= 0.5; return z; }
-/* draws the hero centred at (x,y); about 150×210 units at s = 1 */
+/* v1.83 PREMIUM HERO — soft 3D shading (gradients, light from the top-left, rim tones instead of black
+   outlines), real proportions, expressive eyes, and props made like toys. Every part carries data-part so the
+   editor can make a newly added item pop in with sparkles. About 150×210 units at s = 1, centred on (x,y). */
+function hxShade(c, p) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return c;
+  const n = parseInt(m[1], 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (p >= 0) { r += (255 - r) * p; g += (255 - g) * p; b += (255 - b) * p; } else { r *= 1 + p; g *= 1 + p; b *= 1 + p; }
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+}
 function drawHeroAt(parent, x, y, s, h0) {
   const h = Object.assign(heroDefault(save.country), h0 || save.hero || {});
   const g = S('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
   const nm = String(h.name || '').trim().slice(0, 12);
   const fc = FLAG_COLS[h.country] || FLAG_COLS.CM;
+  const id = 'hr' + Math.random().toString(36).slice(2, 8), defs = S('defs', {}, g);
+  const lg = (k, c1, c2, horiz) => { const L = S('linearGradient', { id: id + k, x1: 0, y1: 0, x2: horiz ? 1 : 0, y2: horiz ? 0 : 1 }, defs); S('stop', { offset: '0%', 'stop-color': c1 }, L); S('stop', { offset: '100%', 'stop-color': c2 }, L); return `url(#${id + k})`; };
+  const rg = (k, c1, c2, cx, cy) => { const R = S('radialGradient', { id: id + k, cx: cx || '38%', cy: cy || '32%', r: '75%' }, defs); S('stop', { offset: '0%', 'stop-color': c1 }, R); S('stop', { offset: '100%', 'stop-color': c2 }, R); return `url(#${id + k})`; };
+  const rim = c => hxShade(c, -0.42);
+  const top = h.top === 'space' ? '#F4F6FB' : h.top === 'coat' ? '#FFFFFF' : h.topC;
+  const F = {
+    skin: rg('sk', hxShade(h.skin, 0.2), hxShade(h.skin, -0.14)), top: lg('tp', hxShade(top, 0.18), hxShade(top, -0.2)),
+    sleeve: lg('sl', hxShade(top, 0.1), hxShade(top, -0.26), true), bot: lg('bt', hxShade(h.botC, 0.14), hxShade(h.botC, -0.24)),
+    hair: lg('hr', hxShade(h.hairC, 0.28), hxShade(h.hairC, -0.16)), hat: lg('ht', hxShade(h.hatC, 0.22), hxShade(h.hatC, -0.22)),
+    shoe: lg('sh', '#4A4E69', '#1B1F2E'), gold: lg('gd', '#FFE58A', '#E8A10C'), blush: rg('bl', 'rgba(255,120,140,0.55)', 'rgba(255,120,140,0)', '50%', '50%')
+  };
+  const part = k => S('g', { 'data-part': k }, g);
+  // soft ground shadow
+  S('ellipse', { cx: 0, cy: 77, rx: 40, ry: 7, fill: 'rgba(20,24,60,0.18)' }, g);
   // cape (behind)
   if (h.cape && h.cape !== 'none') {
-    const capeD = 'M -30 -14 Q -54 40 -44 78 L 44 78 Q 54 40 30 -14 Z';
+    const cp = part('cape'), capeD = 'M -26 -16 Q -58 34 -46 80 Q 0 88 46 80 Q 58 34 26 -16 Z';
     if (h.cape === 'flag' || h.flag === 'cape') {
-      const cg = S('g', {}, g);
-      const id = 'cp' + Math.random().toString(36).slice(2, 8);
-      const cl = S('clipPath', { id }, cg); S('path', { d: capeD }, cl);
-      const fg = S('g', { 'clip-path': `url(#${id})` }, cg); heroFlag(fg, h.country, -56, -16, 112, 96);
-      S('path', { d: capeD, fill: 'none', stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2 }, cg);
-    } else S('path', { d: capeD, fill: h.capeC, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 2 }, g);
+      const cid = id + 'cp'; const cl = S('clipPath', { id: cid }, defs); S('path', { d: capeD }, cl);
+      const fg = S('g', { 'clip-path': `url(#${cid})` }, cp); heroFlag(fg, h.country, -58, -18, 116, 100);
+      S('path', { d: capeD, fill: lg('cs', 'rgba(255,255,255,0.18)', 'rgba(0,0,0,0.22)', true), 'clip-path': `url(#${cid})` }, cp);
+    } else S('path', { d: capeD, fill: lg('cc', hxShade(h.capeC, 0.16), hxShade(h.capeC, -0.3), true) }, cp);
+    S('path', { d: 'M -20 20 Q -24 52 -30 78 M 20 20 Q 24 52 30 78', stroke: 'rgba(0,0,0,0.12)', 'stroke-width': 2, fill: 'none' }, cp);
   }
+  // back hair (long / braids)
+  const hb = part('hair');
+  if (h.hair === 'long' || h.hair === 'braids') S('path', { d: 'M -35 -66 Q -44 -18 -30 -2 Q 0 6 30 -2 Q 44 -18 35 -66 Z', fill: F.hair }, hb);
+  if (h.hair === 'braids') [-36, 36].forEach(bx => { for (let i = 0; i < 5; i++) S('ellipse', { cx: bx, cy: -34 + i * 9, rx: 5.5, ry: 5.5, fill: F.hair, stroke: rim(h.hairC), 'stroke-width': 0.8 }, hb); S('circle', { cx: bx, cy: 12, r: 3.5, fill: '#FF6B9A' }, hb); });
   // legs + shoes
-  if (h.top !== 'dress') { S('rect', { x: -19, y: 26, width: 15, height: 42, rx: 6, fill: h.botC }, g); S('rect', { x: 4, y: 26, width: 15, height: 42, rx: 6, fill: h.botC }, g); }
-  else { S('rect', { x: -15, y: 44, width: 10, height: 26, rx: 5, fill: h.skin }, g); S('rect', { x: 5, y: 44, width: 10, height: 26, rx: 5, fill: h.skin }, g); }
-  S('ellipse', { cx: -12, cy: 70, rx: 12, ry: 6, fill: '#2B2D42' }, g); S('ellipse', { cx: 12, cy: 70, rx: 12, ry: 6, fill: '#2B2D42' }, g);
-  // arms (behind the body edges)
-  S('rect', { x: -38, y: -12, width: 13, height: 40, rx: 6, fill: h.top === 'space' ? '#F1F3F9' : h.topC, stroke: 'rgba(0,0,0,0.15)', 'stroke-width': 1 }, g);
-  S('rect', { x: 25, y: -12, width: 13, height: 40, rx: 6, fill: h.top === 'space' ? '#F1F3F9' : h.topC, stroke: 'rgba(0,0,0,0.15)', 'stroke-width': 1 }, g);
-  S('circle', { cx: -31, cy: 30, r: 7, fill: h.skin }, g); S('circle', { cx: 31, cy: 30, r: 7, fill: h.skin }, g);
-  // torso by outfit
-  const torso = h.top === 'dress' ? 'M -24 -16 L 24 -16 L 34 50 L -34 50 Z' : 'M -26 -16 Q -27 30 -24 32 L 24 32 Q 27 30 26 -16 Z';
-  S('path', { d: torso, fill: h.top === 'space' ? '#F8F9FC' : h.top === 'coat' ? '#FFFFFF' : h.topC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g);
-  if (h.top === 'stripes') for (let i = 0; i < 4; i++) S('rect', { x: -25, y: -8 + i * 10, width: 50, height: 4, fill: '#FFFFFF', opacity: 0.95 }, g);
-  if (h.top === 'pattern') { for (let i = 0; i < 3; i++) S('path', { d: `M -24 ${-6 + i * 13} l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6`, stroke: [fc[0], fc[1], fc[2]][i] === '#FFFFFF' ? '#FFD23F' : [fc[1], fc[2], '#FF9F1C'][i], 'stroke-width': 3, fill: 'none' }, g); }
-  if (h.top === 'jersey') { S('path', { d: 'M -10 -16 L 0 -6 L 10 -16', stroke: fc[1] === h.topC ? fc[2] : fc[1], 'stroke-width': 4, fill: 'none' }, g); S('text', { x: 0, y: 22, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 900, fill: h.topC === '#FFFFFF' || h.topC === '#FFD23F' ? '#2B2D42' : '#FFFFFF', 'font-family': 'inherit', text: '10' }, g); }
-  if (h.top === 'coat') { S('rect', { x: -8, y: -16, width: 16, height: 48, fill: h.topC }, g); S('path', { d: 'M -8 -16 L 0 0 L 8 -16', fill: '#fff' }, g); }
-  if (h.top === 'space') { S('rect', { x: -14, y: 2, width: 28, height: 16, rx: 4, fill: '#C9D3EE' }, g); S('circle', { cx: -7, cy: 10, r: 2.5, fill: '#E5252A' }, g); S('circle', { cx: 1, cy: 10, r: 2.5, fill: '#0CA678' }, g); S('circle', { cx: 9, cy: 10, r: 2.5, fill: '#FFD23F' }, g); }
-  if (h.top === 'hero') { S('path', { d: 'M -14 -6 L 14 -6 L 18 4 L 0 24 L -18 4 Z', fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2 }, g); S('text', { x: 0, y: 12, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900, fill: '#E5252A', 'font-family': 'inherit', text: (nm[0] || 'N').toUpperCase() }, g); }
-  if (h.flag === 'shirt') heroFlag(S('g', {}, g), h.country, h.top === 'hero' ? 8 : 6, -12, 14, 10);
-  S('rect', { x: -26, y: 26, width: 52, height: 6, fill: 'rgba(0,0,0,0.18)' }, g);
-  // head
-  S('rect', { x: -7, y: -24, width: 14, height: 10, fill: h.skin }, g);
-  if (h.hair === 'long' || h.hair === 'braids') { S('path', { d: 'M -34 -70 Q -40 -20 -28 -6 L 28 -6 Q 40 -20 34 -70 Z', fill: h.hairC }, g); }
-  if (h.hair === 'braids') { S('rect', { x: -38, y: -40, width: 8, height: 44, rx: 4, fill: h.hairC }, g); S('rect', { x: 30, y: -40, width: 8, height: 44, rx: 4, fill: h.hairC }, g); }
-  if (h.hair === 'curly') for (let i = 0; i < 9; i++) { const a = Math.PI + (i * Math.PI) / 8; S('circle', { cx: 34 * Math.cos(a), cy: -58 + 30 * Math.sin(a), r: 12, fill: h.hairC }, g); }
-  if (h.hair === 'puffs') { S('circle', { cx: -34, cy: -78, r: 14, fill: h.hairC }, g); S('circle', { cx: 34, cy: -78, r: 14, fill: h.hairC }, g); }
-  if (h.hair === 'bun') S('circle', { cx: 0, cy: -96, r: 13, fill: h.hairC }, g);
-  S('circle', { cx: -31, cy: -54, r: 6, fill: h.skin }, g); S('circle', { cx: 31, cy: -54, r: 6, fill: h.skin }, g);
-  S('circle', { cx: 0, cy: -56, r: 31, fill: h.skin, stroke: 'rgba(0,0,0,0.12)', 'stroke-width': 1.5 }, g);
-  if (h.hair !== 'none') S('path', { d: h.hair === 'curly' ? 'M -31 -60 Q 0 -96 31 -60 Q 20 -74 0 -74 Q -20 -74 -31 -60 Z' : 'M -31 -58 Q -30 -90 0 -89 Q 30 -90 31 -58 Q 18 -72 0 -70 Q -16 -72 -31 -58 Z', fill: h.hairC }, g);
+  const lgs = part('legs');
+  if (h.top !== 'dress') { S('path', { d: 'M -19 24 L -3 24 L -4 66 L -18 66 Z', fill: F.bot }, lgs); S('path', { d: 'M 3 24 L 19 24 L 18 66 L 4 66 Z', fill: F.bot }, lgs); S('path', { d: 'M -1 26 L 1 26 L 1 50', stroke: rim(h.botC), 'stroke-width': 1, fill: 'none', opacity: 0.5 }, lgs); }
+  else { S('rect', { x: -15, y: 42, width: 10, height: 26, rx: 5, fill: F.skin }, lgs); S('rect', { x: 5, y: 42, width: 10, height: 26, rx: 5, fill: F.skin }, lgs); }
+  [-1, 1].forEach(sd => { S('path', { d: `M ${sd * 3} 64 L ${sd * 19} 64 Q ${sd * 27} 66 ${sd * 26} 74 L ${sd * 2} 74 Z`, fill: F.shoe }, lgs); S('path', { d: `M ${sd * 3} 72 L ${sd * 26} 72`, stroke: '#fff', 'stroke-width': 2.2, opacity: 0.9 }, lgs); S('ellipse', { cx: sd * 14, cy: 66.5, rx: 5, ry: 1.6, fill: '#fff', opacity: 0.35 }, lgs); });
+  // arms with sleeves and hands
+  const arms = part('arms');
+  [-1, 1].forEach(sd => {
+    S('path', { d: `M ${sd * 22} -16 Q ${sd * 41} -12 ${sd * 40} 22 L ${sd * 29} 24 Q ${sd * 29} 2 ${sd * 21} -4 Z`, fill: F.sleeve }, arms);
+    S('path', { d: `M ${sd * 40} 20 L ${sd * 29} 22`, stroke: rim(top), 'stroke-width': 2, opacity: 0.5 }, arms);
+    S('circle', { cx: sd * 34.5, cy: 29, r: 7.5, fill: F.skin }, arms);
+  });
+  // torso
+  const tp = part('top');
+  const tcid = id + 'tc', torsoD = h.top === 'dress' ? 'M -22 -18 Q 0 -12 22 -18 L 36 48 Q 0 56 -36 48 Z' : 'M -23 -19 Q -30 -17 -29 -4 L -27 30 Q 0 35 27 30 L 29 -4 Q 30 -17 23 -19 Q 0 -11 -23 -19 Z';
+  const tcl = S('clipPath', { id: tcid }, defs); S('path', { d: torsoD }, tcl);
+  S('path', { d: torsoD, fill: F.top }, tp);
+  const det = S('g', { 'clip-path': `url(#${tcid})` }, tp);
+  if (h.top === 'stripes') for (let i = 0; i < 5; i++) S('rect', { x: -32, y: -12 + i * 10, width: 64, height: 4.5, fill: '#FFFFFF', opacity: 0.92 }, det);
+  if (h.top === 'pattern') for (let i = 0; i < 4; i++) S('path', { d: `M -30 ${-8 + i * 11} l 7.5 6 l 7.5 -6 l 7.5 6 l 7.5 -6 l 7.5 6 l 7.5 -6 l 7.5 6 l 7.5 -6`, stroke: [fc[1], fc[2], '#FF9F1C', '#FFFFFF'][i] === h.topC ? '#FFD23F' : [fc[1], fc[2], '#FF9F1C', '#FFFFFF'][i], 'stroke-width': 3, fill: 'none', 'stroke-linejoin': 'round' }, det);
+  if (h.top === 'jersey') { S('path', { d: 'M -11 -18 L 0 -6 L 11 -18', stroke: fc[1] === h.topC ? fc[2] : fc[1], 'stroke-width': 4.5, fill: 'none', 'stroke-linejoin': 'round' }, det); S('rect', { x: -29, y: -10, width: 5, height: 40, fill: fc[1] === h.topC ? fc[2] : fc[1], opacity: 0.85 }, det); S('rect', { x: 24, y: -10, width: 5, height: 40, fill: fc[1] === h.topC ? fc[2] : fc[1], opacity: 0.85 }, det); S('text', { x: 0, y: 20, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 900, fill: ['#FFFFFF', '#FFD23F', '#FDDA24', '#FCD116'].includes(h.topC) ? '#2B2D42' : '#FFFFFF', 'font-family': 'inherit', text: '10' }, det); }
+  if (h.top === 'coat') { S('rect', { x: -9, y: -20, width: 18, height: 54, fill: lg('cs2', hxShade(h.topC, 0.15), hxShade(h.topC, -0.2)) }, det); S('path', { d: 'M -9 -18 L 0 -2 L 9 -18', fill: '#fff' }, det); S('rect', { x: 12, y: 2, width: 9, height: 10, rx: 2, fill: 'none', stroke: '#C9D3EE', 'stroke-width': 1.5 }, det); S('rect', { x: 15, y: -1, width: 2.5, height: 8, fill: '#1C7ED6' }, det); }
+  if (h.top === 'space') { S('rect', { x: -15, y: 0, width: 30, height: 17, rx: 5, fill: lg('sp', '#DDE3F2', '#AEB8D6') }, det); [['#E5252A', -8], ['#0CA678', 0], ['#FFD23F', 8]].forEach(([c, dx]) => S('circle', { cx: dx, cy: 8.5, r: 2.8, fill: c, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 0.6 }, det)); }
+  if (h.top === 'hero') { S('path', { d: 'M -15 -8 L 15 -8 L 19 3 L 0 25 L -19 3 Z', fill: F.gold, stroke: '#C77D05', 'stroke-width': 1.5 }, det); S('text', { x: 0, y: 11, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 900, fill: '#E5252A', 'font-family': 'inherit', text: (nm[0] || 'N').toUpperCase() }, det); }
+  if (h.top === 'dress') { S('path', { d: 'M -30 34 Q 0 44 30 34', stroke: '#fff', 'stroke-width': 3, fill: 'none', opacity: 0.8 }, det); }
+  S('path', { d: 'M -27 -14 Q -24 6 -25 28', stroke: '#fff', 'stroke-width': 5, opacity: 0.16, fill: 'none', 'stroke-linecap': 'round' }, det); // light from the left
+  S('path', { d: torsoD, fill: lg('ao', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.14)'), 'pointer-events': 'none' }, tp);
+  if (h.top !== 'dress') S('rect', { x: -28, y: 24, width: 56, height: 6, rx: 2, fill: hxShade(h.botC, -0.35) }, tp);
+  if (h.flag === 'shirt') heroFlag(S('g', { 'data-part': 'flag' }, tp), h.country, h.top === 'hero' ? 9 : 7, -13, 14, 10);
+  // neck + head
+  const hd = part('head');
+  S('path', { d: 'M -8 -26 L 8 -26 L 8 -15 Q 0 -10 -8 -15 Z', fill: hxShade(h.skin, -0.12) }, hd);
+  [-1, 1].forEach(sd => { S('ellipse', { cx: sd * 32, cy: -54, rx: 6, ry: 7.5, fill: F.skin }, hd); S('ellipse', { cx: sd * 32.5, cy: -54, rx: 3, ry: 4, fill: hxShade(h.skin, -0.18) }, hd); });
+  S('ellipse', { cx: 0, cy: -56, rx: 32, ry: 33, fill: F.skin }, hd);
+  S('ellipse', { cx: -12, cy: -74, rx: 11, ry: 6, fill: '#fff', opacity: 0.18 }, hd); // forehead sheen
   // face
-  S('ellipse', { cx: -11, cy: -54, rx: 5, ry: 6, fill: '#fff' }, g); S('ellipse', { cx: 11, cy: -54, rx: 5, ry: 6, fill: '#fff' }, g);
-  S('circle', { cx: -10, cy: -53, r: 3, fill: '#2B2D42' }, g); S('circle', { cx: 12, cy: -53, r: 3, fill: '#2B2D42' }, g);
-  S('circle', { cx: -9, cy: -54.5, r: 1, fill: '#fff' }, g); S('circle', { cx: 13, cy: -54.5, r: 1, fill: '#fff' }, g);
-  S('circle', { cx: -19, cy: -43, r: 4.5, fill: '#FF8FA3', opacity: 0.5 }, g); S('circle', { cx: 19, cy: -43, r: 4.5, fill: '#FF8FA3', opacity: 0.5 }, g);
-  S('path', { d: 'M -9 -40 Q 0 -31 9 -40', stroke: '#7A1015', 'stroke-width': 2.6, fill: '#fff', 'stroke-linecap': 'round' }, g);
-  if (h.glasses) { S('circle', { cx: -11, cy: -54, r: 8, fill: 'rgba(255,255,255,0.15)', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); S('circle', { cx: 11, cy: -54, r: 8, fill: 'rgba(255,255,255,0.15)', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); S('path', { d: 'M -3 -54 L 3 -54', stroke: '#2B2D42', 'stroke-width': 2.5 }, g); }
-  // hat — with the child's NAME on it
-  const nameOn = (y0, maxW, col) => { if (!nm) return; S('text', { x: 0, y: y0, 'text-anchor': 'middle', 'font-size': heroFit(nm, maxW, 11), 'font-weight': 900, fill: col, 'font-family': 'inherit', text: nm }, g); };
-  const dark = c => ['#FFFFFF', '#FFD23F', '#FDDA24', '#F1BF00', '#FCD116'].includes(c) ? '#2B2D42' : '#FFFFFF';
-  if (h.hat === 'cap') { S('path', { d: 'M -32 -66 Q -30 -96 0 -96 Q 30 -96 32 -66 Z', fill: h.hatC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g); S('path', { d: 'M 6 -68 Q 34 -72 46 -64 Q 30 -60 6 -64 Z', fill: h.hatC, stroke: 'rgba(0,0,0,0.25)', 'stroke-width': 1.5 }, g); nameOn(-74, 46, dark(h.hatC)); }
-  if (h.hat === 'band') { S('rect', { x: -32, y: -82, width: 64, height: 14, rx: 7, fill: h.hatC, stroke: 'rgba(0,0,0,0.2)', 'stroke-width': 1.5 }, g); nameOn(-71.5, 54, dark(h.hatC)); }
-  if (h.hat === 'beret') { S('ellipse', { cx: -2, cy: -84, rx: 32, ry: 11, fill: h.hatC }, g); S('circle', { cx: -2, cy: -96, r: 3, fill: h.hatC }, g); }
-  if (h.hat === 'chef') { S('rect', { x: -22, y: -100, width: 44, height: 22, fill: '#FFFFFF', stroke: '#C9D3EE', 'stroke-width': 1.5 }, g); [-14, 0, 14].forEach(dx => S('circle', { cx: dx, cy: -104, r: 12, fill: '#FFFFFF', stroke: '#C9D3EE', 'stroke-width': 1.5 }, g)); nameOn(-83, 40, '#2B2D42'); }
-  if (h.hat === 'crown') { S('path', { d: 'M -24 -80 L -24 -102 L -12 -90 L 0 -106 L 12 -90 L 24 -102 L 24 -80 Z', fill: '#FFD23F', stroke: '#E58E09', 'stroke-width': 2 }, g); S('circle', { cx: 0, cy: -90, r: 3, fill: '#E5252A' }, g); }
-  if (nm && (h.hat === 'none' || h.hat === 'beret' || h.hat === 'crown')) { // the name still shows: a badge on the chest
-    S('rect', { x: -21, y: 34, width: 42, height: 13, rx: 6, fill: '#FFFFFF', stroke: '#2B2D42', 'stroke-width': 1.2 }, g);
-    S('text', { x: 0, y: 44, 'text-anchor': 'middle', 'font-size': heroFit(nm, 38, 9.5), 'font-weight': 900, fill: '#2B2D42', 'font-family': 'inherit', text: nm }, g);
+  const fa = part('face');
+  [-11.5, 11.5].forEach((ex, i) => {
+    S('ellipse', { cx: ex, cy: -53, rx: 6, ry: 7.2, fill: '#fff' }, fa);
+    S('circle', { cx: ex + 0.8, cy: -52, r: 4.4, fill: rg('ir' + i, '#8A5A33', '#2B1A10', '40%', '35%') }, fa);
+    S('circle', { cx: ex + 0.8, cy: -52, r: 2.1, fill: '#120A06' }, fa);
+    S('circle', { cx: ex + 2.4, cy: -54.2, r: 1.5, fill: '#fff' }, fa); S('circle', { cx: ex - 0.6, cy: -50.4, r: 0.7, fill: '#fff' }, fa);
+    S('path', { d: `M ${ex - 6.5} -56 Q ${ex} -62.5 ${ex + 6.5} -56`, stroke: '#2B1A10', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, fa);
+    S('path', { d: `M ${ex - 6} -66 Q ${ex} -69.5 ${ex + 6} -66.5`, stroke: hxShade(h.hair === 'none' ? '#3B2A1F' : h.hairC, -0.2), 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, fa);
+  });
+  S('path', { d: 'M -1.5 -46 Q 0 -43 2 -45.5', stroke: hxShade(h.skin, -0.3), 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, fa);
+  S('circle', { cx: -20, cy: -42, r: 7, fill: F.blush }, fa); S('circle', { cx: 20, cy: -42, r: 7, fill: F.blush }, fa);
+  S('path', { d: 'M -9.5 -39.5 Q 0 -28.5 9.5 -39.5 Q 0 -35 -9.5 -39.5 Z', fill: '#8C1C2B' }, fa);
+  S('path', { d: 'M -7 -38.6 Q 0 -36.4 7 -38.6 L 6 -37 Q 0 -35.6 -6 -37 Z', fill: '#fff' }, fa);
+  S('ellipse', { cx: 0, cy: -33.2, rx: 4, ry: 2, fill: '#FF8FA3' }, fa);
+  if (h.glasses) { const gl = S('g', { 'data-part': 'glasses' }, fa); [-11.5, 11.5].forEach(ex => S('circle', { cx: ex, cy: -53, r: 9, fill: 'rgba(180,220,255,0.18)', stroke: '#1B1F4B', 'stroke-width': 2.6 }, gl)); S('path', { d: 'M -2.5 -54 Q 0 -56 2.5 -54', stroke: '#1B1F4B', 'stroke-width': 2.4, fill: 'none' }, gl); S('path', { d: 'M -16 -57 L -13 -59', stroke: '#fff', 'stroke-width': 1.6, opacity: 0.8 }, gl); }
+  // front hair
+  const hf = S('g', { 'data-part': 'hair' }, g);
+  const sheen = d => S('path', { d, stroke: '#fff', 'stroke-width': 3, opacity: 0.22, fill: 'none', 'stroke-linecap': 'round' }, hf);
+  if (h.hair === 'curly') { for (let i = 0; i < 11; i++) { const a = Math.PI + (i * Math.PI) / 10; S('circle', { cx: 35 * Math.cos(a), cy: -60 + 32 * Math.sin(a), r: 12.5, fill: F.hair }, hf); } S('path', { d: 'M -32 -60 Q 0 -98 32 -60 Q 18 -74 0 -74 Q -18 -74 -32 -60 Z', fill: F.hair }, hf); sheen('M -22 -82 Q -10 -90 4 -90'); }
+  else if (h.hair === 'puffs') { [-1, 1].forEach(sd => { S('circle', { cx: sd * 34, cy: -80, r: 15, fill: F.hair }, hf); S('circle', { cx: sd * 30, cy: -86, r: 4, fill: '#fff', opacity: 0.2 }, hf); S('rect', { x: sd * 26 - 4, y: -73, width: 8, height: 5, rx: 2, fill: '#FF6B9A' }, hf); }); S('path', { d: 'M -32 -58 Q -31 -91 0 -90 Q 31 -91 32 -58 Q 18 -72 0 -71 Q -18 -72 -32 -58 Z', fill: F.hair }, hf); }
+  else if (h.hair !== 'none') {
+    S('path', { d: 'M -33 -56 Q -36 -93 0 -92 Q 36 -93 33 -56 Q 28 -70 16 -73 Q 8 -66 -2 -72 Q -12 -66 -20 -72 Q -29 -70 -33 -56 Z', fill: F.hair }, hf);
+    if (h.hair === 'bun') { S('circle', { cx: 0, cy: -97, r: 13.5, fill: F.hair }, hf); S('circle', { cx: -4, cy: -101, r: 4, fill: '#fff', opacity: 0.2 }, hf); }
+    sheen('M -20 -84 Q -6 -91 10 -88');
   }
-  // props (right hand) and flag (left hand)
-  const ac = S('g', { transform: 'translate(31,30)' }, g);
-  if (h.acc === 'ball') { S('circle', { cx: 12, cy: 8, r: 11, fill: '#fff', stroke: '#2B2D42', 'stroke-width': 2 }, ac); S('path', { d: heroStar(12, 8, 5), fill: '#2B2D42' }, ac); }
-  if (h.acc === 'book') { S('rect', { x: 2, y: -6, width: 20, height: 24, rx: 2, fill: '#1C7ED6', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('rect', { x: 5, y: -3, width: 14, height: 3, fill: '#fff' }, ac); }
-  if (h.acc === 'pencil') { S('rect', { x: 2, y: -26, width: 7, height: 34, fill: '#FFD23F', stroke: '#2B2D42', 'stroke-width': 1.2, transform: 'rotate(20)' }, ac); }
-  if (h.acc === 'drum') { S('rect', { x: 0, y: 0, width: 24, height: 22, rx: 4, fill: '#8A5A33', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('ellipse', { cx: 12, cy: 0, rx: 12, ry: 4, fill: '#F4E3C3', stroke: '#2B2D42', 'stroke-width': 1.2 }, ac); }
-  if (h.acc === 'stick') { S('path', { d: 'M 2 -34 L 6 26 L 24 30', stroke: '#8A5A33', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, ac); }
-  if (h.acc === 'bat') { S('path', { d: 'M 0 6 L 22 -30', stroke: '#C58F5A', 'stroke-width': 7, 'stroke-linecap': 'round' }, ac); }
-  if (h.acc === 'rocket') { S('path', { d: 'M 10 -20 Q 18 -8 16 10 L 4 10 Q 2 -8 10 -20 Z', fill: '#E5252A', stroke: '#2B2D42', 'stroke-width': 1.5 }, ac); S('circle', { cx: 10, cy: -4, r: 3, fill: '#A5D8FF' }, ac); }
-  if (h.flag === 'hand') { const fg2 = S('g', { transform: 'translate(-31,30)' }, g); S('rect', { x: -3, y: -50, width: 3, height: 54, fill: '#8A5A33' }, fg2); heroFlag(S('g', {}, fg2), h.country, -31, -50, 28, 19); }
+  // hat — the child's NAME is on it
+  const ht = S('g', { 'data-part': 'hat' }, g);
+  const nameOn = (y0, maxW, col) => { if (!nm) return; S('text', { x: 0, y: y0, 'text-anchor': 'middle', 'font-size': heroFit(nm, maxW, 11), 'font-weight': 900, fill: col, 'font-family': 'inherit', text: nm }, ht); };
+  const dark = c => ['#FFFFFF', '#FFD23F', '#FDDA24', '#F1BF00', '#FCD116'].includes(c) ? '#2B2D42' : '#FFFFFF';
+  if (h.hat === 'cap') { S('path', { d: 'M -33 -65 Q -32 -99 0 -99 Q 32 -99 33 -65 Q 0 -72 -33 -65 Z', fill: F.hat }, ht); S('path', { d: 'M 4 -67 Q 36 -74 50 -64 Q 32 -58 4 -62 Z', fill: lg('bm', hxShade(h.hatC, -0.05), hxShade(h.hatC, -0.35)) }, ht); S('circle', { cx: 0, cy: -99, r: 3, fill: hxShade(h.hatC, -0.3) }, ht); S('path', { d: 'M -22 -88 Q -10 -95 6 -94', stroke: '#fff', 'stroke-width': 3, opacity: 0.25, fill: 'none', 'stroke-linecap': 'round' }, ht); nameOn(-75, 46, dark(h.hatC)); }
+  if (h.hat === 'band') { S('rect', { x: -33, y: -83, width: 66, height: 15, rx: 7.5, fill: F.hat }, ht); S('rect', { x: -30, y: -81, width: 60, height: 3, rx: 1.5, fill: '#fff', opacity: 0.3 }, ht); nameOn(-71.6, 54, dark(h.hatC)); }
+  if (h.hat === 'beret') { S('ellipse', { cx: -3, cy: -85, rx: 34, ry: 12, fill: F.hat }, ht); S('rect', { x: -4.5, y: -101, width: 3, height: 6, rx: 1.5, fill: hxShade(h.hatC, -0.3) }, ht); S('path', { d: 'M -26 -88 Q -10 -95 10 -93', stroke: '#fff', 'stroke-width': 2.5, opacity: 0.25, fill: 'none' }, ht); }
+  if (h.hat === 'chef') { const cw = lg('cw', '#FFFFFF', '#DDE2EE'); S('rect', { x: -23, y: -101, width: 46, height: 24, rx: 4, fill: cw }, ht); [-15, 0, 15].forEach(dx => S('circle', { cx: dx, cy: -106, r: 13, fill: cw }, ht)); S('rect', { x: -23, y: -82, width: 46, height: 5, fill: '#E9ECF5' }, ht); nameOn(-86, 40, '#2B2D42'); }
+  if (h.hat === 'crown') { S('path', { d: 'M -25 -79 L -25 -103 L -12 -90 L 0 -108 L 12 -90 L 25 -103 L 25 -79 Z', fill: F.gold, stroke: '#C77D05', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, ht); [[-14, '#1C7ED6'], [0, '#E5252A'], [14, '#0CA678']].forEach(([dx, c]) => { S('circle', { cx: dx, cy: -86, r: 3.4, fill: c, stroke: '#fff', 'stroke-width': 1 }, ht); }); S('path', { d: 'M -22 -98 L -20 -82', stroke: '#fff', 'stroke-width': 2, opacity: 0.45 }, ht); }
+  if (nm && (h.hat === 'none' || h.hat === 'beret' || h.hat === 'crown')) { // the name still shows: a badge on the chest
+    S('rect', { x: -21, y: 33, width: 42, height: 13, rx: 6.5, fill: '#FFFFFF', stroke: '#1B1F4B', 'stroke-width': 1.2 }, ht);
+    S('text', { x: 0, y: 43, 'text-anchor': 'middle', 'font-size': heroFit(nm, 38, 9.5), 'font-weight': 900, fill: '#1B1F4B', 'font-family': 'inherit', text: nm }, ht);
+  }
+  // props in the right hand — made like real toys
+  const ac = S('g', { 'data-part': 'acc', transform: 'translate(34,29)' }, g);
+  if (h.acc === 'ball') { S('circle', { cx: 13, cy: 8, r: 12, fill: rg('ba', '#FFFFFF', '#C9D0E2', '35%', '30%') }, ac); S('path', { d: heroStar(13, 8, 5.2), fill: '#1B1F2E' }, ac); [[4, 2], [22, 2], [13, 18]].forEach(([px, py]) => S('circle', { cx: px, cy: py, r: 2.6, fill: '#1B1F2E' }, ac)); S('circle', { cx: 9, cy: 3, r: 2.4, fill: '#fff', opacity: 0.8 }, ac); }
+  if (h.acc === 'book') { S('rect', { x: 2, y: -7, width: 22, height: 27, rx: 2.5, fill: lg('bk', '#4DABF7', '#1864AB') }, ac); S('rect', { x: 20, y: -5, width: 4, height: 23, fill: '#F8F9FC' }, ac); S('rect', { x: 5, y: -3, width: 13, height: 3, rx: 1, fill: '#FFD23F' }, ac); S('rect', { x: 5, y: 2, width: 10, height: 2, rx: 1, fill: '#fff', opacity: 0.7 }, ac); }
+  if (h.acc === 'pencil') { const pg = S('g', { transform: 'rotate(20)' }, ac); S('rect', { x: 2, y: -24, width: 8, height: 30, fill: lg('pc', '#FFE066', '#F59F00', true) }, pg); S('path', { d: 'M 2 6 L 10 6 L 6 15 Z', fill: '#E8C9A0' }, pg); S('path', { d: 'M 4.6 11 L 7.4 11 L 6 15 Z', fill: '#2B2D42' }, pg); S('rect', { x: 2, y: -30, width: 8, height: 6, rx: 2, fill: '#FF8FA3' }, pg); S('rect', { x: 2, y: -25, width: 8, height: 2.4, fill: '#ADB5BD' }, pg); }
+  if (h.acc === 'drum') { S('rect', { x: 0, y: 0, width: 26, height: 22, rx: 5, fill: lg('dr', '#C98B55', '#7A4A24') }, ac); S('path', { d: 'M 0 4 L 26 18 M 26 4 L 0 18', stroke: '#F4E3C3', 'stroke-width': 1.6, opacity: 0.8 }, ac); S('ellipse', { cx: 13, cy: 0, rx: 13, ry: 4.5, fill: rg('dk', '#FFF6E3', '#E8D3AA', '45%', '40%'), stroke: '#7A4A24', 'stroke-width': 1.2 }, ac); }
+  if (h.acc === 'stick') { S('path', { d: 'M 2 -34 L 6 24 Q 7 30 14 31 L 26 32', stroke: lg('st', '#D9A066', '#8A5A33', true), 'stroke-width': 5.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ac); S('path', { d: 'M 3 -10 L 4.6 -2', stroke: '#1B1F4B', 'stroke-width': 6 }, ac); }
+  if (h.acc === 'bat') { S('path', { d: 'M -1 7 L 2 10 L 26 -28 Q 27 -33 22 -32 Z', fill: lg('bb', '#E0B07A', '#9C6A3A', true) }, ac); S('path', { d: 'M 21 -29 L 6 -6', stroke: '#fff', 'stroke-width': 1.5, opacity: 0.35 }, ac); }
+  if (h.acc === 'rocket') { S('path', { d: 'M 11 -24 Q 21 -10 18 10 L 4 10 Q 1 -10 11 -24 Z', fill: lg('rk', '#FFFFFF', '#C9D0E2', true) }, ac); S('path', { d: 'M 11 -24 Q 16 -18 17.6 -12 L 4.4 -12 Q 6 -18 11 -24 Z', fill: '#E5252A' }, ac); S('circle', { cx: 11, cy: -3, r: 3.6, fill: rg('rw', '#D0EBFF', '#339AF0'), stroke: '#868E96', 'stroke-width': 1 }, ac); S('path', { d: 'M 4 4 L -1 13 L 4 10 Z M 18 4 L 23 13 L 18 10 Z', fill: '#E5252A' }, ac); S('path', { d: 'M 6 11 Q 11 26 16 11 Z', fill: rg('fl', '#FFF3BF', '#FF922B', '50%', '20%') }, ac); }
+  if (h.flag === 'hand') { const fg2 = S('g', { 'data-part': 'flag', transform: 'translate(-34,29)' }, g); S('rect', { x: -2.5, y: -52, width: 3, height: 57, rx: 1.5, fill: lg('pl', '#C98B55', '#7A4A24', true) }, fg2); S('circle', { cx: -1, cy: -53, r: 3, fill: F.gold }, fg2); heroFlag(S('g', {}, fg2), h.country, -31, -51, 29, 20); S('path', { d: 'M -31 -51 L -2 -51 L -2 -31 L -31 -31 Z', fill: lg('fs', 'rgba(255,255,255,0.22)', 'rgba(0,0,0,0.12)', true), 'pointer-events': 'none' }, fg2); }
   return g;
 }
 /* the editor: presets of the chosen country + tabs to change everything; the name goes on the cap */
@@ -16168,7 +16310,16 @@ function heroEditor(opts) {
   const pv = H('div', { class: 'hero-pv' }, card);
   const tabs = H('div', { class: 'hero-tabs' }, card);
   const body = H('div', { class: 'hero-body' }, card);
-  const paint = () => { pv.innerHTML = ''; pv.appendChild(iconSvg(svg => drawHeroAt(svg, 0, 0, 1, h), '-80 -128 160 210')); };
+  let last9 = null;
+  const PART_OF = { hat: 'hat', hatC: 'hat', hair: 'hair', hairC: 'hair', top: 'top', topC: 'top', botC: 'legs', cape: 'cape', capeC: 'cape', flag: 'flag', acc: 'acc', glasses: 'glasses', skin: 'head', name: 'hat' };
+  const paint = () => {
+    pv.innerHTML = ''; const ic9 = iconSvg(svg => drawHeroAt(svg, 0, 0, 1, h), '-80 -128 160 210'); pv.appendChild(ic9);
+    // v1.83: whatever was just added or changed pops in with sparkles, so the child SEES the item arrive
+    if (last9) { const ch = Object.keys(PART_OF).filter(k => last9[k] !== h[k]).map(k => PART_OF[k]); const parts = [...new Set(ch)];
+      parts.forEach(pk => ic9.querySelectorAll('[data-part="' + pk + '"]').forEach(el => { try { el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center'; el.animate([{ transform: 'scale(0.3) translateY(-14px)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 560, easing: 'cubic-bezier(.3,1.5,.5,1)' }); const b = el.getBBox(); for (let i = 0; i < 6; i++) { const sp = S('text', { x: b.x + b.width / 2, y: b.y + b.height / 2, 'text-anchor': 'middle', 'font-size': 11, text: '✨', 'pointer-events': 'none' }, ic9.querySelector('g') || ic9); const a = (i / 6) * Math.PI * 2, r = Math.max(b.width, b.height) / 2 + 14; sp.animate([{ transform: 'translate(0,0) scale(0.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(1)`, opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => sp.remove(); } } catch (e) {} }));
+      if (parts.length) sfx.pop && sfx.pop(); }
+    last9 = Object.assign({}, h);
+  };
   const swatches = (key, list) => { const row = H('div', { class: 'hero-sw' }, body); list.forEach(c => { const b = H('button', { class: 'hero-c' + (h[key] === c ? ' on' : ''), 'aria-label': c }, row); b.style.background = c; b.addEventListener('click', () => { h[key] = c; sfx.tap(); paint(); row.querySelectorAll('.hero-c').forEach(x => x.classList.toggle('on', x === b)); }); }); };
   const choices = (key, list, after) => { const row = H('div', { class: 'hero-ch' }, body); list.forEach(([id, fr, en]) => { const b = H('button', { class: 'hero-o' + (h[key] === id ? ' on' : '') }, row); b.textContent = T(fr, en); b.addEventListener('click', () => { h[key] = id; sfx.tap(); paint(); row.querySelectorAll('.hero-o').forEach(x => x.classList.toggle('on', x === b)); if (after) after(id); }); }); };
   const label = t => { H('div', { class: 'hero-lbl' }, body).textContent = t; };

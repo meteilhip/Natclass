@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.83.0 — 2026-12-09
+**Clear goals, a demo that points and circles, a premium hero, and "Natclass by Nateiva".**
+- **Dessine en code (Code Cart):** the goal is now a checklist.
+  - Each piece (🎨 fond bleu, ☀️ un soleil, 🌳 2 arbres…) shows the exact command to type and ticks ✓ the moment it is in the picture. The next missing piece pulses in red; tapping a piece fills in its command.
+  - At the start the voice says the challenge.
+  - The 💡 now says exactly what is still missing. Before, it showed the "jump" trick from another chapter.
+  - "Anime ton héros" and "Mon dessin animé" get their own hints too. On narrow phones ▶ JOUER takes the row and 🧹 becomes an icon, so nothing is cut at 250 px.
+- **Demo simulator: highlight, point, circle, break down.**
+  - On each phrase the scene dims around what is being explained, a gold circle draws itself around it, and a red numbered badge (1, 2, 3…) counts the steps of the explanation. The guide hand points at it.
+  - Authored pictures carry `data-say` words, so the pointer lands on the thing the sentence names (the sky, the sun, the trees, the code line).
+  - The Draw-in-code demo is now a true four-step simulation:
+    1. read the challenge;
+    2. the first line types itself and the sky turns blue, ✓;
+    3. the sun flies in, ✓;
+    4. two trees grow, ✓, then "Dessin réussi !".
+- **Premium hero:**
+  - Redrawn with soft 3D shading (gradients, light from the top left, tinted rims instead of black outlines) and real proportions.
+  - Expressive eyes (iris, catch-lights, lids, brows), a nose, a smile and blushing cheeks.
+  - Glossy hair, and props made like toys (stitched ball, book with pages, pencil with lead and eraser, drum with straps, rocket with window and flame, golden crown with gems).
+  - In the editor, every item you add pops in with sparkles, so the child sees it arrive.
+- **Brand:** "Natclass by Nateiva" on the map card and in the browser tab.
+- **🎓 Prépa École pulses** on the map: a heartbeat and a soft ring, off with reduced motion.
+
 ## v1.82.0 — 2026-12-09
 **A teaching simulator in every demo, accessibility for every child, a warmer and smoother voice, and a premium game bar.**
 - **Teaching simulator (I do → we do → you do, gradual release).** Every chapter demo shows a phase strip: 👀 Je montre › 🤝 Ensemble › 🙋 À toi.
