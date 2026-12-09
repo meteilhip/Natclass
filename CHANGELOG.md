@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.79.1 — 2026-12-08
+- **Prépa École explains like the island lessons.** A wrong answer in a revision test or in topic practice now opens the same teaching, right under the question: ① the steps appear one by one, ② the animated 3D demo plays phrase by phrase in the warm slow voice (the phrase being said lights up and the picture moves on it), ③ the trick to remember. "Question suivante" waits until the explanation ends (or "J'ai compris"); "🔁 Revoir" replays it.
+- **Tiny phones:** below 300 px the map's Prépa button shows just 🎓 so the ⭐ counter stays on screen.
+- **Official mock exams keep exam conditions** (no help during the test); on the results page every missed question has a "🎬 Voir l'explication animée" button.
+
 ## v1.79.0 — 2026-12-08
 **School prep separated from the games and turned into a guided path; nothing on screen stands still.**
 - **🎓 Prépa École** is now its own button on the map (next to 🏠), no longer one island among the games. The game-island count no longer includes it.

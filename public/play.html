@@ -470,6 +470,22 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 .gps.done i{ width:100%; background:linear-gradient(135deg,#FF2A32,#E5252A); }
 #gp-lbl{ flex:0 0 auto; font-weight:900; font-size:12px; line-height:1; color:#2B2D42; white-space:nowrap; }
 #gp-lbl b{ color:#E5252A; }
+/* v1.79.1 animated explanation inside Prépa tests */
+@keyframes xaIn { from{ opacity:0; transform:translateX(-12px); } to{ opacity:1; transform:none; } }
+.xa-box{ margin:12px 0; padding:12px; border-radius:20px; background:#FFFDF5; border:3px solid #FFD23F; box-shadow:0 6px 16px rgba(27,31,75,0.10); }
+.xa-h{ font-weight:900; color:#5E60CE; text-align:center; margin-bottom:8px; font-size:clamp(0.95rem,4vw,1.1rem); }
+.xa-steps{ margin:0 0 10px; padding-left:24px; font-weight:800; color:#2B2D42; line-height:1.45; }
+.xa-steps li{ opacity:0; animation:xaIn 0.45s ease forwards; margin:3px 0; }
+.xa-stage{ background:#fff; border-radius:16px; border:2px solid #E3E8F5; overflow:hidden; }
+.xa-cap{ margin:8px 0 4px; padding:8px 10px; background:#F8F9FA; border-radius:12px; font-weight:800; color:#2B2D42; text-align:center; line-height:1.45; }
+.xa-nav{ display:flex; justify-content:center; gap:6px; margin:6px 0; }
+.xa-dot{ width:11px; height:11px; border-radius:50%; background:#C9D3EE; }
+.xa-dot.on{ background:#FFD23F; transform:scale(1.25); }
+.xa-dot.done{ background:#57CC57; }
+.xa-trick{ margin:8px 0; padding:10px 12px; border-radius:14px; background:linear-gradient(135deg,#FFF3B0,#FFE9A8); border:3px solid #FFD23F; font-weight:900; color:#7A4E00; text-align:center; }
+.xa-ctrl{ display:flex; justify-content:center; gap:8px; }
+.xa-btn{ border:2px solid #5E60CE; background:#fff; color:#5E60CE; font:inherit; font-weight:900; border-radius:999px; padding:8px 16px; cursor:pointer; }
+@media (prefers-reduced-motion: reduce){ .xa-steps li{ animation:none; opacity:1; } }
 /* v1.78.1 PRÉPA ÉCOLE — big clear choices, an animated step bar, one highlighted next move */
 @keyframes prepIn { from{ opacity:0; transform:translateY(14px) scale(0.97); } to{ opacity:1; transform:none; } }
 @keyframes prepPulse { 0%,100%{ box-shadow:0 0 0 0 rgba(229,37,42,0.45), 0 8px 20px rgba(27,31,75,0.14); } 50%{ box-shadow:0 0 0 9px rgba(229,37,42,0), 0 8px 20px rgba(27,31,75,0.14); } }
@@ -511,6 +527,7 @@ body.ingame.wide.gp-on #game-prog{ left:calc(var(--capL) - 6px); right:calc(var(
 body.ingame #btn-prep{ display:none !important; }
 @keyframes prepGlow { 0%,100%{ box-shadow:0 0 0 0 rgba(94,96,206,0.55); } 50%{ box-shadow:0 0 0 7px rgba(94,96,206,0); } }
 body:not(.ingame) #btn-prep{ animation:prepGlow 2.4s ease-in-out infinite; }
+@media (max-width: 300px){ #btn-prep span{ display:none; } #btn-prep{ padding:0; width:var(--hb, 44px); justify-content:center; } }
 @media (prefers-reduced-motion: reduce){ .prep-card, .prep-card.rec, .prep-start, .prep-ready, .prep-steps .ps-dot.on i{ animation:none; } }
 /* v1.78.1 ALIVE: nothing stands still — decorative characters, animals, plants and objects in every game breathe or sway
    (owner: "they are static, no animation — fix all static animation, everywhere"). Tappable answers are left still. */
@@ -2147,7 +2164,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.79.0';
+const APP_VERSION = '1.79.1';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -5282,6 +5299,60 @@ const PLAIN_WORDS = {
   pourcentages: q2 => { const m2 = String(q2.qf).match(/\d+/g) || []; return [m2[0] + ' pour cent, en mots simples, c\u2019est : ' + m2[0] + ' sur 100 !', m2[0] + ' percent, in plain words, is: ' + m2[0] + ' out of 100!', m2[0] + '%  =  ' + m2[0] + '/100']; },
   syllabes: q2 => ['Une syllabe, en mots simples, c\u2019est : un morceau de mot dit d\u2019UN SEUL COUP de voix !', 'A syllable, in plain words, is: a chunk of a word said in ONE beat of your voice!', T('syllabe = 1 coup de voix', 'syllable = 1 voice beat')]
 };
+/* v1.79.1 EXPLAIN-ANIMATED — the same teaching as the island lessons, reusable anywhere (Prépa tests, topic practice,
+   exam results): ① the STEPS appear one by one, then ② the 3D animated demo plays phrase by phrase in the warm slow
+   voice, the phrase being said lights up and the picture moves on its phrase, ③ the trick to remember. */
+function explainAnimated(container, t, q, onDone, opts) {
+  opts = opts || {};
+  const box = H('div', { class: 'xa-box' });
+  if (opts.before && opts.before.parentNode === container) container.insertBefore(box, opts.before); else container.appendChild(box);
+  H('div', { class: 'xa-h', text: '🎬 ' + T('Regarde comment on fait — étape par étape', 'Watch how it is done — step by step') }, box);
+  let done = false;
+  const finish = () => { if (done) return; done = true; try { stopVoice(); } catch (e) {} ctrl.innerHTML = ''; const again = H('button', { class: 'xa-btn', text: '🔁 ' + T('Revoir', 'Watch again') }, ctrl); again.addEventListener('click', () => { box.remove(); explainAnimated(container, t, q, null, opts); }); onDone && onDone(); };
+  // ① the steps, one by one
+  const stepsTxt = (isEN() ? q.se : q.sf) || [];
+  const ol = H('ol', { class: 'xa-steps' }, box);
+  stepsTxt.forEach((st, k) => { const li = H('li', {}, ol); li.textContent = String(st).replace(/<[^>]+>/g, ''); li.style.animationDelay = (0.25 + k * 0.45) + 's'; });
+  // ② the animated demo
+  let acts = [];
+  try { acts = (t && lessonActs(t.id, q)) || []; } catch (e) { acts = []; }
+  if (!acts.length) acts = stepsTxt.map((st, k) => ({ fr: (q.sf || [])[k] || st, en: (q.se || [])[k] || st, draw: g => {
+    S('rect', { x: 40, y: 40, width: 520, height: 200, rx: 26, fill: '#F1F3FA', stroke: '#5E60CE', 'stroke-width': 5 }, g);
+    const c = S('circle', { cx: 110, cy: 140, r: 44, fill: '#E5252A' }, g); lsPop(c, 400);
+    lvTxt(g, 110, 156, String(k + 1), 46, '#fff');
+    wrapWords(String(st).replace(/<[^>]+>/g, ''), 360, 26, 4).forEach((ln, j, arr) => lvTxt(g, 360, 140 - (arr.length - 1) * 17 + j * 34 + 9, ln, 26, '#2B2D42'));
+  } }));
+  const stage = H('div', { class: 'xa-stage' }, box);
+  const vsv = lvSvg(stage); vsv.style.maxHeight = '34vh';
+  const vg = S('g', {}, vsv);
+  const cap = H('div', { class: 'xa-cap' }, box);
+  const nav = H('div', { class: 'xa-nav' }, box);
+  const dots = acts.map(() => H('span', { class: 'xa-dot' }, nav));
+  const ctrl = H('div', { class: 'xa-ctrl' }, box);
+  const skip = H('button', { class: 'xa-btn', text: '⏭ ' + T('J’ai compris', 'I get it') }, ctrl);
+  skip.addEventListener('click', () => { sfx.tap(); finish(); });
+  const d9 = D();
+  const show = k => {
+    if (done || !box.isConnected) return;
+    if (k >= acts.length) { const last = acts[acts.length - 1]; if (last) { const tb = H('div', { class: 'xa-trick' }, box); tb.textContent = '✨ ' + T(last.fr, last.en).replace(/^✨\s*/, ''); box.insertBefore(tb, ctrl); } return finish(); }
+    const a = acts[k];
+    dots.forEach((dt, j) => { dt.className = 'xa-dot' + (j < k ? ' done' : j === k ? ' on' : ''); });
+    vg.innerHTML = '';
+    try { vsv.animate([{ transform: 'perspective(700px) rotateY(70deg) translateZ(-120px)', opacity: 0.2 }, { transform: 'perspective(700px) rotateY(-10deg) translateZ(14px)', opacity: 1 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' }); } catch (e) {}
+    const cues = {};
+    const at = (n2, f) => { (cues[n2] = cues[n2] || []).push(f); };
+    try { a.draw(vg, at); } catch (e) {}
+    const pcs = splitBeats(T(a.fr, a.en));
+    cap.innerHTML = '';
+    const spans = pcs.map(pc => { const s9 = H('span', { class: 'kb' }, cap); s9.textContent = pc.t + ' '; return s9; });
+    narrate(a.fr, a.en, { rate: d9 <= 1 ? 0.8 : 0.84, noCaption: true,
+      onBeat: (n2, ms) => { spans.forEach((s9, j) => { s9.className = 'kb' + (j < n2 ? ' kb-done' : j === n2 ? ' kb-on' : ''); }); (cues[n2] || []).forEach(f => { try { f(ms); } catch (e) {} }); },
+      onDone: () => { spans.forEach(s9 => { s9.className = 'kb'; }); _rawST(() => show(k + 1), 900); } });
+  };
+  _rawST(() => show(0), 400 + stepsTxt.length * 450); // the steps first, then the demo
+  try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  return box;
+}
 function lessonActs(tid, q) {
   const scripted = lessonScript(tid, q);
   const pw = PLAIN_WORDS[tid] && PLAIN_WORDS[tid](q);
@@ -11566,7 +11637,9 @@ ZONE_BUILDERS.academy = function (host) {
           else {
             lossRun++; winRun = 0;
             if (lossRun >= 2 && dEff > 0) { dEff--; lossRun = 0; }
-            Rounds.miss(); sfx.bad(); steps.classList.add('on'); say('Pas grave ! Regarde l’astuce pas à pas !', 'No worries! Look at the step-by-step trick!');
+            Rounds.miss(); sfx.bad();
+            next.setAttribute('data-noauto', '1'); // v1.79.1: steps → animated demo in the warm voice, like the island lessons
+            _rawST(() => { if (!next.isConnected) return; explainAnimated(next.parentNode.parentNode, t, q, () => next.removeAttribute('data-noauto'), { before: next.parentNode }); }, 700);
           }
           next.classList.add('on');
         });
@@ -11789,6 +11862,10 @@ ZONE_BUILDERS.academy = function (host) {
             if (t) statTopic(t.id, ok);
             if (ok) Rounds.gem(); else { Rounds.miss(); sfx.bad(); }
             next.classList.add('on');
+            if (!ok && !isFullOfficial) { // v1.79.1: steps → animated demo → trick, then the child moves on
+              next.setAttribute('data-noauto', '1');
+              _rawST(() => { if (!next.isConnected) return; explainAnimated(next.parentNode.parentNode, t, q, () => next.removeAttribute('data-noauto'), { before: next.parentNode }); }, 700);
+            }
           });
         });
       }
@@ -11848,6 +11925,11 @@ ZONE_BUILDERS.academy = function (host) {
         row2.innerHTML = '<div>' + (r.ok ? '✅' : '❌') + ' <b>Q' + (i2 + 1) + '.</b> ' + T(r.q.qf, r.q.qe) + '</div>' +
           '<div>' + T('Ta réponse : ', 'Your answer: ') + '<b>' + yours + '</b>' + (r.ok ? '' : ' — ' + T('Bonne réponse : ', 'Correct answer: ') + '<b>' + good + '</b>') + '</div>' +
           '<details' + (r.ok ? '' : ' open') + '><summary>💡 ' + T('Astuce pas à pas', 'Step-by-step trick') + '</summary><ol>' + (isEN() ? r.q.se : r.q.sf).map(s3 => '<li>' + s3 + '</li>').join('') + '</ol></details>';
+        if (!r.ok) {
+          const ex2 = H('button', { class: 'qz-chip', text: '🎬 ' + T('Voir l’explication animée', 'See the animated explanation') }, row2);
+          ex2.style.cssText = 'margin-top:6px;margin-right:6px;';
+          ex2.addEventListener('click', () => { sfx.tap(); ex2.remove(); explainAnimated(row2, r.t, r.q); });
+        }
         if (!r.ok && r.t) {
           const pb2 = H('button', { class: 'qz-chip', text: '🏋️ ' + T('M’entraîner sur : ' + r.t.f, 'Practise: ' + r.t.e) }, row2);
           pb2.style.cssText = 'margin-top:6px;';

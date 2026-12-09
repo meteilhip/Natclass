@@ -47,6 +47,7 @@ check the owner's own asks is incomplete.**
 | 39 | Quiz Battle: the bar stopped | ✅ v1.78.1 | The robot’s countdown is now driven by the clock (it was a CSS transition phones skipped). |
 | 40 | Static pictures with no animation — fix all static animation, everywhere | ✅ v1.79 | Idle animation for every decorative character/animal/plant/prop in every game; lively tug-of-war (pulling, trembling rope, yank + dust). Tappable answers stay still; reduced-motion respected. |
 | 41 | Académie: too much going on, kids won’t know where to start — a smart, animated step-by-step process; separate school prep from the normal games | ✅ v1.79 | 🎓 Prépa École button on the map (out of the island list); home with a few big choices; animated ① Trimestre → ② Matière → ③ C’est parti path with the current term and next subject highlighted; mock exams in order. |
+| 42 | The Prépa exams must explain the same way: steps, then the 3D animated demo with the warm-paced voice | ✅ v1.79.1 | `explainAnimated()`: steps one by one → voice-clocked 3D demo (karaoke caption, picture moves on its phrase) → trick. After a wrong answer in revision tests and topic practice; on the results page for the official mock exams. |
 
 ## The block method (owner ask, Dec 6: "block approach to solve")
 Adapted from the teaching tools the top-rated apps document publicly — the Singapore **bar model**
