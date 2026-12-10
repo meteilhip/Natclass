@@ -24,6 +24,7 @@ w.eval([...w.document.querySelectorAll('script')].map(s => s.textContent).join('
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await sleep(60);
 const W = w.__WORLD__, d = w.document;
+w.__thinkScale = 0.02; // robots think in real time; the test compresses it (the child-facing floor is 13–20 s)
 W.save.demoSeen = { __all: 1 }; W.save.seenIntro = {}; for (let g = 0; g <= 6; g++) for (const z of W.ZONES) W.save.seenIntro['g' + g + ':' + z.key] = 1;
 const stage = () => d.querySelector('#scene-game svg.stage');
 const cheer = () => d.getElementById('cheer-card').classList.contains('on');
@@ -54,7 +55,8 @@ for (const [lang, grade] of PLAN) {
   }
   // ARENA loss → rematch card appears
   { tag = `arena/loss@g${grade}/${lang}`; W.showMap(); W.save.arenaTier = 5; W.enterZone('arena', acts('arena')[0]);
-    const ok = await waitFor(() => stage() && /REVANCHE|REMATCH/.test(stage().textContent), 200000);
+    // v1.85: Kiko never answers for the child — a slow child still picks the word after Kiko pulls, round after round
+    const ok = await waitFor(() => { const sv = stage(); if (sv && /avant toi|found it first/i.test(d.getElementById('live-caption').textContent)) [...sv.querySelectorAll('g.grab')].filter(g => !g.__locked).forEach(fire); return sv && /REVANCHE|REMATCH/.test(sv.textContent); }, 200000);
     if (!ok) errs.push(tag + ': no rematch card when Kiko wins'); else { const rb = [...stage().querySelectorAll('g.grab')].find(g => /REVANCHE|REMATCH/.test(g.textContent)); fire(rb); await sleep(200); if (/REVANCHE|REMATCH/.test(stage().textContent)) errs.push(tag + ': rematch did not restart'); } }
   // ---------- FARM ----------
   for (const act of acts('farm')) {

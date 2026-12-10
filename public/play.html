@@ -2377,7 +2377,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.84.0';
+const APP_VERSION = '1.85.0';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -12883,32 +12883,22 @@ function buildDuel(host, cfg) {
     bar.style.cssText = 'height:100%;width:100%;background:linear-gradient(90deg,#FF9F1C,#E5252A);border-radius:999px;';
     // v1.78.1: the robot's countdown is driven by the clock, not a CSS transition started in the same frame
     // (owner: "the bar stopped" — the transition was skipped and the bar sat empty). It empties exactly when the robot answers.
-    const robotDelay = Math.round((THINK + slow + ri(-300, 500)) * A11Y.timeK()), t0bar = performance.now();
+    const robotDelay = kidThink(THINK + slow + ri(-300, 500)); let t0bar = Infinity; // the bar starts after the question has been read
     const barTick = setInterval(() => {
       if (settled || !bar.isConnected) { clearInterval(barTick); return; }
-      bar.style.width = Math.max(0, 100 * (1 - (performance.now() - t0bar) / robotDelay)) + '%';
+      bar.style.width = Math.max(0, Math.min(100, 100 * (1 - (performance.now() - t0bar) / robotDelay))) + '%';
     }, 80);
     const grid = H('div', { class: 'qz-answers' }, p);
     let settled = false;
     const btns = [];
-    function robotPlays() {
+    let robotBuzzed = false;
+    function robotPlays() { // the robot only BUZZES: it never chooses for the child
       if (settled || activeZone !== cfg.zone) return;
-      settled = true;
-      const correct = Math.random() < ACC;
-      btns.forEach(x => x.disabled = true);
-      if (correct) {
-        bot++;
-        btns[q.ci] && btns[q.ci].classList.add('good');
-        sfx.tap();
-        say('Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
-      } else {
-        const wrong = (q.ci + 1) % q.ch.length;
-        btns[wrong] && btns[wrong].classList.add('bad');
-        say('Bzzt... je me suis trompé ! Les robots aussi apprennent !', 'Bzzt... I got it wrong! Robots learn too!');
-      }
-      setTimeout(roundEnd, 2200);
+      robotBuzzed = true;
+      if (Math.random() < ACC) { bot++; try { hdr.replaceWith(header(p)); } catch (e) {} sfx.tap(); say('Bip-boup ! Le robot a trouvé avant toi et prend le point. À toi de trouver la bonne réponse !', 'Beep-boop! The robot found it first and takes the point. Now you find the right answer!'); }
+      else say('Bzzt… le robot s’est trompé ! Prends ton temps et choisis.', 'Bzzt… the robot got it wrong! Take your time and choose.');
     }
-    robotTimer = setTimeout(robotPlays, robotDelay);
+    afterVoice(() => { if (settled || activeZone !== cfg.zone) return; t0bar = performance.now(); robotTimer = setTimeout(robotPlays, robotDelay); });
     q.ch.forEach(([cf, ce], i) => {
       const b = H('button', { class: 'qz-a', text: T(cf, ce) }, grid);
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
@@ -12921,14 +12911,17 @@ function buildDuel(host, cfg) {
         b.classList.add(ok ? 'good' : 'bad');
         btns[q.ci].classList.add('good');
         statTopic(got.tid, ok);
-        if (ok) {
+        if (ok && robotBuzzed) { // right, but the robot was faster: praise the answer, no point
+          consecMiss = 0; confetti(10); sfx.good(); Rounds.gem();
+          say('Bonne réponse ! Le robot était juste un peu plus rapide cette fois.', 'Right answer! The robot was just a little faster this time.');
+        } else if (ok) {
           my++; consecMiss = 0;
           try { hdr.replaceWith(header(p)); } catch (e) {} // stars update INSTANTLY
           confetti(16); sfx.good();
           Rounds.gem();
           say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
         } else {
-          bot++; consecMiss++;
+          if (!robotBuzzed) bot++; consecMiss++;
           Rounds.miss(); sfx.bad();
           say('Le robot prend le point ! La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The robot takes the point! The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84);
         }
@@ -12936,8 +12929,7 @@ function buildDuel(host, cfg) {
         const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
         let moved = false;
         const goN = () => { if (moved) return; moved = true; roundEnd(); };
-        nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
-        setTimeout(goN, 2600);
+        nBtn.addEventListener('click', () => { sfx.tap(); goN(); }); // moves on by itself once the explanation has been said (AutoNext waits for the voice)
       });
     });
     if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
@@ -14069,6 +14061,13 @@ function ngDrag(svg, g, home, onDrop, onPick) {
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
 }
 /* a rival scoreboard + "thinking" bar shared by all duel games */
+/* v1.85 THE CHILD ALWAYS PICKS (owner: "questions go too fast and the answer selects on its own").
+   A robot rival starts thinking only once the question has been read aloud, gives every class a real
+   reading time, and when it is faster it only wins the point — it never answers in the child's place:
+   the child still finds and touches the right answer before the game moves on. */
+function voiceBusy() { try { return document.getElementById('live-caption').classList.contains('on') || ('speechSynthesis' in window && speechSynthesis.speaking) || !!NTTS.src; } catch (e) { return false; } }
+function afterVoice(cb, max) { const t0 = performance.now(); max = max || 15000; const tick = () => { if (!voiceBusy() || performance.now() - t0 > max) _rawST(cb, 900); else _rawST(tick, 250); }; _rawST(tick, 450); }
+function kidThink(base) { const floor = D() <= 1 ? 20000 : D() <= 3 ? 16000 : 13000; return Math.round(Math.max(base || 0, floor) * A11Y.timeK() * (window.__thinkScale || 1)); } // __thinkScale: test hook only
 function ngRival(svg, PT, cfg) {
   const g = S('g', {}, svg);
   const y = PT(62, 92);
@@ -14199,7 +14198,7 @@ ZONE_BUILDERS.arena = function (host) {
     rv.upd();
     if (rv.my >= 5) return finish(true);
     if (rv.bot >= 5) return finish(false);
-    setTimeout(() => { if (alive()) after(); }, 1500);
+    afterVoice(() => { if (alive()) after(); }); // the next question waits until the praise / explanation has been heard
   };
   let round = () => {};
   /* ---------------- VOCAB: TUG-OF-WAR ---------------- */
@@ -14241,13 +14240,21 @@ ZONE_BUILDERS.arena = function (host) {
       const opts = shuffle([it[1], it[2], it[3]]);
       if (pic) say('Écoute : « ' + it[0] + ' ». Touche la bonne image !', 'Listen: “' + it[0] + '”. Tap the right picture!', 0.74);
       else say(isPic ? 'Quel mot va avec cette image ?' : it[0], isPic ? 'Which word goes with this picture?' : it[0]);
-      let settled = false;
+      let settled = false, botAhead = false, miss9 = 0;
       const resolve = (mine, cardG) => {
-        if (settled) return; settled = true; rv.stop();
+        if (settled) return;
+        if (!mine) { // v1.85: Kiko was faster — he pulls the rope, but the CHILD still finds the word
+          if (botAhead) return; botAhead = true; rv.stop(); rv.bot++; rv.upd(); pull();
+          if (rv.bot >= 5) { settled = true; return finish(false); }
+          say('Kiko a trouvé avant toi et tire la corde ! Prends ton temps : trouve le bon mot, toi aussi.', 'Kiko found it first and pulls the rope! Take your time: find the right word too.');
+          return;
+        }
+        settled = true; rv.stop();
         [...cards.children].forEach(c9 => { c9.__locked = true; if (c9.__val === it[1]) c9.__bg.setAttribute('fill', '#B2F2BB'); });
-        if (mine) { sfx.good(); confetti(14); say('Bravo ! « ' + it[1] + ' » ! Tu tires la corde !', 'Great! “' + it[1] + '”! You pull the rope!'); }
-        else say('Kiko a trouvé « ' + it[1] + ' ». Retiens-le bien !', 'Kiko found “' + it[1] + '”. Remember it!');
-        pull(); point(mine, round);
+        sfx.good(); confetti(14);
+        if (botAhead) { say('Bravo, tu l’as trouvé : « ' + it[1] + ' » ! Au prochain, tu seras plus rapide que Kiko !', 'Well done, you found it: “' + it[1] + '”! Next time you will beat Kiko!'); afterVoice(() => { if (alive()) round(); }); return; }
+        say('Bravo ! « ' + it[1] + ' » ! Tu tires la corde !', 'Great! “' + it[1] + '”! You pull the rope!');
+        pull(); point(true, round);
       };
       opts.forEach((w, i) => {
         const x = PT(750 + (i - 1) * 320, pic ? 425 + (i - 1) * 252 : 425), y = PT(650, pic ? 1150 : 1050 + i * 140);
@@ -14258,9 +14265,10 @@ ZONE_BUILDERS.arena = function (host) {
           if (w === it[1]) return resolve(true, c);
           c.__locked = true; c.__bg.setAttribute('fill', '#FFE3E3'); fxWobble(c); sfx.bad(); Rounds.miss();
           say('Pas celui-là… relis bien, essaie encore !', 'Not that one… read again, try once more!');
+          if (++miss9 >= 2) [...cards.children].forEach(c9 => { if (c9.__val === it[1] && !c9.__locked) fxBob(c9, 10, 900); }); // after two tries the right card bounces
         });
       });
-      rv.think(THINK, () => { if (!alive() || settled) return; const ok = Math.random() < ACC; if (ok) resolve(false); else { say('Kiko s’est trompé ! Vite, à toi !', 'Kiko got it wrong! Quick, your turn!'); rv.think(THINK * 0.8, () => { if (alive() && !settled) resolve(false); }); } });
+      afterVoice(() => { if (!alive() || settled) return; rv.think(kidThink(THINK), () => { if (!alive() || settled) return; const ok = Math.random() < ACC; if (ok) resolve(false); else { say('Kiko s’est trompé ! Prends ton temps, à toi !', 'Kiko got it wrong! Take your time, your turn!'); rv.think(kidThink(THINK), () => { if (alive() && !settled) resolve(false); }); } }); }); // Kiko starts thinking once the question has been read
     };
     mission('TIR À LA CORDE DES MOTS : trouve le bon mot avant Kiko — chaque bonne réponse tire la corde vers toi !', 'WORD TUG-OF-WAR: find the right word before Kiko — every right answer pulls the rope your way!', ZONE_ICONS.arena);
   }
@@ -14278,10 +14286,18 @@ ZONE_BUILDERS.arena = function (host) {
     round = () => {
       body.innerHTML = ''; drive();
       const it = pickFresh('arena_gram_' + arenaLang() + band, set.items, x => x[0]);
-      let settled = false;
+      let settled = false, botAhead = false;
       const resolve = (mine) => {
-        if (settled) return; settled = true; rv.stop(); [...body.querySelectorAll('.grab')].forEach(g9 => g9.__locked = true);
-        if (mine) { sfx.good(); confetti(14); } drive(); point(mine, round); setTimeout(drive, 60);
+        if (settled) return;
+        if (!mine) { // Kiko's kart moves, but the child still places the word
+          if (botAhead) return; botAhead = true; rv.stop(); rv.bot++; rv.upd(); drive();
+          if (rv.bot >= 5) { settled = true; return finish(false); }
+          return;
+        }
+        settled = true; rv.stop(); [...body.querySelectorAll('.grab')].forEach(g9 => g9.__locked = true);
+        sfx.good(); confetti(14);
+        if (botAhead) { afterVoice(() => { if (alive()) round(); }); return; }
+        drive(); point(true, round); setTimeout(drive, 60);
       };
       if (set.baskets) {
         const nb = set.baskets.length;
@@ -14335,7 +14351,7 @@ ZONE_BUILDERS.arena = function (host) {
         });
         say(it[0].replace('___', '…'), it[0].replace('___', '…'));
       }
-      rv.think(THINK + 2500, () => { if (!alive() || settled) return; if (Math.random() < ACC) { say('Kiko a trouvé ! Sa voiture avance.', 'Kiko got it! His kart moves.'); resolve(false); } else { say('Kiko hésite… vite, à toi !', 'Kiko hesitates… quick, your turn!'); rv.think(THINK * 0.7, () => { if (alive() && !settled) resolve(false); }); } });
+      afterVoice(() => { if (!alive() || settled) return; rv.think(kidThink(THINK + 2500), () => { if (!alive() || settled) return; if (Math.random() < ACC) { say('Kiko a trouvé ! Sa voiture avance. À toi de bien placer le mot !', 'Kiko got it! His kart moves. Now you place the word!'); resolve(false); } else { say('Kiko hésite… prends ton temps, à toi !', 'Kiko hesitates… take your time, your turn!'); rv.think(kidThink(THINK), () => { if (alive() && !settled) resolve(false); }); } }); });
     };
     mission('COURSE DE GRAMMAIRE : glisse le mot au bon endroit avant Kiko — chaque bonne réponse fait avancer ta voiture !', 'GRAMMAR RACE: drag the word to the right place before Kiko — every right answer drives your kart forward!', ZONE_ICONS.arena);
   }
@@ -14806,15 +14822,24 @@ ZONE_BUILDERS.langs = function (host) {
       spk.addEventListener('pointerdown', () => speak(it));
       ngText(qG, PT(820, 510), PT(230, 295), readMode ? word(it) + (act === 'zh' ? ' · ' + it[6] : '') : T('Écoute… quelle image ?', 'Listen… which picture?'), readMode ? (act === 'zh' ? PT(30, 38) : PT(26, 36)) : PT(28, 32), PT(380, 400), { fill: '#0B7285' });
       speak(it);
-      let settled = false;
+      let settled = false, botAhead = false;
       const resolve = mine => {
-        if (settled) return; settled = true; rv.stop();
+        if (settled) return;
+        if (!mine && !botAhead) { // Zazou stamps first, but the child still picks the meaning
+          botAhead = true; rv.stop(); rv.bot++; rv.upd();
+          if (rv.bot >= 5) { settled = true; return finish(false); }
+          say('Zazou a tamponné avant toi ! À toi de trouver ce que ça veut dire.', 'Zazou stamped first! Now you find what it means.');
+          return;
+        }
+        if (!mine) return;
+        settled = true; rv.stop();
         [...opts.children].forEach(c => { c.__locked = true; if (c.__it === it) c.__bg.setAttribute('fill', '#B2F2BB'); });
+        if (botAhead) { sfx.good(); say('Bravo : « ' + it[li] + ' » veut dire « ' + T(it[1], it[2]) + ' » !', 'Well done: “' + it[li] + '” means “' + it[2] + '”!'); afterVoice(() => { if (alive()) next(); }); return; }
         if (mine) { rv.my++; Rounds.gem(); sfx.good(); confetti(12); say('Tampon ! « ' + it[li] + ' » veut dire « ' + T(it[1], it[2]) + ' ».', 'Stamp! “' + it[li] + '” means “' + it[2] + '”.'); }
         else { rv.bot++; say('Zazou a trouvé : « ' + it[li] + ' » = « ' + T(it[1], it[2]) + ' ».', 'Zazou found it: “' + it[li] + '” = “' + it[2] + '”.'); }
         rv.upd();
         if (rv.my >= 5) return finish(true); if (rv.bot >= 5) return finish(false);
-        setTimeout(() => { if (alive()) next(); }, 2200);
+        afterVoice(() => { if (alive()) next(); });
       };
       choices.forEach((c, i) => {
         const x = readDuel ? PT(560 + (i % 2) * 380, 425) : PT(375 + i * 250, 245 + (i % 2) * 360), y = readDuel ? PT(480 + Math.floor(i / 2) * 150, 560 + i * 170) : PT(560, 620 + Math.floor(i / 2) * 330);
@@ -14828,7 +14853,7 @@ ZONE_BUILDERS.langs = function (host) {
           say('Ce n’est pas ça. Réécoute avec 🔊 et essaie encore !', 'Not that one. Listen again with 🔊 and try again!');
         });
       });
-      rv.think(THINK, () => { if (!alive() || settled) return; if (Math.random() < ACC) resolve(false); else { say('Zazou hésite… vite, à toi !', 'Zazou hesitates… quick, your turn!'); rv.think(THINK * 0.7, () => { if (alive() && !settled) resolve(false); }); } });
+      afterVoice(() => { if (!alive() || settled) return; rv.think(kidThink(THINK), () => { if (!alive() || settled) return; if (Math.random() < ACC) resolve(false); else { say('Zazou hésite… prends ton temps, à toi !', 'Zazou hesitates… quick, your turn!'); rv.think(kidThink(THINK), () => { if (alive() && !settled) resolve(false); }); } }); });
     };
     if (readDuel) say('Duel de lecture ! Lis la phrase, écoute-la, et touche ce qu’elle VEUT DIRE avant Zazou. 5 tampons et ton passeport est complet !', 'Reading duel! Read the sentence, hear it, and tap what it MEANS before Zazou. 5 stamps and your passport is complete!');
     else say('Duel ! Écoute le mot, touche la bonne image avant Zazou le zèbre. 5 tampons et ton passeport est complet !', 'Duel! Listen to the word, tap the right picture before Zazou the zebra. 5 stamps and your passport is complete!');

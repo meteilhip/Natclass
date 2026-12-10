@@ -85,7 +85,7 @@ Every feature of this app, to be verified one by one (section 2b). Tick an item 
 - [ ] **Allowed-hours window** — working means: with a window set (start hour different from end hour), opening or playing outside the window is blocked with the allowed hours named; equal start/end hours means no restriction; overnight windows (start after end) work.
 - [ ] **Break-screen enforcement** — working means: when the daily/weekly limit is reached, a day is not allowed, or the window is closed, a full-screen break screen appears (also on app open, within seconds): it shows the child's OWN companion (art + name), a resting message, and a line stating when play returns (tomorrow / next week / at the window's start / on a play day); the child cannot start a new activity from it; 5 minutes before the daily limit, a gentle warning is spoken AND shown, once per limit per day.
 - [ ] **PIN extension (+15 min)** — working means: from the break screen, a parent who passes the PIN gate can add +15 minutes ONCE per day — the break screen closes and play resumes; reaching the limit again the same day shows "extension already used today" instead of a new +15 button, while Settings access remains available.
-- [ ] **Robot opponents** — working means: the robot visibly plays and scores in versus games.
+- [ ] **Robot opponents** — working means: the robot visibly plays and scores in versus games; its thinking bar starts only after the question has been read aloud; it never selects an answer for the child — when it is faster it only takes the point and the child must still touch the right answer before the next question (tested: leave the Word tug-of-war untouched for 35 s → no card turns green, Kiko gains one star, the question stays).
 - [ ] **Phone fit 250px & 390px** — working means: no overflow, overlap, clipped text or off-screen tappable at either width, on every screen.
 - [ ] **Search (accents + activity names)** — working means: typing "Oreille Magique" returns the Perroquet Coco island card; typing "academie" (no accent) returns the Quiz Academy island; typing "oreille" returns the Perroquet Coco island card, not only theme cards.
 - [ ] **Oreille Magique mic row** — working means: in the parrot listening game, the pink microphone, its "Touche et RÉPÈTE" label and the green continue arrow are fully on screen at 390×844, 768×1024, 1366×768 and 1920×1080 (label bottom above the screen's bottom edge).
@@ -100,6 +100,8 @@ Every feature of this app, to be verified one by one (section 2b). Tick an item 
 **Any change that adds, removes or alters a feature of this app updates this file in the same commit or pull request** — the checklist in section 4 and the procedure in section 3 must describe the app as it now is, not as it was. An audit that finds this checklist stale (features missing, renamed, or no longer present) must say so in its verdict, and updating the package then becomes part of that audit's findings.
 
 ### Change notes
+
+- **2026-12-10 — The child always picks (v1.85.0, stacked on v1.84.0, awaiting owner approval):** "Robot opponents" now requires that the robot starts after the question is read and never answers in the child's place.
 
 - **2026-12-09 — Block simulator + native slow voice (v1.84.0, branch `feat/blocks-voice-1.84`, awaiting owner approval):** checklist gains "Block simulator (4 blocs)" and "Prépa wrong answer on a sum"; "Narration & language" now names the voices, the pace and the spoken-maths rules.
 

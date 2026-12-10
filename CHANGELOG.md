@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.85.0 — 2026-12-10
+**The child always picks the answer, and questions no longer rush.** (Stacked on v1.84.0, branch `feat/blocks-voice-1.84`, waiting for the owner's approval to merge.) Owner report: "questions are going too fast and the answer selects on its own… example the vocabulary games".
+- **Cause:** in the versus games the robot's clock started while the question was still being read. When the robot was faster, it answered for the child: the right card turned green and the game moved on before the child had chosen.
+- **Robot opponents** (Tir à la corde des mots and Course de grammaire with Kiko 🦎, the Zazou passport duel, the Quiz Battle robots):
+  - The robot starts thinking only once the question has been read aloud.
+  - Every class gets real reading time: at least 20 s in MAT–SIL, 16 s in CP–CE1 and 13 s from CE2. "No time pressure" doubles this.
+  - When the robot is faster, it only takes the point (the rope pulls, the kart moves, the robot gets its star). It never chooses for the child: the question stays, the voice says "à toi de trouver", and the child finds and touches the right answer before anything moves on. After two wrong tries, the right card bounces as a hint.
+- **No more rushing:** after an answer, the next question waits until the praise or explanation has been heard, then a short breath (before: a fixed 1.5–2.6 s that cut the voice).
+
 ## v1.84.0 — 2026-12-09
 **"On résout en 4 blocs": maths solved with real objects, step by step, and a slower, native voice.** (Branch `feat/blocks-voice-1.84`, waiting for the owner's approval to merge.)
 - **Block simulator (`BlockSim`).** A maths sum is solved in four numbered blocks, with frogs, chicks, apples, fish, butterflies or ladybugs drawn as glossy 3D blocks that breathe:

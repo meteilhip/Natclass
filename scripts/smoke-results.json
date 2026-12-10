@@ -1,6 +1,6 @@
 {
  "summary": {
-  "date": "2026-12-09T21:58:43.131Z",
+  "date": "2026-12-10T05:48:02.706Z",
   "totalRuns": 154,
   "passed": 154,
   "failed": 0,
@@ -325,7 +325,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 10
+   "speaks": 12
   },
   {
    "grade": "SIL",
@@ -336,7 +336,7 @@
    "clicked": 14,
    "picts": 15,
    "decorated": 15,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "SIL",
@@ -347,7 +347,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 14
+   "speaks": 12
   },
   {
    "grade": "SIL",
@@ -356,8 +356,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 18,
-   "decorated": 18,
+   "picts": 14,
+   "decorated": 14,
    "speaks": 16
   },
   {
@@ -378,8 +378,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 10,
-   "decorated": 10,
+   "picts": 14,
+   "decorated": 14,
    "speaks": 14
   },
   {
@@ -620,8 +620,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
+   "picts": 10,
+   "decorated": 10,
    "speaks": 13
   },
   {
@@ -644,7 +644,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 15
+   "speaks": 12
   },
   {
    "grade": "CP",
@@ -655,7 +655,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CP",
@@ -699,7 +699,7 @@
    "clicked": 14,
    "picts": 15,
    "decorated": 15,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "CP",
@@ -710,7 +710,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 19
+   "speaks": 20
   },
   {
    "grade": "CP",
@@ -721,7 +721,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 12
+   "speaks": 11
   },
   {
    "grade": "CP",
@@ -732,7 +732,7 @@
    "clicked": 14,
    "picts": 16,
    "decorated": 16,
-   "speaks": 10
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -754,7 +754,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -765,7 +765,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -787,7 +787,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -798,7 +798,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -809,7 +809,7 @@
    "clicked": 14,
    "picts": 11,
    "decorated": 11,
-   "speaks": 10
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -831,7 +831,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 13
+   "speaks": 11
   },
   {
    "grade": "CE",
@@ -862,9 +862,9 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 10,
-   "decorated": 10,
-   "speaks": 14
+   "picts": 14,
+   "decorated": 14,
+   "speaks": 13
   },
   {
    "grade": "CE",
@@ -875,7 +875,7 @@
    "clicked": 14,
    "picts": 17,
    "decorated": 17,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CE",
@@ -1073,7 +1073,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 11
+   "speaks": 12
   },
   {
    "grade": "CE2",
@@ -1104,8 +1104,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
+   "picts": 10,
+   "decorated": 10,
    "speaks": 13
   },
   {
@@ -1128,7 +1128,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 12
   },
   {
    "grade": "CE2",
@@ -1315,7 +1315,7 @@
    "clicked": 14,
    "picts": 10,
    "decorated": 10,
-   "speaks": 13
+   "speaks": 14
   },
   {
    "grade": "CM1",
@@ -1566,8 +1566,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
+   "picts": 18,
+   "decorated": 18,
    "speaks": 15
   },
   {
@@ -1588,8 +1588,8 @@
    "issues": [],
    "buttons": 35,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
+   "picts": 10,
+   "decorated": 10,
    "speaks": 13
   },
   {
@@ -1612,7 +1612,7 @@
    "clicked": 14,
    "picts": 18,
    "decorated": 18,
-   "speaks": 14
+   "speaks": 12
   },
   {
    "grade": "CM",
@@ -1676,9 +1676,9 @@
    "issues": [],
    "buttons": 38,
    "clicked": 14,
-   "picts": 14,
-   "decorated": 14,
-   "speaks": 20
+   "picts": 17,
+   "decorated": 17,
+   "speaks": 19
   },
   {
    "grade": "CM",
