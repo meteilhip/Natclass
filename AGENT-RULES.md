@@ -30,7 +30,7 @@ Work goes A to Z: **build → test (independent) → review with the owner → m
 9. **Test-data quarantine.** Anything created during testing (accounts, courses, listings) is tagged, listed to the owner after each round, and never left in a live catalogue without his word.
 10. **One decision list per round.** Every gate needing the owner's word is collected and presented once per round — never dripped one by one.
 11. **Verdict first.** Test reports lead with the blunt verdict and score, then the evidence.
-12. **Vercel is decommissioned (owner, Dec 11, 2026).** Vercel is OUT of CI and testing scope: no Vercel deploy or preview steps/jobs in any workflow, and vercel.app addresses are never part of a test sweep — the every-address rule covers the app's OVH and Cloudflare (pages.dev) addresses and its custom domains only.
+12. **Hosting is Cloudflare/OVH only (owner, Dec 11, 2026).** The former third-party hosting platform is decommissioned and OUT of CI and testing scope: no deploy or preview steps/jobs for it in any workflow, and its addresses are never part of a test sweep — the every-address rule covers the app's OVH and Cloudflare (pages.dev) addresses and its custom domains only.
 
 ## 4. Verify against the thing itself
 

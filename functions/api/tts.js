@@ -1,5 +1,5 @@
 // functions/api/tts.js — Natclass neural voice on CLOUDFLARE PAGES (Workers runtime).
-// The old Vercel function used the msedge-tts npm package (Node 'ws') which cannot run
+// The old serverless function used the msedge-tts npm package (Node 'ws') which cannot run
 // on Workers, so this is a native implementation of the Edge read-aloud WebSocket
 // protocol: open the socket, send the speech config + SSML, collect the binary mp3
 // frames until turn.end, return one audio/mpeg response. Cached at the edge 30 days.
@@ -17,7 +17,7 @@ const CLASSIC = { fr: 'fr-FR-DeniseNeural', en: 'en-US-JennyNeural' };
 const TRUSTED = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 
 /* Sec-MS-GEC v2 — "<CS64 checksum>-<SHA-256>" of Edge's copyright line + the v1 ticks+token
-   input (ported from msedge-tts/dist/SecMsGec.js, which the Node runtime used on Vercel;
+   input (ported from msedge-tts/dist/SecMsGec.js, which the Node runtime used on the former platform;
    pure Web Crypto + DataView, so it runs unchanged on Workers). */
 const EDGE_COPYRIGHT = 'Copyright (C) Microsoft Corporation. All rights reserved.';
 const SWAP_FIRST_WORD = { swappedWord: 0xEF0569FB, swappedSum: 0x76F50F34, swappedProduct: 0xC3EFEA97 };

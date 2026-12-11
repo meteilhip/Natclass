@@ -8699,7 +8699,7 @@ body.age-mat #world-hero-banner .whb-copy i { display:none; }
       const myId = this.currentUtteranceId;
       const lang = state.lang === 'en' ? 'en' : 'fr';
       const cacheFile = this.getAudioCacheFilename(lang, text);
-      // Try static pre-generated studio neural MP3 first (works on Vercel & file:// & localhost), then dynamic /tts
+      // Try static pre-generated studio neural MP3 first (works on Cloudflare Pages & file:// & localhost), then dynamic /tts
       const urls = [
         "public/audio_cache/" + cacheFile,
         "audio_cache/" + cacheFile,

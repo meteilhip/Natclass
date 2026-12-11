@@ -10,8 +10,8 @@ const ROOT = normalize(join(fileURLToPath(import.meta.url), '..', '..'));
 const PORT = 8081;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-// shim the Vercel (req,res) handler API onto plain node
-function vercelify(res) {
+// shim the legacy (req,res) handler API onto plain node
+function shimRes(res) {
   res.status = c => { res.statusCode = c; return res; };
   res.json = o => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
   res.send = b => res.end(b);
@@ -25,14 +25,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/tts' || p === '/tts') {
       req.query = Object.fromEntries(url.searchParams);
       const mod = await import('../api/tts.js');
-      await (mod.default || mod)(req, vercelify(res));
+      await (mod.default || mod)(req, shimRes(res));
       return;
     }
     if (p === '/api/send-pin') {
       let raw = ''; for await (const ch of req) raw += ch;
       req.body = raw;
       const mod = await import('../api/send-pin.js');
-      await (mod.default || mod)(req, vercelify(res));
+      await (mod.default || mod)(req, shimRes(res));
       return;
     }
     let fp = p === '/' ? '/play.html' : p;

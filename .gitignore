@@ -42,7 +42,6 @@ example
 /ios
 /android
 
-.vercel
 scrollcraft/builds/*/lab/
 scripts/tmp/
 map-failures/

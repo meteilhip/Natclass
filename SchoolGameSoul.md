@@ -31,7 +31,7 @@ All code changes, features, and assets in **Natclass (Nateiva School Game)** MUS
    - **Live URL:** [https://natclass.pages.dev](https://natclass.pages.dev)
    - **Deploy:** automatic on every push to `main` (no command)
    - **Serverless endpoints:** Cloudflare **Pages Functions** in `functions/api/` — `tts.js` (native Edge-TTS WebSocket implementation on the Workers runtime; the old Node msedge-tts package does not run there) and `send-pin.js` (needs `RESEND_API_KEY` in the Pages project's environment variables)
-   - **Legacy:** the old Vercel project (`nateiva-school-game.vercel.app`) only redirects here; its functions are retired — never point code at it
+   - **Legacy:** the old project on the former platform only redirects here; its functions are retired — never point code at it
 
 3. **OVH VPS Application Environment:**
    - **VPS:** `vps-6964d2a4.vps.ovh.us` (`15.204.82.200`)

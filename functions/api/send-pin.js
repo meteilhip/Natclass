@@ -1,5 +1,5 @@
 // functions/api/send-pin.js — Natclass parent PIN e-mail on CLOUDFLARE PAGES.
-// Same contract as the old Vercel function: POST {email, pin, family} -> sends the PIN
+// Same contract as the old serverless function: POST {email, pin, family} -> sends the PIN
 // from support@nateiva.com via Resend. Needs RESEND_API_KEY in the Pages project's
 // environment variables; without it answers 501 and the app falls back to the offline reset.
 

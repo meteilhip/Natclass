@@ -231,16 +231,16 @@
 ## v1.71.2 — Voice on Cloudflare, solved: OVH synthesizes, the edge caches
 
 - Diagnosis trail (live, step by step): the Pages function answered ping but synthesis died → the test fetcher was stripping the bare `t` param (added `q` alias) → with params fixed, the Edge speech service answered **403 Invalid Request** to the WebSocket upgrade → ported the exact **Sec-MS-GEC v2** token (CS64+SHA-256, verified byte-identical to the msedge-tts library) → still 403: **Microsoft blocks Cloudflare egress IPs**, not the token.
-- Fix: `ops/ovh-school-game/tts/` — a tiny Node 22 + msedge-tts container (the path proven on Vercel) on loopback :8093 behind Caddy at `/school-game-tts/*`; the Pages function now proxies to it FIRST and caches each sentence 30 days at the edge (direct-socket kept as a long-shot secondary + full dbg mode). Client probe unchanged (same-origin `/api/tts`).
+- Fix: `ops/ovh-school-game/tts/` — a tiny Node 22 + msedge-tts container (the path proven on the former platform) on loopback :8093 behind Caddy at `/school-game-tts/*`; the Pages function now proxies to it FIRST and caches each sentence 30 days at the edge (direct-socket kept as a long-shot secondary + full dbg mode). Client probe unchanged (same-origin `/api/tts`).
 - Until the OVH secrets are configured the voice falls back to the device speech exactly as before — nothing got worse; the moment the box deploys, native voice returns worldwide through Cloudflare's cache.
 
 ## v1.71.1 — Cloudflare is home: the neural voice and PIN e-mail live again as Pages Functions
 
-- The move to Cloudflare Pages silently killed both Vercel serverless endpoints (the site fallback page was served instead of audio). Ported:
+- The move to Cloudflare Pages silently killed both legacy serverless endpoints (the site fallback page was served instead of audio). Ported:
   - `functions/api/tts.js`: native Edge-TTS WebSocket implementation on the Workers runtime (speech config + SSML over the socket, binary mp3 frames collected to turn.end, Sec-MS-GEC DRM token via crypto.subtle) — the Node msedge-tts package cannot run on Workers. Edge-cached 30 days per sentence.
   - `functions/api/send-pin.js`: same contract as before via Resend; needs `RESEND_API_KEY` in the Pages project env (501 + offline fallback until set).
-- Voice probe candidates updated: same-origin first, natclass.pages.dev as the absolute fallback — the dead Vercel URL removed.
-- SchoolGameSoul §2 rewritten: GitHub repo is now meteilhip/Natclass; PRODUCTION = Cloudflare Pages (auto-deploy on push, Functions in functions/api/); Vercel is a legacy redirect, never to be targeted. OVH keeps the mirror + family-sync service.
+- Voice probe candidates updated: same-origin first, natclass.pages.dev as the absolute fallback — the dead legacy URL removed.
+- SchoolGameSoul §2 rewritten: GitHub repo is now meteilhip/Natclass; PRODUCTION = Cloudflare Pages (auto-deploy on push, Functions in functions/api/); The former platform is a legacy redirect, never to be targeted. OVH keeps the mirror + family-sync service.
 - Four-configuration gate ALL CLEAR.
 
 ## v1.71.0 — Merge: owner-asks build (block method, pure Miss Law, sum-ups, check-digit codes) onto the v1.70 line
@@ -380,7 +380,7 @@ Fixes from the owner's hands-on play-test of v1.69.0 (full report: natclass-d1-d
 - Family setup now asks for the parent's e-mail (optional, pre-filled on edit) — used only for PIN recovery.
 - "PIN oublié ?" now e-mails the PIN to the registered parent address FROM support@nateiva.com via the new `api/send-pin` serverless endpoint (Resend HTTP API; validated input, no-store, soft rate cap). Unit-tested: 501 without key, correct from/to/subject/pin payload with key, 400 on junk, 405 on GET.
 - If the e-mail service is not configured or unreachable, the flow falls back automatically to the offline family-name reset — parents are never locked out.
-- Activation (owner steps): verify nateiva.com in Resend and add `RESEND_API_KEY` in Vercel → the e-mail path turns on by itself.
+- Activation (owner steps): verify nateiva.com in Resend and add `RESEND_API_KEY` in the hosting dashboard → the e-mail path turns on by itself.
 
 ## v1.59.0 — Scaled games discontinued: first purpose-built class games, acting demos, voice hard-stop, readable map
 
@@ -565,10 +565,10 @@ Mission pill docks top-left and minifies faster (never over questions); Atelier 
 - New ❓ Help button in the top bar: re-explains the current mission and the trick, slowly.
 - Victory screen always shows movement: "Chapitres : 4/6 • 👑 +1 • 👑 3/22 îles".
 
-## v1.49.0 — Real neural voices on Vercel + animated balance in Archimedes lab (2026-11-29)
+## v1.49.0 — Real neural voices on the former platform + animated balance in Archimedes lab (2026-11-29)
 
 ### 🗣 Native speakers, finally everywhere
-- New serverless endpoint **/api/tts** on Vercel: studio neural voices **fr-FR-Denise** and **en-US-Jenny** via Microsoft Edge's free read-aloud service — no API key needed. The game probes it first and uses it for all narration; CDN caches each spoken line for instant replays. OVH visitors reach the same endpoint cross-origin.
+- New serverless endpoint **/api/tts** on the former platform: studio neural voices **fr-FR-Denise** and **en-US-Jenny** via Microsoft Edge's free read-aloud service — no API key needed. The game probes it first and uses it for all narration; CDN caches each spoken line for instant replays. OVH visitors reach the same endpoint cross-origin.
 - Narration slowed a little more on top of v1.46 (global ×0.86).
 
 ### ⚖️ Archimedes lab: the concept is now ACTED OUT
@@ -617,7 +617,7 @@ Mission pill docks top-left and minifies faster (never over questions); Atelier 
 - Global slow-down: every spoken line (Web Speech and neural) now plays ~8% slower with lower defaults (0.78 for Maternelle/SIL, 0.88 above) — applies to all lessons, games, stories and exams.
 
 ### 🗣 Native speakers
-- The game now probes two neural-voice sources: its own /tts, then the OVH neural endpoint — so the Vercel site also gets Azure fr-FR-Denise / en-US-Jenny the moment the OVH voice service is up. Until then it falls back to the phone's best native fr-FR/en-US voice.
+- The game now probes two neural-voice sources: its own /tts, then the OVH neural endpoint — so the hosted site also gets Azure fr-FR-Denise / en-US-Jenny the moment the OVH voice service is up. Until then it falls back to the phone's best native fr-FR/en-US voice.
 
 ## v1.45.0 — Pictures for pronunciation, reading & comprehension + phone overlap fixes (2026-11-28)
 
@@ -931,7 +931,7 @@ Audit of all 16 zones found 3 that were too flat across classes; each now has tr
 
 - **Kid-friendly home page**: game cards became big cartoon tiles — huge bobbing icon (4.6 rem), a 1–2 word kid title (full title kept as tooltip/aria-label), a big red ▶ JOUER / PLAY bubble, vivid per-category gradient backgrounds, and a 3D perspective tilt on hover. All long text (descriptions, curriculum tags, pills) hidden — images and cartoons before words, for every class.
 - **Animated cinematic sky**: pulsing sun, three drifting clouds, a rising balloon and a flying parrot behind the whole hub (pure CSS animations, pointer-safe), plus a sky-to-savanna page gradient.
-- **"Version did not update" fixed**: the old service worker was cache-first for the page itself (every visit served the previous deploy) and was never re-registered, leaving stale zombie workers in browsers. `sw.js` is now **network-first for pages** (cache only as offline fallback, cache-first kept for audio/images), properly registered from the app, and served at the root on Vercel too. All version badges unified at v23.0 (v1.16.0).
+- **"Version did not update" fixed**: the old service worker was cache-first for the page itself (every visit served the previous deploy) and was never re-registered, leaving stale zombie workers in browsers. `sw.js` is now **network-first for pages** (cache only as offline fallback, cache-first kept for audio/images), properly registered from the app, and served at the root on the former platform too. All version badges unified at v23.0 (v1.16.0).
 - 154/154 test runs green; all 22 games ≥ 4/5.
 
 ## 1.15.0 — 2026-11-18 — V22.0 CORE-GAMEPLAY REBUILD (quiz-only mechanics eliminated)
@@ -990,7 +990,7 @@ Audit of all 16 zones found 3 that were too flat across classes; each now has tr
 - Add a GitHub Actions deployment path for the Nateiva School Game OVH mirror.
 - Serve the static arcade under `/school-game/` with relative asset and PWA paths.
 - Isolate the VPS copy in `/opt/nateiva-school-game` with dedicated Docker Compose names and a loopback-only upstream.
-- Document the GitHub, Vercel, and OVH deployment pipeline.
+- Document the GitHub, hosting, and OVH deployment pipeline.
 
 ## 1.1.0 — 2026-11-04
 

@@ -1686,7 +1686,7 @@ const Parent = {
 };
 _rawSI(() => { try { Parent.tick(); } catch (e) {} }, 60000);
 /* Azure neural voices (fr-FR-DeniseNeural / en-US-JennyNeural) via the app's own /tts endpoint when
-   it exists (OVH route, localhost:8081); Web Speech best-native voice is the fallback (Vercel). */
+   it exists (OVH route, localhost:8081); Web Speech best-native voice is the fallback (legacy route). */
 const NTTS = { state: 'unknown', base: 'api/tts', audio: null, src: null, abort: null, cache: new Map(), fails: 0 };
 /* math & science symbols MUST be spoken as clean natural words — never raw ASCII or emoji codepoints */
 function speakable(t9, lang9) {
@@ -1820,7 +1820,7 @@ function probeNTTS() {
     NTTS.state = 'off';
     return Promise.resolve(false);
   }
-  const cands = ['api/tts', 'tts', 'https://natclass.pages.dev/api/tts']; // Cloudflare Pages is home now; the old Vercel URL only redirects
+  const cands = ['api/tts', 'tts', 'https://natclass.pages.dev/api/tts']; // Cloudflare Pages is home now; the old legacy URL only redirects
   NTTS.state = 'probing';
   NTTS.probePromise = (async () => {
     for (const base of cands) {

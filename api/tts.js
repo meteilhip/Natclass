@@ -1,4 +1,4 @@
-// Nateiva School Game — neural TTS endpoint (Vercel serverless)
+// Nateiva School Game — neural TTS endpoint (legacy serverless; the Pages port is functions/api/tts.js)
 // Serves studio-quality native voices with NO API key, via Microsoft Edge's free
 // read-aloud service: fr-FR-DeniseNeural (French) / en-US-JennyNeural (English).
 // GET /api/tts?text=bonjour&lang=fr-FR&rate=0.86  ->  audio/mpeg

@@ -1,6 +1,6 @@
 // api/send-pin.js — e-mails a family's Parent-Space PIN from support@nateiva.com.
 // Provider: Resend (https://resend.com) — single HTTP call, no SDK needed.
-// Requires the Vercel env var RESEND_API_KEY and the nateiva.com domain verified in Resend.
+// Requires the RESEND_API_KEY env var and the nateiva.com domain verified in Resend.
 // Without the key the endpoint answers 501 and the app falls back to the family-name reset.
 
 const FROM = 'Natclass <support@nateiva.com>';
