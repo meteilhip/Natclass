@@ -2,7 +2,7 @@
 
 These rules bind EVERY agent (builder, tester, reviewer, coordinator) working in ANY Nateiva repo. They are a living document: when a rule is added or changed, this file is updated in the same change, in every repo. A stale copy is a defect.
 
-Master copy: maintained by the owner's Muse. Owner: the owner of Nateiva. Last updated: December 9, 2026.
+Master copy: maintained by the owner's Muse. Owner: the owner of Nateiva. Last updated: December 11, 2026.
 
 ---
 
@@ -30,6 +30,7 @@ Work goes A to Z: **build → test (independent) → review with the owner → m
 9. **Test-data quarantine.** Anything created during testing (accounts, courses, listings) is tagged, listed to the owner after each round, and never left in a live catalogue without his word.
 10. **One decision list per round.** Every gate needing the owner's word is collected and presented once per round — never dripped one by one.
 11. **Verdict first.** Test reports lead with the blunt verdict and score, then the evidence.
+12. **Vercel is decommissioned (owner, Dec 11, 2026).** Vercel is OUT of CI and testing scope: no Vercel deploy or preview steps/jobs in any workflow, and vercel.app addresses are never part of a test sweep — the every-address rule covers the app's OVH and Cloudflare (pages.dev) addresses and its custom domains only.
 
 ## 4. Verify against the thing itself
 
