@@ -80,8 +80,8 @@ All code changes, features, and assets in **Natclass (Nateiva School Game)** MUS
 ---
 
 ## 5. Single Localhost Architecture
-- Local development and testing must run on a **single unified localhost port (`http://localhost:8081`)** serving both the web application (`index.html`, `arcade.html`, `public/*`) and the `/tts` neural voice endpoint—never split across multiple ports.
-- Always sync all 4 HTML targets (`index.html`, `arcade.html`, `public/index.html`, `public/arcade.html`) before committing and deploying.
+- Local development and testing must run on a **single unified localhost port (`http://localhost:8081`)** serving both the web application (`index.html`, `public/*`) and the `/tts` neural voice endpoint—never split across multiple ports.
+- Always sync the HTML targets (`index.html`, `play.html`, `public/index.html`, `public/play.html`) before committing and deploying. (The separate arcade build, `arcade.html`, was retired on 2026-12-12 — there is one game build only.)
 
 ---
 

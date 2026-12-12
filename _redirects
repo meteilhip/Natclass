@@ -1,0 +1,9 @@
+# Natclass — retired arcade routes (owner's decision, 2026-12-12).
+# The separate arcade build (arcade.html) is deleted; every old arcade /
+# school-game address lands on the one fixed game build at /play.
+/arcade.html /play 301
+/public/arcade.html /play 301
+/school-game /play 301
+/school-game/ /play 301
+/school-game/arcade.html /play 301
+/school-game/* /play 301
