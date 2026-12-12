@@ -1,5 +1,5 @@
 # Natclass CI — the WHOLE game, audited end to end on every push, every pull request and every
-# Monday. A red run means a law in docs/TEST-LAWS.md is broken; the failing screenshots are
+# Sunday. A red run means a law in docs/TEST-LAWS.md is broken; the failing screenshots are
 # uploaded as artifacts. Laws: VIS · BAND · BOX · OVER · DUP · DEMO · FLOW (all-games),
 # CURR (curriculum), LESS (lessons: true, voice-synced, clear), MAP, RACE, JOURNEY.
 name: CI
@@ -7,7 +7,7 @@ on:
   push: { branches: [main] }
   pull_request: { branches: [main] }
   schedule:
-    - cron: '0 6 * * 1'   # weekly full audit, Mondays 06:00 UTC, even with no push
+    - cron: '0 6 * * 0'   # weekly full audit, Sundays 06:00 UTC, even with no push
   workflow_dispatch: {}
 concurrency:
   group: ci-${{ github.ref }}
@@ -96,6 +96,7 @@ jobs:
       - name: Every button + 250px phone (CI standard)
         run: |
           npm --prefix e2e install
+          npx --prefix e2e playwright install --with-deps chromium
           node scripts/ci-server.mjs &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           node e2e/every-button.spec.mjs
