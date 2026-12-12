@@ -42,7 +42,8 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 .hbtn svg{ width:28px; height:28px; }
 .hbtn.alt{ background:linear-gradient(145deg,#5E60CE,#4EA8DE); }
 .hbtn.sun{ background:linear-gradient(145deg,var(--yellow),var(--orange)); }
-#star-pill{ margin-left:auto; background:#fff; border:3px solid var(--yellow); border-radius:999px; padding:7px 16px; font-size:1.25rem; font-weight:800; color:var(--ink); box-shadow:var(--shadow); display:flex; align-items:center; gap:7px; }
+#star-pill{ margin-left:auto; background:#fff; border:3px solid var(--yellow); border-radius:999px; padding:7px 16px; font-size:1.25rem; font-weight:800; color:var(--ink); box-shadow:var(--shadow); display:flex; align-items:center; gap:7px; cursor:pointer; }
+#star-pill:active{ transform:scale(0.94); }
 #star-pill svg{ width:26px; height:26px; }
 #grade-dock{ position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:7px; z-index:40; background:rgba(255,255,255,0.75); backdrop-filter:blur(8px); padding:7px 10px; border-radius:999px; box-shadow:var(--shadow); }
 .gpill{ min-width:52px; padding:6px 10px; border-radius:999px; border:3px solid transparent; background:#EDF2FB; cursor:pointer; text-align:center; font-weight:800; color:#5C6784; font-size:0.78rem; line-height:1.05; transition:all 0.2s; }
@@ -81,7 +82,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 /* ---------- Celebration ---------- */
 #confetti-layer{ position:absolute; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
 .conf{ position:absolute; width:14px; height:14px; border-radius:3px; will-change:transform; }
-#cheer-card{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:55; background:rgba(43,45,66,0.35); backdrop-filter:blur(4px); }
+#cheer-card{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:55; background:rgba(43,45,66,0.35); }
 #cheer-card.on{ display:flex; }
 #cheer-inner{ position:relative; background:linear-gradient(160deg,#FFF8EC,#FFE8C2); border:5px solid var(--yellow); border-radius:34px; padding:30px 44px; text-align:center; box-shadow:0 30px 70px rgba(0,0,0,0.4); animation:cheerPop 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width:88%; }
 #cheer-x{ position:absolute; top:10px; right:10px; width:44px; height:44px; border-radius:50%; border:3px solid rgba(17,24,39,0.24); background:#fff; color:#2B2D42; font-size:20px; font-weight:900; cursor:pointer; line-height:1; z-index:2; }
@@ -314,7 +315,7 @@ html,body{ width:100%; height:100%; overflow:hidden; font-family:'Baloo 2','Fred
 @media(max-width:760px){ .gr-text{ font-size:1.02rem; } }
 
 /* ---------- Scrolling adventure trail (phone home) ---------- */
-#scene-map.scroll{ overflow-y:auto; overflow-x:hidden; touch-action:pan-y; }
+#scene-map.scroll{ overflow-y:auto; overflow-x:hidden; touch-action:pan-y; padding-bottom:130px; scroll-padding-bottom:130px; }
 #scene-map.scroll svg.trail{ width:100%; height:auto; display:block; }
 /* ---------- Visible FR | EN switch ---------- */
 .hbtn.langbtn{ width:auto; min-width:92px; padding:0 15px; border-radius:999px; font-size:1.05rem; font-weight:800; color:#fff; letter-spacing:0.02em; gap:6px; font-family:inherit; }
@@ -455,7 +456,7 @@ body.ingame #act-fab, body.ingame #ver-tag, body.ingame #grade-dock{ display:non
 #hud #companion-chip{ position:static; box-shadow:none; padding:2px 8px 2px 2px; border-width:2px; flex:0 0 auto; }
 #hud #companion-chip #companion-edit, #hud #companion-chip #companion-lvl{ display:none; }
 #hud #companion-chip #companion-art svg{ width:38px; height:38px; }
-body.ingame.narrow #hud #companion-chip{ display:none !important; }
+body.ingame.narrow #hud #companion-chip{ transform:scale(0.72); transform-origin:left center; margin-right:-14px; }
 body.ingame #round-gems{ top:calc(var(--r1h) + (var(--r2h) - 17px) / 2); }
 body.ingame.wide #round-gems{ top:30px; left:calc((var(--capL) + 100vw - var(--capR)) / 2); }
 body.ingame #live-caption{ top:calc(var(--r1h) + var(--r2h) / 2); bottom:auto; left:6px; right:6px; transform:translateY(-50%); max-width:none; height:auto; box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:0.8rem; line-height:1.22; max-height:calc(2.44em + 8px); padding:4px 12px; border-radius:14px; text-align:center; pointer-events:none; z-index:41; background:rgb(27,31,75); }
@@ -1159,29 +1160,43 @@ function pickFresh(key, arr, idOf) {
   persist();
   return it;
 }
-function freshQ(topicId, d, gen, avoidTpls) {
+// a question's identity = its wording + its correct answer + its pictured data (dots):
+// the same wording with different counts/objects is a DIFFERENT question, and the same
+// wording with the SAME counts is the same question even if the generator re-rolled it.
+const qSigOf = c9 => (c9.qf || '') + '|' + (c9.ch && c9.ci != null && c9.ch[c9.ci] ? c9.ch[c9.ci][0] : '') + '|' + (c9.dots || '');
+// a question's template = its explicit tpl, or its wording pattern with the numbers
+// blanked out ("7 + 5 = ?" and "3 + 4 = ?" are one template; a bank item is its own).
+const qTplOf = c9 => c9.tpl || ('auto:' + String(c9.qf || '').replace(/\d+/g, '#'));
+function freshQ(topicId, d, gen, avoidTpls, avoidSigs) {
   save.recent = save.recent || {};
   const rec = save.recent['q_' + topicId] = save.recent['q_' + topicId] || [];
   const tplRec = save.recent['tpl_' + topicId] = save.recent['tpl_' + topicId] || [];
-  let q = null, fallback = null;
-  // a question's identity = its wording + its correct answer: template generators reuse the
-  // same wording with different numbers/objects, and those are DIFFERENT questions.
-  const sigOf = c9 => c9.qf + '|' + (c9.ch && c9.ci != null && c9.ch[c9.ci] ? c9.ch[c9.ci][0] : '');
-  for (let g2 = 0; g2 < 24; g2++) {
+  const sigOf = qSigOf, tplOf = qTplOf;
+  let q = null, fallbackHard = null, fallbackAny = null;
+  for (let g2 = 0; g2 < 90; g2++) {
     const cand = gen(d);
-    if (!fallback) fallback = cand;
-    const dupQ = rec.includes(sigOf(cand));
-    const dupTpl = !!(cand.tpl && (tplRec.includes(cand.tpl) || (avoidTpls && avoidTpls.has(cand.tpl))));
+    if (!cand) continue;
+    if (!fallbackAny) fallbackAny = cand;
+    const sig = sigOf(cand), tpl = tplOf(cand);
+    // HARD (this test's own sets): never repeat a question or a template inside one test.
+    if (avoidSigs && avoidSigs.has(sig)) continue;
+    if (avoidTpls && avoidTpls.has(tpl)) continue;
+    if (!fallbackHard) fallbackHard = cand;
+    // SOFT (earlier sessions): avoided while the generator still has fresh material.
+    const dupQ = rec.includes(sig), dupTpl = tplRec.includes(tpl);
     if (!dupQ && !dupTpl) { q = cand; break; }
-    if (!dupQ && g2 >= 14) { q = cand; break; }
+    if (g2 >= 40 && !dupQ) { q = cand; break; }
   }
-  q = q || fallback;
-  rec.push(sigOf(q));
-  if (rec.length > 14) rec.shift();
-  if (q.tpl) {
-    tplRec.push(q.tpl);
-    if (tplRec.length > 5) tplRec.shift();
+  q = q || fallbackHard || fallbackAny;
+  if (!q) return gen(d);
+  if (q === fallbackAny && fallbackHard && q !== fallbackHard) q = fallbackHard;
+  if (q === fallbackAny && !fallbackHard) {
+    // the pool is genuinely exhausted for this test's hard sets: restart this topic's
+    // rotation (same law as pickFresh) so the NEXT question can be fresh again.
+    save.recent['q_' + topicId] = []; save.recent['tpl_' + topicId] = [];
   }
+  const rq = save.recent['q_' + topicId]; rq.push(sigOf(q)); if (rq.length > 14) rq.shift();
+  const rt = save.recent['tpl_' + topicId]; rt.push(tplOf(q)); if (rt.length > 12) rt.shift();
   persist();
   return q;
 }
@@ -1918,6 +1933,11 @@ function say(fr, en, rate, forceLang) {
   // warm slow pace, the same voice everywhere (neural → device voice → silent captions)
   return narrate(fr, en, { rate: rate, lang: forceLang });
 }
+/* v1.83.2: speak WITHOUT showing the words in the caption bar — for listening games,
+   where the caption would give the answer away (Oreille Magique's target word). */
+function sayHidden(fr, en, rate, forceLang) {
+  return narrate(fr, en, { rate: rate, lang: forceLang, noCaption: true });
+}
 /* ================= v1.75 BEAT NARRATION =================
    Every sentence is cut at its punctuation and spoken piece by piece, with a real pause after
    each piece (comma short, colon medium, full stop long, “...” longest) at a warm, slow pace.
@@ -2345,7 +2365,7 @@ function showCompanionPicker() {
   });
 }
 
-const APP_VERSION = '1.83.1';
+const APP_VERSION = '1.83.2';
 // animated pointing hand: shows toddlers WHAT to touch (MAT/SIL only)
 function handHint(svg, x, y) {
   if (D() > 1) return;
@@ -2495,6 +2515,8 @@ let currentMission = null;
 /* parent topic picking: when save.pTopics is set, only islands teaching a picked topic show on the map */
 /* full, scrollable corrections sheet — every question, the child's answer, the right one, the whole trick */
 function showGdCorrections(list9) {
+  // v1.83.2 (#18): clear any falling confetti first — its squares sat ON the correction text
+  try { const cl9 = $('confetti-layer'); if (cl9) cl9.innerHTML = ''; } catch (e) {}
   let ov = document.getElementById('gd-corr');
   if (!ov) { ov = document.createElement('div'); ov.id = 'gd-corr'; document.body.appendChild(ov); }
   ov.style.cssText = 'position:fixed;inset:0;z-index:118;background:rgba(27,31,75,0.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;';
@@ -2805,7 +2827,7 @@ function actDemo(zKey, actId) {
   A['bubbles/catch'] = () => {
     const n = d === 0 ? 3 : d === 1 ? 4 : 5, col = d >= 1 ? ['#4CC9F0', 'bleus', 'blue'] : null;
     const what = col ? ['poissons ' + col[1], col[2] + ' fish'] : ['poissons', 'fish'];
-    return { steps: [L('Regarde le panneau : il faut ' + n + ' ' + what[0] + '. Il y a aussi des pièges' + (col ? ' : des poissons d’une autre couleur et' : '') + ' des étoiles de mer !', 'Look at the sign: we need ' + n + ' ' + what[1] + '. There are traps too' + (col ? ': fish of another colour and' : '') + ' starfish!'),
+    return { steps: [L('Regarde le panneau : il faut ' + n + ' ' + what[0] + '. Il y a aussi des pièges' + (col ? ' : des poissons d’une autre couleur et' : '') + ' des étoiles de mer !', 'Look at the sign: we need ' + n + ' ' + what[1] + '. Watch out for the traps' + (col ? ': fish of another colour and starfish!' : ': starfish!')),
       L('Je touche SEULEMENT les ' + what[0] + ' et je compte à voix haute : ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + ' !', 'I tap ONLY the ' + what[1] + ' and count out loud: ' + Array.from({ length: n }, (_, i) => i + 1).join(', ') + '!'),
       L('Le DERNIER nombre dit combien : ' + n + ' ! Les pièges, on les laisse nager. À TOI !', 'The LAST number tells how many: ' + n + '! We leave the traps swimming. YOUR TURN!')],
       scene(svg, k) {
@@ -2972,9 +2994,9 @@ function actDemo(zKey, actId) {
     L('Le pont se dessine : chat — rat, la rime est trouvée ! L’astuce : écoute seulement la FIN. À TOI !', 'The bridge appears: chat — rat, rhyme found! The trick: listen only to the END. YOUR TURN!')],
     scene(svg, k) { DMK.bg(svg, '#F3D9FA', '#E599F7'); [['ch', 'AT', 80], ['p', 'OMME', 160]].forEach(([a, b, y], i) => { DMK.pill(svg, 120, y, a + b.toLowerCase(), '#fff', '#5E2CA5', 22); }); [['r', 'AT', 80], ['l', 'UNE', 160]].forEach(([a, b, y]) => DMK.pill(svg, 400, y, a + b.toLowerCase(), '#fff', '#C2255C', 22)); if (k >= 0) { DMK.t(svg, 145, 120, '-at', 18, '#E5252A'); DMK.t(svg, 425, 120, '-at', 18, '#E5252A'); } if (k === 1) { DMK.ring(svg, 120, 80, 50); DMK.hand(svg, 400, 80); DMK.t(svg, 400, 206, '✗', 26, '#E5252A'); } if (k === 2) { S('path', { d: 'M 170 80 Q 260 40 350 80', stroke: '#57CC57', 'stroke-width': 6, fill: 'none' }, svg); DMK.t(svg, 260, 250, 'chAT — rAT ✓', 24, '#2F9E44'); } } });
   A['parrot/ecoute'] = () => ({ steps: [L('Coco dit un mot à voix haute. Écoute bien, avec tes deux oreilles 👂.', 'Coco says a word out loud. Listen carefully with both ears 👂.'),
-    L(d >= 2 ? 'Attention : deux mots JUMEAUX se ressemblent : poisson / poison. Écoute le son du milieu : ss ou z ?' : 'Deux images : le chat 🐱 et le soleil ☀️. Coco a dit « chat ».', d >= 2 ? 'Careful: two TWIN words sound alike: poisson / poison. Listen to the middle sound: ss or z?' : 'Two pictures: the cat 🐱 and the sun ☀️. Coco said “chat”.'),
+    L(d >= 2 ? 'Attention : deux mots JUMEAUX se ressemblent : poisson / poison. Écoute le son du milieu : ss ou z ?' : 'Deux images : le chat 🐱 et le soleil ☀️. Écoute bien ce que dit Coco…', d >= 2 ? 'Careful: two TWIN words sound alike: poisson / poison. Listen to the middle sound: ss or z?' : 'Two pictures: the cat 🐱 and the sun ☀️. Listen carefully to what Coco says…'),
     L('Je touche la carte que j’ai entendue ✓. Tu peux réécouter avec 🗣 autant que tu veux. À TOI !', 'I tap the card I heard ✓. You can listen again with 🗣 as often as you like. YOUR TURN!')],
-    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); drawCoco(svg, 90, 150, 0.6); for (let i = 0; i < 3; i++) S('path', { d: 'M ' + (140 + i * 14) + ' 110 Q ' + (152 + i * 14) + ' 130 ' + (140 + i * 14) + ' 150', fill: 'none', stroke: '#fff', 'stroke-width': 4 }, svg); const c = d >= 2 ? ['🐟 poisson', '☠️ poison'] : ['🐱 chat', '☀️ soleil']; c.forEach((w, i) => { DMK.pill(svg, 300 + i * 140, 160, w, '#fff', '#0CA678', 20); }); if (k >= 1) DMK.ring(svg, 300, 160, 60); if (k === 2) DMK.hand(svg, 300, 160); DMK.pill(svg, 260, 50, '« ' + (d >= 2 ? 'poisson' : 'chat') + ' »', '#FFF3BF', '#E58E09', 22); } });
+    scene(svg, k) { DMK.bg(svg, '#D3F9D8', '#69DB7C'); drawCoco(svg, 90, 150, 0.6); for (let i = 0; i < 3; i++) S('path', { d: 'M ' + (140 + i * 14) + ' 110 Q ' + (152 + i * 14) + ' 130 ' + (140 + i * 14) + ' 150', fill: 'none', stroke: '#fff', 'stroke-width': 4 }, svg); const c = d >= 2 ? ['🐟 poisson', '☠️ poison'] : ['🐱 chat', '☀️ soleil']; c.forEach((w, i) => { DMK.pill(svg, 300 + i * 140, 160, w, '#fff', '#0CA678', 20); }); if (k >= 1) DMK.ring(svg, 300, 160, 60); if (k === 2) DMK.hand(svg, 300, 160); DMK.pill(svg, 260, 50, k === 2 ? '« ' + (d >= 2 ? 'poisson' : 'chat') + ' » ✓' : '« ??? »', '#FFF3BF', '#E58E09', 22); } });
   A['parrot/lire'] = () => ({ steps: [L('Le mot PAPAYE s’allume syllabe par syllabe : PA… PA… YE. Écoute chaque morceau.', 'The word PAPAYE lights up syllable by syllable: PA… PA… YE. Listen to each piece.'),
     L('Je touche les syllabes DANS L’ORDRE, de gauche à droite : PA, puis PA, puis YE.', 'I tap the syllables IN ORDER, left to right: PA, then PA, then YE.'),
     L('Je les colle en lisant : PA-PA-YE → PAPAYE 🍈 ! L’astuce : le doigt glisse sous le mot. À TOI !', 'I glue them while reading: PA-PA-YE → PAPAYE 🍈! The trick: your finger slides under the word. YOUR TURN!')],
@@ -3545,7 +3567,7 @@ function demoIntro(z, actId, cb, forceShow, midGame) {
     '<div id="chd-card" class="pp-panel" style="width:100%;max-width:100%;text-align:center;border-color:#FFD23F;transform-style:preserve-3d;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
     '<div id="chd-head" style="font-weight:900;color:#5E60CE;font-size:clamp(0.74rem,3.4vw,0.95rem);white-space:nowrap;"></div>' +
-    '<button id="chd-skip" style="border:2px solid #0CA678;background:linear-gradient(135deg,#06D6A0,#0CA678);color:#fff;font-family:inherit;font-weight:900;font-size:clamp(0.72rem,3.2vw,0.86rem);padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;">🎮 ' + T('Jouer ▶', 'Play ▶') + '</button></div>' +
+    '<button id="chd-skip" style="border:2px solid #0CA678;background:linear-gradient(135deg,#06D6A0,#0CA678);color:#fff;font-family:inherit;font-weight:900;font-size:clamp(0.72rem,3.2vw,0.86rem);padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;">⏭ ' + T('Passer la démo · Jouer ▶', 'Skip demo · Play ▶') + '</button></div>' +
     '<div id="chd-phase" class="ts-phase"></div>' +
     '<div style="perspective:760px"><svg id="chd-scene" viewBox="0 0 520 290" style="width:100%;max-height:240px;border-radius:18px;transform:rotateX(5deg);box-shadow:0 16px 28px rgba(27,31,75,0.32);"></svg></div>' +
     '<div id="chd-txt" class="pp-weak" style="background:#FFF8E1;border-color:#FFD23F;font-size:1.02rem;font-weight:800;margin-top:10px;"></div>' +
@@ -3566,6 +3588,11 @@ function demoIntro(z, actId, cb, forceShow, midGame) {
     try { card9.animate([{ opacity: 0.4, transform: 'rotateY(22deg)' }, { opacity: 1, transform: 'rotateY(0)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
     scene9.__stepN = 0;
     render3DSimulatorStage(scene9, z.key, actId, k9);
+    // v1.83.2 (#19): a scene with no staged .dm-pop parts must still MOVE — give its
+    // top-level parts the pop-in staging so no demo step is a frozen picture.
+    if (!scene9.querySelector('.dm-pop')) {
+      [...scene9.children].forEach((el9, i9) => { el9.classList.add('dm-pop'); el9.style.animationDelay = (i9 * 0.35) + 's'; });
+    }
     // I DO → WE DO → YOU DO
     const ph9 = steps9.length <= 1 ? 2 : last9 ? 2 : k9 >= Math.ceil((steps9.length - 1) / 2) ? 1 : 0;
     ov.querySelector('#chd-phase').innerHTML = [['👀', T('Je montre', 'I show')], ['🤝', T('Ensemble', 'Together')], ['🙋', T('À toi', 'Your turn')]].map((p, i) => '<span class="' + (i === ph9 ? 'on' : i < ph9 ? 'done' : '') + '">' + p[0] + ' ' + p[1] + '</span>').join('<i>›</i>');
@@ -3689,10 +3716,13 @@ const Rounds = {
         sg.firstChild.style.width = i < idx ? '100%' : (i === idx && this.subNeed ? Math.round(100 * Math.min(1, this.subN / this.subNeed)) + '%' : '0%');
       });
       const left = tot - idx, subLeft = this.subNeed ? Math.max(0, this.subNeed - this.subN) : 0;
+      // v1.83.2: "encore N" counts what remains AFTER the current round — at 1/5 it is 4, not 5
+      // (the old label counted the current round too and contradicted the round title).
+      const after = left - 1;
       lbl.innerHTML = idx >= tot ? '<b>' + tot + '/' + tot + '</b> ✓'
         : '<b>' + (idx + 1) + '/' + tot + '</b> · ' + (subLeft && innerWidth >= 360
-          ? T('encore ' + subLeft + (left > 1 ? ' + ' + (left - 1) + ' manche' + (left > 2 ? 's' : '') : ''), subLeft + ' left' + (left > 1 ? ' + ' + (left - 1) + ' round' + (left > 2 ? 's' : '') : ''))
-          : T('encore ' + left, left + ' to go'));
+          ? T('encore ' + subLeft + ' ici' + (after > 0 ? ' + ' + after + ' manche' + (after > 1 ? 's' : '') : ''), subLeft + ' more here' + (after > 0 ? ' + ' + after + ' round' + (after > 1 ? 's' : '') : ''))
+          : after > 0 ? T('encore ' + after, after + ' to go') : T('dernière manche !', 'last round!'));
       lbl.title = T('Manche ' + Math.min(idx + 1, tot) + ' sur ' + tot, 'Round ' + Math.min(idx + 1, tot) + ' of ' + tot);
     } catch (e) {}
   },
@@ -3781,7 +3811,15 @@ function zoneComplete() {
   try {
     const chaps9 = Mastery.zoneActs(z);
     const done9 = chaps9.filter(a9 => Mastery.has(z, a9.id)).length;
-    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length) + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '') + ' \u2022 \uD83D\uDC51 ' + Mastery.classCount() + '/' + visibleZones().length + ' ' + T('îles', 'islands');
+    // v1.83.2 (#13): chapters done (this island + whole class) and CROWNED islands are
+    // different numbers — the old line showed only crowns as "0/23 îles" right after a
+    // chapter was completed, reading as if nothing had been credited.
+    let allDone9 = 0, allChaps9 = 0;
+    visibleZones().forEach(z9 => { const a9 = Mastery.zoneActs(z9.key); allChaps9 += a9.length; allDone9 += a9.filter(x9 => Mastery.has(z9.key, x9.id)).length; });
+    sub3.textContent = '\uD83D\uDCC8 ' + T('Chapitres : ' + done9 + '/' + chaps9.length, 'Chapters: ' + done9 + '/' + chaps9.length)
+      + ' \u2022 \u2705 ' + T(allDone9 + '/' + allChaps9 + ' chapitres réussis', allDone9 + '/' + allChaps9 + ' chapters done')
+      + (newCrown ? ' \u2022 \uD83D\uDC51 +1 !' : '')
+      + ' \u2022 \uD83D\uDC51 ' + T(Mastery.classCount() + '/' + visibleZones().length + ' îles maîtrisées', Mastery.classCount() + '/' + visibleZones().length + ' islands mastered');
   } catch (e) { sub3.textContent = ''; }
   let sub4 = document.getElementById('cheer-companion');
   if (!sub4) { sub4 = document.createElement('div'); sub4.id = 'cheer-companion'; sub4.style.cssText = 'margin-top:4px;font-weight:800;color:#E58E09;font-size:0.98rem;'; sub3.after(sub4); }
@@ -3827,6 +3865,20 @@ function updateStarPill() {
   let n = 0; Object.values(save.stars).forEach(v => n += v);
   $('star-count').textContent = n;
 }
+// v1.83.2 (#5): the star pill is a real control — tapping it announces AND shows the count.
+try {
+  const sp9 = $('star-pill');
+  sp9.setAttribute('role', 'button'); sp9.setAttribute('tabindex', '0');
+  const announceStars = () => {
+    let n9 = 0; Object.values(save.stars).forEach(v => n9 += v);
+    sfx.tap();
+    try { fxPop(sp9); } catch (e) {}
+    netToast('⭐ ' + T('Tu as ' + n9 + ' étoile' + (n9 > 1 ? 's' : '') + ' !', 'You have ' + n9 + ' star' + (n9 === 1 ? '' : 's') + '!'), '#F59F00');
+    say('Tu as ' + n9 + ' étoiles ! Continue, champion !', 'You have ' + n9 + ' stars! Keep going, champion!');
+  };
+  sp9.addEventListener('click', announceStars);
+  sp9.addEventListener('keydown', ev9 => { if (ev9.key === 'Enter' || ev9.key === ' ') { ev9.preventDefault(); announceStars(); } });
+} catch (e) {}
 
 /* ================= WORLD MAP (the island) ================= */
 const ZONES = [
@@ -4451,7 +4503,7 @@ window.addEventListener('resize', () => {
     const nowL = activeZone ? stageLandscape() : innerWidth >= innerHeight * 1.02;
     try { Frame.apply(); } catch (e) {}
     if (!activeZone) buildMap();
-    else if (nowL !== window.__lastLandscape) enterZone(activeZone);
+    else if (nowL !== window.__lastLandscape) enterZone(activeZone, ZoneAct.cur || undefined);
     else document.querySelectorAll('#scene-game svg.stage').forEach(s9 => { try { s9.__fit && s9.__fit(); } catch (e) {} });
     window.__lastLandscape = nowL;
   }, 350);
@@ -4687,8 +4739,8 @@ function showActMenu(host, z, acts) {
     H('div', { class: 'act-name', text: T(a.fr, a.en) }, card);
     if (Mastery.has(z.key, a.id)) H('div', { class: 'act-done', text: '⭐' }, card);
     if (!open) H('div', { class: 'act-lock', text: '\uD83D\uDD12' }, card);
-    if (isFinal) { const rl = H('div', { class: 'act-card-sub' }, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#FFD23F;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
-    if (a.id === '_lesson') { const rl2 = H('div', { class: 'act-card-sub' }, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8CE99A;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
+    if (isFinal) { const rl = H('div', { class: 'act-card-sub' }, card); rl.style.cssText = 'font-size:0.72rem;font-weight:800;color:#8A5A00;margin-top:2px;'; const cmQ = D() >= 5 ? '8 questions · 6/8' : '5 questions · 4/5'; rl.textContent = GD_SKILL.hasOwnProperty(z.key) ? T('ton jeu en mode EXPERT · la 👑 à la clé', 'your game in EXPERT mode · win the 👑') : T(cmQ + ' pour la 👑 · rejouable', cmQ + ' for the 👑 · replayable'); }
+    if (a.id === '_lesson') { const rl2 = H('div', { class: 'act-card-sub' }, card); rl2.style.cssText = 'font-size:0.72rem;font-weight:800;color:#177245;margin-top:2px;'; rl2.textContent = T('démo pas à pas + astuces du Défi', 'step-by-step demo + the Challenge tricks'); }
     if (nowChap === a) H('div', { class: 'act-now-tag', text: T('À toi !', 'Your turn!') }, card);
     card.addEventListener('click', () => {
       if (!open) {
@@ -5760,12 +5812,13 @@ function buildIslandLesson(host, z) {
   try { save.taught = save.taught || {}; const tk9 = save.grade + ':' + z.key; save.taught[tk9] = [...new Set((save.taught[tk9] || []).concat(topics.map(t => t.id)))]; persist(); } catch (e) {}
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   wrap.style.background = 'linear-gradient(160deg,#2E9E5B 0%,#06D6A0 100%)';
-  let ti = 0, lastTrick = null; const usedTpls = new Set();
+  let ti = 0, lastTrick = null; const usedTpls = new Set(), usedSigs = new Set();
   if (swapped.length) setTimeout(() => say('Avant ' + swapped[0][1].f + ', on pose les FONDATIONS : ' + swapped[0][0].f + ' ! Un bon mur commence par de bonnes briques.', 'Before ' + swapped[0][1].e + ', we lay the FOUNDATIONS: ' + swapped[0][0].e + '! A good wall starts with good bricks.', 0.72), 400);
   function demo() {
     const t = topics[ti];
-    const q = freshQ(t.id, d, t.gen, usedTpls);
-    if (q.tpl) usedTpls.add(q.tpl);
+    const q = freshQ(t.id, d, t.gen, usedTpls, usedSigs);
+    usedTpls.add(qTplOf(q));
+    usedSigs.add(qSigOf(q));
     window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
     wrap.innerHTML = '';
     const p = H('div', { class: 'qz-panel' }, wrap);
@@ -5933,7 +5986,7 @@ function buildIslandLesson(host, z) {
     H('div', { class: 'qz-prog', text: '💪 ' + T('À TOI (' + (ti + 1) + '/3) — applique la méthode !', 'YOUR TURN (' + (ti + 1) + '/3) — apply the method!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
     try { const cs9 = convSpec(q); if (cs9 && cs9.kind === 'tab') convCard(p, Object.assign({}, cs9, { big: 1, small: 0 }), 2); } catch (e) {} // the METHOD on 1 unit (1 km → 1 000 m), not the answer
-    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
     // CRITICAL FIX: show THIS question's own method rule (qSteps[0]), NEVER lastTrick's stale number from demo()!
     const methodHint = qSteps[0] || T('Applique la méthode vue dans la démonstration !', 'Apply the method from the demonstration!');
     const trickBox = H('div', {}, p);
@@ -6185,12 +6238,11 @@ function gdRace(host, z, pool) {
       const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
       tNow = cand[ri(0, cand.length - 1)];
       usedT[tNow.id] = (usedT[tNow.id] || 0) + 1;
-      qNow = freshQ(tNow.id, d, tNow.gen);
-      { // no duplicate questions in one Défi (the tester got "relire" twice)
-        ask._seen = ask._seen || {};
-        let tries9 = 0;
-        while (ask._seen[qNow.qf] && tries9 < 8) { qNow = freshQ(tNow.id, d, tNow.gen); tries9++; }
-        ask._seen[qNow.qf] = 1;
+      { // no duplicate questions in one Défi — v1.83.2: signature-based (wording + answer
+        // + pictured data), so the same question with the same numbers can never return
+        ask._seenSigs = ask._seenSigs || new Set();
+        qNow = freshQ(tNow.id, d, tNow.gen, null, ask._seenSigs);
+        ask._seenSigs.add(qSigOf(qNow));
       }
     }
     scoreTxt.textContent = T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + (score ? '  \u2B50 ' + score : '');
@@ -6274,15 +6326,16 @@ function buildGrandDefi(host, z) {
   const QN = d >= 5 ? 8 : 5;
   const PASS_GD = d >= 5 ? 6 : 4;
   Rounds.start(z.key, QN);
-  let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], gdWrongQ = [], gdAllQ = [], usedT = {}, usedTpls = new Set();
+  let qi = 0, streak = 0, gdScore = 0; const gdMissed = [], gdWrongQ = [], gdAllQ = [], usedT = {}, usedTpls = new Set(), usedSigs = new Set();
   function ask() {
     wrap.innerHTML = '';
     const minUse = Math.min(...pool.map(t2 => usedT[t2.id] || 0));
     const cand = pool.filter(t2 => (usedT[t2.id] || 0) === minUse);
     const t = cand[ri(0, cand.length - 1)];
     usedT[t.id] = (usedT[t.id] || 0) + 1;
-    const q = freshQ(t.id, d, t.gen, usedTpls);
-    if (q.tpl) usedTpls.add(q.tpl);
+    const q = freshQ(t.id, d, t.gen, usedTpls, usedSigs);
+    usedTpls.add(qTplOf(q));
+    usedSigs.add(qSigOf(q));
     window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
     const p = H('div', { class: 'qz-panel' }, wrap);
     p.style.cssText = 'border-color:' + z.color + ';background:linear-gradient(170deg,#FFF8E1 0%,#fff 35%);box-shadow:0 0 0 6px ' + z.color + '44, 0 20px 45px rgba(43,45,66,0.3);';
@@ -6297,7 +6350,7 @@ function buildGrandDefi(host, z) {
     bossBox.innerHTML = '\uD83E\uDD16 ' + '\u2764\uFE0F'.repeat(Math.max(0, QN - gdScore)) + '\uD83D\uDC94'.repeat(gdScore);
     H('div', { class: 'qz-prog', text: T(z.fr, z.en) + ' — ' + T('Manche ', 'Round ') + (qi + 1) + ' / ' + QN }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
     { // HELP THAT DRAWS THE WAY: reveal the method steps one by one — never the answer itself
       const sList9 = (isEN() ? q.se : q.sf) || [];
       if (sList9.length) {
@@ -6398,6 +6451,7 @@ function showIslandIntro(host, z, done) {
   let doneOnce = false;
   const go = () => { if (doneOnce) return; doneOnce = true; host.innerHTML = ''; done(); };
   const skip = S('g', { transform: `translate(${W2 / 2},${gy2 + 195})`, class: 'grab' }, svg);
+  S('rect', { x: -170, y: -42, width: 340, height: 84, rx: 42, fill: '#E8590C' }, skip);
   S('rect', { x: -170, y: -42, width: 340, height: 84, rx: 42, fill: 'url(#gMang)', stroke: '#fff', 'stroke-width': 6 }, skip);
   S('text', { y: 12, 'text-anchor': 'middle', 'font-size': 33, 'font-weight': 800, fill: '#fff', 'font-family': 'inherit', text: T('C\u2019EST PARTI ! \u25B6', 'LET\u2019S GO! \u25B6') }, skip);
   mlPulse(skip, 6);
@@ -6408,7 +6462,7 @@ function showIslandIntro(host, z, done) {
 }
 function enterZone(key, act) {
   if (typeof Pay !== 'undefined' && !Pay.allowed('play')) { Pay.wall('play'); return; } // v1.76: free trial over → a parent unlocks (off unless the Super Admin enables payment)
-  if (!activeZone) { const z0 = ZONES.find(zz => zz.key === key); if (z0) irisOpen(z0.color || '#5E60CE'); }
+  if (!activeZone) { const z0 = ZONES.find(zz => zz.key === key); if (z0) irisOpen(z0.color || '#5E60CE', null, T(z0.fr, z0.en)); }
   syncGradeBuckets();
   updateStarPill();
   activeZone = key;
@@ -6577,7 +6631,13 @@ ZONE_BUILDERS.bubbles = function (host) {
     }
     // Make the entire bubble circle reliably clickable (child text/glint never steals hit-testing)
     g.style.pointerEvents = 'all';
+    g.style.touchAction = 'none';
     [...g.children].forEach((ch, idx0) => { if (idx0 > 0) ch.style.pointerEvents = 'none'; });
+    // v1.83.2 (#9): a dedicated, LARGER invisible hit disc on top — small fingers on a
+    // MOVING bubble were landing between the artwork's hit shapes and missing (3 of 4
+    // taps in the audit). The disc is 35% wider than the bubble and owns the tap.
+    const hit9 = S('circle', { r: r * 1.35, fill: '#fff', 'fill-opacity': 0, stroke: 'none' }, g);
+    hit9.style.pointerEvents = 'all';
     const speed = rnd(24, 34) + D() * 1.5;
     const drift = rnd(-18, 18);
     const dur = ((startY - endY) / speed) * 1000;
@@ -6600,8 +6660,8 @@ ZONE_BUILDERS.bubbles = function (host) {
       if (ob.raf) cancelAnimationFrame(ob.raf);
       popAt(g, ob.x, ob.y, ob);
     };
+    hit9.addEventListener('pointerdown', onPop);
     g.addEventListener('pointerdown', onPop);
-    g.addEventListener('click', onPop);
   }
   function popAt(g, x, y, ob) {
     sfx.pop();
@@ -9497,7 +9557,22 @@ function buildGrowLab(ST) {
   S('rect', { width: SW, height: SH, fill: '#E7F5FF' }, svg);
   S('rect', { y: SH - PT(140, 200), width: SW, height: PT(140, 200), fill: 'url(#gGrass)' }, svg);
   const PX = PT(750, 425), PY = SH - PT(150, 215);
+  // v1.83.2 (#4): the garden's state lives in the SAVE, not in this closure — a language
+  // switch (or any rebuild) used to reset Day/growth back to the start. Restored on build,
+  // written back on every change; a finished garden starts fresh next visit.
+  save.scratch = save.scratch || {};
+  const gKey9 = 'grow_' + save.grade;
   let water = 2, sun = 2, growth = 0, day = 1, wilted = false;
+  try {
+    const st9 = save.scratch[gKey9];
+    if (st9 && !st9.done) { water = st9.water; sun = st9.sun; growth = st9.growth; day = st9.day; wilted = !!st9.wilted; }
+  } catch (e) {}
+  function keepGarden() { try { save.scratch[gKey9] = { water, sun, growth, day, wilted, done: growth >= 5 }; persist(); } catch (e) {} }
+  try { // re-mark the rounds already grown, so the progress bar matches the plant
+    const gems9 = document.querySelectorAll('#round-gems .gem');
+    gems9.forEach((g9, i9) => { if (i9 < growth) g9.classList.add('done'); });
+    if (typeof Rounds !== 'undefined') { Rounds.idx = growth; Rounds.render(); }
+  } catch (e) {}
   const plantG = S('g', { transform: `translate(${PX},${PY})` }, svg);
   S('path', { d: 'M -90 0 L 90 0 L 64 86 L -64 86 Z', fill: '#B4654A', stroke: '#7A4E00', 'stroke-width': 6 }, plantG);
   const rootsG = S('g', { opacity: 0 }, plantG);
@@ -9533,6 +9608,7 @@ function buildGrowLab(ST) {
     if (growth >= 5 && !dead) S('text', { x: bend + 36, y: -H9 + 30, 'font-size': 46, 'font-family': 'inherit', text: '\u{1F96D}' }, bodyG);
   }
   function paint() {
+    keepGarden();
     lvl.innerHTML = '';
     S('text', { x: PT(750, 425), y: PT(66, 190), 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 800, fill: '#2C6B2A', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke', 'font-family': 'inherit', text: T('☀️ JOUR ' + day + ' — règle l’eau et le soleil, puis passe la nuit !', '☀️ DAY ' + day + ' — set water and sun, then pass the night!') }, lvl);
     const LX = PT(330, 220), RX = PT(1170, 630);
@@ -9552,6 +9628,7 @@ function buildGrowLab(ST) {
   }
   function night() {
     day++;
+    keepGarden();
     const okW = water >= 1 && water <= 3, okS = sun >= 1 && sun <= 3;
     if (okW && okS) {
       wilted = false;
@@ -9565,6 +9642,7 @@ function buildGrowLab(ST) {
         ['La fleur est devenue un FRUIT plein de graines ! Tu es un vrai jardinier !', 'The flower became a FRUIT full of seeds! You are a real gardener!']
       ];
       say(msgs[growth - 1][0], msgs[growth - 1][1], 0.74);
+      keepGarden();
       Rounds.gem();
       if (growth >= 5) { setTimeout(zoneComplete, 2600); return; }
     } else {
@@ -10882,29 +10960,51 @@ const QUIZ_TOPICS = [
     ];
     const o = OBJS[ri(0, OBJS.length - 1)];
     const n = d <= 0 ? ri(2, 8) : ri(5, 12);
-    return nQ('Compte ' + o[0] + ' !', 'Count ' + o[1] + '!', n,
+    const q9 = nQ('Compte ' + o[0] + ' !', 'Count ' + o[1] + '!', n,
       ['Pose ton doigt sur chaque ' + o[3] + ', une par une.', 'Compte à voix haute : un, deux, trois…', 'Le dernier nombre dit, c’est la réponse : ' + n + ' !'],
       ['Put your finger on each ' + o[4] + ', one by one.', 'Count out loud: one, two, three…', 'The last number you say is the answer: ' + n + '!'],
       (o[2] + ' ').repeat(n).trim());
+    q9.tpl = 'compter_' + o[3];
+    return q9;
   } },
   { id: 'comparer', f: 'Comparer les quantités', e: 'Comparing quantities', sub: 'm', lo: 0, hi: 1, kw: ['comparer', 'plus', 'moins', 'compare', 'more', 'fewer'], gen() {
+    // v1.83.2: THREE templates (PLUS / MOINS / which-is-bigger number choice) and three
+    // objects — one template per test is the law, so this topic needs real variety.
+    const OBJS = [['billes', 'marbles', '●'], ['pommes', 'apples', '🍎'], ['étoiles', 'stars', '⭐']];
+    const o = OBJS[ri(0, OBJS.length - 1)];
     let a = ri(2, 9), b = ri(2, 9); if (b === a) b = a + 1;
     const leftWins = a > b;
-    return { qf: 'Regarde les deux groupes. Où y a-t-il le PLUS de billes ?', qe: 'Look at the two groups. Where are there MORE marbles?',
-      dots: '● '.repeat(a).trim() + '      |      ' + '● '.repeat(b).trim(),
+    const dots = (o[2] + ' ').repeat(a).trim() + '      |      ' + (o[2] + ' ').repeat(b).trim();
+    const variant = ri(0, 2);
+    if (variant === 1) return { tpl: 'comparer_moins_' + o[0], qf: 'Regarde les deux groupes. Où y a-t-il le MOINS de ' + o[0] + ' ?', qe: 'Look at the two groups. Where are there FEWER ' + o[1] + '?',
+      dots, ch: [['⬅ à gauche', '⬅ on the left'], ['à droite ➡', 'on the right ➡']], ci: leftWins ? 1 : 0,
+      sf: ['Compte le groupe de gauche : ' + a + ' ' + o[0] + '.', 'Compte le groupe de droite : ' + b + ' ' + o[0] + '.', 'Le plus PETIT nombre gagne : ' + Math.min(a, b) + ' !'],
+      se: ['Count the left group: ' + a + ' ' + o[1] + '.', 'Count the right group: ' + b + ' ' + o[1] + '.', 'The SMALLER number wins: ' + Math.min(a, b) + '!'] };
+    if (variant === 2) return { tpl: 'comparer_nombre_' + o[0], qf: 'Quel groupe a ' + Math.max(a, b) + ' ' + o[0] + ' ?', qe: 'Which group has ' + Math.max(a, b) + ' ' + o[1] + '?',
+      dots, ch: [['⬅ le groupe de gauche', '⬅ the left group'], ['le groupe de droite ➡', 'the right group ➡']], ci: leftWins ? 0 : 1,
+      sf: ['Compte à gauche : ' + a + '.', 'Compte à droite : ' + b + '.', 'On cherche ' + Math.max(a, b) + ' : c’est le groupe ' + (leftWins ? 'de gauche' : 'de droite') + ' !'],
+      se: ['Count the left: ' + a + '.', 'Count the right: ' + b + '.', 'We want ' + Math.max(a, b) + ': it is the ' + (leftWins ? 'left' : 'right') + ' group!'] };
+    return { tpl: 'comparer_plus_' + o[0], qf: 'Regarde les deux groupes. Où y a-t-il le PLUS de ' + o[0] + ' ?', qe: 'Look at the two groups. Where are there MORE ' + o[1] + '?',
+      dots,
       ch: [['⬅ à gauche', '⬅ on the left'], ['à droite ➡', 'on the right ➡']], ci: leftWins ? 0 : 1,
-      sf: ['Compte le groupe de gauche : ' + a + ' billes.', 'Compte le groupe de droite : ' + b + ' billes.', 'Le plus grand nombre gagne : ' + Math.max(a, b) + ' !'],
-      se: ['Count the left group: ' + a + ' marbles.', 'Count the right group: ' + b + ' marbles.', 'The bigger number wins: ' + Math.max(a, b) + '!'] };
+      sf: ['Compte le groupe de gauche : ' + a + ' ' + o[0] + '.', 'Compte le groupe de droite : ' + b + ' ' + o[0] + '.', 'Le plus grand nombre gagne : ' + Math.max(a, b) + ' !'],
+      se: ['Count the left group: ' + a + ' ' + o[1] + '.', 'Count the right group: ' + b + ' ' + o[1] + '.', 'The bigger number wins: ' + Math.max(a, b) + '!'] };
   } },
   { id: 'formes_q', f: 'Formes', e: 'Shapes', sub: 'm', lo: 0, hi: 2, kw: ['formes', 'shapes', 'triangle', 'carré', 'rond', 'géométrie'], gen() {
     const BANK = [
       { qf: 'Combien de côtés a un TRIANGLE ?', qe: 'How many sides does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']], ci: 0, sf: ['TRI-angle : « tri » veut dire TROIS !', 'Compte les côtés du triangle : 1, 2, 3.', 'Un triangle a 3 côtés.'], se: ['TRI-angle: “tri” means THREE!', 'Count the triangle’s sides: 1, 2, 3.', 'A triangle has 3 sides.'] },
       { qf: 'Quelle forme est toute RONDE, sans aucun coin ?', qe: 'Which shape is all ROUND, with no corners?', opts: [['🔴 le cercle', '🔴 the circle'], ['🟦 le carré', '🟦 the square'], ['🔺 le triangle', '🔺 the triangle'], ['🟥 le rectangle', '🟥 the rectangle']], ci: 0, sf: ['Le cercle roule comme une roue !', 'Il n’a ni coin ni côté droit.', 'C’est le cercle.'], se: ['The circle rolls like a wheel!', 'It has no corners and no straight sides.', 'It is the circle.'] },
       { qf: 'Combien de coins a un CARRÉ ?', qe: 'How many corners does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['2', '2'], ['6', '6']], ci: 0, sf: ['Compte les coins du carré : 1, 2, 3, 4.', 'Un carré a 4 coins et 4 côtés égaux.', 'Réponse : 4.'], se: ['Count the square’s corners: 1, 2, 3, 4.', 'A square has 4 corners and 4 equal sides.', 'Answer: 4.'] },
-      { qf: 'Quelle forme a 4 côtés égaux ?', qe: 'Which shape has 4 equal sides?', opts: [['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['4 côtés tous pareils…', 'Et 4 coins bien droits.', 'C’est le carré !'], se: ['4 sides all the same…', 'And 4 nice straight corners.', 'It is the square!'] }
+      { qf: 'Quelle forme a 4 côtés égaux ?', qe: 'Which shape has 4 equal sides?', opts: [['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['🔺 le triangle', '🔺 the triangle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['4 côtés tous pareils…', 'Et 4 coins bien droits.', 'C’est le carré !'], se: ['4 sides all the same…', 'And 4 nice straight corners.', 'It is the square!'] },
+      { qf: 'Combien de coins a un TRIANGLE ?', qe: 'How many corners does a TRIANGLE have?', opts: [['3', '3'], ['4', '4'], ['2', '2'], ['5', '5']], ci: 0, sf: ['Compte les coins du triangle : 1, 2, 3.', 'TRI-angle : trois coins !', 'Réponse : 3.'], se: ['Count the triangle’s corners: 1, 2, 3.', 'TRI-angle: three corners!', 'Answer: 3.'] },
+      { qf: 'Combien de côtés a un CARRÉ ?', qe: 'How many sides does a SQUARE have?', opts: [['4', '4'], ['3', '3'], ['6', '6'], ['2', '2']], ci: 0, sf: ['Un côté en haut, un à droite, un en bas, un à gauche : 4 !', 'Le carré a 4 côtés égaux.', 'Réponse : 4.'], se: ['One side on top, one right, one bottom, one left: 4!', 'A square has 4 equal sides.', 'Answer: 4.'] },
+      { qf: 'Quelle forme a 3 côtés ?', qe: 'Which shape has 3 sides?', opts: [['🔺 le triangle', '🔺 the triangle'], ['🟦 le carré', '🟦 the square'], ['🔴 le cercle', '🔴 the circle'], ['⭐ l’étoile', '⭐ the star']], ci: 0, sf: ['Trois côtés, trois coins…', '« Tri » veut dire trois !', 'C’est le triangle !'], se: ['Three sides, three corners…', '“Tri” means three!', 'It is the triangle!'] },
+      { qf: 'Combien de côtés a un CERCLE ?', qe: 'How many straight sides does a CIRCLE have?', opts: [['0', '0'], ['1', '1'], ['2', '2'], ['4', '4']], ci: 0, sf: ['Le cercle est tout rond : il roule !', 'Il n’a aucun côté droit, aucun coin.', 'Réponse : 0.'], se: ['The circle is all round: it rolls!', 'It has no straight side and no corner.', 'Answer: 0.'] }
     ];
     const b = BANK[ri(0, BANK.length - 1)];
-    return listQ(b.qf, b.qe, b.opts, b.ci, b.sf, b.se);
+    const q9 = listQ(b.qf, b.qe, b.opts, b.ci, b.sf, b.se);
+    q9.tpl = 'formes_' + BANK.indexOf(b);
+    return q9;
   } },
   { id: 'sons_mat', f: 'Premiers sons', e: 'First sounds', sub: 'l', lo: 0, hi: 1, kw: ['sons', 'sounds', 'première lettre', 'first sound', 'phonics'], gen() {
     const BANK = [
@@ -11680,7 +11780,7 @@ ZONE_BUILDERS.market = function (host) {
     p.style.maxWidth = 'min(560px,94vw)';
     H('div', { class: 'qz-prog', text: intro }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
     const grid = H('div', { class: 'qz-answers' }, p);
     say(intro + ' ' + q.qf, intro + ' ' + q.qe, 0.86);
     let done2 = false;
@@ -11951,6 +12051,7 @@ ZONE_BUILDERS.academy = function (host) {
   function playTopic(t) {
     const QN = 5;
     const records = [];
+    const usedSigs9 = new Set();
     let qi = 0;
     const gap = prereqGap(t.id);
     if (gap && gap.id !== t.id) say('Conseil de champion : avant ' + t.f + ', la fondation c\u2019est ' + gap.f + ' ! Si c\u2019est difficile, entraîne-toi d\u2019abord là-bas. Je te montre quand même, tout doucement.', 'Champion tip: before ' + t.e + ', the foundation is ' + gap.e + '! If it feels hard, train there first. I\u2019ll still show you, nice and slow.', 0.78);
@@ -11958,11 +12059,12 @@ ZONE_BUILDERS.academy = function (host) {
     let dEff = d, winRun = 0, lossRun = 0; // ADAPTIVE: the game follows the child
     function ask() {
       wrap.innerHTML = '';
-      const q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen);
+      const q = freshQ(t.id, Math.max(0, Math.min(6, dEff)), t.gen, null, usedSigs9);
+      usedSigs9.add(qSigOf(q));
       const p = H('div', { class: 'qz-panel' }, wrap);
       H('div', { class: 'qz-prog', text: T('Question ', 'Question ') + (qi + 1) + ' / ' + QN + ' — ' + T(t.f, t.e) + (dEff > d ? ' \uD83D\uDD25' : dEff < d ? ' \uD83C\uDF31' : '') }, p);
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-      if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+      if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
       const grid = H('div', { class: 'qz-answers' }, p);
       const steps = H('div', { class: 'qz-steps' }, p);
       steps.innerHTML = '<h4>💡 ' + T('Astuce pas à pas', 'Step-by-step trick') + '</h4><ol>' + (isEN() ? q.se : q.sf).map(s => '<li>' + s + '</li>').join('') + '</ol>';
@@ -12133,7 +12235,16 @@ ZONE_BUILDERS.academy = function (host) {
     // Build exam items upfront for Full 20-Q CM Exam (4 reading passage Qs + 3 written-answer Qs + 13 varied multi-subject Qs)
     const records = [];
     let qi = 0;
-    const usedT = {}, usedTpls = new Set();
+    const usedT = {}, usedTpls = new Set(), usedSigs = new Set();
+    // NO-REPETITION LAW (owner): a retake must serve a genuinely different set — seed this
+    // test's avoid-sets with the questions AND templates the previous attempt of this very
+    // exam served (kept per grade + session/subject). freshQ relaxes only if a pool is
+    // genuinely too small to offer anything else.
+    const examKey9 = 'exam_' + save.grade + '_' + (subj ? 't' + sessionNum + '_' + subj : 's' + sessionNum);
+    try {
+      const prev9 = (save.lastExamSets || {})[examKey9];
+      if (prev9) { (prev9.sigs || []).forEach(s9 => usedSigs.add(s9)); (prev9.tpls || []).forEach(t9 => usedTpls.add(t9)); }
+    } catch (e) {}
     let passageObj = null;
     const prebuilt = [];
     if (isFullOfficial) {
@@ -12179,12 +12290,21 @@ ZONE_BUILDERS.academy = function (host) {
         pool2 = pool2.filter(t2 => (usedT[t2.id] || 0) === minUse);
         t = pool2[ri(0, pool2.length - 1)];
         usedT[t.id] = (usedT[t.id] || 0) + 1;
-        q = freshQ(t.id, d, t.gen, usedTpls);
-        if (q.tpl) usedTpls.add(q.tpl);
+        q = freshQ(t.id, d, t.gen, usedTpls, usedSigs);
+        usedTpls.add(qTplOf(q));
+        usedSigs.add(qSigOf(q));
         sub = t.sub;
       }
       window.__activeQuizHint = { steps: isEN() ? q.se : q.sf, answered: false, q };
       const p = H('div', { class: 'qz-panel' }, wrap);
+      // #6: the child's companion sits on the test panel too (it vanished in the Maths test)
+      try {
+        const heroRow9 = H('div', {}, p);
+        heroRow9.style.cssText = 'display:flex;align-items:center;gap:8px;justify-content:center;';
+        const ci9 = companionIcon(0.55); ci9.style.width = ci9.style.height = '44px';
+        heroRow9.appendChild(ci9);
+        H('span', { text: companionName() + ' ' + T('est avec toi !', 'is with you!') }, heroRow9).style.cssText = 'font-weight:800;color:#5E60CE;font-size:0.92rem;';
+      } catch (e) {}
       const progEl = H('div', { class: 'qz-prog' }, p);
       progEl.innerHTML = '📝 ' + sessTitle + ' (' + gradeName + ') — ' + (qi + 1) + ' / ' + QN + (isFullOfficial ? '<span id="qz-timer-live" class="qz-timer' + (timeLeft <= 180 ? ' low' : '') + '">⏱ ' + fmtTime(timeLeft) + '</span>' : '');
       if (passage) {
@@ -12192,7 +12312,7 @@ ZONE_BUILDERS.academy = function (host) {
         boxP.innerHTML = '<h4>📖 ' + T(passage.titleFr, passage.titleEn) + '</h4>' + (isEN() ? passage.bodyEn : passage.bodyFr).map(par => '<p>' + par + '</p>').join('');
       }
       H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-      if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+      if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
       const row = H('div', { class: 'qz-btnrow' }, p);
       const next = H('button', { class: 'qz-next', text: qi + 1 < QN ? T('Question suivante ➡', 'Next question ➡') : '🏁 ' + T('Voir mes résultats', 'See my results') }, row);
       let answered = false;
@@ -12251,6 +12371,12 @@ ZONE_BUILDERS.academy = function (host) {
     }
     function results() {
       if (timerIv) clearInterval(timerIv);
+      // remember exactly what this attempt served, so the NEXT attempt differs (see examKey9)
+      try {
+        save.lastExamSets = save.lastExamSets || {};
+        save.lastExamSets[examKey9] = { sigs: records.map(r9 => qSigOf(r9.q)), tpls: [...new Set(records.map(r9 => qTplOf(r9.q)))], at: Date.now() };
+        persist();
+      } catch (e) {}
       const score = records.filter(r => r.ok).length;
       save.examBest = save.examBest || {};
       // Independent score slots: per-subject tests NEVER overwrite Session 1/2/3 scores!
@@ -12600,11 +12726,24 @@ function buildDuel(host, cfg) {
   const wrap = H('div', { class: 'quiz-wrap' }, host);
   wrap.style.background = cfg.bg;
   let my = 0, bot = 0, consecMiss = 0, robotTimer = null;
+  let myStarsEl = null, botStarsEl = null;
+  const starStr = n9 => '⭐'.repeat(Math.min(5, n9)) + '☆'.repeat(Math.max(0, 5 - n9));
+  // v1.83.2 (#6, #13): the header shows the CHILD'S CHOSEN COMPANION (it hardcoded a lion),
+  // and the scores live in stable spans repainted in place — a correct answer shows its
+  // stars on THIS screen, not on the next round's.
+  function paintScore() {
+    if (myStarsEl) myStarsEl.textContent = ' ' + companionName() + ' ' + starStr(my);
+    if (botStarsEl) botStarsEl.textContent = '🤖 ' + cfg.robot + '-' + tier + ' ' + starStr(bot);
+  }
   function header(p) {
     const h2 = H('div', {}, p);
     h2.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;';
-    const L2 = H('div', { text: '🦁 ' + T('Toi', 'You') + ' ' + '⭐'.repeat(my) + '☆'.repeat(5 - my) }, h2);
-    const R2 = H('div', { text: '🤖 ' + cfg.robot + '-' + tier + ' ' + '⭐'.repeat(Math.min(5, bot)) + '☆'.repeat(Math.max(0, 5 - bot)) }, h2);
+    const L2 = H('div', {}, h2);
+    const ci9 = companionIcon(0.5); ci9.style.width = ci9.style.height = '30px'; ci9.style.verticalAlign = 'middle';
+    L2.appendChild(ci9);
+    myStarsEl = H('span', { text: ' ' + companionName() + ' ' + starStr(my) }, L2);
+    const R2 = H('div', {}, h2);
+    botStarsEl = H('span', { text: '🤖 ' + cfg.robot + '-' + tier + ' ' + starStr(bot) }, R2);
     L2.style.cssText = R2.style.cssText = 'font-weight:800;font-size:clamp(0.85rem,3.2vw,1.02rem);color:#2B2D42;background:#fff;border-radius:999px;padding:6px 12px;border:3px solid #FFD23F;';
     return h2;
   }
@@ -12617,7 +12756,7 @@ function buildDuel(host, cfg) {
     const hdr = header(p);
     H('div', { class: 'qz-prog', text: '⚔️ ' + T(cfg.title[0], cfg.title[1]) + ' — ' + T('réponds avant le robot !', 'answer before the robot!') }, p);
     H('div', { class: 'qz-q', text: T(q.qf, q.qe) }, p);
-    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots);
+    if (q.dots) dotsAlive(H('div', { class: 'qz-dots' }, p), q.dots, true);
     if (got.speak) say(T(q.qf, q.qe) + ' ... ' + got.speak[0], T(q.qf, q.qe) + ' ... ' + got.speak[1], 0.74);
     const barW = H('div', {}, p);
     barW.style.cssText = 'height:14px;background:#E6E9F5;border-radius:999px;overflow:hidden;margin:6px 0;';
@@ -12632,24 +12771,96 @@ function buildDuel(host, cfg) {
       bar.style.width = Math.max(0, 100 * (1 - (performance.now() - t0bar) / robotDelay)) + '%';
     }, 80);
     const grid = H('div', { class: 'qz-answers' }, p);
-    let settled = false;
+    let settled = false, missed = false, choiceOpen = false;
     const btns = [];
+    // v1.83.2 (#1, #2): the miss path is the house law — Voir / Réessaie / Passer — and a
+    // timer expiry SHOWS a red time-up bar before the robot's answer is revealed.
+    function armRobot() {
+      clearTimeout(robotTimer);
+      bar.style.width = '100%';
+      bar.style.background = 'linear-gradient(90deg,#FF9F1C,#E5252A)';
+      const rd = Math.round((THINK + (consecMiss >= 2 ? 2600 : 0) + ri(-300, 500)) * A11Y.timeK()), t0 = performance.now();
+      const tick = setInterval(() => {
+        if (settled || !bar.isConnected) { clearInterval(tick); return; }
+        bar.style.width = Math.max(0, 100 * (1 - (performance.now() - t0) / rd)) + '%';
+      }, 80);
+      robotTimer = setTimeout(robotPlays, rd);
+    }
     function robotPlays() {
       if (settled || activeZone !== cfg.zone) return;
       settled = true;
-      const correct = Math.random() < ACC;
       btns.forEach(x => x.disabled = true);
-      if (correct) {
-        bot++;
-        btns[q.ci] && btns[q.ci].classList.add('good');
+      // #2: the visible red TIME-UP bar + message come FIRST; the robot's answer follows.
+      const tu = H('div', { text: '⏰ ' + T('TEMPS ÉCOULÉ ! Le robot répond…', 'TIME UP! The robot answers…') }, p);
+      tu.style.cssText = 'background:linear-gradient(90deg,#E5252A,#B3001B);color:#fff;font-weight:900;text-align:center;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:clamp(0.95rem,3.4vw,1.15rem);box-shadow:0 6px 18px rgba(229,37,42,0.45);';
+      grid.before(tu);
+      bar.style.width = '100%'; bar.style.background = '#E5252A';
+      sfx.bad();
+      say('Temps écoulé !', 'Time up!');
+      setTimeout(() => {
+        if (activeZone !== cfg.zone) return;
+        const correct = Math.random() < ACC;
+        if (correct) {
+          bot++;
+          if (missed) Rounds.miss();
+          btns[q.ci] && btns[q.ci].classList.add('good');
+          paintScore();
+          sfx.tap();
+          say('Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
+          setTimeout(roundEnd, 2200);
+        } else {
+          const wrong = (q.ci + 1) % q.ch.length;
+          btns[wrong] && btns[wrong].classList.add('bad');
+          say('Bzzt... je me suis trompé ! Les robots aussi apprennent ! À toi de répondre !', 'Bzzt... I got it wrong! Robots learn too! Your turn to answer!');
+          settled = false; // the robot used its chance: the child finishes the question unhurried
+          btns.forEach(x => { if (!x.classList.contains('bad')) x.disabled = false; });
+        }
+      }, 1100);
+    }
+    function nextRow() {
+      const nRow = H('div', { class: 'qz-btnrow' }, p);
+      const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
+      let moved = false;
+      const goN = () => { if (moved) return; moved = true; roundEnd(); };
+      nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
+      setTimeout(goN, 3000);
+    }
+    function missChoices(b) {
+      choiceOpen = true;
+      const fb = H('div', {}, p);
+      fb.style.cssText = 'background:#FFF3BF;border:3px solid #F59F00;border-radius:16px;padding:10px 12px;margin-top:8px;text-align:center;';
+      H('div', { text: '🤔 ' + T('Pas tout à fait ! Que veux-tu faire ?', 'Not quite! What do you want to do?') }, fb).style.cssText = 'font-weight:900;color:#7A4E00;margin-bottom:8px;';
+      const stepsBox = H('div', {}, fb);
+      stepsBox.style.cssText = 'display:none;text-align:left;font-weight:800;color:#4A3AA8;background:#F3F0FF;border-radius:12px;padding:8px 10px;margin-bottom:8px;';
+      const row9 = H('div', { class: 'qz-btnrow' }, fb);
+      const seeB = H('button', { class: 'qz-hintbtn', text: '👀 ' + T('Voir la méthode', 'See how') }, row9);
+      const retB = H('button', { class: 'qz-next on', text: '🔁 ' + T('Réessaie', 'Retry') }, row9);
+      const skipB = H('button', { class: 'qz-hintbtn', text: '⏭ ' + T('Passer', 'Skip') }, row9);
+      seeB.addEventListener('click', () => {
         sfx.tap();
-        say('Bip-boup ! J’ai trouvé : ' + q.ch[q.ci][0] + ' ! À toi la prochaine, champion !', 'Beep-boop! I found it: ' + q.ch[q.ci][1] + '! Next one is yours, champion!');
-      } else {
-        const wrong = (q.ci + 1) % q.ch.length;
-        btns[wrong] && btns[wrong].classList.add('bad');
-        say('Bzzt... je me suis trompé ! Les robots aussi apprennent !', 'Bzzt... I got it wrong! Robots learn too!');
-      }
-      setTimeout(roundEnd, 2200);
+        const steps = (isEN() ? q.se : q.sf) || [];
+        stepsBox.style.display = 'block';
+        stepsBox.innerHTML = steps.map((s9, i9) => '<div>✏️ ' + (i9 + 1) + '. ' + s9 + '</div>').join('') || ('<div>' + T('La bonne réponse : ', 'The right answer: ') + T(q.ch[q.ci][0], q.ch[q.ci][1]) + '</div>');
+        say(steps[0] || '', steps[0] || '', 0.8);
+      });
+      retB.addEventListener('click', () => {
+        if (!choiceOpen) return; choiceOpen = false;
+        sfx.tap(); fb.remove();
+        settled = false;
+        btns.forEach(x => { if (x !== b) x.disabled = false; });
+        armRobot(); // timer refilled for the retry
+        say('À toi, réessaie !', 'Your turn — try again!');
+      });
+      skipB.addEventListener('click', () => {
+        if (!choiceOpen) return; choiceOpen = false;
+        sfx.tap(); fb.remove();
+        settled = true;
+        clearTimeout(robotTimer);
+        bot++; Rounds.miss(); paintScore();
+        btns[q.ci].classList.add('good');
+        say('Le robot prend le point. La bonne réponse était ' + q.ch[q.ci][0] + '.', 'The robot takes the point. The right answer was ' + q.ch[q.ci][1] + '.');
+        nextRow();
+      });
     }
     robotTimer = setTimeout(robotPlays, robotDelay);
     q.ch.forEach(([cf, ce], i) => {
@@ -12657,30 +12868,31 @@ function buildDuel(host, cfg) {
       b.setAttribute('data-k', i === q.ci ? '1' : '0');
       btns.push(b);
       b.addEventListener('click', () => {
-        if (settled) return; settled = true;
-        clearTimeout(robotTimer);
-        btns.forEach(x => x.disabled = true);
+        if (settled) return;
         const ok = i === q.ci;
-        b.classList.add(ok ? 'good' : 'bad');
-        btns[q.ci].classList.add('good');
         statTopic(got.tid, ok);
         if (ok) {
+          settled = true;
+          clearTimeout(robotTimer);
+          btns.forEach(x => x.disabled = true);
+          b.classList.add('good');
+          btns[q.ci].classList.add('good');
           my++; consecMiss = 0;
-          try { hdr.replaceWith(header(p)); } catch (e) {} // stars update INSTANTLY
+          paintScore(); // stars show on THIS screen, immediately (#13)
           confetti(16); sfx.good();
           Rounds.gem();
-          say(['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
+          say(missed ? T('Bravo, tu as réussi au deuxième essai — le point est pour toi !', 'Well done — you got it on the retry, the point is yours!') : ['Trop rapide pour le robot !', 'Point pour toi !', 'Quelle vitesse !'][ri(0, 2)], missed ? 'Well done — you got it on the retry, the point is yours!' : ['Too fast for the robot!', 'Point for you!', 'So fast!'][ri(0, 2)]);
+          nextRow();
         } else {
-          bot++; consecMiss++;
-          Rounds.miss(); sfx.bad();
-          say('Le robot prend le point ! La bonne réponse était ' + q.ch[q.ci][0] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 'The robot takes the point! The answer was ' + q.ch[q.ci][1] + '. ' + ((isEN() ? q.se : q.sf)[0] || ''), 0.84);
+          // #1: a miss no longer hands the point away silently — the child chooses.
+          settled = true; missed = true; consecMiss++;
+          clearTimeout(robotTimer);
+          b.classList.add('bad'); b.disabled = true;
+          btns.forEach(x => { if (x !== b) x.disabled = true; });
+          sfx.bad();
+          say('Pas tout à fait ! Regarde les choix : voir la méthode, réessayer, ou passer.', 'Not quite! Look at the choices: see how, retry, or skip.');
+          missChoices(b);
         }
-        const nRow = H('div', { class: 'qz-btnrow' }, p);
-        const nBtn = H('button', { class: 'qz-next on', text: T('Question suivante ➡', 'Next question ➡') }, nRow);
-        let moved = false;
-        const goN = () => { if (moved) return; moved = true; roundEnd(); };
-        nBtn.addEventListener('click', () => { sfx.tap(); goN(); });
-        setTimeout(goN, 2600);
       });
     });
     if (consecMiss >= 2) say('Petit coup de pouce : ' + ((isEN() ? q.se : q.sf)[0] || '') + ' Et le robot réfléchit plus lentement !', 'Little boost: ' + ((isEN() ? q.se : q.sf)[0] || '') + ' And the robot thinks slower!', 0.84);
@@ -12688,6 +12900,10 @@ function buildDuel(host, cfg) {
   function roundEnd() {
     if (activeZone !== cfg.zone) return;
     if (my >= 5) {
+      // #13: the result is announced WITH its score, so the end screen's stars are explained:
+      // the island's stars reward few mistakes (Rounds.stars), the duel score is separate.
+      mission('🏆 ' + T('Duel gagné ' + my + ' à ' + bot + ' contre ' + cfg.robot + '-' + tier + ' !', 'Duel won ' + my + ' to ' + bot + ' against ' + cfg.robot + '-' + tier + '!'), '🏆 Duel won ' + my + ' to ' + bot + ' against ' + cfg.robot + '-' + tier + '!', ZONE_ICONS[cfg.zone]);
+      say('Duel gagné, ' + my + ' à ' + bot + ' !', 'Duel won, ' + my + ' to ' + bot + '!');
       if (bot <= 1 && tier < 5) { save[cfg.tierKey] = tier + 1; persist(); say('VICTOIRE ÉCRASANTE ! Le robot passe au niveau ' + (tier + 1) + ' pour ton prochain duel !', 'CRUSHING VICTORY! The robot levels up to ' + (tier + 1) + ' for your next duel!'); }
       setTimeout(zoneComplete, 600);
       return;
@@ -14710,9 +14926,42 @@ ZONE_BUILDERS.parrot = function (host) {
       ['THREE', 'FREE', 'TH : mets la langue entre les dents !', 'TH: put your tongue between your teeth!']
     ];
     let target = null, pairLang = 'fr', tip = null, roundLive = false, replayT = null;
-    function speakTarget(rate) { speakWaves(); mouthShow(target); say(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); }
+    // v1.83.2 (#3): the target is SPOKEN ONLY — never captioned. say() prints every word in
+    // the top caption bar, which let a child pass this LISTENING test by reading ("🔊 SOLEIL").
+    function speakTarget(rate) { speakWaves(); mouthShow(target); sayHidden(target, target, rate || (d <= 2 ? 0.72 : 0.86), pairLang === 'en' ? 'en-US' : 'fr-FR'); }
+    // #6: the child's chosen companion stands on the listening stage too.
+    try {
+      const svgRoot = cardLayer.ownerSVGElement || cardLayer.parentNode;
+      const oldC = svgRoot && svgRoot.querySelector('#ecoute-companion');
+      if (oldC) oldC.remove();
+      if (svgRoot) { const cg = drawCompanionAt(svgRoot, PT(140, 105), PT(120, 130), 0.62); cg.id = 'ecoute-companion'; fxBob(cg, 6, 2600); }
+    } catch (e) {}
+    // #16: after a miss, the choices are EXPLICIT — Réécouter / Voir / Passer — drawn on stage.
+    let choiceG = null;
+    function clearChoices() { if (choiceG) { choiceG.remove(); choiceG = null; } }
+    function showMissChoices(pair, cards, onSkip) {
+      clearChoices();
+      choiceG = S('g', { transform: PT('translate(750,905)', 'translate(425,1210)') }, cardLayer);
+      const items = [
+        ['🔊 ' + T('Réécouter', 'Listen again'), '#4EA8DE', () => speakTarget(0.62)],
+        ['👀 ' + T('Voir les sons', 'See the sounds'), '#9B5DE5', () => {
+          // See-How: each card lights up as its own word is spoken slowly — ears AND eyes learn.
+          cards.forEach((c2, ci2) => setTimeout(() => { if (!c2.g.isConnected) return; fxPop(c2.g); sayHidden(c2.wtext, c2.wtext, 0.6, pairLang === 'en' ? 'en-US' : 'fr-FR'); }, ci2 * 1500));
+          if (tip) setTimeout(() => say(tip[0], tip[1], 0.8), cards.length * 1500 + 300);
+        }],
+        ['⏭ ' + T('Passer', 'Skip'), '#F77F00', () => { clearChoices(); onSkip(); }]
+      ];
+      items.forEach(([label, color, fn], i2) => {
+        const bx = (i2 - 1) * PT(330, 262);
+        const bg2 = S('g', { transform: 'translate(' + bx + ',0)', class: 'grab' }, choiceG);
+        S('rect', { x: PT(-150, -118), y: -40, width: PT(300, 236), height: 80, rx: 40, fill: color, stroke: '#fff', 'stroke-width': 5 }, bg2);
+        S('text', { 'text-anchor': 'middle', y: 11, 'font-size': PT(30, 27), 'font-weight': 900, fill: '#fff', 'font-family': 'inherit', text: label }, bg2);
+        bg2.addEventListener('pointerdown', ev9 => { ev9.stopPropagation(); sfx.tap(); fn(); });
+      });
+    }
     function nextRound() {
       clearInterval(replayT);
+      clearChoices();
       cardLayer.innerHTML = '';
       let pair;
       if (d <= 1) { pairLang = isEN() ? 'en' : 'fr'; pair = pickFresh('parrot_easy_' + pairLang, pairLang === 'en' ? EASY_EN : EASY_FR, x => x[0]); tip = null; }
@@ -14741,6 +14990,7 @@ ZONE_BUILDERS.parrot = function (host) {
           if (!roundLive) { speakTarget(); return; }
           if (wtext === target) {
             roundLive = false;
+            clearChoices();
             clearInterval(replayT);
             bgR.setAttribute('stroke', '#FFD23F'); bgR.setAttribute('stroke-width', 11); bgR.setAttribute('fill', '#FFF8E1');
             fxPop(g);
@@ -14757,7 +15007,16 @@ ZONE_BUILDERS.parrot = function (host) {
             bgR.setAttribute('stroke', '#E5252A');
             setTimeout(() => bgR.setAttribute('stroke', '#0CA678'), 900);
             sfx.bad();
-            say('Écoute la différence : ' + pair[0] + '... ' + pair[1] + '... Je répète : ' + target + ' !', 'Hear the difference: ' + pair[0] + '... ' + pair[1] + '... Again: ' + target + '!', 0.68, pairLang === 'en' ? 'en-US' : 'fr-FR');
+            // the hint is SPOKEN ONLY (noCaption): naming the target on screen would end the test (#3)
+            sayHidden('Écoute la différence : ' + pair[0] + '... ' + pair[1] + '... Je répète : ' + target + ' !', 'Hear the difference: ' + pair[0] + '... ' + pair[1] + '... Again: ' + target + '!', 0.68, pairLang === 'en' ? 'en-US' : 'fr-FR');
+            // #16: explicit choices — the round no longer waits silently for the right card
+            showMissChoices(pair, cards, () => {
+              roundLive = false;
+              clearInterval(replayT);
+              cards.forEach(c2 => { if (c2.wtext === target) { c2.bgR.setAttribute('stroke', '#FFD23F'); c2.bgR.setAttribute('stroke-width', 11); } else c2.g.style.opacity = 0.25; });
+              say('C’était ' + target + ' ! On continue !', 'It was ' + target + '! Let’s keep going!');
+              setTimeout(nextRound, 1700);
+            });
           }
         });
       });
@@ -16887,7 +17146,7 @@ function buildGradeDock() {
       buildGradeDock();
       sfx.tap();
       if (activeZone) {
-        enterZone(activeZone);
+        enterZone(activeZone, ZoneAct.cur || undefined);
       } else {
         $('mission-text').textContent = '';
         $('mission-subject').textContent = g.code;
@@ -17121,6 +17380,25 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: T(t.f, t.e) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); Academy.pending = t; enterZone('academy'); });
   });
+  // v1.83.2 (#17): games are indexed by their OWN names, in both languages — searching
+  // "Oreille Magique" must land on the game itself, not just its island. Act-level cards
+  // come first and deep-link straight into the chapter.
+  const actHits = [];
+  if (q) ZONES.forEach(z => {
+    let menu9 = [];
+    try { menu9 = (ZONE_MENUS[z.key] ? ZONE_MENUS[z.key](d) : []) || []; } catch (e) {}
+    menu9.forEach(a9 => {
+      if (fold9(a9.fr).includes(qf) || fold9(a9.en).includes(qf) || fold9(a9.id).includes(qf)) actHits.push({ z, a: a9 });
+    });
+  });
+  actHits.slice(0, 3).forEach(({ z, a }) => {
+    const card = H('div', { class: 'sr-card' }, box);
+    const ic = iconSvg(g2 => { S('circle', { cx: 0, cy: 0, r: 34, fill: '#fff', stroke: z.color, 'stroke-width': 5 }, g2); const gg = S('g', {}, g2); (ZONE_ICONS[z.key] || (() => {}))(gg); }, '-40 -40 80 80');
+    card.appendChild(ic);
+    const sub = H('div', { class: 'sr-sub' }, card); sub.textContent = T(z.fr, z.en); sub.style.background = z.color;
+    H('div', { class: 'sr-name', text: (a.ic ? a.ic + ' ' : '') + T(a.fr, a.en) }, card);
+    card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); enterZone(z.key, a.id); });
+  });
   const zonesToShow = q ? hits.slice(0, 4) : [];
   zonesToShow.forEach(z => {
     const card = H('div', { class: 'sr-card' }, box);
@@ -17130,7 +17408,7 @@ function renderSearch(q) {
     H('div', { class: 'sr-name', text: T(z.fr, z.en) }, card);
     card.addEventListener('click', () => { $('search-overlay').classList.remove('on'); sfx.boing(); enterZone(z.key); });
   });
-  if (q && !renderSearch._said && !hits.length && !qt.length && !tHits.length) {
+  if (q && !renderSearch._said && !hits.length && !qt.length && !tHits.length && !actHits.length) {
     const empty = H('div', { class: 'pp-weak', style: 'grid-column:1/-1;text-align:center;' }, box);
     empty.textContent = '🔎 ' + T('Aucun résultat pour « ' + q + ' » — essaie : maths, fractions, homophones, sciences, Afrique, code…', 'No results for “' + q + '” — try: math, fractions, French, science, Africa, code…');
     say('Essaie un mot comme maths, fractions, conjugaison ou capitales !', 'Try a word like math, fractions, conjugation or capitals!');
@@ -17211,28 +17489,35 @@ const A11Y = {
 /* v1.82 KID-FRIENDLY TRANSITIONS — a bubble of the island's colour opens from where the child tapped */
 let __lastTap = [innerWidth / 2, innerHeight / 2];
 document.addEventListener('pointerdown', ev => { __lastTap = [ev.clientX, ev.clientY]; }, true);
-function irisOpen(color, icon) {
+function irisOpen(color, icon, label) {
   if (document.body.classList.contains('a11y-calm')) return;
   try {
     const d = document.createElement('div'); d.className = 'iris';
     const [x, y] = __lastTap, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40;
     d.style.background = `radial-gradient(circle at ${x}px ${y}px, #fff 0, ${color} 55%, ${color} 100%)`;
     if (icon) { const ic = document.createElement('span'); ic.textContent = icon; ic.style.left = x + 'px'; ic.style.top = y + 'px'; d.appendChild(ic); }
+    // v1.83.2 (#11): the wipe is SHORT and carries the island's NAME — never a long blank
+    // solid screen. The hard removal cap guarantees it is gone in 550 ms even when the
+    // main thread is busy building the new scene.
+    if (label) { const lb = document.createElement('span'); lb.textContent = label; lb.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(1.3rem,5vw,2.2rem);color:#fff;text-shadow:0 3px 14px rgba(27,31,75,0.45);text-align:center;pointer-events:none;'; d.appendChild(lb); }
     document.body.appendChild(d);
-    d.animate([{ clipPath: `circle(${R}px at ${x}px ${y}px)`, opacity: 1 }, { clipPath: `circle(${R}px at ${x}px ${y}px)`, opacity: 1, offset: 0.25 }, { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)' }).onfinish = () => d.remove();
-    _rawST(() => d.remove(), 1200);
+    d.animate([{ clipPath: `circle(${R}px at ${x}px ${y}px)`, opacity: 1 }, { clipPath: `circle(${R}px at ${x}px ${y}px)`, opacity: 1, offset: 0.2 }, { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.65,0,.35,1)' }).onfinish = () => d.remove();
+    _rawST(() => d.remove(), 550);
   } catch (e) {}
 }
 
 /* v1.82 exercises move too: counting pictures drop in one by one (a counting rhythm), then each group gathers */
-function dotsAlive(box, txt) {
+/* v1.83.2 (#8): in QUESTION contexts (instant=true) every item is rendered fully, with no
+   staggered fade-in — a child must never be able to answer while items are still appearing.
+   The gentle drop-in stays only for teaching/demo moments (instant omitted). */
+function dotsAlive(box, txt, instant) {
   const parts = String(txt).split(/\s{2,}\|\s{2,}|\s*\|\s*/);
-  const calm = document.body.classList.contains('a11y-calm');
+  const calm = instant || document.body.classList.contains('a11y-calm');
   let n = 0;
   parts.forEach((pt, gi) => {
     if (gi) { const sep = document.createElement('span'); sep.className = 'qd-sep'; sep.textContent = '|'; box.appendChild(sep); }
     const grp = document.createElement('span'); grp.className = 'qd-g'; box.appendChild(grp);
-    [...pt.replace(/\s+/g, '')].forEach(ch => { if (!ch.trim()) return; const d = document.createElement('span'); d.className = 'qd'; d.textContent = ch; grp.appendChild(d); if (!calm) d.style.animationDelay = (0.15 + n * 0.12) + 's'; n++; });
+    [...pt.replace(/\s+/g, '')].forEach(ch => { if (!ch.trim()) return; const d = document.createElement('span'); d.className = 'qd'; d.textContent = ch; grp.appendChild(d); if (!calm) d.style.animationDelay = (0.15 + n * 0.12) + 's'; else d.style.animation = 'none'; n++; });
   });
   if (!n) box.textContent = txt;
 }
@@ -17263,7 +17548,7 @@ document.addEventListener('click', () => { try { $('more-pop').classList.remove(
 window.addEventListener('popstate', () => { if (activeZone) { goBack(); try { if (activeZone) history.pushState({ nat: 1 }, ''); } catch (e) {} } });
 $('btn-prep').addEventListener('click', () => { sfx.tap(); closeAllModals(); enterZone('academy', 'revision'); });
 $('btn-home').addEventListener('click', () => { sfx.tap(); closeAllModals(); const b = $('btn-home'); b.dataset.taps = String((+b.dataset.taps || 0) + 1); showMap(); });
-$('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone); else showMap(); });
+$('btn-lang').addEventListener('click', () => { save.lang = isEN() ? 'fr' : 'en'; persist(); sfx.tap(); paintLang(); say('Bonjour ! On joue en français !', 'Hello! We play in English!'); if (activeZone) enterZone(activeZone, ZoneAct.cur || undefined); else showMap(); });
 $('btn-sound').addEventListener('click', () => { save.sound = !save.sound; $('btn-sound').style.opacity = save.sound ? 1 : 0.45; if (!save.sound) BGM.stop(); else BGM.start(); sfx.tap(); persist(); });
 document.body.insertAdjacentHTML('beforeend', '<div id="pp-overlay"></div><div id="tg-overlay"></div>');
 $('btn-parent').addEventListener('click', () => { try { Parent.gate(() => Parent.panel()); } catch (e) { console.warn('parent', e); } });
@@ -17279,6 +17564,10 @@ try { paintCompanionChip(); } catch (e) {}
   if (chip9) chip9.addEventListener('click', ev => {
     if (ev.target && ev.target.id === 'companion-edit') return;
     sfx.tap();
+    // v1.83.2 (#15): the chip is a real control — it opens the child's profile (the hero
+    // editor), like the ✏️ does. It used to only speak a cheer: with the sound off, the
+    // tap looked completely dead.
+    try { heroEditor(); } catch (e) {}
     say(companionName() + ' ! ' + T('Niveau ', 'Level ') + companionLevel() + ' ! ' + T('On continue, champion !', 'Let\u2019s keep going, champion!'), companionName() + '! ' + 'Level ' + companionLevel() + '! Let\u2019s keep going, champion!');
   });
   const ed9 = $('companion-edit');

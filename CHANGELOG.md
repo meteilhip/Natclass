@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.83.2 — 2026-12-12
+**The Dec 12 harsh-audit fix round** (built on production `main` @ 4ebfbbd; local tests only — Saturday, CI day-gated off; held at the owner's merge/deploy gate).
+- **Duel restored to the house law (#1, #2, #6, #13).** A miss now offers 👀 Voir la méthode / 🔁 Réessaie / ⏭ Passer; a correct retry scores; the robot timer refills on retry. Timer expiry shows a red ⏰ TEMPS ÉCOULÉ bar before the robot's answer is revealed. The header shows the child's chosen companion (it hardcoded a lion) and the score repaints in place — stars show on the feedback screen, not next round. The win is announced with its score.
+- **Oreille Magique no longer leaks its answer (#3, #16).** The target word is spoken with captions OFF (the caption bar printed "🔊 SOLEIL" before answering); the wrong-answer hint is spoken-only too. After a miss, explicit on-stage choices appear: 🔊 Réécouter / 👀 Voir les sons / ⏭ Passer. The companion stands on the listening stage. The end-screen backdrop blur is gone (it blurred the narration strip).
+- **Nana's Garden keeps its state (#4).** Water/sun/growth/day/wilt now live in the save and are restored on every build; the language toggle (and grade/orientation rebuilds) re-enter the SAME chapter instead of dropping to the menu.
+- **No question ever repeats (#7).** Question identity now includes the pictured data; template identity falls back to the wording pattern. `freshQ` takes hard per-test avoid-sets (questions AND templates); the exam, Grand Défi, lesson quiz and topic practice all pass them, and the exam remembers the previous attempt's set so a retake serves a genuinely different test. The tiny SIL pools were widened: comparer has 3 templates × 3 objects, the shapes bank grew 4 → 8 items, compter is templated per object.
+- **Counting pictures render instantly in questions (#8).** All answerable contexts pass `instant` to `dotsAlive` — no more answering while items are still fading in.
+- **Progress counters tell the truth (#12).** "encore N" counts what remains AFTER the current round (1/5 · encore 4; 5/5 no longer says "encore 1").
+- **End screens credit progress (#13).** The cheer line separates chapters done (island + class totals) from crowned islands — no more "0/23 îles" after a completed chapter.
+- **Dead controls made real (#5, #15).** The ⭐ pill announces and shows the star count; the companion chip opens the child profile (hero editor).
+- **Bubble Lagoon taps land (#9).** Each bubble gets an invisible hit disc 35% wider than the bubble that owns the tap; the duplicate click handler is gone. The demo's English grammar is fixed ("Watch out for the traps: starfish!").
+- **Map and transitions (#10, #11).** The map scroll area reserves 130px at the bottom so island labels can always scroll clear of the grade dock and caption lane. The island iris wipe is 380ms (was 760ms + up to 1.2s removal), carries the island's name, and is hard-capped at 550ms.
+- **Search finds games by name (#17).** Chapter-level results (both languages) come first and deep-link straight into the game.
+- **Contrast (#18).** LEÇON/FINAL card sub-lines use dark, readable colours on the white cards; the C'EST PARTI! button gets a solid underlay so it never paints pale; falling confetti is cleared before the corrections page opens.
+- **Demos move (#19, partial).** The demo exit button is labelled "⏭ Passer la démo · Jouer ▶"; any demo scene without staged animation gets pop-in staging so no step is a frozen picture; the Oreille demo no longer shows its example answer before the reveal step. A full re-animation of every demo scene remains a follow-up round.
+
 ## v1.83.1 — 2026-12-09
 **The Dec 9 retest fixes that apply to main, ported onto main** (owner's branch discipline: fixes are applied on the branch production serves — the same fixes were built and independently tested as v1.83.5 on the nine line, which cannot merge into main; they are ported here by behaviour).
 - **Search finds what children type.** Matching is accent-insensitive (typing "academie" or "foret" works) and search now also matches chapter/activity names: "Oreille Magique" finds Perroquet Coco instead of "no result".
