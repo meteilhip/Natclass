@@ -13,7 +13,24 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  day-gate:
+    name: Day gate — CI tests run Sun/Wed/Fri only (owner rule, Dec 11 2026)
+    runs-on: ubuntu-latest
+    outputs:
+      allowed: ${{ steps.check.outputs.allowed }}
+    steps:
+      - id: check
+        run: |
+          dow=$(TZ=America/New_York date +%u)
+          echo "Today (America/New_York): day $dow of the week (1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat, 7=Sun)"
+          if [ "$dow" = "3" ] || [ "$dow" = "5" ] || [ "$dow" = "7" ]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+          fi
   logic:
+    needs: day-gate
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.day-gate.outputs.allowed == 'true' }}
     name: Game logic, every screen, every class, every activity
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -47,6 +64,8 @@ jobs:
           node scripts/lesson-test.mjs
           WIDTH=1366 node scripts/lesson-test.mjs
   browser:
+    needs: day-gate
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.day-gate.outputs.allowed == 'true' }}
     name: Real browser — map, group race, full journey, hero, save, pay, every button, 250px
     runs-on: ubuntu-latest
     timeout-minutes: 60
