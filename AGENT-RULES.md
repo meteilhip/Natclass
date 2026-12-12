@@ -57,6 +57,14 @@ Every repo carries `docs/AUDIT-PACKAGE.md` — the granular, button-by-button au
 
 Never put a password, API key, token or app password in code, in a commit, in chat, or in this file. Secrets live in the platform's secret store (e.g. GitHub Actions secrets) and are referenced by name only. Never print a secret value in a log or report — report presence and length at most.
 
+## 9. Agent self-audit before push and deploy (owner, Dec 11, 2026)
+
+For every piece of code work, the agent does its OWN audit before anything is called done: (1) audit the code it changed — read the diff, check it does what was asked and nothing else; (2) check for CONFLICTS — branch conflicts and commit/merge conflicts against the other branches and agents' work in this repo (per section 1); resolve the conflicts its own change created; (3) then PUSH; (4) then DEPLOY and verify live at the front door. No change is reported done on the strength of the edit alone — the chain is **audit → conflict check → push → deploy → verify**.
+
+## 10. CI test days — Sunday, Wednesday, Friday only (owner, Dec 11, 2026)
+
+The GitHub builder tests ONLY on **Sunday, Wednesday and Friday** (America/New_York) — OFF Monday, Tuesday, Thursday and Saturday — enforced by a `day-gate` job in every repo's CI/test workflows. A manual `workflow_dispatch` run stays possible on any day when the owner asks. The **independent tester runs only when the owner asks for it** — there is no automatic independent-tester run per round. **Claude does its own testing locally** as the standing test pass, costing no Actions minutes.
+
 ---
 
 *Living rules — update in the same change as any rule change, in every repo.*
