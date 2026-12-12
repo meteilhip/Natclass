@@ -13,7 +13,7 @@ services:
     networks:
       - nateiva-school-game-private
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/arcade.html || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/play.html || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

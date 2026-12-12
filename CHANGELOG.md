@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.83.3 — 2026-12-12
+**The arcade route is retired** (owner's decision, Dec 12, 2026 — one game, one door).
+- **Deleted the separate arcade build** — `arcade.html` and `public/arcade.html` (the pre-v1.83 build that carried none of the audit fixes) are removed from the repo, so they can no longer be deployed or served.
+- **Old addresses land on the fixed game.** A new `_redirects` (Cloudflare Pages) sends `/arcade.html`, `/public/arcade.html`, `/school-game`, `/school-game/` and `/school-game/*` to `/play` with a 301 — a school bookmark for the old arcade opens the current game instead of an error.
+- **Dependency check first (nothing in the game in use depended on the arcade).** play.html held zero links, iframes, fetches or shared scripts pointing at the arcade (its only external script is `africa-data.js`); the two builds' localStorage key sets are fully disjoint (world save `nateiva_world_v1…` vs the arcade's own stars/mastery/sticker keys); the service worker precaches only `play.html` + the manifest. The main build is the documented from-zero successor — only the learning objectives are shared, and every arcade activity's subject has a counterpart zone/lesson system in the world build.
+- **Internal references repointed to the main game:** the Expo library screen iframe (`src/app/arcade.tsx`) now embeds `/play.html`; the OVH deploy workflow's health checks and the school-game container healthcheck now check `play.html` instead of the deleted file.
+- **Docs updated:** PRODUCT.md and SchoolGameSoul.md no longer describe the arcade as a served/synced target.
+- **Version stamps:** package.json, `APP_VERSION` in both play.html copies and both service-worker cache names move 1.83.2 → 1.83.3. No game behaviour changes.
+
 ## v1.83.2 — 2026-12-12
 **The Dec 12 harsh-audit fix round** (built on production `main` @ 4ebfbbd; local tests only — Saturday, CI day-gated off; held at the owner's merge/deploy gate).
 - **Duel restored to the house law (#1, #2, #6, #13).** A miss now offers 👀 Voir la méthode / 🔁 Réessaie / ⏭ Passer; a correct retry scores; the robot timer refills on retry. Timer expiry shows a red ⏰ TEMPS ÉCOULÉ bar before the robot's answer is revealed. The header shows the child's chosen companion (it hardcoded a lion) and the score repaints in place — stars show on the feedback screen, not next round. The win is announced with its score.

@@ -18,7 +18,7 @@ export default function ArcadeScreen() {
       {Platform.OS === 'web' ? (
         <View style={styles.iframeContainer}>
           <iframe
-            src="/arcade.html"
+            src="/play.html"
             style={{
               width: '100%',
               height: '100%',

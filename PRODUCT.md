@@ -29,7 +29,7 @@ Children select a class/grade and subject, then complete activities and exercise
 - Keep French/English content, class selection, grade-appropriate difficulty, audio narration, progression, and existing game content working.
 - Preschool activities are audio-first. Minimize reading and writing where a visual selection, tap, drag, or spoken response can do the job.
 - Keep touch targets comfortable, support keyboard and reduced-motion preferences, and do not rely on color alone.
-- The web arcade is served from four synchronized HTML files: `index.html`, `arcade.html`, `public/index.html`, and `public/arcade.html`.
+- The web game is served from two synchronized HTML shells — `index.html` and `public/index.html` — which send every visitor to the single game build, `play.html` (mirrored at `public/play.html`). The separate arcade build (`arcade.html` / `public/arcade.html`) was retired on 2026-12-12 (owner's decision); its routes redirect to `/play`.
 
 ## Brand Commitments
 
